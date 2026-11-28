@@ -62,7 +62,14 @@ class QrLibreNotificationListener : NotificationListenerService() {
 
             val app = appLabel(sourcePackage)
             val epochMs = posted.postTime.takeIf { it > 0 } ?: System.currentTimeMillis()
-            val rowId = CapturesDb.get(this).insertCapture(
+            val db = CapturesDb.get(this)
+            if (db.hasRecentDuplicate(sourcePackage, title, body, epochMs)) {
+                // A second callback for a post that is already stored: skip the
+                // row and the frame, so the speaker announces it only once.
+                Log.d(TAG, "Duplicate notification skipped for $sourcePackage")
+                return
+            }
+            val rowId = db.insertCapture(
                 packageName = sourcePackage,
                 app = app,
                 title = title,
