@@ -62,7 +62,7 @@
     <string name="pairing_speaker_notification_permission_title">Aviso fijo</string>
     <string name="pairing_speaker_notification_permission_body">Para seguir escuchando con la pantalla bloqueada, QR Libre mantiene un aviso fijo mientras está conectado. Sin este permiso el teléfono igual suena, pero el aviso fijo no se verá.</string>
     <string name="pairing_speaker_notification_permission_action">Permitir avisos</string>
-    <string name="pairing_speaker_notification_hidden">Permiso denegado: el aviso fijo no se verá. La escucha y la voz siguen funcionando.</string>
+    <string name="pairing_speaker_notification_hidden">Sin el permiso, el aviso fijo no se verá. La escucha y la voz siguen funcionando.</string>
 
     <string name="pairing_qr_label">Código QR de emparejamiento</string>
     <string name="pairing_qr_name">Nombre en el código: %1$s</string>

@@ -51,12 +51,13 @@ import kotlinx.coroutines.flow.update
  * on a missing permission, Bluetooth off, a missing adapter or a failed GATT
  * call, without throwing into the caller.
  *
- * This is an **in-app** receiver. It is started by `MainActivity.onStart` and
- * stopped by `onStop`; nothing runs as a background service, so the phone only
- * sounds while QR Libre is open. The pairing screen says so.
+ * This is the engine of the speaker link, not a policy surface. It is started
+ * and stopped by `SpeakerService`, which owns the connection for as long as the
+ * phone is a paired speaker, including with the screen off and the app in the
+ * background. The pairing screen only observes `SpeakerService.state`.
  *
- * The instance is process-wide so the pairing screen and the activity share
- * one link.
+ * The instance is process-wide so the service and the pairing screen share one
+ * link; there is no second GATT client.
  */
 class CaptureReceiver private constructor(context: Context) {
 
@@ -88,8 +89,8 @@ class CaptureReceiver private constructor(context: Context) {
 
     /**
      * True between [start] and [stop]. The adapter receiver checks it so a
-     * Bluetooth toggle while the app is closed cannot silently restart the
-     * scanner in the background.
+     * Bluetooth toggle after the owning service stopped cannot silently
+     * restart the scanner.
      */
     private var active = false
 
@@ -139,7 +140,7 @@ class CaptureReceiver private constructor(context: Context) {
 
     /**
      * Disconnects and returns to [SpeakerConnection.IDLE] without forgetting
-     * the last message. Called when the app leaves the foreground.
+     * the last message. Called by `SpeakerService` when it shuts down.
      */
     fun stop() {
         synchronized(lock) {
