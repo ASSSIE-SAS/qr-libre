@@ -49,7 +49,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
-import co.asssie.qrlibre.bluetooth.CaptureReceiver
 import co.asssie.qrlibre.bluetooth.bluetoothReceivePermissions
 import co.asssie.qrlibre.bluetooth.bluetoothSendPermissions
 import co.asssie.qrlibre.bluetooth.hasBluetoothReceivePermissions
@@ -68,6 +67,9 @@ import co.asssie.qrlibre.pairing.encode
 import co.asssie.qrlibre.pairing.encodeBase64Url
 import co.asssie.qrlibre.pairing.pairingQrMatrix
 import co.asssie.qrlibre.pairing.pairingSummary
+import co.asssie.qrlibre.speaker.SpeakerService
+import co.asssie.qrlibre.speaker.hasNotificationPermission
+import co.asssie.qrlibre.speaker.notificationPermissions
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import java.text.SimpleDateFormat
@@ -100,7 +102,20 @@ internal fun PairingScreen(onBack: () -> Unit) {
         contract = ActivityResultContracts.RequestMultiplePermissions(),
     ) {
         receiveGranted = hasBluetoothReceivePermissions(context)
-        CaptureReceiver.get(context).refresh()
+        // The service owns the link; re-asking lets a now-granted permission
+        // restart the scan without the screen touching the GATT client.
+        SpeakerService.reconcile(context)
+    }
+    // Android 13+ hides the fixed notification until this is granted. The
+    // service still runs and speaks; only the handle disappears.
+    val notificationPermissionList = notificationPermissions
+    var notificationGranted by remember {
+        mutableStateOf(hasNotificationPermission(context))
+    }
+    val requestNotifications = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) {
+        notificationGranted = hasNotificationPermission(context)
     }
 
     // The scanner activity owns the camera permission prompt. The result is
@@ -120,7 +135,6 @@ internal fun PairingScreen(onBack: () -> Unit) {
             if (decoded == null) {
                 scanError = true
             } else {
-                val receiver = CaptureReceiver.get(context)
                 store.savePeer(
                     PairedPeer(
                         name = decoded.deviceName,
@@ -130,16 +144,18 @@ internal fun PairingScreen(onBack: () -> Unit) {
                 )
                 peer = store.peer()
                 scanError = false
-                receiver.forgetLastMessage()
-                receiver.refresh()
+                // Drop the previous pairing's message and hand the new peer to
+                // the service, which is the only owner of the link.
+                SpeakerService.forgetLastMessage(context)
+                SpeakerService.reconcile(context)
             }
         }
     }
 
-    val receiverState by CaptureReceiver.get(context).state.collectAsStateWithLifecycle()
+    val receiverState by SpeakerService.state.collectAsStateWithLifecycle()
     LaunchedEffect(role, bluetoothGranted, receiveGranted) {
         reconcileBluetooth(context)
-        CaptureReceiver.get(context).refresh()
+        SpeakerService.reconcile(context)
     }
 
     // Minted once per capture role and persisted by the store, so a rotation,
@@ -188,6 +204,7 @@ internal fun PairingScreen(onBack: () -> Unit) {
                         // A role change forgets a peer made for the other direction.
                         peer = store.peer()
                         reconcileBluetooth(context)
+                        SpeakerService.reconcile(context)
                     }
                 },
             )
@@ -202,6 +219,7 @@ internal fun PairingScreen(onBack: () -> Unit) {
                         store.setRole(DeviceRole.SPEAKER)
                         peer = store.peer()
                         reconcileBluetooth(context)
+                        SpeakerService.reconcile(context)
                     }
                 },
             )
@@ -215,7 +233,9 @@ internal fun PairingScreen(onBack: () -> Unit) {
             val onUnpair = {
                 store.clearPeer()
                 peer = null
-                CaptureReceiver.get(context).refresh()
+                // No peer means there is nothing to listen to: stop the
+                // foreground service before it can scan again.
+                SpeakerService.reconcile(context)
             }
             when (role) {
                 DeviceRole.CAPTURE -> CaptureSection(
@@ -237,6 +257,13 @@ internal fun PairingScreen(onBack: () -> Unit) {
                         receivePermissions.isNotEmpty() && !receiveGranted,
                     onRequestBluetooth = {
                         requestReceiveBluetooth.launch(receivePermissions.toTypedArray())
+                    },
+                    notificationNeedsPermission =
+                        notificationPermissionList.isNotEmpty() && !notificationGranted,
+                    onRequestNotifications = {
+                        requestNotifications.launch(
+                            notificationPermissionList.firstOrNull().orEmpty(),
+                        )
                     },
                     onScan = {
                         scanError = false
@@ -337,9 +364,11 @@ private fun CaptureSection(
     }
     if (bluetoothNeedsPermission) {
         Spacer(Modifier.height(12.dp))
-        BluetoothPermissionCard(
-            bodyText = stringResource(R.string.pairing_bluetooth_permission_body),
-            onRequestBluetooth = onRequestBluetooth,
+        PermissionCard(
+            title = stringResource(R.string.pairing_bluetooth_permission_title),
+            body = stringResource(R.string.pairing_bluetooth_permission_body),
+            action = stringResource(R.string.pairing_bluetooth_permission_action),
+            onRequest = onRequestBluetooth,
         )
     }
     // One peer is the limit: a given code has nothing left to claim, so the QR
@@ -394,6 +423,8 @@ private fun SpeakerSection(
     scanError: Boolean,
     bluetoothNeedsPermission: Boolean,
     onRequestBluetooth: () -> Unit,
+    notificationNeedsPermission: Boolean,
+    onRequestNotifications: () -> Unit,
     onScan: () -> Unit,
     onUnpair: () -> Unit,
 ) {
@@ -404,9 +435,26 @@ private fun SpeakerSection(
     }
     if (bluetoothNeedsPermission) {
         Spacer(Modifier.height(12.dp))
-        BluetoothPermissionCard(
-            bodyText = stringResource(R.string.pairing_speaker_permission_body),
-            onRequestBluetooth = onRequestBluetooth,
+        PermissionCard(
+            title = stringResource(R.string.pairing_bluetooth_permission_title),
+            body = stringResource(R.string.pairing_speaker_permission_body),
+            action = stringResource(R.string.pairing_bluetooth_permission_action),
+            onRequest = onRequestBluetooth,
+        )
+    }
+    if (notificationNeedsPermission) {
+        Spacer(Modifier.height(12.dp))
+        PermissionCard(
+            title = stringResource(R.string.pairing_speaker_notification_permission_title),
+            body = stringResource(R.string.pairing_speaker_notification_permission_body),
+            action = stringResource(R.string.pairing_speaker_notification_permission_action),
+            onRequest = onRequestNotifications,
+        )
+        Text(
+            text = stringResource(R.string.pairing_speaker_notification_hidden),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 6.dp),
         )
     }
     Spacer(Modifier.height(12.dp))
@@ -602,13 +650,16 @@ private fun UnpairButton(onClick: () -> Unit) {
 }
 
 /**
- * Plain explanation plus the system request. The permission is not needed to
- * keep capturing; it only turns on the sender, so the copy says so.
+ * Plain explanation plus the system request. Every permission here is
+ * optional: Bluetooth off only stops the forward, and a hidden notification
+ * only hides the visible handle, so the copy always says what still works.
  */
 @Composable
-private fun BluetoothPermissionCard(
-    bodyText: String,
-    onRequestBluetooth: () -> Unit,
+private fun PermissionCard(
+    title: String,
+    body: String,
+    action: String,
+    onRequest: () -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -623,21 +674,21 @@ private fun BluetoothPermissionCard(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = stringResource(R.string.pairing_bluetooth_permission_title),
+                text = title,
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = bodyText,
+                text = body,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Button(
-                onClick = onRequestBluetooth,
+                onClick = onRequest,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    text = stringResource(R.string.pairing_bluetooth_permission_action),
+                    text = action,
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
