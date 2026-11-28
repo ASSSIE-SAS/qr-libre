@@ -51,6 +51,30 @@ class CapturesDb private constructor(context: Context) :
         return writableDatabase.insert("captures", null, values)
     }
 
+    /**
+     * True when an identical capture was stored within [windowMs] of
+     * [epochMs]. The listener gets `onNotificationPosted` more than once for a
+     * single post; this guard keeps the second callback from inserting a row.
+     */
+    fun hasRecentDuplicate(
+        packageName: String,
+        title: String,
+        body: String,
+        epochMs: Long,
+        windowMs: Long = 3_000,
+    ): Boolean = readableDatabase.rawQuery(
+        "SELECT 1 FROM captures " +
+            "WHERE `package` = ? AND title = ? AND body = ? " +
+            "AND epoch_ms BETWEEN ? AND ? LIMIT 1",
+        arrayOf(
+            packageName,
+            title,
+            body,
+            (epochMs - windowMs).toString(),
+            (epochMs + windowMs).toString(),
+        ),
+    ).use { cursor -> cursor.moveToFirst() }
+
     /** Newest first. The history screen keeps a bounded list. */
     fun recentCaptures(limit: Int = DEFAULT_LIMIT): List<Capture> {
         val captures = mutableListOf<Capture>()
