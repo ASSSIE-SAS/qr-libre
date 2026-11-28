@@ -3,9 +3,9 @@ package co.asssie.qrlibre.pairing
 /**
  * What the speaker screen shows about the link to the capture phone.
  *
- * [IDLE] means the receiver is not running: the app is in the background, the
- * role is capture or there is no peer. [DISCONNECTED] means it is supposed to
- * run but the link dropped and a retry is pending.
+ * [IDLE] means the speaker service is not running: the role is capture, there
+ * is no peer, or nothing has started it yet. [DISCONNECTED] means it is
+ * supposed to run but the link dropped and a retry is pending.
  */
 enum class SpeakerConnection {
     IDLE,
@@ -25,7 +25,7 @@ sealed interface SpeakerEvent {
     /** The link dropped. */
     data object Lost : SpeakerEvent
 
-    /** The app left the foreground or the pairing was cleared. */
+    /** The owning service stopped or the pairing was cleared. */
     data object Stopped : SpeakerEvent
 }
 
