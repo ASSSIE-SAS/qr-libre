@@ -59,6 +59,11 @@
 
     <string name="pairing_speaker_permission_body">Para buscar y recibir los avisos del teléfono que captura, QR Libre necesita escanear y conectarse por Bluetooth. Mientras no lo permitas, este teléfono no puede sonar.</string>
 
+    <string name="pairing_speaker_notification_permission_title">Aviso fijo</string>
+    <string name="pairing_speaker_notification_permission_body">Para seguir escuchando con la pantalla bloqueada, QR Libre mantiene un aviso fijo mientras está conectado. Sin este permiso el teléfono igual suena, pero el aviso fijo no se verá.</string>
+    <string name="pairing_speaker_notification_permission_action">Permitir avisos</string>
+    <string name="pairing_speaker_notification_hidden">Permiso denegado: el aviso fijo no se verá. La escucha y la voz siguen funcionando.</string>
+
     <string name="pairing_qr_label">Código QR de emparejamiento</string>
     <string name="pairing_qr_name">Nombre en el código: %1$s</string>
     <string name="pairing_qr_hint">El otro teléfono lo escanea una vez. El código solo se muestra en esta pantalla y no se envía a ningún servidor.</string>
@@ -69,11 +74,14 @@
     <string name="pairing_unpair">Desemparejar</string>
     <string name="pairing_already_paired">Ya está emparejado con %1$s. Para cambiar de teléfono, desempareja primero.</string>
 
+    <string name="speaker_channel_name">Escuchando avisos</string>
+    <string name="speaker_channel_description">Mantiene este teléfono escuchando los avisos del teléfono que captura, también con la pantalla bloqueada.</string>
+
     <string name="pairing_speaker_last_title">Último aviso</string>
     <string name="pairing_speaker_last_meta">%1$s · %2$s</string>
     <string name="pairing_speaker_no_message">Todavía no llegó ningún aviso verificado.</string>
     <string name="pairing_speaker_dropped">Descartados por firma o formato inválido: %1$d</string>
-    <string name="pairing_speaker_open_notice">Este teléfono suena solo mientras QR Libre está abierto. Si sales de la app o la cierras, deja de recibir avisos.</string>
+    <string name="pairing_speaker_open_notice">Este teléfono sigue escuchando aunque la pantalla esté bloqueada o salgas de la app. El aviso fijo indica que está activo.</string>
     <string name="pairing_speaker_link_idle">Sin conexión.</string>
     <string name="pairing_speaker_link_connecting">Buscando al teléfono que captura…</string>
     <string name="pairing_speaker_link_connected">Conectado. Escuchando avisos.</string>

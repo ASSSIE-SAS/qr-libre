@@ -29,6 +29,18 @@
         tools:targetApi="s" />
     <uses-permission android:name="android.permission.CAMERA" />
 
+    <!--
+      The speaker role keeps its GATT link open while the app is closed, so the
+      phone still hears the capture phone with the screen locked. The type is
+      connectedDevice because the Bluetooth link is the reason to run; it
+      requires an already-granted Bluetooth permission (declared above). The
+      fixed notification is required by the platform and gains no network
+      access. There is still deliberately no INTERNET permission.
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Needed on Android 11+ to list apps that have a launcher screen. -->
     <queries>
         <intent>
@@ -55,6 +67,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".speaker.SpeakerService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
 
         <service
             android:name=".notifications.QrLibreNotificationListener"
