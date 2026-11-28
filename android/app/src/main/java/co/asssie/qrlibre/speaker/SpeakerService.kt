@@ -79,6 +79,7 @@ class SpeakerService : Service() {
                 val key = keyOf(message)
                 if (key == spokenKey) return@collect
                 spokenKey = key
+                Log.d(TAG, "verified notice ${message.id} received")
                 speak(message)
             }
         }
@@ -173,15 +174,20 @@ class SpeakerService : Service() {
     private fun initTextToSpeech() {
         try {
             tts = TextToSpeech(applicationContext) { status ->
-                if (status != TextToSpeech.SUCCESS) return@TextToSpeech
+                if (status != TextToSpeech.SUCCESS) {
+                    Log.d(TAG, "voice unavailable")
+                    return@TextToSpeech
+                }
                 val engine = tts ?: return@TextToSpeech
                 val colombian = engine.setLanguage(Locale.forLanguageTag("es-CO"))
                 if (colombian < TextToSpeech.LANG_AVAILABLE) {
                     engine.setLanguage(Locale.forLanguageTag("es"))
                 }
+                Log.d(TAG, "voice ready")
             }
         } catch (_: Exception) {
             tts = null
+            Log.d(TAG, "voice unavailable")
         }
     }
 
@@ -191,8 +197,12 @@ class SpeakerService : Service() {
      * message is still shown on the pairing screen.
      */
     private fun speak(message: CaptureMessage) {
-        val engine = tts ?: return
-        try {
+        val engine = tts
+        if (engine == null) {
+            Log.d(TAG, "speak skipped: no engine")
+            return
+        }
+        val result = try {
             engine.speak(
                 spokenText(message),
                 TextToSpeech.QUEUE_FLUSH,
@@ -200,7 +210,13 @@ class SpeakerService : Service() {
                 "$UTTERANCE_ID-${message.id}",
             )
         } catch (_: Exception) {
-            Log.d(TAG, "speak failed")
+            TextToSpeech.ERROR
+        }
+        if (result == TextToSpeech.ERROR) {
+            Log.d(TAG, "speak failed for notice ${message.id}")
+        } else {
+            // Status only: the notice text itself never reaches the log.
+            Log.d(TAG, "speaking notice ${message.id}")
         }
     }
 
