@@ -49,6 +49,7 @@
     <string name="breb_qr_import">Importar desde una captura</string>
     <string name="breb_qr_import_invalid">Esa imagen no tiene un QR de Bre-B. No se guardó nada.</string>
     <string name="breb_share_invalid">Lo que compartiste no es un QR de Bre-B. No se guardó nada.</string>
+    <string name="breb_share_image_unreadable">No pude leer el QR de la imagen que compartiste.</string>
     <string name="breb_qr_paste_label">Código del QR</string>
     <string name="breb_qr_save">Guardar</string>
     <string name="breb_qr_stored_label">Tu QR de Bre-B</string>
