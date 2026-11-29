@@ -2,9 +2,9 @@ package co.asssie.qrlibre
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
-import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -12,32 +12,42 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import co.asssie.qrlibre.data.PairingStore
+import co.asssie.qrlibre.data.decodeQrFromImage
 import co.asssie.qrlibre.notifications.ListenerConnection
 import co.asssie.qrlibre.notifications.NotificationAccess
 import co.asssie.qrlibre.speaker.SpeakerService
+import co.asssie.qrlibre.ui.BreBShare
+import co.asssie.qrlibre.ui.BreBShareOutcome
 import co.asssie.qrlibre.ui.QrLibreApp
+import co.asssie.qrlibre.ui.breBShareOutcome
 import co.asssie.qrlibre.ui.QrLibreTheme
-import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
 
-    private var tts: TextToSpeech? = null
-    private var ttsReady by mutableStateOf(false)
-    private var ttsMessage by mutableStateOf<String?>(null)
     private var notificationAccess by mutableStateOf(false)
+
+    // A share is handed to the shell as the outcome only; the payload stays in
+    // the private store and is never logged.
+    private var breBShare by mutableStateOf<BreBShare?>(null)
+    private var shareSequence = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The app is dark only, so the system bars always need light icons even
-        // when the phone itself is in light mode. The scrim matches the page so
-        // devices that respect it do not show a mismatched band.
-        val pageScrim = 0xFF0E0E0E.toInt()
+        // The app is light only, so both system bars keep dark icons. The scrim
+        // matches the page so devices that respect it do not show a mismatched
+        // band and the first frame never flashes white-on-white.
+        val pageScrim = 0xFFF5F4F0.toInt()
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(pageScrim),
-            navigationBarStyle = SystemBarStyle.dark(pageScrim),
+            statusBarStyle = SystemBarStyle.light(pageScrim, pageScrim),
+            navigationBarStyle = SystemBarStyle.light(pageScrim, pageScrim),
         )
-        initTextToSpeech()
         setContent {
             QrLibreTheme {
                 val listenerConnected by
@@ -48,13 +58,21 @@ class MainActivity : ComponentActivity() {
                 QrLibreApp(
                     notificationAccess = notificationAccess,
                     listenerConnected = listenerConnected,
-                    ttsReady = ttsReady,
-                    ttsMessage = ttsMessage,
-                    onSpeak = ::speakSample,
                     onOpenNotificationSettings = ::openNotificationSettings,
+                    breBShare = breBShare,
                 )
             }
         }
+        // A rotation recreates the activity with the same SEND intent. The
+        // stored code already survives in preferences, so only a fresh launch
+        // imports it.
+        if (savedInstanceState == null) handleShare(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleShare(intent)
     }
 
     override fun onStart() {
@@ -75,69 +93,48 @@ class MainActivity : ComponentActivity() {
         NotificationAccess.requestRebind(this)
     }
 
-    override fun onStop() {
-        // Only the sample voice belongs to the activity. The speaker link is
-        // owned by SpeakerService and deliberately keeps running while the app
-        // is backgrounded or the screen is locked.
-        tts?.stop()
-        super.onStop()
-    }
+    /**
+     * Handles ACTION_SEND from the share sheet. An image is decoded with ZXing
+     * off the main thread; plain text is used as-is. Only a payload that
+     * passes the Bre-B shape check is stored, and the QR tab is shown with
+     * the result. An image whose QR cannot be read is reported as such and
+     * never falls back to the caption text; an unusable text share stores
+     * nothing and shows the general inline message.
+     */
+    private fun handleShare(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_SEND) return
+        val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
+        val stream = IntentCompat.getParcelableExtra(
+            intent,
+            Intent.EXTRA_STREAM,
+            Uri::class.java,
+        )
+        if (stream == null && sharedText.isNullOrBlank()) return
 
-    override fun onDestroy() {
-        tts?.stop()
-        tts?.shutdown()
-        tts = null
-        super.onDestroy()
-    }
-
-    private fun initTextToSpeech() {
-        try {
-            tts = TextToSpeech(applicationContext) { status ->
-                if (status == TextToSpeech.SUCCESS) {
-                    val engine = tts
-                    val colombian = engine?.setLanguage(Locale.forLanguageTag("es-CO"))
-                        ?: TextToSpeech.ERROR
-                    val language = if (colombian < TextToSpeech.LANG_AVAILABLE) {
-                        engine?.setLanguage(Locale.forLanguageTag("es"))
-                            ?: TextToSpeech.ERROR
-                    } else {
-                        colombian
-                    }
-                    if (language < TextToSpeech.LANG_AVAILABLE) {
-                        ttsReady = false
-                        ttsMessage = getString(R.string.voice_language_missing)
-                    } else {
-                        ttsReady = true
-                        ttsMessage = null
-                    }
-                } else {
-                    ttsReady = false
-                    ttsMessage = getString(R.string.voice_unavailable)
-                }
-            }
-        } catch (_: Exception) {
-            tts = null
-            ttsReady = false
-            ttsMessage = getString(R.string.voice_unavailable)
-        }
-    }
-
-    private fun speakSample() {
-        ttsMessage = null
-        val engine = tts
-        if (engine == null || !ttsReady) {
-            ttsMessage = getString(R.string.voice_unavailable)
+        if (stream == null) {
+            publishShare(sharedText, hadImage = false)
             return
         }
-        val result = engine.speak(
-            getString(R.string.voice_sentence),
-            TextToSpeech.QUEUE_FLUSH,
-            null,
-            UTTERANCE_ID,
-        )
-        if (result == TextToSpeech.ERROR) {
-            ttsMessage = getString(R.string.voice_error)
+        lifecycleScope.launch {
+            val decoded = withContext(Dispatchers.IO) {
+                decodeQrFromImage(this@MainActivity, stream)
+            }
+            publishShare(decoded, hadImage = true)
         }
+    }
+
+    private fun publishShare(decoded: String?, hadImage: Boolean) {
+        val store = PairingStore(this)
+        val outcome = when (val classified = breBShareOutcome(decoded, hadImage)) {
+            BreBShareOutcome.IMPORTED ->
+                if (decoded != null && store.saveBreBCode(decoded)) {
+                    classified
+                } else {
+                    BreBShareOutcome.NOT_BREB
+                }
+            BreBShareOutcome.NOT_BREB, BreBShareOutcome.IMAGE_UNREADABLE -> classified
+        }
+        breBShare = BreBShare(id = ++shareSequence, outcome = outcome)
     }
 
     private fun openNotificationSettings() {
@@ -151,9 +148,5 @@ class MainActivity : ComponentActivity() {
                 // card still explains what is missing.
             }
         }
-    }
-
-    private companion object {
-        const val UTTERANCE_ID = "qr-libre-sample"
     }
 }

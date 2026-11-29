@@ -14,6 +14,8 @@ import co.asssie.qrlibre.data.DeviceRole
 import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.SelectedApps
 import co.asssie.qrlibre.pairing.CaptureMessage
+import co.asssie.qrlibre.speaker.LocalAnnouncer
+import co.asssie.qrlibre.speaker.shouldAnnounceLocally
 
 /**
  * Stores the text of notifications from the apps the user picked.
@@ -78,16 +80,28 @@ class QrLibreNotificationListener : NotificationListenerService() {
             )
             if (rowId > 0) {
                 CaptureEvents.notifyChanged()
-                broadcastCapture(
-                    CaptureMessage(
-                        id = rowId,
-                        app = app,
-                        title = title,
-                        body = body,
-                        epochMs = epochMs,
-                        verdict = null,
-                    ),
+                val message = CaptureMessage(
+                    id = rowId,
+                    app = app,
+                    title = title,
+                    body = body,
+                    epochMs = epochMs,
+                    verdict = null,
                 )
+                broadcastCapture(message)
+                // Only a row that exists reaches the local voice, and only
+                // after the Bluetooth send. The policy check happens at the
+                // decision point so a peer recorded in the middle of pairing
+                // cannot let this phone sound while the speaker also does.
+                val pairing = PairingStore(this)
+                val announceHere = shouldAnnounceLocally(
+                    pairing.role(),
+                    pairing.peer(),
+                    pairing.announceLocal(),
+                )
+                if (announceHere) {
+                    LocalAnnouncer.publish(sourcePackage, message)
+                }
             }
         } catch (error: Exception) {
             // A listener must never crash the notification pipeline.
