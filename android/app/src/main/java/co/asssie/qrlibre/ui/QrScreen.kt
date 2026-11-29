@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -233,7 +234,15 @@ internal fun QrScreen(
                 Button(
                     onClick = savePasted,
                     enabled = pasteText.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = QrLibreColors.Lime,
+                        contentColor = QrLibreColors.OnLime,
+                        disabledContainerColor = QrLibreColors.Divider,
+                        disabledContentColor = QrLibreColors.Muted,
+                    ),
                 ) {
                     Text(
                         text = stringResource(R.string.breb_qr_save),
@@ -296,7 +305,7 @@ internal fun QrScreen(
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }
-                TextButton(
+                IconButton(
                     onClick = {
                         store.clearBreBCode()
                         code = null
@@ -305,24 +314,13 @@ internal fun QrScreen(
                         invalid = false
                         importError = ImportError.NONE
                     },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = QrLibreColors.DangerText,
-                    ),
                 ) {
-                    Text(
-                        text = stringResource(R.string.breb_qr_delete),
-                        style = MaterialTheme.typography.labelLarge,
+                    Icon(
+                        painter = painterResource(R.drawable.ic_trash),
+                        contentDescription = stringResource(R.string.breb_qr_delete),
+                        tint = QrLibreColors.DangerText,
                     )
                 }
-            }
-            TextButton(
-                onClick = launchPicker,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    text = stringResource(R.string.breb_qr_import),
-                    style = MaterialTheme.typography.labelLarge,
-                )
             }
             if (invalid) {
                 InvalidLine()
