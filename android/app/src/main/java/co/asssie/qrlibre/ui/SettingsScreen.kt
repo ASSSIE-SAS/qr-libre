@@ -211,7 +211,7 @@ internal fun SettingsScreen(
                     feedback == ExportFeedback.DONE -> Text(
                         text = stringResource(R.string.settings_export_done),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = QrLibreColors.Green,
                     )
 
                     feedback == ExportFeedback.FAILED -> Text(

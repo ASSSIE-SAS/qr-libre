@@ -4,7 +4,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.sp
 import co.asssie.qrlibre.R
 
 /**
- * Tokens taken from the reference site's live stylesheet. Only the palette is
+ * Tokens taken from the reference app's light surface. Only the palette is
  * borrowed; no brand asset or copy comes from there.
  *
  * The ARGB constants are pure [Long] values so the JUnit contrast test can pin
@@ -24,41 +24,33 @@ import co.asssie.qrlibre.R
  * constructs its [Color] values from this single source.
  */
 internal object QrLibreColorValues {
-    const val Page = 0xFF0E0E0EL
-    const val Card = 0xFF171717L
-    const val Elevated = 0xFF1E1E1EL
-    const val Divider = 0xFF262626L
+    const val Page = 0xFFF5F4F0L
+    const val Card = 0xFFFFFFFFL
+    const val Elevated = 0xFFF0EFEAL
+    const val Divider = 0xFFE7E7E7L
     const val Lime = 0xFFCFFF2EL
-    const val OnLime = 0xFF0B0B0BL
-    const val Green = 0xFF00DF1AL
-    const val Warning = 0xFFF6B60BL
-    const val Danger = 0xFFEB3131L
-    const val DangerText = 0xFFFF7A7AL
-    const val Text = 0xFFF5F4F0L
-    const val Muted = 0xFFA2A2A1L
-    const val SwitchOff = 0xFF3A3A3AL
+    const val OnLime = 0xFF121212L
+    const val Green = 0xFF1F7A3DL
+    const val Warning = 0xFF8A5A00L
+    const val Danger = 0xFFC62828L
+    const val DangerText = 0xFFC62828L
+    const val Text = 0xFF121212L
+    const val Muted = 0xFF6B6B6BL
+    const val SwitchOff = 0xFFDEDEDAL
 
     /**
-     * The live daily-total card: lime surface, near-black ink. The ink is
-     * #121212 instead of the palette's #0B0B0B because that is the reference
-     * pair this card was designed against; both pass over lime.
+     * The active daily-total card is no longer lime: it is a white card with a
+     * hairline border, so both tokens point at the neutral pair.
      */
-    const val HeroSurface = 0xFFCFFF2EL
-    const val HeroInk = 0xFF121212L
+    const val HeroSurface = Card
+    const val HeroInk = Text
 
     /**
-     * Ink alphas that ship on the hero. The contrast test composites each one
-     * over [HeroSurface] and pins it at 4.5:1, so a later tweak cannot make the
-     * small copy unreadable.
+     * Technical text (notification bodies, package names). Lime is an accent,
+     * never a body-text colour on the light page, so this is a readable grey
+     * with roughly 10:1 over white.
      */
-    const val HeroMutedAlpha = 0.7f
-    const val HeroStatusAlpha = 0.8f
-
-    /**
-     * Lime at 80% alpha for long technical text. Composited over #171717 this
-     * lands near #A9D32C, roughly 9:1 contrast, so readability survives.
-     */
-    const val LimeText = 0xCCCFFF2EL
+    const val CodeText = 0xFF3D3D3DL
 }
 
 internal object QrLibreColors {
@@ -75,7 +67,7 @@ internal object QrLibreColors {
     val Text = Color(QrLibreColorValues.Text)
     val Muted = Color(QrLibreColorValues.Muted)
     val SwitchOff = Color(QrLibreColorValues.SwitchOff)
-    val LimeText = Color(QrLibreColorValues.LimeText)
+    val CodeText = Color(QrLibreColorValues.CodeText)
     val HeroSurface = Color(QrLibreColorValues.HeroSurface)
     val HeroInk = Color(QrLibreColorValues.HeroInk)
 }
@@ -90,18 +82,18 @@ private val GeistFamily = FontFamily(
     Font(R.font.geist_bold, FontWeight.Bold),
 )
 
-internal val QrLibreDarkColors = darkColorScheme(
+internal val QrLibreLightColors = lightColorScheme(
     primary = QrLibreColors.Lime,
     onPrimary = QrLibreColors.OnLime,
     primaryContainer = QrLibreColors.Lime,
     onPrimaryContainer = QrLibreColors.OnLime,
-    inversePrimary = QrLibreColors.OnLime,
+    inversePrimary = QrLibreColors.Lime,
     secondary = QrLibreColors.Green,
-    onSecondary = QrLibreColors.OnLime,
+    onSecondary = QrLibreColors.Card,
     secondaryContainer = QrLibreColors.Elevated,
     onSecondaryContainer = QrLibreColors.Text,
     tertiary = QrLibreColors.Warning,
-    onTertiary = QrLibreColors.OnLime,
+    onTertiary = QrLibreColors.Card,
     tertiaryContainer = QrLibreColors.Elevated,
     onTertiaryContainer = QrLibreColors.Warning,
     background = QrLibreColors.Page,
@@ -110,19 +102,19 @@ internal val QrLibreDarkColors = darkColorScheme(
     onSurface = QrLibreColors.Text,
     surfaceVariant = QrLibreColors.Elevated,
     onSurfaceVariant = QrLibreColors.Muted,
-    surfaceTint = QrLibreColors.Lime,
-    surfaceBright = QrLibreColors.Elevated,
+    surfaceTint = QrLibreColors.Card,
+    surfaceBright = QrLibreColors.Card,
     surfaceDim = QrLibreColors.Page,
-    surfaceContainerLowest = QrLibreColors.Page,
+    surfaceContainerLowest = QrLibreColors.Card,
     surfaceContainerLow = QrLibreColors.Card,
     surfaceContainer = QrLibreColors.Card,
-    surfaceContainerHigh = QrLibreColors.Elevated,
+    surfaceContainerHigh = QrLibreColors.Page,
     surfaceContainerHighest = QrLibreColors.Divider,
     inverseSurface = QrLibreColors.Text,
-    inverseOnSurface = QrLibreColors.Page,
+    inverseOnSurface = QrLibreColors.Card,
     error = QrLibreColors.Danger,
-    onError = QrLibreColors.OnLime,
-    errorContainer = QrLibreColors.Elevated,
+    onError = QrLibreColors.Card,
+    errorContainer = Color(0xFFFCEEEE),
     onErrorContainer = QrLibreColors.DangerText,
     outline = QrLibreColors.SwitchOff,
     outlineVariant = QrLibreColors.Divider,
@@ -259,7 +251,7 @@ internal val MonoBody = TextStyle(
 @Composable
 fun QrLibreTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = QrLibreDarkColors,
+        colorScheme = QrLibreLightColors,
         typography = QrLibreTypography,
         shapes = QrLibreShapes,
         content = content,
