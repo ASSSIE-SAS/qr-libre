@@ -54,11 +54,6 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun SettingsScreen(
     selectedApps: Int,
-    showAllNotices: Boolean,
-    ttsReady: Boolean,
-    ttsMessage: String?,
-    onSpeak: () -> Unit,
-    onSetShowAllNotices: (Boolean) -> Unit,
     onOpenApps: () -> Unit,
     onOpenPairing: () -> Unit,
     onOpenPrivacy: () -> Unit,
@@ -172,38 +167,7 @@ internal fun SettingsScreen(
                     },
                 )
                 SettingsDivider()
-                // Display only: the rows stay stored for the learning corpus
-                // and the export whatever this switch says.
-                SettingsToggleRow(
-                    title = stringResource(R.string.settings_show_all_notices_title),
-                    detail = stringResource(R.string.settings_show_all_notices_detail),
-                    checked = showAllNotices,
-                    enabled = true,
-                    onCheckedChange = onSetShowAllNotices,
-                )
-                SettingsDivider()
             }
-            SettingsRow(
-                title = stringResource(R.string.voice_test),
-                detail = stringResource(R.string.voice_no_auto),
-                onClick = onSpeak,
-            )
-            if (ttsMessage != null) {
-                Text(
-                    text = ttsMessage,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.DangerText,
-                    modifier = Modifier.padding(start = 2.dp, bottom = 6.dp),
-                )
-            } else if (!ttsReady) {
-                Text(
-                    text = stringResource(R.string.voice_explanation),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 2.dp, bottom = 6.dp),
-                )
-            }
-            SettingsDivider()
             SettingsRow(
                 title = stringResource(R.string.privacy_headline),
                 onClick = onOpenPrivacy,
