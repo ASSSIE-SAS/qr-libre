@@ -34,6 +34,11 @@
     <string name="voice_no_auto">La voz lee una frase de prueba y, en el teléfono que suena, los avisos verificados que llegan.</string>
     <string name="history_empty_title">Todavía no hay avisos</string>
     <string name="history_choose_apps">Elegir apps</string>
+    <string name="history_hidden_title">No hay pagos que mostrar</string>
+    <string name="history_hidden_note">Aquí solo aparecen los pagos que te llegan. Los envíos y otros avisos quedan guardados pero no se muestran.</string>
+    <string name="history_show_all">Mostrar todos los avisos</string>
+    <string name="history_show_payments">Ver solo los pagos</string>
+    <string name="history_showing_all">Mostrando todos los avisos</string>
 
     <string name="settings_title">Ajustes</string>
     <string name="settings_open">Ajustes</string>
@@ -44,6 +49,8 @@
     <string name="settings_export_failed">No se pudo exportar. Intenta de nuevo.</string>
     <string name="announce_local_title">Anunciar en este teléfono</string>
     <string name="announce_local_delegated">Los avisos se envían al teléfono que suena.</string>
+    <string name="settings_show_all_notices_title">Mostrar todos los avisos</string>
+    <string name="settings_show_all_notices_detail">Incluye envíos y otros avisos. Sirve para revisar lo que se captura.</string>
 
     <string name="pairing_title">Emparejamiento</string>
     <string name="pairing_intro">Dos teléfonos en el mismo local: uno captura los avisos y el otro suena.</string>

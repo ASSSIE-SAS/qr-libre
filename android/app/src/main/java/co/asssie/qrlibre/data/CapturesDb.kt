@@ -2,6 +2,7 @@ package co.asssie.qrlibre.data
 
 import android.content.ContentValues
 import android.content.Context
+import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
@@ -80,7 +81,7 @@ class CapturesDb private constructor(context: Context) :
         val captures = mutableListOf<Capture>()
         readableDatabase.query(
             "captures",
-            arrayOf("id", "`package`", "app", "title", "body", "epoch_ms", "verdict"),
+            CAPTURE_COLUMNS,
             null,
             null,
             null,
@@ -89,15 +90,30 @@ class CapturesDb private constructor(context: Context) :
             limit.toString(),
         ).use { cursor ->
             while (cursor.moveToNext()) {
-                captures += Capture(
-                    id = cursor.getLong(0),
-                    packageName = cursor.getString(1),
-                    app = cursor.getString(2),
-                    title = cursor.getString(3),
-                    body = cursor.getString(4),
-                    epochMs = cursor.getLong(5),
-                    verdict = if (cursor.isNull(6)) null else Verdict.fromWire(cursor.getString(6)),
-                )
+                captures += cursor.toCapture()
+            }
+        }
+        return captures
+    }
+
+    /**
+     * Every row in [startMsInclusive, endMsExclusive), newest first, without
+     * the display limit. The history counts today's visible notices from these
+     * rows, so a truncated list can never shrink the counter.
+     */
+    fun capturesBetween(startMsInclusive: Long, endMsExclusive: Long): List<Capture> {
+        val captures = mutableListOf<Capture>()
+        readableDatabase.query(
+            "captures",
+            CAPTURE_COLUMNS,
+            "epoch_ms >= ? AND epoch_ms < ?",
+            arrayOf(startMsInclusive.toString(), endMsExclusive.toString()),
+            null,
+            null,
+            "epoch_ms DESC, id DESC",
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                captures += cursor.toCapture()
             }
         }
         return captures
@@ -111,19 +127,6 @@ class CapturesDb private constructor(context: Context) :
         writableDatabase.update("captures", values, "id = ?", arrayOf(id.toString()))
     }
 
-    /**
-     * Counts every row in [startMsInclusive, endMsExclusive), independent of
-     * the newest-500 display limit. Returns [Long], so a large table cannot
-     * overflow through an Int cast.
-     */
-    fun countCapturesBetween(startMsInclusive: Long, endMsExclusive: Long): Long =
-        readableDatabase.rawQuery(
-            "SELECT COUNT(*) FROM captures WHERE epoch_ms >= ? AND epoch_ms < ?",
-            arrayOf(startMsInclusive.toString(), endMsExclusive.toString()),
-        ).use { cursor ->
-            if (cursor.moveToFirst()) cursor.getLong(0) else 0L
-        }
-
     fun clear() {
         writableDatabase.delete("captures", null, null)
     }
@@ -132,6 +135,16 @@ class CapturesDb private constructor(context: Context) :
         private const val DB_NAME = "qr_libre.db"
         private const val DB_VERSION = 2
         private const val DEFAULT_LIMIT = 500
+
+        private val CAPTURE_COLUMNS = arrayOf(
+            "id",
+            "`package`",
+            "app",
+            "title",
+            "body",
+            "epoch_ms",
+            "verdict",
+        )
 
         @Volatile
         private var instance: CapturesDb? = null
@@ -142,3 +155,14 @@ class CapturesDb private constructor(context: Context) :
             }
     }
 }
+
+/** Maps one row selected with the capture columns to its [Capture]. */
+private fun Cursor.toCapture(): Capture = Capture(
+    id = getLong(0),
+    packageName = getString(1),
+    app = getString(2),
+    title = getString(3),
+    body = getString(4),
+    epochMs = getLong(5),
+    verdict = if (isNull(6)) null else Verdict.fromWire(getString(6)),
+)

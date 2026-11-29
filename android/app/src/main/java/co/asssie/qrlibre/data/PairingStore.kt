@@ -86,6 +86,21 @@ class PairingStore(context: Context) {
     }
 
     /**
+     * Whether the history lists every stored notice. Defaults to false: only
+     * incoming payments are shown, while outgoing and marketing rows stay
+     * stored for the learning corpus and the export.
+     */
+    fun showAllNotices(): Boolean =
+        decodeShowAllNotices(prefs.getString(KEY_SHOW_ALL_NOTICES, null))
+
+    /** Persists [enabled] for the history filter. No row is ever deleted. */
+    fun setShowAllNotices(enabled: Boolean) {
+        prefs.edit()
+            .putString(KEY_SHOW_ALL_NOTICES, encodeShowAllNotices(enabled))
+            .apply()
+    }
+
+    /**
      * Observes every persisted pairing change. The speaker service uses it to
      * re-decide its mode when the role, peer or local setting changes without
      * an explicit service reconcile, such as a speaker that connects for the
@@ -173,6 +188,7 @@ class PairingStore(context: Context) {
         const val KEY_LOCAL_SECRET = "local_secret"
         const val KEY_LOCAL_UUID = "local_uuid"
         const val KEY_ANNOUNCE_LOCAL = "announce_local"
+        const val KEY_SHOW_ALL_NOTICES = "show_all_notices"
 
         const val SECRET_BYTES = 16
         const val MAX_DEVICE_NAME = 64
