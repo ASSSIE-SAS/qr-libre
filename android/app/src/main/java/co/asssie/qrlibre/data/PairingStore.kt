@@ -101,6 +101,28 @@ class PairingStore(context: Context) {
     }
 
     /**
+     * The owner's Bre-B QR payload, or null when nothing usable is stored.
+     * It belongs in this store because it is a per-install preference, but it
+     * is independent of the role and the peer.
+     */
+    fun breBCode(): String? = decodeBreBCode(prefs.getString(KEY_BREB_CODE, null))
+
+    /**
+     * Stores [raw] verbatim after trimming the edges. Returns false and writes
+     * nothing when the payload is blank or outside the accepted length.
+     */
+    fun saveBreBCode(raw: String?): Boolean {
+        val code = encodeBreBCode(raw) ?: return false
+        prefs.edit().putString(KEY_BREB_CODE, code).apply()
+        return true
+    }
+
+    /** Forgets the stored Bre-B payload without touching pairing or settings. */
+    fun clearBreBCode() {
+        prefs.edit().remove(KEY_BREB_CODE).apply()
+    }
+
+    /**
      * Observes every persisted pairing change. The speaker service uses it to
      * re-decide its mode when the role, peer or local setting changes without
      * an explicit service reconcile, such as a speaker that connects for the
@@ -189,6 +211,7 @@ class PairingStore(context: Context) {
         const val KEY_LOCAL_UUID = "local_uuid"
         const val KEY_ANNOUNCE_LOCAL = "announce_local"
         const val KEY_SHOW_ALL_NOTICES = "show_all_notices"
+        const val KEY_BREB_CODE = "breb_code"
 
         const val SECRET_BYTES = 16
         const val MAX_DEVICE_NAME = 64

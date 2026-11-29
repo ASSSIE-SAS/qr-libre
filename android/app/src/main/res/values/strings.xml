@@ -5,6 +5,9 @@
     <string name="listener_label">QR Libre: captura de avisos</string>
 
     <string name="nav_back">Volver</string>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_qr">QR</string>
+    <string name="nav_history">Historial</string>
 
     <string name="history_label_today">HOY</string>
     <string name="history_headline">Tus avisos</string>
@@ -35,10 +38,22 @@
     <string name="hero_speaker_note">Los avisos llegan del otro teléfono. Aquí solo se escuchan.</string>
     <string name="permission_missing_headline">Falta un permiso</string>
     <string name="permission_grant_action">Dar acceso</string>
-    <string name="history_tab_today">Hoy</string>
-    <string name="history_tab_all">Historial</string>
     <string name="history_today_empty">Hoy todavía no te ha llegado ningún pago.</string>
     <string name="history_all_empty">Todavía no hay avisos capturados.</string>
+
+    <string name="breb_qr_headline">Tu QR para cobrar</string>
+    <string name="breb_qr_empty">Guarda aquí el QR de Bre-B de tu banco para mostrarlo cuando te vayan a pagar.</string>
+    <string name="breb_qr_scan">Escanear el QR de mi banco</string>
+    <string name="breb_qr_scan_prompt">Escanea el QR de Bre-B de tu banco</string>
+    <string name="breb_qr_paste">Pegar el código</string>
+    <string name="breb_qr_paste_label">Código del QR</string>
+    <string name="breb_qr_save">Guardar</string>
+    <string name="breb_qr_stored_label">Tu QR de Bre-B</string>
+    <string name="breb_qr_content_description">Código QR de Bre-B para cobrar</string>
+    <string name="breb_qr_change">Cambiar</string>
+    <string name="breb_qr_delete">Borrar</string>
+    <string name="breb_qr_invalid">Ese código no sirve como QR de Bre-B. No se guardó nada.</string>
+    <string name="breb_qr_render_failed">No se pudo mostrar este código. Bórralo y guarda otro.</string>
 
     <string name="settings_title">Ajustes</string>
     <string name="settings_open">Ajustes</string>
