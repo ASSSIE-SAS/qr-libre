@@ -60,8 +60,9 @@ fun creditNotices(
 /**
  * The two halves of the segmented control that replaces the notices bell.
  *
- * [TODAY] keeps the soundbox view: today's hero and the credits it counts.
- * [ALL] is the stored evidence list, one row per capture of any kind.
+ * [TODAY] is the soundbox answer: the hero alone, today's total and the state
+ * of the listener. [ALL] is the stored evidence list, one row per capture of
+ * any kind.
  */
 enum class HistoryTab { TODAY, ALL }
 
@@ -80,4 +81,17 @@ fun visibleTabCaptures(
 ): List<Capture> = when (tab) {
     HistoryTab.TODAY -> creditNotices(captures, classify)
     HistoryTab.ALL -> captures
+}
+
+/**
+ * Whether [tab] paints one card per capture under the hero.
+ *
+ * "Hoy" answers one question — how much has arrived today — and the hero
+ * already says it, so the per-payment cards belong to "Historial", the stored
+ * evidence list. This is a presentation rule only: neither tab changes which
+ * rows are stored.
+ */
+fun showsPaymentCards(tab: HistoryTab): Boolean = when (tab) {
+    HistoryTab.TODAY -> false
+    HistoryTab.ALL -> true
 }
