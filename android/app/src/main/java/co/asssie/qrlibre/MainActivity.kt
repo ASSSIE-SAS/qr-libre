@@ -24,13 +24,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The app is dark only, so the system bars always need light icons even
-        // when the phone itself is in light mode. The scrim matches the page so
-        // devices that respect it do not show a mismatched band.
-        val pageScrim = 0xFF0E0E0E.toInt()
+        // The app is light only, so both system bars keep dark icons. The scrim
+        // matches the page so devices that respect it do not show a mismatched
+        // band and the first frame never flashes white-on-white.
+        val pageScrim = 0xFFF5F4F0.toInt()
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(pageScrim),
-            navigationBarStyle = SystemBarStyle.dark(pageScrim),
+            statusBarStyle = SystemBarStyle.light(pageScrim, pageScrim),
+            navigationBarStyle = SystemBarStyle.light(pageScrim, pageScrim),
         )
         setContent {
             QrLibreTheme {
