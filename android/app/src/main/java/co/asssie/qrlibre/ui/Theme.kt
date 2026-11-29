@@ -39,6 +39,22 @@ internal object QrLibreColorValues {
     const val SwitchOff = 0xFF3A3A3AL
 
     /**
+     * The live daily-total card: lime surface, near-black ink. The ink is
+     * #121212 instead of the palette's #0B0B0B because that is the reference
+     * pair this card was designed against; both pass over lime.
+     */
+    const val HeroSurface = 0xFFCFFF2EL
+    const val HeroInk = 0xFF121212L
+
+    /**
+     * Ink alphas that ship on the hero. The contrast test composites each one
+     * over [HeroSurface] and pins it at 4.5:1, so a later tweak cannot make the
+     * small copy unreadable.
+     */
+    const val HeroMutedAlpha = 0.7f
+    const val HeroStatusAlpha = 0.8f
+
+    /**
      * Lime at 80% alpha for long technical text. Composited over #171717 this
      * lands near #A9D32C, roughly 9:1 contrast, so readability survives.
      */
@@ -60,6 +76,8 @@ internal object QrLibreColors {
     val Muted = Color(QrLibreColorValues.Muted)
     val SwitchOff = Color(QrLibreColorValues.SwitchOff)
     val LimeText = Color(QrLibreColorValues.LimeText)
+    val HeroSurface = Color(QrLibreColorValues.HeroSurface)
+    val HeroInk = Color(QrLibreColorValues.HeroInk)
 }
 
 internal val GeistMonoFamily = FontFamily(

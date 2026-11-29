@@ -56,3 +56,13 @@ fun creditNotices(
     captures: List<Capture>,
     classify: (Capture) -> NoticeKind,
 ): List<Capture> = captures.filter { classify(it) == NoticeKind.CREDIT }
+
+/**
+ * The number painted in the bell badge for the rows of the local day.
+ *
+ * [captures] is the raw day, already read by the caller: every stored row
+ * counts, credit or not, because the raw-notices panel shows them all and the
+ * badge must never promise fewer rows than the panel lists. The badge is hidden
+ * at zero.
+ */
+fun noticesBadgeCount(captures: List<Capture>): Int = captures.size
