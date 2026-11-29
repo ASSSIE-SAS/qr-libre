@@ -1,7 +1,44 @@
+import java.io.File
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+}
+
+// Release signing is optional so a clean checkout and CI can still build.
+// Lookup order: QR_LIBRE_KEYSTORE_PROPERTIES, then ../../keystore.properties
+// (the repository root). The properties file holds the passwords and lives
+// outside version control; nothing secret is written here.
+val keystoreEnvPath = System.getenv("QR_LIBRE_KEYSTORE_PROPERTIES")
+val repoKeystoreFile = File(projectDir, "../../keystore.properties").canonicalFile
+val keystorePropertiesFile: File? = keystoreEnvPath
+    ?.takeIf { it.isNotBlank() }
+    ?.let { File(it) }
+    ?.takeIf { it.isFile }
+    ?: repoKeystoreFile.takeIf { it.isFile }
+
+if (!keystoreEnvPath.isNullOrBlank() && !File(keystoreEnvPath).isFile) {
+    logger.warn("QR Libre: QR_LIBRE_KEYSTORE_PROPERTIES points to a missing file: $keystoreEnvPath")
+}
+
+val keystoreProperties = Properties().apply {
+    keystorePropertiesFile?.inputStream()?.use { load(it) }
+}
+
+// Only use the file when it carries all four required keys.
+val releaseKeystoreFile: File? = keystorePropertiesFile?.takeIf {
+    listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+        .all { key -> !keystoreProperties.getProperty(key).isNullOrBlank() }
+}
+
+if (releaseKeystoreFile == null) {
+    logger.lifecycle(
+        "QR Libre: no complete keystore.properties found; release builds fall back to the debug key.",
+    )
+} else {
+    logger.lifecycle("QR Libre: release signing uses $releaseKeystoreFile")
 }
 
 android {
@@ -16,9 +53,30 @@ android {
         versionName = "0.4.0"
     }
 
+    signingConfigs {
+        val propertiesFile = releaseKeystoreFile
+        if (propertiesFile != null) {
+            create("release") {
+                val storePath = File(keystoreProperties.getProperty("storeFile"))
+                storeFile = if (storePath.isAbsolute) {
+                    storePath
+                } else {
+                    propertiesFile.parentFile.resolve(storePath)
+                }
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            // Sign with the upload key when available; otherwise keep the
+            // release build installable by falling back to the debug key.
+            signingConfig = signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
