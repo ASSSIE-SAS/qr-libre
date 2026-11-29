@@ -101,6 +101,20 @@ class PairingStore(context: Context) {
     }
 
     /**
+     * Whether the Inicio hero masks the day's total. Defaults to false: the
+     * amount is shown until the owner chooses to hide it.
+     */
+    fun hideBalance(): Boolean =
+        decodeHideBalance(prefs.getString(KEY_HIDE_BALANCE, null))
+
+    /** Persists [hidden] for the hero's amount. */
+    fun setHideBalance(hidden: Boolean) {
+        prefs.edit()
+            .putString(KEY_HIDE_BALANCE, encodeHideBalance(hidden))
+            .apply()
+    }
+
+    /**
      * The owner's Bre-B QR payload, or null when nothing usable is stored.
      * It belongs in this store because it is a per-install preference, but it
      * is independent of the role and the peer.
@@ -211,6 +225,7 @@ class PairingStore(context: Context) {
         const val KEY_LOCAL_UUID = "local_uuid"
         const val KEY_ANNOUNCE_LOCAL = "announce_local"
         const val KEY_SHOW_ALL_NOTICES = "show_all_notices"
+        const val KEY_HIDE_BALANCE = "hide_balance"
         const val KEY_BREB_CODE = "breb_code"
 
         const val SECRET_BYTES = 16
