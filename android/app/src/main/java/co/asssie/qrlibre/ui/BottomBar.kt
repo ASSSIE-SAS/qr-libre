@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
@@ -79,9 +82,14 @@ private fun BottomBarItem(
     onClick: () -> Unit,
 ) {
     val label = stringResource(tab.labelRes)
+    // The selected tab gets a rounded lime wash, and the ripple is clipped to
+    // the same shape so the press feedback is never a grey square.
     Box(
         modifier = Modifier
-            .size(48.dp)
+            .width(56.dp)
+            .height(48.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (selected) QrLibreColors.LimeSoft else Color.Transparent)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
