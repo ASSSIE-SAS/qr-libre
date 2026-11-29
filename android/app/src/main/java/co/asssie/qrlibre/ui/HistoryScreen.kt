@@ -70,10 +70,13 @@ import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.Capture
 import co.asssie.qrlibre.data.CaptureEvents
 import co.asssie.qrlibre.data.CapturesDb
+import co.asssie.qrlibre.data.DeviceRole
 import co.asssie.qrlibre.data.Verdict
 import co.asssie.qrlibre.data.localDayRange
 import co.asssie.qrlibre.data.millisUntilNextLocalMidnight
 import co.asssie.qrlibre.notifications.ListenerUiState
+import co.asssie.qrlibre.pairing.SpeakerConnection
+import co.asssie.qrlibre.pairing.SpeakerUiState
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -85,6 +88,9 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun HistoryScreen(
     status: ListenerUiState,
+    role: DeviceRole,
+    speakerState: SpeakerUiState,
+    peerName: String?,
     selectedApps: Int,
     ttsReady: Boolean,
     ttsMessage: String?,
@@ -164,10 +170,12 @@ internal fun HistoryScreen(
     val scope = rememberCoroutineScope()
     var confirmClear by remember { mutableStateOf(false) }
     val list = captures
-    val presentation = remember(status, list) {
+    val hero = historyHeroFor(role)
+    val presentation = remember(status, list, hero) {
         resolveHistoryPresentation(
             status = status,
             hasCaptures = !list.isNullOrEmpty(),
+            hero = hero,
         )
     }
     val listState = rememberLazyListState()
@@ -246,13 +254,20 @@ internal fun HistoryScreen(
         }
 
         item {
-            HeroCard(
-                status = status,
-                todayCount = todayCount,
-                selectedApps = selectedApps,
-                onOpenApps = onOpenApps,
-                onOpenNotificationSettings = onOpenNotificationSettings,
-            )
+            when (hero) {
+                HistoryHero.SPEAKER -> SpeakerHero(
+                    connection = speakerState.connection,
+                    peerName = peerName,
+                )
+
+                HistoryHero.CAPTURE -> HeroCard(
+                    status = status,
+                    todayCount = todayCount,
+                    selectedApps = selectedApps,
+                    onOpenApps = onOpenApps,
+                    onOpenNotificationSettings = onOpenNotificationSettings,
+                )
+            }
         }
 
         if (list == null) {
@@ -325,6 +340,94 @@ internal fun HistoryScreen(
             },
         )
     }
+}
+
+/**
+ * The speaker's hero: this phone sounds, it never captures. Only the link to
+ * the capture phone matters here, so no listener state, capture count or
+ * selected-app count is painted.
+ */
+@Composable
+private fun SpeakerHero(connection: SpeakerConnection, peerName: String?) {
+    Card(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.hero_speaker_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (!peerName.isNullOrBlank()) {
+                Text(
+                    text = peerName,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            SpeakerLinkLine(connection = connection, peerName = peerName)
+            Text(
+                text = stringResource(R.string.hero_speaker_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/**
+ * The single link line. An idle service with a stored peer is still looking
+ * for it, so it must not claim the pairing is gone; only a phone with no peer
+ * reads "Desemparejado".
+ */
+@Composable
+private fun SpeakerLinkLine(connection: SpeakerConnection, peerName: String?) {
+    val text = when (connection) {
+        SpeakerConnection.CONNECTED ->
+            peerName?.takeIf { it.isNotBlank() }?.let { name ->
+                stringResource(R.string.hero_speaker_linked, name)
+            } ?: stringResource(R.string.pairing_speaker_link_connected)
+
+        SpeakerConnection.CONNECTING -> stringResource(R.string.hero_speaker_searching)
+
+        SpeakerConnection.DISCONNECTED -> stringResource(R.string.hero_speaker_searching)
+
+        SpeakerConnection.IDLE ->
+            if (peerName.isNullOrBlank()) {
+                stringResource(R.string.hero_speaker_unpaired)
+            } else {
+                stringResource(R.string.hero_speaker_searching)
+            }
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = when (connection) {
+            SpeakerConnection.CONNECTED -> MaterialTheme.colorScheme.primary
+            SpeakerConnection.CONNECTING,
+            SpeakerConnection.DISCONNECTED,
+            SpeakerConnection.IDLE,
+            -> MaterialTheme.colorScheme.onSurfaceVariant
+        },
+    )
 }
 
 @Composable

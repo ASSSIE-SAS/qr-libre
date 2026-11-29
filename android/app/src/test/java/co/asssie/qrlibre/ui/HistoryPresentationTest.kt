@@ -36,6 +36,28 @@ class HistoryPresentationTest {
     }
 
     @Test
+    fun speakerHeroNeverOffersTheCaptureOnlyStates() {
+        (inactiveStates + ACTIVE).forEach { status ->
+            val presentation = resolveHistoryPresentation(
+                status = status,
+                hasCaptures = false,
+                hero = HistoryHero.SPEAKER,
+            )
+
+            assertEquals(
+                "the speaker has no capture empty state for $status",
+                false,
+                presentation.showEmptyHistory,
+            )
+            assertEquals(
+                "the speaker has no capture voice test for $status",
+                false,
+                presentation.showVoiceTest,
+            )
+        }
+    }
+
+    @Test
     fun voiceTestOnlyAppearsWhenCaptureIsActive() {
         inactiveStates.forEach { status ->
             assertEquals(
