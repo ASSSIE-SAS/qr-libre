@@ -263,12 +263,9 @@ internal fun QrScreen(
             }
         } else {
             Spacer(Modifier.height(12.dp))
-            Text(
+            LimeChip(
                 text = stringResource(R.string.breb_qr_stored_label),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.align(Alignment.CenterHorizontally),
             )
             Spacer(Modifier.height(16.dp))
             val qr = remember(storedCode) {
