@@ -59,10 +59,16 @@ fun parsePaymentNotice(packageName: String, title: String, body: String): Paymen
 }
 
 /**
- * The sentence the phone says for [notice]: only the amount, with no thousands
- * separator, so the engine says "mil pesos" instead of reading the dots.
+ * The sentence the phone says for [notice]: the received payment and only its
+ * amount, with no thousands separator, so the engine says "mil pesos" instead
+ * of reading the dots.
+ *
+ * The prefix is used only for the exact push [parsePaymentNotice] recognises;
+ * every other notice keeps the ordinary sentence and never sounds like a
+ * payment.
  */
-fun spokenAmount(notice: PaymentNotice): String = "${notice.amountMinor / 100} pesos"
+fun spokenAmount(notice: PaymentNotice): String =
+    "Pago recibido, ${notice.amountMinor / 100} pesos"
 
 /**
  * Colombian grouping: an optional first group of up to three digits, then
