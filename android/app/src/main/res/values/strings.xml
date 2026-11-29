@@ -46,6 +46,9 @@
     <string name="breb_qr_scan">Escanear el QR de mi banco</string>
     <string name="breb_qr_scan_prompt">Escanea el QR de Bre-B de tu banco</string>
     <string name="breb_qr_paste">Pegar el código</string>
+    <string name="breb_qr_import">Importar desde una captura</string>
+    <string name="breb_qr_import_invalid">Esa imagen no tiene un QR de Bre-B. No se guardó nada.</string>
+    <string name="breb_share_invalid">Lo que compartiste no es un QR de Bre-B. No se guardó nada.</string>
     <string name="breb_qr_paste_label">Código del QR</string>
     <string name="breb_qr_save">Guardar</string>
     <string name="breb_qr_stored_label">Tu QR de Bre-B</string>
