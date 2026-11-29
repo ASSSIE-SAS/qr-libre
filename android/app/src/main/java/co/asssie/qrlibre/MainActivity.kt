@@ -2,6 +2,7 @@ package co.asssie.qrlibre
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -11,16 +12,30 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import co.asssie.qrlibre.data.PairingStore
+import co.asssie.qrlibre.data.decodeQrFromImage
+import co.asssie.qrlibre.data.isBreBPayload
 import co.asssie.qrlibre.notifications.ListenerConnection
 import co.asssie.qrlibre.notifications.NotificationAccess
 import co.asssie.qrlibre.speaker.SpeakerService
+import co.asssie.qrlibre.ui.BreBShare
 import co.asssie.qrlibre.ui.QrLibreApp
 import co.asssie.qrlibre.ui.QrLibreTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
 
     private var notificationAccess by mutableStateOf(false)
+
+    // A share is handed to the shell as the outcome only; the payload stays in
+    // the private store and is never logged.
+    private var breBShare by mutableStateOf<BreBShare?>(null)
+    private var shareSequence = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,9 +58,20 @@ class MainActivity : ComponentActivity() {
                     notificationAccess = notificationAccess,
                     listenerConnected = listenerConnected,
                     onOpenNotificationSettings = ::openNotificationSettings,
+                    breBShare = breBShare,
                 )
             }
         }
+        // A rotation recreates the activity with the same SEND intent. The
+        // stored code already survives in preferences, so only a fresh launch
+        // imports it.
+        if (savedInstanceState == null) handleShare(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleShare(intent)
     }
 
     override fun onStart() {
@@ -64,6 +90,42 @@ class MainActivity : ComponentActivity() {
         // A force-stop or a reboot leaves the listener unbound even while the
         // setting stays on. Asking the system to rebind fixes that on open.
         NotificationAccess.requestRebind(this)
+    }
+
+    /**
+     * Handles ACTION_SEND from the share sheet. An image is decoded with ZXing
+     * off the main thread; plain text is used as-is. Either way only a payload
+     * that passes [isBreBPayload] is stored, and the QR tab is shown with the
+     * result. An unusable share stores nothing and shows an inline message.
+     */
+    private fun handleShare(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_SEND) return
+        val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
+        val stream = IntentCompat.getParcelableExtra(
+            intent,
+            Intent.EXTRA_STREAM,
+            Uri::class.java,
+        )
+        if (stream == null && sharedText.isNullOrBlank()) return
+
+        if (stream == null) {
+            publishShare(sharedText)
+            return
+        }
+        lifecycleScope.launch {
+            val decoded = withContext(Dispatchers.IO) {
+                decodeQrFromImage(this@MainActivity, stream) ?: sharedText
+            }
+            publishShare(decoded)
+        }
+    }
+
+    private fun publishShare(candidate: String?) {
+        val store = PairingStore(this)
+        val imported = candidate != null &&
+            isBreBPayload(candidate) &&
+            store.saveBreBCode(candidate)
+        breBShare = BreBShare(id = ++shareSequence, imported = imported)
     }
 
     private fun openNotificationSettings() {

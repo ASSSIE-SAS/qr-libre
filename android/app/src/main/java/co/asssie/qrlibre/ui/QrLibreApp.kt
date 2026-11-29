@@ -48,10 +48,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 @Composable
-fun QrLibreApp(
+internal fun QrLibreApp(
     notificationAccess: Boolean,
     listenerConnected: Boolean,
     onOpenNotificationSettings: () -> Unit,
+    breBShare: BreBShare? = null,
 ) {
     var dest by rememberSaveable { mutableStateOf(Dest.HISTORY) }
     // The bottom bar's selection. Kept apart from [dest] so Settings and the
@@ -124,6 +125,16 @@ fun QrLibreApp(
                 accessSettingsOpened = true
                 onOpenNotificationSettings()
             }
+        }
+    }
+
+    // A share lands on the QR tab from wherever the app was, including a
+    // pushed Settings screen. The payload was already stored by the activity,
+    // so the screen only needs to re-read it.
+    LaunchedEffect(breBShare) {
+        if (breBShare != null) {
+            dest = Dest.HISTORY
+            rootTab = RootTab.QR
         }
     }
 
@@ -213,6 +224,7 @@ fun QrLibreApp(
 
                             RootTab.QR -> QrScreen(
                                 onOpenSettings = { dest = gearDestination(target) },
+                                share = breBShare,
                             )
                         }
                     }
