@@ -31,9 +31,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.asssie.qrlibre.data.CapturesDb
+import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.SelectedApps
 import co.asssie.qrlibre.data.SelectionEvents
 import co.asssie.qrlibre.notifications.resolveListenerUiState
+import co.asssie.qrlibre.speaker.SpeakerService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -65,6 +67,15 @@ fun QrLibreApp(
             selectedApps = selectedApps,
         )
     }
+    // The Historial hero depends on the persisted role, not on the listener:
+    // a speaker never captures. The role and the peer are re-read whenever the
+    // destination changes, so a role chosen on the pairing screen shows up on
+    // the way back without another activity resume.
+    val pairingStore = remember(context) { PairingStore(context) }
+    val role = remember(dest) { pairingStore.role() }
+    val peerName = remember(dest) { pairingStore.peer()?.name }
+    // The service owns the link; the screen only paints its published state.
+    val speakerState by SpeakerService.state.collectAsStateWithLifecycle()
 
     // Back walks one level down to Historial and only then lets the activity
     // finish. HistoryScreen still owns back for an open capture detail.
@@ -106,6 +117,9 @@ fun QrLibreApp(
                 when (target) {
                     Dest.HISTORY -> HistoryScreen(
                         status = listenerStatus,
+                        role = role,
+                        speakerState = speakerState,
+                        peerName = peerName,
                         selectedApps = selectedApps,
                         ttsReady = ttsReady,
                         ttsMessage = ttsMessage,
