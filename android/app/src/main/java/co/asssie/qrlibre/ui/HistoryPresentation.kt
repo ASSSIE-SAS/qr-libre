@@ -48,9 +48,9 @@ fun resolveHistoryPresentation(
  *
  * A payment soundbox shows only money that arrives, so an outgoing transfer or
  * a marketing push stays stored but is not listed. The raw rows remain
- * reachable from the captured-notices panel. The filter never deletes,
- * reorders or duplicates: it only drops rows whose [classify] is not
- * [NoticeKind.CREDIT], and the caller owns the classification rule.
+ * reachable from the "Historial" tab. The filter never deletes, reorders or
+ * duplicates: it only drops rows whose [classify] is not [NoticeKind.CREDIT],
+ * and the caller owns the classification rule.
  */
 fun creditNotices(
     captures: List<Capture>,
@@ -58,11 +58,26 @@ fun creditNotices(
 ): List<Capture> = captures.filter { classify(it) == NoticeKind.CREDIT }
 
 /**
- * The number painted in the bell badge for the rows of the local day.
+ * The two halves of the segmented control that replaces the notices bell.
  *
- * [captures] is the raw day, already read by the caller: every stored row
- * counts, credit or not, because the raw-notices panel shows them all and the
- * badge must never promise fewer rows than the panel lists. The badge is hidden
- * at zero.
+ * [TODAY] keeps the soundbox view: today's hero and the credits it counts.
+ * [ALL] is the stored evidence list, one row per capture of any kind.
  */
-fun noticesBadgeCount(captures: List<Capture>): Int = captures.size
+enum class HistoryTab { TODAY, ALL }
+
+/**
+ * The rows the selected tab paints for [captures], keeping the stored order.
+ *
+ * [HistoryTab.TODAY] applies the credits-only rule through [classify], so a
+ * debit or a marketing push never reaches the payment list. [HistoryTab.ALL]
+ * returns every row untouched. Neither branch deletes beyond the credit rule,
+ * reorders or duplicates.
+ */
+fun visibleTabCaptures(
+    captures: List<Capture>,
+    tab: HistoryTab,
+    classify: (Capture) -> NoticeKind,
+): List<Capture> = when (tab) {
+    HistoryTab.TODAY -> creditNotices(captures, classify)
+    HistoryTab.ALL -> captures
+}

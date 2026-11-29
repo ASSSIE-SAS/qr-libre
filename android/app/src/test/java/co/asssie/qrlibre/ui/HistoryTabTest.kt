@@ -1,0 +1,79 @@
+package co.asssie.qrlibre.ui
+
+import co.asssie.qrlibre.data.Capture
+import co.asssie.qrlibre.data.NoticeKind
+import co.asssie.qrlibre.data.classifyNotice
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/**
+ * The segmented control has two tabs over one stored list. "Hoy" keeps the
+ * soundbox rule (only incoming money); "Historial" is the raw evidence list.
+ * Neither tab may reorder, duplicate or invent rows.
+ */
+class HistoryTabTest {
+
+    private val classify: (Capture) -> NoticeKind = { capture ->
+        classifyNotice(capture.packageName, capture.title, capture.body)
+    }
+
+    private fun credit(id: Long) = Capture(
+        id = id,
+        packageName = "com.nequi.MobileApp",
+        app = "Nequi",
+        title = "Bre-B",
+        body = "Te enviaron \$1.000.",
+        epochMs = 1_000L + id,
+    )
+
+    private fun debit(id: Long) = Capture(
+        id = id,
+        packageName = "com.nequi.MobileApp",
+        app = "Nequi",
+        title = "Bre-B",
+        body = "Envío de plata exitoso por \$1.000.",
+        epochMs = 1_000L + id,
+    )
+
+    private fun marketing(id: Long) = Capture(
+        id = id,
+        packageName = "com.example.tienda",
+        app = "Tienda",
+        title = "Promoción",
+        body = "50% de descuento hoy.",
+        epochMs = 1_000L + id,
+    )
+
+    private val rows = listOf(
+        debit(1),
+        credit(2),
+        marketing(3),
+        credit(4),
+        debit(5),
+    )
+
+    @Test
+    fun theTodayTabShowsOnlyCreditsInStoredOrder() {
+        val visible = visibleTabCaptures(rows, HistoryTab.TODAY, classify)
+
+        assertEquals(listOf(2L, 4L), visible.map { it.id })
+    }
+
+    @Test
+    fun theAllTabShowsEveryStoredKindInStoredOrder() {
+        val visible = visibleTabCaptures(rows, HistoryTab.ALL, classify)
+
+        assertEquals(listOf(1L, 2L, 3L, 4L, 5L), visible.map { it.id })
+    }
+
+    @Test
+    fun anEmptyHistoryStaysEmptyOnBothTabs() {
+        HistoryTab.entries.forEach { tab ->
+            assertEquals(
+                "tab $tab must not invent rows",
+                emptyList<Capture>(),
+                visibleTabCaptures(emptyList(), tab, classify),
+            )
+        }
+    }
+}
