@@ -21,6 +21,9 @@
     <string name="hero_sending_to_speaker">Enviando al teléfono que suena</string>
     <string name="hero_status_line">%1$s · %2$s</string>
     <string name="hero_today_pending">contando los pagos</string>
+    <string name="hero_amount_pending">Saldo pendiente</string>
+    <string name="hero_hide_balance">Ocultar saldo</string>
+    <string name="hero_show_balance">Mostrar saldo</string>
     <plurals name="hero_today_payments">
         <item quantity="one">en %1$d pago</item>
         <item quantity="other">en %1$d pagos</item>
@@ -28,6 +31,17 @@
     <plurals name="hero_apps_count">
         <item quantity="one">%1$d app</item>
         <item quantity="other">%1$d apps</item>
+    </plurals>
+    <!-- Spoken while the balance is hidden: no digits, so the amount and the
+         counts it could imply never reach TalkBack. The visible lines keep the
+         real counts. -->
+    <plurals name="hero_today_payments_spoken_hidden">
+        <item quantity="one">en un pago</item>
+        <item quantity="other">en varios pagos</item>
+    </plurals>
+    <plurals name="hero_apps_count_spoken_hidden">
+        <item quantity="one">una app</item>
+        <item quantity="other">varias apps</item>
     </plurals>
     <string name="hero_no_apps">Ninguna app seleccionada</string>
     <string name="hero_no_apps_action">Elegir apps</string>
