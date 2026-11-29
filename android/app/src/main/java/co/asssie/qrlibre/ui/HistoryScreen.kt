@@ -317,6 +317,19 @@ internal fun HistoryScreen(
             if (list.isEmpty()) {
                 item { TabEmpty(stringResource(R.string.history_all_empty)) }
             } else {
+                item {
+                    AccentBand {
+                        Text(
+                            text = pluralStringResource(
+                                R.plurals.history_all_count,
+                                list.size,
+                                list.size,
+                            ),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = QrLibreColors.HeroInk,
+                        )
+                    }
+                }
                 items(list, key = { capture -> capture.id }) { capture ->
                     CaptureListRow(
                         capture = capture,

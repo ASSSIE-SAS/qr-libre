@@ -186,4 +186,8 @@
     <string name="privacy_limit_title">Qué no hace</string>
     <string name="privacy_limit_body">No confirma pagos ni consulta tu cuenta del banco. Un aviso del banco no es un pago verificado.</string>
     <string name="privacy_source">Código abierto. Un proyecto de ASSSIE SAS.</string>
+    <plurals name="history_all_count">
+        <item quantity="one">%1$d aviso capturado</item>
+        <item quantity="other">%1$d avisos capturados</item>
+    </plurals>
 </resources>
