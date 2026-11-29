@@ -65,6 +65,7 @@ import co.asssie.qrlibre.data.CaptureEvents
 import co.asssie.qrlibre.data.CapturesDb
 import co.asssie.qrlibre.data.DeviceRole
 import co.asssie.qrlibre.data.NoticeKind
+import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.classifyNotice
 import co.asssie.qrlibre.data.localDayRange
 import co.asssie.qrlibre.data.millisUntilNextLocalMidnight
@@ -95,6 +96,10 @@ internal fun HistoryScreen(
 ) {
     val context = LocalContext.current
     val db = remember { CapturesDb.get(context) }
+    // The balance mask is a persisted owner choice: the screen paints it and
+    // writes it on every tap, so leaving Inicio and coming back keeps it.
+    val pairingStore = remember(context) { PairingStore(context) }
+    var hideBalance by remember { mutableStateOf(pairingStore.hideBalance()) }
     val version by CaptureEvents.version.collectAsStateWithLifecycle()
     var captures by remember { mutableStateOf<List<Capture>?>(null) }
     // Null means the total is not known yet (or the day read failed); the
@@ -279,6 +284,12 @@ internal fun HistoryScreen(
                         selectedApps = selectedApps,
                         announcingLocally = announcingLocally,
                         peerName = peerName,
+                        hideBalance = hideBalance,
+                        onToggleHideBalance = {
+                            val hidden = !hideBalance
+                            hideBalance = hidden
+                            pairingStore.setHideBalance(hidden)
+                        },
                         onOpenApps = onOpenApps,
                         onOpenNotificationSettings = onOpenNotificationSettings,
                     )
@@ -440,6 +451,8 @@ private fun HeroCard(
     selectedApps: Int,
     announcingLocally: Boolean,
     peerName: String?,
+    hideBalance: Boolean,
+    onToggleHideBalance: () -> Unit,
     onOpenApps: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
 ) {
@@ -468,6 +481,8 @@ private fun HeroCard(
             selectedApps = selectedApps,
             announcingLocally = announcingLocally,
             peerName = peerName,
+            hideBalance = hideBalance,
+            onToggleHideBalance = onToggleHideBalance,
         )
     }
 }
@@ -551,14 +566,20 @@ private fun ActiveSummary(
     selectedApps: Int,
     announcingLocally: Boolean,
     peerName: String?,
+    hideBalance: Boolean,
+    onToggleHideBalance: () -> Unit,
 ) {
     // An em dash means "not known yet": neither the total nor the count is
-    // reported as a confirmed zero before the SQL read.
-    val totalText = todayTotal?.let(::formatCop) ?: "—"
-    val paymentsText = todayCount?.let { count ->
-        val quantity = count.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
-        pluralStringResource(R.plurals.hero_today_payments, quantity, count)
-    } ?: stringResource(R.string.hero_today_pending)
+    // reported as a confirmed zero before the SQL read. A known total goes
+    // through the presentation helpers so the visible figure and the spoken
+    // one can never disagree about the mask.
+    val totalText = todayTotal?.let { heroAmountText(it, hideBalance) } ?: "—"
+    val quantity = todayCount?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt()
+    val paymentsText = if (quantity != null) {
+        pluralStringResource(R.plurals.hero_today_payments, quantity, todayCount)
+    } else {
+        stringResource(R.string.hero_today_pending)
+    }
     val appsText = pluralStringResource(R.plurals.hero_apps_count, selectedApps, selectedApps)
     // Where this phone's notices go: out loud here, to the paired speaker, or
     // nowhere yet while it is still unpaired.
@@ -570,13 +591,28 @@ private fun ActiveSummary(
     val statusLine = stringResource(R.string.hero_status_line, statusText, appsText)
     // One merged accessibility node: TalkBack reads the status, the total, the
     // payment count and the app count in a single pass instead of disconnected
-    // fragments.
+    // fragments. While the balance is hidden the counts lose their digits too,
+    // so no number in the merged description can imply the masked total.
+    val amountDescription = todayTotal?.let { heroAmountDescription(it, hideBalance) }
+        ?: stringResource(R.string.hero_amount_pending)
+    val spokenPayments = if (!hideBalance) {
+        paymentsText
+    } else if (quantity != null) {
+        pluralStringResource(R.plurals.hero_today_payments_spoken_hidden, quantity)
+    } else {
+        stringResource(R.string.hero_today_pending)
+    }
+    val spokenApps = if (hideBalance) {
+        pluralStringResource(R.plurals.hero_apps_count_spoken_hidden, selectedApps)
+    } else {
+        appsText
+    }
     val spokenSummary = stringResource(
         R.string.hero_active_summary,
         statusText,
-        totalText,
-        paymentsText,
-        appsText,
+        amountDescription,
+        spokenPayments,
+        spokenApps,
     )
     val ink = QrLibreColors.HeroInk
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -587,38 +623,74 @@ private fun ActiveSummary(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp)
-                .clearAndSetSemantics { contentDescription = spokenSummary },
+                .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(
-                text = stringResource(R.string.history_label_today),
-                style = MaterialTheme.typography.labelSmall,
-                color = muted,
-            )
-            Text(
-                // 44sp with tabular figures fits "$ 1.250.000" on one line on
-                // a 392dp-wide phone without ever shrinking a real amount.
-                text = totalText,
-                style = MaterialTheme.typography.displayMedium.copy(
-                    fontSize = 44.sp,
-                    lineHeight = 48.sp,
-                    letterSpacing = (-1.5).sp,
-                ),
-                color = ink,
-                maxLines = 1,
-            )
-            Text(
-                text = paymentsText,
-                style = MaterialTheme.typography.bodyMedium,
-                color = muted,
-            )
-            Text(
-                text = statusLine,
-                style = MaterialTheme.typography.bodySmall,
-                color = muted,
-                modifier = Modifier.padding(top = 8.dp),
-            )
+            // The eye sits on the "HOY" row, right-aligned, with a full 48dp
+            // target. It stays outside the merged summary below: a screen
+            // reader must be able to focus and press it.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.history_label_today),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = muted,
+                    modifier = Modifier.weight(1f),
+                )
+                val toggleLabel = stringResource(
+                    if (hideBalance) R.string.hero_show_balance else R.string.hero_hide_balance,
+                )
+                IconButton(
+                    onClick = onToggleHideBalance,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .semantics {
+                            contentDescription = toggleLabel
+                        },
+                ) {
+                    Icon(
+                        painter = painterResource(
+                            if (hideBalance) R.drawable.ic_eye_off else R.drawable.ic_eye,
+                        ),
+                        contentDescription = null,
+                        tint = muted,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clearAndSetSemantics { contentDescription = spokenSummary },
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    // 44sp with tabular figures fits "$ 1.250.000" on one line
+                    // on a 392dp-wide phone without ever shrinking a real
+                    // amount. The bullet mask keeps the same weight.
+                    text = totalText,
+                    style = MaterialTheme.typography.displayMedium.copy(
+                        fontSize = 44.sp,
+                        lineHeight = 48.sp,
+                        letterSpacing = (-1.5).sp,
+                    ),
+                    color = ink,
+                    maxLines = 1,
+                )
+                Text(
+                    text = paymentsText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = muted,
+                )
+                Text(
+                    text = statusLine,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = muted,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
         }
     }
 }
