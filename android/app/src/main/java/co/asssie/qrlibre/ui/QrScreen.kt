@@ -85,7 +85,11 @@ internal fun QrScreen(
     var invalid by remember(share?.id) { mutableStateOf(false) }
     var importError by remember(share?.id) {
         mutableStateOf(
-            if (share != null && !share.imported) ImportError.SHARE else ImportError.NONE,
+            when (share?.outcome) {
+                null, BreBShareOutcome.IMPORTED -> ImportError.NONE
+                BreBShareOutcome.NOT_BREB -> ImportError.SHARE
+                BreBShareOutcome.IMAGE_UNREADABLE -> ImportError.SHARE_IMAGE
+            },
         )
     }
 
@@ -391,6 +395,7 @@ private enum class ImportError {
     NONE,
     IMAGE,
     SHARE,
+    SHARE_IMAGE,
 }
 
 @Composable
@@ -399,6 +404,7 @@ private fun ImportErrorLine(error: ImportError) {
         text = stringResource(
             when (error) {
                 ImportError.SHARE -> R.string.breb_share_invalid
+                ImportError.SHARE_IMAGE -> R.string.breb_share_image_unreadable
                 ImportError.IMAGE, ImportError.NONE -> R.string.breb_qr_import_invalid
             },
         ),
