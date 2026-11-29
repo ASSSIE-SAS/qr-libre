@@ -11,11 +11,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -196,6 +195,9 @@ internal fun HistoryScreen(
         list?.let { rows -> creditNotices(rows, ::classifyCapture) }
     }
     val hero = historyHeroFor(role)
+    // The bell badge counts every raw row of the local day, so it is non-zero
+    // whenever the panel has something to show.
+    val noticesBadge = noticesBadgeCount(todayCaptures.orEmpty())
     val presentation = remember(status, visible, hero) {
         resolveHistoryPresentation(
             status = status,
@@ -240,6 +242,7 @@ internal fun HistoryScreen(
     ) {
         item {
             val settingsLabel = stringResource(R.string.settings_open)
+            val noticesLabel = stringResource(R.string.history_notices_bell)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top,
@@ -263,6 +266,46 @@ internal fun HistoryScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+                IconButton(
+                    onClick = { panelOpen = true },
+                    modifier = Modifier
+                        .size(48.dp)
+                        .semantics {
+                            contentDescription = noticesLabel
+                        },
+                ) {
+                    Box {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_bell),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(24.dp),
+                        )
+                        if (noticesBadge > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(top = 2.dp, end = 2.dp)
+                                    .defaultMinSize(minWidth = 18.dp, minHeight = 18.dp)
+                                    .clip(CircleShape)
+                                    .background(QrLibreColors.Lime)
+                                    .padding(horizontal = 5.dp, vertical = 1.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = noticesBadge.toString(),
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontSize = 10.sp,
+                                        lineHeight = 12.sp,
+                                        letterSpacing = 0.sp,
+                                    ),
+                                    fontWeight = FontWeight.Bold,
+                                    color = QrLibreColors.OnLime,
+                                )
+                            }
+                        }
+                    }
                 }
                 IconButton(
                     onClick = onOpenSettings,
@@ -295,6 +338,7 @@ internal fun HistoryScreen(
                     todayCount = todayCount,
                     selectedApps = selectedApps,
                     announcingLocally = announcingLocally,
+                    peerName = peerName,
                     onOpenApps = onOpenApps,
                     onOpenNotificationSettings = onOpenNotificationSettings,
                 )
@@ -320,9 +364,6 @@ internal fun HistoryScreen(
                         onOpen = { openCapture = capture },
                         modifier = Modifier.animateItem(),
                     )
-                }
-                item {
-                    CapturedNoticesAction(onOpen = { panelOpen = true })
                 }
                 item {
                     TextButton(
@@ -484,6 +525,7 @@ private fun HeroCard(
     todayCount: Long?,
     selectedApps: Int,
     announcingLocally: Boolean,
+    peerName: String?,
     onOpenApps: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
 ) {
@@ -511,6 +553,7 @@ private fun HeroCard(
             todayCount = todayCount,
             selectedApps = selectedApps,
             announcingLocally = announcingLocally,
+            peerName = peerName,
         )
     }
 }
@@ -595,17 +638,18 @@ private fun SetupCard(
 }
 
 /**
- * Compact active summary: the big line is today's received money, followed by
- * how many payments make it up, the app count and the local announcing state.
- * Each line wraps instead of clipping.
+ * Compact active summary shaped like the reference "money grows every day"
+ * card: lime surface, near-black ink, a small uppercase label, the big daily
+ * total and two muted lines. The small line alphas ship only because the
+ * contrast test pins each one over the lime surface at 4.5:1.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ActiveSummary(
     todayTotal: Long?,
     todayCount: Long?,
     selectedApps: Int,
     announcingLocally: Boolean,
+    peerName: String?,
 ) {
     // An em dash means "not known yet": neither the total nor the count is
     // reported as a confirmed zero before the SQL read.
@@ -615,71 +659,64 @@ private fun ActiveSummary(
         pluralStringResource(R.plurals.hero_today_payments, quantity, count)
     } ?: stringResource(R.string.hero_today_pending)
     val appsText = pluralStringResource(R.plurals.hero_apps_count, selectedApps, selectedApps)
-    val announcingText = stringResource(R.string.hero_announcing_local)
-    // One merged accessibility node: TalkBack reads the status, the total, the
-    // payment count, the app count and the local announcing state in a single
-    // pass instead of disconnected fragments.
-    val spokenSummary = if (announcingLocally) {
-        stringResource(R.string.hero_active_summary_local, totalText, paymentsText, appsText)
-    } else {
-        stringResource(R.string.hero_active_summary, totalText, paymentsText, appsText)
+    // Where this phone's notices go: out loud here, to the paired speaker, or
+    // nowhere yet while it is still unpaired.
+    val statusText = when {
+        announcingLocally -> stringResource(R.string.hero_announcing_local)
+        !peerName.isNullOrBlank() -> stringResource(R.string.hero_sending_to_speaker)
+        else -> stringResource(R.string.hero_listening)
     }
+    val statusLine = stringResource(R.string.hero_status_line, statusText, appsText)
+    // One merged accessibility node: TalkBack reads the status, the total, the
+    // payment count and the app count in a single pass instead of disconnected
+    // fragments.
+    val spokenSummary = stringResource(
+        R.string.hero_active_summary,
+        statusText,
+        totalText,
+        paymentsText,
+        appsText,
+    )
+    val ink = QrLibreColors.HeroInk
     Card(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
+            containerColor = QrLibreColors.HeroSurface,
+            contentColor = ink,
         ),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 14.dp)
+                .padding(24.dp)
                 .clearAndSetSemantics { contentDescription = spokenSummary },
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.hero_listening),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                Text(
-                    text = totalText,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
+            Text(
+                text = stringResource(R.string.history_label_today),
+                style = MaterialTheme.typography.labelSmall,
+                color = ink.copy(alpha = QrLibreColorValues.HeroMutedAlpha),
+            )
+            Text(
+                text = totalText,
+                style = MaterialTheme.typography.displayMedium.copy(
+                    fontSize = 48.sp,
+                    lineHeight = 52.sp,
+                    letterSpacing = (-1.5).sp,
+                ),
+                color = ink,
+            )
             Text(
                 text = paymentsText,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+                color = ink.copy(alpha = QrLibreColorValues.HeroMutedAlpha),
             )
             Text(
-                text = appsText,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = statusLine,
+                style = MaterialTheme.typography.bodySmall,
+                color = ink.copy(alpha = QrLibreColorValues.HeroStatusAlpha),
+                modifier = Modifier.padding(top = 8.dp),
             )
-            if (announcingLocally) {
-                Text(
-                    text = announcingText,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
         }
     }
 }
