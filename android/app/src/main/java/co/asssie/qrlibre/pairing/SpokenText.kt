@@ -1,6 +1,9 @@
 package co.asssie.qrlibre.pairing
 
+import co.asssie.qrlibre.data.NoticeKind
+import co.asssie.qrlibre.data.classifyNotice
 import co.asssie.qrlibre.data.parsePaymentNotice
+import co.asssie.qrlibre.data.sanitizeSpokenMoney
 import co.asssie.qrlibre.data.spokenAmount
 
 /**
@@ -18,36 +21,44 @@ private const val MAX_SPOKEN_BODY = 160
  * confirmation: a notification is not a verified payment, and the app cannot
  * state otherwise. Whitespace is collapsed so the engine does not pause on
  * blank lines, and a long body is cut at a word boundary with an ellipsis.
+ *
+ * Every money string is sanitised first: a raw `$` would be read as "dólares"
+ * by engines without a Colombian voice, so the sentence says `pesos` instead.
  */
 fun spokenText(message: CaptureMessage): String {
-    val app = message.app.trim()
+    val app = sanitizeSpokenMoney(message.app.trim())
     val intro = if (app.isEmpty()) "Aviso." else "Aviso de $app."
     val text = speakable(message.body).ifEmpty { speakable(message.title) }
-    return if (text.isEmpty()) intro else "$intro ${truncate(text)}"
+    val spoken = sanitizeSpokenMoney(text)
+    return if (spoken.isEmpty()) intro else "$intro ${truncate(spoken)}"
 }
 
 /**
  * One local announcement: what to say for a stored capture, and whether it
  * earns the short cue before the voice.
  *
- * The cue belongs only to a recognised payment, where the app knows the exact
- * source and the push is an incoming transfer. Everything else keeps
- * [spokenText] and no cue, so a lookalike notice never sounds like a payment.
+ * A null [text] means stay silent. A shop phone only sounds for a
+ * [NoticeKind.CREDIT]; the cue belongs to that same decision, so a debit or an
+ * unrecognised notice makes neither the tone nor the voice.
  */
-data class LocalAnnouncement(val text: String, val cue: Boolean)
+data class LocalAnnouncement(val text: String?, val cue: Boolean)
 
 /**
  * The announcement the local announce path makes for a capture stored on this
  * phone.
  *
- * A recognised payment is announced as received, with only its amount, because
- * reading the whole push repeats what the owner already sees. Everything else
- * keeps [spokenText], so an unrecognised notice is never silenced. The two
- * branches are exclusive, so one notice can never make two sounds.
+ * The row is already stored and shown on screen; this function only decides
+ * whether it is spoken. Only the exact Nequi Bre-B credit shape is announced,
+ * as received and with only its amount, because reading the whole push repeats
+ * what the owner already sees. A debit or an unrecognised notice is never read
+ * aloud: no fallback sentence, no raw `$`, no cue.
  */
 fun localAnnouncement(packageName: String, message: CaptureMessage): LocalAnnouncement {
+    if (classifyNotice(packageName, message.title, message.body) != NoticeKind.CREDIT) {
+        return LocalAnnouncement(text = null, cue = false)
+    }
     val notice = parsePaymentNotice(packageName, message.title, message.body)
-        ?: return LocalAnnouncement(spokenText(message), cue = false)
+        ?: return LocalAnnouncement(text = null, cue = false)
     return LocalAnnouncement(spokenAmount(notice), cue = true)
 }
 

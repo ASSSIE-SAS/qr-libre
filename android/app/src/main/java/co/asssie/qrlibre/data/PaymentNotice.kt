@@ -1,5 +1,7 @@
 package co.asssie.qrlibre.data
 
+import java.text.Normalizer
+
 /**
  * A payment the app can recognise well enough to read only its amount.
  *
@@ -7,6 +9,14 @@ package co.asssie.qrlibre.data
  * invents a provider beyond the one whose push it actually recognises.
  */
 data class PaymentNotice(val provider: String, val amountMinor: Long, val rawAmount: String)
+
+/**
+ * Direction of a notice, decided before anything is spoken.
+ *
+ * A payment soundbox only ever announces a credit: a debit must stay silent
+ * even when its wording resembles an incoming transfer.
+ */
+enum class NoticeKind { CREDIT, DEBIT, UNKNOWN }
 
 // The only push recognised today. A new provider gets its own exact package,
 // marker and prefix rather than a looser text match, so a lookalike message
@@ -16,32 +26,61 @@ private const val NEQUI_PROVIDER = "Nequi"
 private const val BRE_B_MARKER = "Bre-B"
 private const val NEQUI_INCOMING_PREFIX = "Te enviaron $"
 
-// Words that turn what looks like an incoming transfer into a debit. Checked
-// on the body because the push can keep the same headline for a charge.
-private val DEBIT_MARKERS = listOf("débito", "debito", "debit", "pagaste", "retiraste")
+// Outgoing wording, folded to lowercase without accents. Any of these turns a
+// notice into a debit: announcing a debit as money received is the bug this
+// list exists to prevent. The old debit words stay in the list as well.
+private val DEBIT_MARKERS = listOf(
+    "envio de plata exitoso",
+    "envio de plata por",
+    "fue exitoso",
+    "enviaste",
+    "transferencia realizada",
+    "pago realizado",
+    "debito",
+    "debit",
+    "pagaste",
+    "retiraste",
+)
+
+// A comma between digits is a decimal amount, never Colombian grouping. The
+// notice may then be an outgoing one, so it fails safe to debit.
+private val DECIMAL_COMMA = Regex("""\d\s*,\s*\d""")
 
 // A whole-peso amount this large is not a real transfer and would not fit the
 // centavos conversion either.
 private const val MAX_PESOS_DIGITS = 15
 
 /**
+ * Decides whether a notice is an incoming payment, an outgoing one or unknown.
+ *
+ * [NoticeKind.CREDIT] is reserved for the exact Nequi Bre-B shape: Nequi's own
+ * package, `Bre-B` in the title and a body that starts with `Te enviaron $`.
+ * Outgoing wording wins over that shape, so a notice that could be both is
+ * always a [NoticeKind.DEBIT]. Matching ignores case and accents.
+ */
+fun classifyNotice(packageName: String, title: String, body: String): NoticeKind {
+    val folded = fold("$title\n$body")
+    if (DEBIT_MARKERS.any(folded::contains)) return NoticeKind.DEBIT
+    if (DECIMAL_COMMA.containsMatchIn(body)) return NoticeKind.DEBIT
+
+    val credit = packageName == NEQUI_PACKAGE &&
+        title.contains(BRE_B_MARKER) &&
+        body.trim().startsWith(NEQUI_INCOMING_PREFIX)
+    return if (credit) NoticeKind.CREDIT else NoticeKind.UNKNOWN
+}
+
+/**
  * Recognises the one Nequi Bre-B incoming-transfer push and extracts its amount.
  *
- * Returns null for every other source, headline, wording, grouping or
- * direction. The body must start with `Te enviaron $` and the phone must be
- * Nequi's own package, so a copied sentence from another app is never read.
- * The amount runs up to the sentence period: `Te enviaron $1.000.` yields
- * `1.000`, 1_000 pesos and `amountMinor = 100_000`.
+ * Returns null unless [classifyNotice] calls the push a credit, which already
+ * covers the package, headline, wording and direction. The amount runs up to
+ * the sentence period: `Te enviaron $1.000.` yields `1.000`, 1_000 pesos and
+ * `amountMinor = 100_000`.
  */
 fun parsePaymentNotice(packageName: String, title: String, body: String): PaymentNotice? {
-    if (packageName != NEQUI_PACKAGE) return null
-    if (!title.contains(BRE_B_MARKER)) return null
+    if (classifyNotice(packageName, title, body) != NoticeKind.CREDIT) return null
 
-    val text = body.trim()
-    if (!text.startsWith(NEQUI_INCOMING_PREFIX)) return null
-    if (mentionsDebit(text)) return null
-
-    val rest = text.removePrefix(NEQUI_INCOMING_PREFIX)
+    val rest = body.trim().removePrefix(NEQUI_INCOMING_PREFIX)
     val run = rest.takeWhile { it in '0'..'9' || it == '.' }
     // The sentence period closes the amount; without it the number is cut off
     // and the value is not trustworthy.
@@ -64,11 +103,40 @@ fun parsePaymentNotice(packageName: String, title: String, body: String): Paymen
  * of reading the dots.
  *
  * The prefix is used only for the exact push [parsePaymentNotice] recognises;
- * every other notice keeps the ordinary sentence and never sounds like a
- * payment.
+ * every other notice is never spoken at all.
  */
 fun spokenAmount(notice: PaymentNotice): String =
     "Pago recibido, ${notice.amountMinor / 100} pesos"
+
+// A money run: `$` followed by digits, grouping separators and possibly
+// decimals. The last captured character is a digit, so a sentence period is
+// left in place.
+private val MONEY_AMOUNT = Regex("""\$\s*(\d(?:[\d.,]*\d)?)""")
+
+// A `$` with no number after it, e.g. a lone currency symbol.
+private val LONE_DOLLAR = Regex("""\$\s*""")
+
+// The currency word written after the amount, already converted to `pesos`.
+private val REPEATED_PESOS = Regex("""\bpesos\b(?:\s+\bpesos\b)+""", RegexOption.IGNORE_CASE)
+
+/**
+ * Turns any money string into something safe to speak.
+ *
+ * A raw `$` is read as "dólares" by engines without a Colombian voice, which
+ * turns a debit into an incoming payment. Every amount becomes digits plus the
+ * word `pesos` (`$1.000` reads "1000 pesos"), a lone symbol becomes `pesos`,
+ * and a currency word already written next to the amount is not repeated.
+ * No `$` survives, so no spoken sentence can claim dollars.
+ */
+fun sanitizeSpokenMoney(raw: String): String =
+    MONEY_AMOUNT.replace(raw) { match ->
+        val digits = match.groupValues[1].filter { it.isDigit() }
+        if (digits.isEmpty()) "pesos" else "$digits pesos"
+    }
+        .let { LONE_DOLLAR.replace(it, "pesos ") }
+        .let { REPEATED_PESOS.replace(it, "pesos") }
+        .replace(Regex("\\s+"), " ")
+        .trim()
 
 /**
  * Colombian grouping: an optional first group of up to three digits, then
@@ -86,7 +154,7 @@ private fun parseGroupedPesos(rawAmount: String): Long? {
     return digits.toLongOrNull()
 }
 
-private fun mentionsDebit(text: String): Boolean {
-    val lower = text.lowercase()
-    return DEBIT_MARKERS.any(lower::contains)
-}
+/** Lowercase without accents, so `Envío` and `ENVIO` match the same marker. */
+private fun fold(text: String): String =
+    Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD)
+        .replace(Regex("\\p{Mn}+"), "")

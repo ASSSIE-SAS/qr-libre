@@ -117,4 +117,93 @@ class PaymentNoticeTest {
             assertFalse("must not claim a confirmation: $spoken", spoken.contains("confirm"))
         }
     }
+
+    // The push that the device read aloud as an incoming payment: the rule did
+    // not match, the fallback read the raw body, and the es-US engine said
+    // "dólares" for the "$".
+    private val outgoingTitle = "Envío de plata exitoso"
+    private val outgoingBody =
+        "Te contamos que el envío de plata por \$1.000 fue exitoso. " +
+            "Puedes revisar en tus movimientos el detalle del envío."
+
+    @Test
+    fun classifiesTheOutgoingNequiSampleAsDebit() {
+        assertEquals(NoticeKind.DEBIT, classifyNotice(nequiPackage, outgoingTitle, outgoingBody))
+    }
+
+    @Test
+    fun classifiesTheKnownCreditShapeAsCredit() {
+        assertEquals(NoticeKind.CREDIT, classifyNotice(nequiPackage, breBTitle, sampleBody))
+    }
+
+    @Test
+    fun classifiesAPlainMarketingNoticeAsUnknown() {
+        assertEquals(
+            NoticeKind.UNKNOWN,
+            classifyNotice(nequiPackage, "Nequi", "Descarga la app y conoce tus beneficios."),
+        )
+    }
+
+    @Test
+    fun aNoticeThatLooksIncomingAndOutgoingResolvesToDebit() {
+        assertEquals(
+            NoticeKind.DEBIT,
+            classifyNotice(nequiPackage, breBTitle, "Te enviaron \$1.000. Tu envío fue exitoso."),
+        )
+    }
+
+    @Test
+    fun aCommaUsedAsADecimalInTheAmountIsDebit() {
+        assertEquals(
+            NoticeKind.DEBIT,
+            classifyNotice(nequiPackage, breBTitle, "Te enviaron \$1.000,50. Entra a tu app."),
+        )
+    }
+
+    @Test
+    fun classificationIgnoresCaseAndAccents() {
+        assertEquals(NoticeKind.DEBIT, classifyNotice(nequiPackage, "ENVIO DE PLATA EXITOSO", ""))
+        assertEquals(NoticeKind.DEBIT, classifyNotice(nequiPackage, "", "PAGO REALIZADO"))
+        assertEquals(NoticeKind.DEBIT, classifyNotice(nequiPackage, "", "TRANSFERENCIA REALIZADA"))
+        assertEquals(NoticeKind.DEBIT, classifyNotice(nequiPackage, "Enviaste plata", ""))
+    }
+
+    @Test
+    fun theCreditShapeOnlyCountsForNequisOwnPackage() {
+        assertEquals(
+            NoticeKind.UNKNOWN,
+            classifyNotice("com.bancolombia.app", breBTitle, sampleBody),
+        )
+    }
+
+    @Test
+    fun aSpokenAmountNeverKeepsTheDollarSign() {
+        assertEquals("Te enviaron 1000 pesos.", sanitizeSpokenMoney("Te enviaron \$1.000."))
+        assertEquals("Te enviaron 35000 pesos.", sanitizeSpokenMoney("Te enviaron \$35.000."))
+    }
+
+    @Test
+    fun sanitisingDoesNotSayPesosTwice() {
+        assertEquals("1000 pesos", sanitizeSpokenMoney("\$1.000 pesos"))
+        assertEquals("1000 pesos", sanitizeSpokenMoney("\$1.000 Pesos"))
+    }
+
+    @Test
+    fun aLoneDollarSignBecomesTheWordPesos() {
+        assertEquals("Cuesta pesos", sanitizeSpokenMoney("Cuesta \$"))
+    }
+
+    @Test
+    fun noRawDollarSignSurvivesAnySpokenMoneyString() {
+        listOf(
+            "\$1.000",
+            "\$ 35.000",
+            "\$1.000 pesos",
+            "Cuesta \$ 2.500 y \$3.000",
+            outgoingBody,
+        ).forEach { raw ->
+            val spoken = sanitizeSpokenMoney(raw)
+            assertFalse("still has a dollar sign: $spoken", spoken.contains("$"))
+        }
+    }
 }

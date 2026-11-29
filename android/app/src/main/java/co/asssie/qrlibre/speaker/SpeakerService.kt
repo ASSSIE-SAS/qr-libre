@@ -384,10 +384,11 @@ class SpeakerService : Service() {
      * side, or a capture row the listener already inserted on this phone.
      *
      * [packageName] is set only on the local path, where the exact source is
-     * known. A recognised payment there plays the short cue and speaks a beat
-     * later; everything else speaks at once, exactly as before. Pending cue work
-     * is dropped first, so back-to-back notices never overlap and a notice never
-     * makes two sounds. A cue that fails still leaves the voice on.
+     * known. A recognised credit there plays the short cue and speaks a beat
+     * later; a debit or an unrecognised notice is dropped without a sound even
+     * though it is already stored and shown. Pending cue work is dropped first,
+     * so back-to-back notices never overlap and a notice never makes two
+     * sounds. A cue that fails still leaves the voice on.
      */
     private fun announce(message: CaptureMessage, packageName: String? = null) {
         val announcement = if (packageName == null) {
@@ -397,15 +398,16 @@ class SpeakerService : Service() {
         }
 
         stopCue()
+        val text = announcement.text ?: return
         if (!announcement.cue) {
-            speak(message, announcement.text)
+            speak(message, text)
             return
         }
 
         playCue()
         cueJob = scope.launch {
             delay(LocalCue.SPEECH_DELAY_MS)
-            speak(message, announcement.text)
+            speak(message, text)
             // The tone ends before the voice; release its audio track once the
             // cue is over instead of holding it until the next notice.
             delay(LocalCue.TONE_MS.toLong())
