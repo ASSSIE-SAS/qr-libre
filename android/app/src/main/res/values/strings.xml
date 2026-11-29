@@ -11,7 +11,8 @@
     <string name="history_note">Son notificaciones guardadas, no confirmaciones de pago.</string>
     <string name="hero_listening">Escuchando</string>
     <string name="hero_connecting">Conectando con el sistema…</string>
-    <string name="hero_connecting_body">El permiso está activo, pero el sistema todavía no ha conectado el servicio de avisos. Suele tardar un momento; si no cambia, revisa los ajustes.</string>
+    <string name="hero_connecting_body">El permiso está activo, pero el sistema no ha conectado el servicio. Desactívalo y vuelve a activarlo en la pantalla que se abre.</string>
+    <string name="hero_connecting_action">Abrir el acceso a notificaciones</string>
     <string name="hero_captured_suffix">avisos capturados hoy</string>
     <string name="hero_active_summary">Escuchando. %1$s %2$s. %3$s.</string>
     <string name="hero_active_summary_local">Escuchando. %1$s %2$s. %3$s. Anunciando en este teléfono.</string>
@@ -111,7 +112,6 @@
     <string name="permission_explanation">Para saber cuándo entra un pago, la app necesita leer los avisos del teléfono. Solo lee el título y el texto de las apps que tú elijas. Nada sale del teléfono.</string>
     <string name="permission_steps">En la lista busca QR Libre y activa el acceso.</string>
     <string name="permission_open_settings">Abrir ajustes de acceso</string>
-    <string name="permission_review_settings">Revisar ajustes</string>
 
     <string name="history_title">Historial</string>
     <string name="history_clear">Vaciar historial</string>

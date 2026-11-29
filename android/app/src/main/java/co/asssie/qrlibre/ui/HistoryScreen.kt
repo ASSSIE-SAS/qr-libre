@@ -456,7 +456,7 @@ private fun HeroCard(
         ListenerUiState.CONNECTING -> StatusCard(
             title = stringResource(R.string.hero_connecting),
             body = stringResource(R.string.hero_connecting_body),
-            actionLabel = stringResource(R.string.permission_review_settings),
+            actionLabel = stringResource(R.string.hero_connecting_action),
             onAction = onOpenNotificationSettings,
         )
 
@@ -632,7 +632,7 @@ private fun ActiveSummary(
     }
 }
 
-/** A plain surface card with one text action, used by CONNECTING. */
+/** A plain surface card with one primary action, used by CONNECTING. */
 @Composable
 private fun StatusCard(
     title: String,
@@ -663,11 +663,9 @@ private fun StatusCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            TextButton(
+            Button(
                 onClick = onAction,
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.primary,
-                ),
+                modifier = Modifier.padding(top = 4.dp),
             ) {
                 Text(actionLabel)
             }
