@@ -42,6 +42,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -616,9 +619,16 @@ private fun ActiveSummary(
     )
     val ink = QrLibreColors.HeroInk
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    FlatCard(
-        containerColor = QrLibreColors.HeroSurface,
-        contentColor = ink,
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(
+                Brush.linearGradient(
+                    listOf(QrLibreColors.LimeSoft, MaterialTheme.colorScheme.surface),
+                ),
+            )
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large),
     ) {
         Column(
             modifier = Modifier
@@ -633,12 +643,19 @@ private fun ActiveSummary(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = stringResource(R.string.history_label_today),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = muted,
-                    modifier = Modifier.weight(1f),
-                )
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(QrLibreColors.Lime)
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.history_label_today),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = QrLibreColors.OnLime,
+                    )
+                }
+                Spacer(Modifier.weight(1f))
                 val toggleLabel = stringResource(
                     if (hideBalance) R.string.hero_show_balance else R.string.hero_hide_balance,
                 )
