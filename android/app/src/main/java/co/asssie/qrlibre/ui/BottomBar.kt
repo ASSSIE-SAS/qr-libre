@@ -1,9 +1,10 @@
 package co.asssie.qrlibre.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,6 +17,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -24,33 +27,31 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /**
- * Icon-only root navigation, measured from the reference app: no labels, 31dp
- * glyphs inside 48dp targets, about 54dp between them and a hairline above the
- * bar. The bar owns the system navigation inset, so it sits right on the
- * bottom edge instead of floating above it.
+ * Icon-only root navigation drawn as a floating pill: it keeps clear margin
+ * from both sides and from the system navigation area, with a soft shadow and
+ * a hairline border so it reads as a surface above the page rather than a band
+ * glued to the screen edge.
  */
+private val FloatingShape = RoundedCornerShape(30.dp)
 @Composable
 internal fun QrLibreBottomBar(
     selected: RootTab,
     onSelect: (RootTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
-            .navigationBarsPadding(),
+            .navigationBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 10.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(QrLibreColors.Divider),
-        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp)
+                .height(60.dp)
+                .shadow(elevation = 12.dp, shape = FloatingShape, clip = false)
+                .background(MaterialTheme.colorScheme.surface, FloatingShape)
+                .border(1.dp, QrLibreColors.Divider, FloatingShape)
                 .selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(54.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
