@@ -26,14 +26,18 @@ class LocalAnnouncerTest {
 
     @Test
     fun publishingKeepsTheLastCapturedNotice() {
-        LocalAnnouncer.publish(message)
-        assertEquals(message, LocalAnnouncer.lastMessage.value)
+        LocalAnnouncer.publish("com.nequi.MobileApp", message)
+
+        assertEquals(
+            LocalNotice(packageName = "com.nequi.MobileApp", message = message),
+            LocalAnnouncer.lastNotice.value,
+        )
     }
 
     @Test
     fun forgettingDropsTheLastNotice() {
-        LocalAnnouncer.publish(message)
+        LocalAnnouncer.publish("com.nequi.MobileApp", message)
         LocalAnnouncer.forget()
-        assertNull(LocalAnnouncer.lastMessage.value)
+        assertNull(LocalAnnouncer.lastNotice.value)
     }
 }

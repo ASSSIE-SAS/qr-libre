@@ -23,6 +23,7 @@ import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.pairing.SpeakerConnection
 import co.asssie.qrlibre.pairing.SpeakerUiState
+import co.asssie.qrlibre.pairing.localSpokenText
 import co.asssie.qrlibre.pairing.spokenText
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
@@ -209,15 +210,15 @@ class SpeakerService : Service() {
         // Same rule as the speaker side: a notice stored before this mode
         // started is not replayed now.
         spokenKey = null
-        LocalAnnouncer.lastMessage.value?.let { spokenKey = keyOf(it) }
+        LocalAnnouncer.lastNotice.value?.let { spokenKey = keyOf(it.message) }
         localJob = scope.launch {
-            LocalAnnouncer.lastMessage.collect { message ->
-                if (message == null) return@collect
-                val key = keyOf(message)
+            LocalAnnouncer.lastNotice.collect { notice ->
+                if (notice == null) return@collect
+                val key = keyOf(notice.message)
                 if (key == spokenKey) return@collect
                 spokenKey = key
-                Log.d(TAG, "local notice ${message.id} captured")
-                speak(message)
+                Log.d(TAG, "local notice ${notice.message.id} captured")
+                speak(notice.message, notice.packageName)
             }
         }
     }
@@ -309,17 +310,26 @@ class SpeakerService : Service() {
     /**
      * Speaks one stored message: a verified Bluetooth frame on the speaker
      * side, or a capture row the listener already inserted on this phone.
-     * A missing engine stays silent, and the message is still shown.
+     *
+     * [packageName] is set only on the local path, where the exact source is
+     * known; a recognised payment then speaks its amount alone, and everything
+     * else falls back to the existing sentence. A missing engine stays silent,
+     * and the message is still shown.
      */
-    private fun speak(message: CaptureMessage) {
+    private fun speak(message: CaptureMessage, packageName: String? = null) {
         val engine = tts
         if (engine == null) {
             Log.d(TAG, "speak skipped: no engine")
             return
         }
+        val text = if (packageName == null) {
+            spokenText(message)
+        } else {
+            localSpokenText(packageName, message)
+        }
         val result = try {
             engine.speak(
-                spokenText(message),
+                text,
                 TextToSpeech.QUEUE_FLUSH,
                 null,
                 "$UTTERANCE_ID-${message.id}",
