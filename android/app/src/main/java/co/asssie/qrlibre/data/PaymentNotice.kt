@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.data
 
 import java.text.Normalizer
+import java.util.Locale
 
 /**
  * A payment the app can recognise well enough to read only its amount.
@@ -102,11 +103,14 @@ fun parsePaymentNotice(packageName: String, title: String, body: String): Paymen
  * amount, with no thousands separator, so the engine says "mil pesos" instead
  * of reading the dots.
  *
- * The prefix is used only for the exact push [parsePaymentNotice] recognises;
- * every other notice is never spoken at all.
+ * [template] is the localized `Payment received, %1$d pesos` shape. The amount
+ * is formatted with [Locale.ROOT] so every language keeps plain ASCII digits;
+ * the template decides the currency word. The template is used only for the
+ * exact push [parsePaymentNotice] recognises; every other notice is never
+ * spoken at all.
  */
-fun spokenAmount(notice: PaymentNotice): String =
-    "Pago recibido, ${notice.amountMinor / 100} pesos"
+fun spokenAmount(notice: PaymentNotice, template: String): String =
+    String.format(Locale.ROOT, template, notice.amountMinor / 100)
 
 // A money run: `$` followed by digits, grouping separators and possibly
 // decimals. The last captured character is a digit, so a sentence period is
@@ -116,27 +120,41 @@ private val MONEY_AMOUNT = Regex("""\$\s*(\d(?:[\d.,]*\d)?)""")
 // A `$` with no number after it, e.g. a lone currency symbol.
 private val LONE_DOLLAR = Regex("""\$\s*""")
 
-// The currency word written after the amount, already converted to `pesos`.
-private val REPEATED_PESOS = Regex("""\bpesos\b(?:\s+\bpesos\b)+""", RegexOption.IGNORE_CASE)
+/**
+ * Collapses a currency word repeated right after an amount, e.g.
+ * `$1.000 pesos` becoming `1000 pesos pesos` after the symbol is replaced.
+ * Latin words use word boundaries; the Chinese word has none, so it relies on
+ * adjacency alone.
+ */
+private fun repeatedCurrency(currency: String): Regex {
+    val word = Regex.escape(currency)
+    return if (currency.any { it.code > 0x2FF }) {
+        Regex("""$word(?:\s*$word)+""", RegexOption.IGNORE_CASE)
+    } else {
+        Regex("""\b$word\b(?:\s+\b$word\b)+""", RegexOption.IGNORE_CASE)
+    }
+}
 
 /**
  * Turns any money string into something safe to speak.
  *
  * A raw `$` is read as "dólares" by engines without a Colombian voice, which
  * turns a debit into an incoming payment. Every amount becomes digits plus the
- * word `pesos` (`$1.000` reads "1000 pesos"), a lone symbol becomes `pesos`,
- * and a currency word already written next to the amount is not repeated.
- * No `$` survives, so no spoken sentence can claim dollars.
+ * localized [currency] word (`$1.000` reads "1000 pesos"), a lone symbol becomes
+ * the word, and a currency word already written next to the amount is not
+ * repeated. No `$` survives, so no spoken sentence can claim dollars.
  */
-fun sanitizeSpokenMoney(raw: String): String =
-    MONEY_AMOUNT.replace(raw) { match ->
+fun sanitizeSpokenMoney(raw: String, currency: String): String {
+    val repeated = repeatedCurrency(currency)
+    return MONEY_AMOUNT.replace(raw) { match ->
         val digits = match.groupValues[1].filter { it.isDigit() }
-        if (digits.isEmpty()) "pesos" else "$digits pesos"
+        if (digits.isEmpty()) currency else "$digits $currency"
     }
-        .let { LONE_DOLLAR.replace(it, "pesos ") }
-        .let { REPEATED_PESOS.replace(it, "pesos") }
+        .let { LONE_DOLLAR.replace(it, "$currency ") }
+        .let { repeated.replace(it, currency) }
         .replace(Regex("\\s+"), " ")
         .trim()
+}
 
 /**
  * Colombian grouping: an optional first group of up to three digits, then

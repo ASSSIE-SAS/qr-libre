@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.Build
@@ -27,6 +28,7 @@ import co.asssie.qrlibre.R
 import co.asssie.qrlibre.bluetooth.CaptureReceiver
 import co.asssie.qrlibre.data.DeviceRole
 import co.asssie.qrlibre.data.PairingStore
+import co.asssie.qrlibre.data.SpeechStrings
 import co.asssie.qrlibre.notifications.ListenerConnection
 import co.asssie.qrlibre.notifications.NotificationAccess
 import co.asssie.qrlibre.notifications.REBIND_WATCHDOG_INTERVAL_MS
@@ -110,6 +112,17 @@ class SpeakerService : Service() {
         applyModes()
     }
 
+    /**
+     * A per-app language change hands the service a new configuration while it
+     * keeps running. Re-apply the voice language and repaint the fixed
+     * notification so both follow the language already shown on screen.
+     */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        tts?.let { applyVoiceLanguage(it) }
+        updateNotification()
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // A role change or a settings toggle can arrive while the service is
         // already running, so the mode is re-read before deciding to stay.
@@ -121,14 +134,15 @@ class SpeakerService : Service() {
             return START_NOT_STICKY
         }
 
-        val text = notificationText()
+        val strings = notificationStrings()
+        val text = notificationText(strings)
         val type = if (speakerMode) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
         } else {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
         }
         try {
-            ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(text), type)
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(text, strings), type)
             inForeground = true
         } catch (error: Exception) {
             // Missing prerequisite permission or a refused foreground start:
@@ -308,7 +322,10 @@ class SpeakerService : Service() {
         manager.createNotificationChannel(channel)
     }
 
-    private fun buildNotification(text: String): Notification {
+    private fun buildNotification(
+        text: String,
+        strings: SpeakerNotificationStrings,
+    ): Notification {
         val open = PendingIntent.getActivity(
             this,
             0,
@@ -317,7 +334,7 @@ class SpeakerService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_bell)
-            .setContentTitle(speakerNotificationTitle())
+            .setContentTitle(strings.title)
             .setContentText(text)
             .setContentIntent(open)
             .setCategory(Notification.CATEGORY_SERVICE)
@@ -332,8 +349,9 @@ class SpeakerService : Service() {
     private fun updateNotification() {
         if (!inForeground) return
         val manager = getSystemService(NotificationManager::class.java) ?: return
+        val strings = notificationStrings()
         try {
-            manager.notify(NOTIFICATION_ID, buildNotification(notificationText()))
+            manager.notify(NOTIFICATION_ID, buildNotification(notificationText(strings), strings))
         } catch (_: Exception) {
             // A refused notification update never stops the listening.
         }
@@ -346,7 +364,7 @@ class SpeakerService : Service() {
      * scanning it keeps saying it is searching. A capture phone never touches
      * the receiver, so local mode cannot create a GATT client just to paint.
      */
-    private fun notificationText(): String {
+    private fun notificationText(strings: SpeakerNotificationStrings): String {
         val role = store.role()
         val peer = store.peer()
         val name = if (role == DeviceRole.SPEAKER) {
@@ -356,8 +374,27 @@ class SpeakerService : Service() {
         } else {
             peer?.name
         }
-        return announceNotificationText(role, name)
+        return announceNotificationText(role, name, strings)
     }
+
+    /** The notification copy in the app's current language. */
+    private fun notificationStrings(): SpeakerNotificationStrings =
+        SpeakerNotificationStrings(
+            title = getString(R.string.speaker_notification_title),
+            connected = getString(R.string.speaker_notification_connected),
+            searching = getString(R.string.speaker_notification_searching),
+            announcingLocal = getString(R.string.announce_notification_local),
+            forwarding = getString(R.string.announce_notification_forward),
+        )
+
+    /** The spoken copy in the app's current language. */
+    private fun speechStrings(): SpeechStrings =
+        SpeechStrings(
+            noticeFrom = getString(R.string.speech_notice_from),
+            notice = getString(R.string.speech_notice),
+            paymentReceived = getString(R.string.speech_payment_received),
+            currency = getString(R.string.speech_currency),
+        )
 
     private fun initTextToSpeech() {
         try {
@@ -367,16 +404,31 @@ class SpeakerService : Service() {
                     return@TextToSpeech
                 }
                 val engine = tts ?: return@TextToSpeech
-                val colombian = engine.setLanguage(Locale.forLanguageTag("es-CO"))
-                if (colombian < TextToSpeech.LANG_AVAILABLE) {
-                    engine.setLanguage(Locale.forLanguageTag("es"))
-                }
+                applyVoiceLanguage(engine)
                 Log.d(TAG, "voice ready")
             }
         } catch (_: Exception) {
             tts = null
             Log.d(TAG, "voice unavailable")
         }
+    }
+
+    /**
+     * Points the engine at the language the app is running in, so English or
+     * Chinese notices are not read with a Spanish voice. Colombian Spanish
+     * keeps its regional voice when one is installed; the generic locales are
+     * the fallbacks.
+     */
+    private fun applyVoiceLanguage(engine: TextToSpeech) {
+        val appLocale = resources.configuration.locales[0]
+        val candidates = when (appLocale.language) {
+            "es" -> listOf(Locale.forLanguageTag("es-CO"), Locale.forLanguageTag("es"))
+            "zh" -> listOf(Locale.SIMPLIFIED_CHINESE, Locale.forLanguageTag("zh"))
+            "en" -> listOf(appLocale, Locale.US)
+            else -> listOf(appLocale)
+        }
+        val available = candidates.any { engine.setLanguage(it) >= TextToSpeech.LANG_AVAILABLE }
+        if (!available) Log.d(TAG, "voice language unavailable")
     }
 
     /**
@@ -391,10 +443,11 @@ class SpeakerService : Service() {
      * sounds. A cue that fails still leaves the voice on.
      */
     private fun announce(message: CaptureMessage, packageName: String? = null) {
+        val strings = speechStrings()
         val announcement = if (packageName == null) {
-            LocalAnnouncement(spokenText(message), cue = false)
+            LocalAnnouncement(spokenText(message, strings), cue = false)
         } else {
-            localAnnouncement(packageName, message)
+            localAnnouncement(packageName, message, strings)
         }
 
         stopCue()
