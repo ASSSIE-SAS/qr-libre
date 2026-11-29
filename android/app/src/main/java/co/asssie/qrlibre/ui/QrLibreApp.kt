@@ -59,6 +59,7 @@ internal fun QrLibreApp(
     // other pushed screens return to the root tab they were opened from.
     var rootTab by rememberSaveable { mutableStateOf(RootTab.INICIO) }
     val context = LocalContext.current
+    val motionEnabled = rememberMotionEnabled()
     val density = LocalDensity.current
     // The keyboard is measured in pixels. The apps list keeps collapsing its
     // chrome while it is up; the root bottom bar stays above the keyboard.
@@ -168,10 +169,7 @@ internal fun QrLibreApp(
                     .weight(1f),
                 transitionSpec = {
                     val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
-                    (
-                        fadeIn(tween(180)) +
-                            slideInHorizontally(tween(180)) { width -> direction * width / 14 }
-                        ).togetherWith(fadeOut(tween(140)))
+                    sectionTransition(direction, motionEnabled)
                 },
                 label = "dest-content",
             ) { target ->
@@ -182,12 +180,7 @@ internal fun QrLibreApp(
                         transitionSpec = {
                             val direction =
                                 if (targetState.ordinal > initialState.ordinal) 1 else -1
-                            (
-                                fadeIn(tween(180)) +
-                                    slideInHorizontally(tween(180)) { width ->
-                                        direction * width / 14
-                                    }
-                                ).togetherWith(fadeOut(tween(140)))
+                            sectionTransition(direction, motionEnabled)
                         },
                         label = "root-tab-content",
                     ) { tab ->
