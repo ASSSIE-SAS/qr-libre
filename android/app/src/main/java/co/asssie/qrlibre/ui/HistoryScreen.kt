@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,10 +32,11 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -76,6 +76,7 @@ import co.asssie.qrlibre.data.Verdict
 import co.asssie.qrlibre.data.classifyNotice
 import co.asssie.qrlibre.data.localDayRange
 import co.asssie.qrlibre.data.millisUntilNextLocalMidnight
+import co.asssie.qrlibre.data.parsePaymentNotice
 import co.asssie.qrlibre.notifications.ListenerUiState
 import co.asssie.qrlibre.pairing.SpeakerConnection
 import co.asssie.qrlibre.pairing.SpeakerUiState
@@ -87,6 +88,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HistoryScreen(
     status: ListenerUiState,
@@ -95,11 +97,6 @@ internal fun HistoryScreen(
     peerName: String?,
     announcingLocally: Boolean,
     selectedApps: Int,
-    showAllNotices: Boolean,
-    ttsReady: Boolean,
-    ttsMessage: String?,
-    onSpeak: () -> Unit,
-    onSetShowAllNotices: (Boolean) -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onOpenApps: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -108,29 +105,43 @@ internal fun HistoryScreen(
     val db = remember { CapturesDb.get(context) }
     val version by CaptureEvents.version.collectAsStateWithLifecycle()
     var captures by remember { mutableStateOf<List<Capture>?>(null) }
-    // Null means the total is not known yet (or the count read failed); the
-    // screen never presents an unread count as a confirmed zero.
+    // Every stored row of the local day, unfiltered. The raw-notices panel
+    // shows these, while the main list keeps only credits.
+    var todayCaptures by remember { mutableStateOf<List<Capture>?>(null) }
+    // Null means the total is not known yet (or the day read failed); the
+    // screen never presents an unread total as a confirmed zero.
+    var todayTotal by remember { mutableStateOf<Long?>(null) }
     var todayCount by remember { mutableStateOf<Long?>(null) }
     // Bumped by a local midnight, a resume and a system time/time-zone change.
     var dayTick by remember { mutableStateOf(0) }
 
-    LaunchedEffect(version, dayTick, showAllNotices) {
+    LaunchedEffect(version, dayTick) {
         val loaded = withContext(Dispatchers.IO) {
             val rows = db.recentCaptures()
             val range = localDayRange(System.currentTimeMillis())
-            val count = try {
-                // The counter follows the list: only rows the filter would show
-                // are counted, and the read is not capped by the display limit.
-                val today = db.capturesBetween(range.startMs, range.endMs)
-                visibleNotices(today, showAllNotices, ::classifyCapture).size.toLong()
+            val today = try {
+                db.capturesBetween(range.startMs, range.endMs)
             } catch (_: Exception) {
-                // A failed count is unknown, not zero.
+                // A failed read is unknown, not an empty day.
                 null
             }
-            rows to count
+            val credits = today?.let { day -> creditNotices(day, ::classifyCapture) }
+            val total = credits?.let { creditRows ->
+                // A credit whose amount cannot be parsed contributes nothing;
+                // it is never replaced by a guessed value.
+                todayTotalMinor(
+                    creditRows.mapNotNull { capture ->
+                        parsePaymentNotice(capture.packageName, capture.title, capture.body)
+                            ?.amountMinor
+                    },
+                )
+            }
+            LoadedHistory(rows, today, total, credits?.size?.toLong())
         }
-        captures = loaded.first
-        todayCount = loaded.second
+        captures = loaded.recent
+        todayCaptures = loaded.today
+        todayTotal = loaded.total
+        todayCount = loaded.count
     }
 
     // In-process midnight refresh while the screen is composed. It restarts
@@ -178,10 +189,11 @@ internal fun HistoryScreen(
     val scope = rememberCoroutineScope()
     var confirmClear by remember { mutableStateOf(false) }
     val list = captures
-    // The stored rows stay untouched; only the list and its count read through
-    // the filter. Export and detail still use the full stored table.
-    val visible = remember(list, showAllNotices) {
-        list?.let { rows -> visibleNotices(rows, showAllNotices, ::classifyCapture) }
+    // The stored rows stay untouched; only the main list reads through the
+    // credits filter. Export, the captured-notices panel and detail still use
+    // the full stored table.
+    val visible = remember(list) {
+        list?.let { rows -> creditNotices(rows, ::classifyCapture) }
     }
     val hero = historyHeroFor(role)
     val presentation = remember(status, visible, hero) {
@@ -191,13 +203,14 @@ internal fun HistoryScreen(
             hero = hero,
         )
     }
-    // Rows exist but every one is hidden: the empty state must explain the
-    // filter instead of claiming nothing was ever captured.
-    val hiddenByFilter = list != null && list.isNotEmpty() && visible?.isEmpty() == true
+    // Rows exist but not one of them is a credit: the billboard must explain
+    // the rule instead of claiming nothing was ever captured.
+    val noPaymentsYet = list != null && list.isNotEmpty() && visible?.isEmpty() == true
     val listState = rememberLazyListState()
     var openCapture by remember { mutableStateOf<Capture?>(null) }
+    var panelOpen by remember { mutableStateOf(false) }
     // System back closes the detail first; only an already-open list lets the
-    // activity handle back and exit.
+    // activity handle back and exit. The bottom sheet owns its own back.
     BackHandler(enabled = openCapture != null) { openCapture = null }
     val opened = openCapture
     if (opened != null) {
@@ -278,6 +291,7 @@ internal fun HistoryScreen(
 
                 HistoryHero.CAPTURE -> HeroCard(
                     status = status,
+                    todayTotal = todayTotal,
                     todayCount = todayCount,
                     selectedApps = selectedApps,
                     announcingLocally = announcingLocally,
@@ -300,15 +314,15 @@ internal fun HistoryScreen(
             }
         } else {
             if (presentation.showCaptures) {
-                if (showAllNotices) {
-                    item { ShowingAllNotices(onShowPayments = { onSetShowAllNotices(false) }) }
-                }
                 items(visible.orEmpty(), key = { capture -> capture.id }) { capture ->
                     CaptureCard(
                         capture = capture,
                         onOpen = { openCapture = capture },
                         modifier = Modifier.animateItem(),
                     )
+                }
+                item {
+                    CapturedNoticesAction(onOpen = { panelOpen = true })
                 }
                 item {
                     TextButton(
@@ -323,18 +337,29 @@ internal fun HistoryScreen(
                         Text(stringResource(R.string.history_clear))
                     }
                 }
-            } else if (hiddenByFilter) {
-                item { HiddenNotices(onShowAll = { onSetShowAllNotices(true) }) }
+            } else if (noPaymentsYet) {
+                item { NoPaymentsYet(onOpenPanel = { panelOpen = true }) }
             } else if (presentation.showEmptyHistory) {
-                item { EmptyHistory(onOpenApps = onOpenApps) }
+                item {
+                    EmptyHistory(
+                        onOpenApps = onOpenApps,
+                        onOpenPanel = { panelOpen = true },
+                    )
+                }
             }
         }
+    }
 
-        if (presentation.showVoiceTest) {
-            item {
-                VoiceTest(ready = ttsReady, message = ttsMessage, onSpeak = onSpeak)
-            }
-        }
+    if (panelOpen) {
+        CapturedNoticesSheet(
+            captures = todayCaptures.orEmpty(),
+            loading = todayCaptures == null,
+            onOpen = { capture ->
+                panelOpen = false
+                openCapture = capture
+            },
+            onDismiss = { panelOpen = false },
+        )
     }
 
     if (confirmClear) {
@@ -455,6 +480,7 @@ private fun SpeakerLinkLine(connection: SpeakerConnection, peerName: String?) {
 @Composable
 private fun HeroCard(
     status: ListenerUiState,
+    todayTotal: Long?,
     todayCount: Long?,
     selectedApps: Int,
     announcingLocally: Boolean,
@@ -481,6 +507,7 @@ private fun HeroCard(
         )
 
         ListenerUiState.ACTIVE -> ActiveSummary(
+            todayTotal = todayTotal,
             todayCount = todayCount,
             selectedApps = selectedApps,
             announcingLocally = announcingLocally,
@@ -567,25 +594,35 @@ private fun SetupCard(
     }
 }
 
-/** Compact active summary; the count and suffix wrap instead of clipping. */
+/**
+ * Compact active summary: the big line is today's received money, followed by
+ * how many payments make it up, the app count and the local announcing state.
+ * Each line wraps instead of clipping.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ActiveSummary(
+    todayTotal: Long?,
     todayCount: Long?,
     selectedApps: Int,
     announcingLocally: Boolean,
 ) {
-    val countText = todayCount?.toString() ?: "—"
-    val suffix = stringResource(R.string.hero_captured_suffix)
+    // An em dash means "not known yet": neither the total nor the count is
+    // reported as a confirmed zero before the SQL read.
+    val totalText = todayTotal?.let(::formatCop) ?: "—"
+    val paymentsText = todayCount?.let { count ->
+        val quantity = count.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+        pluralStringResource(R.plurals.hero_today_payments, quantity, count)
+    } ?: stringResource(R.string.hero_today_pending)
     val appsText = pluralStringResource(R.plurals.hero_apps_count, selectedApps, selectedApps)
     val announcingText = stringResource(R.string.hero_announcing_local)
-    // One merged accessibility node: TalkBack reads the status, the count, the
-    // app count and the local announcing state in a single pass instead of
-    // disconnected fragments.
+    // One merged accessibility node: TalkBack reads the status, the total, the
+    // payment count, the app count and the local announcing state in a single
+    // pass instead of disconnected fragments.
     val spokenSummary = if (announcingLocally) {
-        stringResource(R.string.hero_active_summary_local, countText, suffix, appsText)
+        stringResource(R.string.hero_active_summary_local, totalText, paymentsText, appsText)
     } else {
-        stringResource(R.string.hero_active_summary, countText, suffix, appsText)
+        stringResource(R.string.hero_active_summary, totalText, paymentsText, appsText)
     }
     Card(
         shape = MaterialTheme.shapes.large,
@@ -620,22 +657,17 @@ private fun ActiveSummary(
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        // An em dash means "not known yet": the count is never
-                        // reported as a confirmed zero before the SQL read.
-                        text = countText,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = suffix,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                Text(
+                    text = totalText,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
             }
+            Text(
+                text = paymentsText,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Text(
                 text = appsText,
                 style = MaterialTheme.typography.labelSmall,
@@ -694,44 +726,23 @@ private fun StatusCard(
 }
 
 @Composable
-private fun VoiceTest(ready: Boolean, message: String?, onSpeak: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(
-            onClick = onSpeak,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = MaterialTheme.colorScheme.primary,
-            ),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 0.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.voice_test),
-                style = MaterialTheme.typography.labelLarge,
-            )
-        }
+private fun CapturedNoticesAction(onOpen: () -> Unit) {
+    TextButton(
+        onClick = onOpen,
+        modifier = Modifier.fillMaxWidth(),
+        colors = ButtonDefaults.textButtonColors(
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+    ) {
         Text(
-            text = stringResource(R.string.voice_no_auto),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            text = stringResource(R.string.history_view_captured),
+            style = MaterialTheme.typography.labelLarge,
         )
-        if (message != null) {
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodySmall,
-                color = QrLibreColors.DangerText,
-            )
-        } else if (!ready) {
-            Text(
-                text = stringResource(R.string.voice_explanation),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
     }
 }
 
 @Composable
-private fun EmptyHistory(onOpenApps: () -> Unit) {
+private fun EmptyHistory(onOpenApps: () -> Unit, onOpenPanel: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -768,16 +779,16 @@ private fun EmptyHistory(onOpenApps: () -> Unit) {
         TextButton(onClick = onOpenApps) {
             Text(stringResource(R.string.history_choose_apps))
         }
+        CapturedNoticesAction(onOpen = onOpenPanel)
     }
 }
 
 /**
- * The empty state for a history that is not empty: rows are stored, but the
- * filter hides every one of them. It explains the rule and offers the muted
- * way out instead of implying that nothing was ever captured.
+ * The state for a stored history whose rows are all debits or marketing: the
+ * payments list is empty but the raw rows are still one tap away.
  */
 @Composable
-private fun HiddenNotices(onShowAll: () -> Unit) {
+private fun NoPaymentsYet(onOpenPanel: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -800,46 +811,119 @@ private fun HiddenNotices(onShowAll: () -> Unit) {
             )
         }
         Text(
-            text = stringResource(R.string.history_hidden_title),
+            text = stringResource(R.string.history_no_payments_title),
             style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 26.sp),
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-            text = stringResource(R.string.history_hidden_note),
+            text = stringResource(R.string.history_empty),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = 320.dp),
         )
-        TextButton(
-            onClick = onShowAll,
-            colors = ButtonDefaults.textButtonColors(
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
+        CapturedNoticesAction(onOpen = onOpenPanel)
+    }
+}
+
+/**
+ * Every stored capture of the local day, credits and the rest, on demand. The
+ * list is the raw evidence; only the main screen filters it.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CapturedNoticesSheet(
+    captures: List<Capture>,
+    loading: Boolean,
+    onOpen: (Capture) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 24.dp),
         ) {
-            Text(stringResource(R.string.history_show_all))
+            Text(
+                text = stringResource(R.string.history_captured_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
+            )
+            when {
+                loading -> Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 24.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                }
+
+                captures.isEmpty() -> Text(
+                    text = stringResource(R.string.history_captured_empty),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                )
+
+                else -> LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                    items(captures, key = { capture -> capture.id }) { capture ->
+                        CapturedNoticeRow(capture = capture, onOpen = { onOpen(capture) })
+                    }
+                }
+            }
         }
     }
 }
 
-/** Thin banner while the owner asked to review every captured row. */
+/** One raw capture inside the sheet: app, time and a three-line preview. */
 @Composable
-private fun ShowingAllNotices(onShowPayments: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+private fun CapturedNoticeRow(capture: Capture, onOpen: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(
+                onClickLabel = stringResource(R.string.history_open_detail),
+                onClick = onOpen,
+            )
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = capture.app,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = formatTimestamp(capture.epochMs),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Text(
-            text = stringResource(R.string.history_showing_all),
+            text = capture.body.ifEmpty { capture.title },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
         )
-        TextButton(onClick = onShowPayments) {
-            Text(stringResource(R.string.history_show_payments))
-        }
     }
 }
+
+/** One completed read of the table for the screen; null fields are unknown. */
+private data class LoadedHistory(
+    val recent: List<Capture>,
+    val today: List<Capture>?,
+    val total: Long?,
+    val count: Long?,
+)
 
 /** The production classification rule shared by the list and its counter. */
 private fun classifyCapture(capture: Capture): NoticeKind =

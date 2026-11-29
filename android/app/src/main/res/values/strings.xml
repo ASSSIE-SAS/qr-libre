@@ -13,10 +13,14 @@
     <string name="hero_connecting">Conectando con el sistema…</string>
     <string name="hero_connecting_body">El permiso está activo, pero el sistema no ha conectado el servicio. Desactívalo y vuelve a activarlo en la pantalla que se abre.</string>
     <string name="hero_connecting_action">Abrir el acceso a notificaciones</string>
-    <string name="hero_captured_suffix">avisos capturados hoy</string>
-    <string name="hero_active_summary">Escuchando. %1$s %2$s. %3$s.</string>
-    <string name="hero_active_summary_local">Escuchando. %1$s %2$s. %3$s. Anunciando en este teléfono.</string>
+    <string name="hero_active_summary">Escuchando. %1$s. %2$s. %3$s.</string>
+    <string name="hero_active_summary_local">Escuchando. %1$s. %2$s. %3$s. Anunciando en este teléfono.</string>
     <string name="hero_announcing_local">Anunciando en este teléfono</string>
+    <string name="hero_today_pending">hoy, contando los pagos</string>
+    <plurals name="hero_today_payments">
+        <item quantity="one">hoy, en %1$d pago</item>
+        <item quantity="other">hoy, en %1$d pagos</item>
+    </plurals>
     <plurals name="hero_apps_count">
         <item quantity="one">%1$d app</item>
         <item quantity="other">%1$d apps</item>
@@ -30,15 +34,12 @@
     <string name="hero_speaker_note">Los avisos llegan del otro teléfono. Aquí solo se escuchan.</string>
     <string name="permission_missing_headline">Falta un permiso</string>
     <string name="permission_grant_action">Dar acceso</string>
-    <string name="voice_test">Probar la voz</string>
-    <string name="voice_no_auto">La voz lee una frase de prueba y, en el teléfono que suena, los avisos verificados que llegan.</string>
     <string name="history_empty_title">Todavía no hay avisos</string>
     <string name="history_choose_apps">Elegir apps</string>
-    <string name="history_hidden_title">No hay pagos que mostrar</string>
-    <string name="history_hidden_note">Aquí solo aparecen los pagos que te llegan. Los envíos y otros avisos quedan guardados pero no se muestran.</string>
-    <string name="history_show_all">Mostrar todos los avisos</string>
-    <string name="history_show_payments">Ver solo los pagos</string>
-    <string name="history_showing_all">Mostrando todos los avisos</string>
+    <string name="history_no_payments_title">Todavía no hay pagos</string>
+    <string name="history_view_captured">Ver los avisos capturados</string>
+    <string name="history_captured_title">Avisos capturados hoy</string>
+    <string name="history_captured_empty">No hay avisos capturados hoy.</string>
 
     <string name="settings_title">Ajustes</string>
     <string name="settings_open">Ajustes</string>
@@ -49,8 +50,6 @@
     <string name="settings_export_failed">No se pudo exportar. Intenta de nuevo.</string>
     <string name="announce_local_title">Anunciar en este teléfono</string>
     <string name="announce_local_delegated">Los avisos se envían al teléfono que suena.</string>
-    <string name="settings_show_all_notices_title">Mostrar todos los avisos</string>
-    <string name="settings_show_all_notices_detail">Incluye envíos y otros avisos. Sirve para revisar lo que se captura.</string>
 
     <string name="pairing_title">Emparejamiento</string>
     <string name="pairing_intro">Dos teléfonos en el mismo local: uno captura los avisos y el otro suena.</string>
@@ -122,7 +121,7 @@
 
     <string name="history_title">Historial</string>
     <string name="history_clear">Vaciar historial</string>
-    <string name="history_empty">Todavía no hay avisos guardados. Cuando una app que elijas muestre una notificación, aparecerá aquí.</string>
+    <string name="history_empty">Aquí aparecen los pagos que te llegan.</string>
     <string name="history_clear_title">¿Vaciar el historial?</string>
     <string name="history_clear_body">Se borran todos los avisos guardados en este teléfono. No se puede deshacer.</string>
     <string name="history_clear_confirm">Vaciar</string>
@@ -139,14 +138,6 @@
     <string name="verdict_marker_payment">Pago</string>
     <string name="verdict_marker_not_payment">No es pago</string>
 
-    <string name="voice_title">Leer en voz alta</string>
-    <string name="voice_explanation">Una frase de prueba para confirmar que la voz funciona.</string>
-    <string name="voice_ready">La voz está lista en este teléfono.</string>
-    <string name="voice_action">Leer en voz alta</string>
-    <string name="voice_unavailable">La voz no está disponible en este teléfono. Revisa si tienes un motor de texto a voz instalado.</string>
-    <string name="voice_language_missing">El motor de voz no tiene instalado el español.</string>
-    <string name="voice_error">El motor de voz devolvió un error.</string>
-    <string name="voice_sentence">Prueba de voz de QR Libre. Si escuchas esto, la lectura en voz alta funciona.</string>
 
     <string name="apps_explanation">Elige de qué apps quieres guardar los avisos. Los avisos de las demás se ignoran.</string>
     <string name="apps_selected_count">Elegidas: %1$d</string>

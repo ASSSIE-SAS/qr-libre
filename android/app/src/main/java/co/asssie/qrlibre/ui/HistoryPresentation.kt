@@ -22,13 +22,12 @@ fun historyHeroFor(role: DeviceRole): HistoryHero = when (role) {
  * Visibility decisions the Historial screen consumes for a loaded capture
  * list. Kept pure so the first-run gating is covered without Compose UI tests.
  *
- * The capture-only states are gated on [HistoryHero.CAPTURE]: the speaker role
- * offers neither "Elegir apps" nor the voice test, whatever its listener says.
+ * The capture-only empty state is gated on [HistoryHero.CAPTURE]: the speaker
+ * role offers no "Elegir apps" billboard, whatever its listener says.
  */
 data class HistoryPresentation(
     val showCaptures: Boolean,
     val showEmptyHistory: Boolean,
-    val showVoiceTest: Boolean,
 )
 
 fun resolveHistoryPresentation(
@@ -40,22 +39,20 @@ fun resolveHistoryPresentation(
     return HistoryPresentation(
         showCaptures = hasCaptures,
         showEmptyHistory = captureActive && !hasCaptures,
-        showVoiceTest = captureActive,
     )
 }
 
 /**
- * The rows the Historial list paints for [captures], before any count is made.
+ * The rows the Historial main list paints for [captures], before any count is
+ * made.
  *
- * A payment soundbox shows only money that arrives, so by default an outgoing
- * transfer or a marketing push stays stored but is not listed. [showAll] is the
- * owner's explicit choice to review everything that was captured. The filter
- * never deletes, reorders or duplicates: it only drops rows whose [classify]
- * is not [NoticeKind.CREDIT], and the caller owns the classification rule.
+ * A payment soundbox shows only money that arrives, so an outgoing transfer or
+ * a marketing push stays stored but is not listed. The raw rows remain
+ * reachable from the captured-notices panel. The filter never deletes,
+ * reorders or duplicates: it only drops rows whose [classify] is not
+ * [NoticeKind.CREDIT], and the caller owns the classification rule.
  */
-fun visibleNotices(
+fun creditNotices(
     captures: List<Capture>,
-    showAll: Boolean,
     classify: (Capture) -> NoticeKind,
-): List<Capture> =
-    if (showAll) captures else captures.filter { classify(it) == NoticeKind.CREDIT }
+): List<Capture> = captures.filter { classify(it) == NoticeKind.CREDIT }
