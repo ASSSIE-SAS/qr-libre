@@ -42,6 +42,7 @@ internal object QrLibreColorValues {
      * The active daily-total card is no longer lime: it is a white card with a
      * hairline border, so both tokens point at the neutral pair.
      */
+    const val LimeSoft = 0xFFF1FFC4L
     const val HeroSurface = Card
     const val HeroInk = Text
 
@@ -68,6 +69,7 @@ internal object QrLibreColors {
     val Muted = Color(QrLibreColorValues.Muted)
     val SwitchOff = Color(QrLibreColorValues.SwitchOff)
     val CodeText = Color(QrLibreColorValues.CodeText)
+    val LimeSoft = Color(QrLibreColorValues.LimeSoft)
     val HeroSurface = Color(QrLibreColorValues.HeroSurface)
     val HeroInk = Color(QrLibreColorValues.HeroInk)
 }
