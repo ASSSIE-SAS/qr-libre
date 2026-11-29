@@ -13,13 +13,14 @@
     <string name="hero_connecting">Conectando con el sistema…</string>
     <string name="hero_connecting_body">El permiso está activo, pero el sistema no ha conectado el servicio. Desactívalo y vuelve a activarlo en la pantalla que se abre.</string>
     <string name="hero_connecting_action">Abrir el acceso a notificaciones</string>
-    <string name="hero_active_summary">Escuchando. %1$s. %2$s. %3$s.</string>
-    <string name="hero_active_summary_local">Escuchando. %1$s. %2$s. %3$s. Anunciando en este teléfono.</string>
+    <string name="hero_active_summary">%1$s. %2$s. %3$s. %4$s.</string>
     <string name="hero_announcing_local">Anunciando en este teléfono</string>
-    <string name="hero_today_pending">hoy, contando los pagos</string>
+    <string name="hero_sending_to_speaker">Enviando al teléfono que suena</string>
+    <string name="hero_status_line">%1$s · %2$s</string>
+    <string name="hero_today_pending">contando los pagos</string>
     <plurals name="hero_today_payments">
-        <item quantity="one">hoy, en %1$d pago</item>
-        <item quantity="other">hoy, en %1$d pagos</item>
+        <item quantity="one">en %1$d pago</item>
+        <item quantity="other">en %1$d pagos</item>
     </plurals>
     <plurals name="hero_apps_count">
         <item quantity="one">%1$d app</item>
@@ -38,6 +39,7 @@
     <string name="history_choose_apps">Elegir apps</string>
     <string name="history_no_payments_title">Todavía no hay pagos</string>
     <string name="history_view_captured">Ver los avisos capturados</string>
+    <string name="history_notices_bell">Avisos capturados</string>
     <string name="history_captured_title">Avisos capturados hoy</string>
     <string name="history_captured_empty">No hay avisos capturados hoy.</string>
 

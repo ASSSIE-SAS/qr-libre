@@ -70,6 +70,31 @@ class ContrastTest {
     }
 
     @Test
+    fun limeHeroInkStaysReadableAtEveryAlphaItShips() {
+        val surface = QrLibreColorValues.HeroSurface
+        val foregrounds = listOf(
+            "HeroInk" to QrLibreColorValues.HeroInk,
+            "HeroInk at label/subline alpha" to compositeOver(
+                foreground = QrLibreColorValues.HeroInk,
+                alpha = QrLibreColorValues.HeroMutedAlpha,
+                background = surface,
+            ),
+            "HeroInk at status alpha" to compositeOver(
+                foreground = QrLibreColorValues.HeroInk,
+                alpha = QrLibreColorValues.HeroStatusAlpha,
+                background = surface,
+            ),
+        )
+        foregrounds.forEach { (label, foreground) ->
+            assertContrast(
+                label = "$label on HeroSurface",
+                foreground = foreground,
+                background = surface,
+            )
+        }
+    }
+
+    @Test
     fun errorTokensMapToTheIntendedPaletteValues() {
         assertEquals(
             "onError must use the dark text intended for the filled danger surface",
@@ -98,6 +123,21 @@ class ContrastTest {
 }
 
 private fun Color.argbLong(): Long = toArgb().toLong() and 0xFFFFFFFFL
+
+/**
+ * The opaque colour a translucent foreground paints over [background], channel
+ * by channel with the standard source-over formula. Test-only, so the shipped
+ * app never carries an alpha compositor.
+ */
+private fun compositeOver(foreground: Long, alpha: Float, background: Long): Long {
+    fun channel(shift: Int): Long {
+        val front = ((foreground shr shift) and 0xFF).toDouble()
+        val back = ((background shr shift) and 0xFF).toDouble()
+        val blended = front * alpha + back * (1.0 - alpha)
+        return Math.round(blended).coerceIn(0L, 0xFF)
+    }
+    return (0xFFL shl 24) or (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
+}
 
 /**
  * WCAG 2.1 relative-luminance contrast for opaque sRGB colors.
