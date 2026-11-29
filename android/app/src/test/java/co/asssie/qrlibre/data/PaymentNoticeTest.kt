@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.data
 
+import co.asssie.qrlibre.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -28,7 +29,28 @@ class PaymentNoticeTest {
 
     @Test
     fun announcesOneThousandPesosWithoutSeparators() {
-        assertEquals("Pago recibido, 1000 pesos", spokenAmount(parse()!!))
+        assertEquals(
+            "Pago recibido, 1000 pesos",
+            spokenAmount(parse()!!, TestStrings.spanishSpeech.paymentReceived),
+        )
+    }
+
+    @Test
+    fun announcesTheAmountInEveryShippedLanguage() {
+        val notice = parse()!!
+
+        assertEquals(
+            "Pago recibido, 1000 pesos",
+            spokenAmount(notice, TestStrings.spanishSpeech.paymentReceived),
+        )
+        assertEquals(
+            "Payment received, 1000 pesos",
+            spokenAmount(notice, TestStrings.englishSpeech.paymentReceived),
+        )
+        assertEquals(
+            "已收到付款，1000 比索",
+            spokenAmount(notice, TestStrings.chineseSpeech.paymentReceived),
+        )
     }
 
     @Test
@@ -37,7 +59,10 @@ class PaymentNoticeTest {
 
         assertEquals(3_500_000L, notice!!.amountMinor)
         assertEquals("35.000", notice.rawAmount)
-        assertEquals("Pago recibido, 35000 pesos", spokenAmount(notice))
+        assertEquals(
+            "Pago recibido, 35000 pesos",
+            spokenAmount(notice, TestStrings.spanishSpeech.paymentReceived),
+        )
     }
 
     @Test
@@ -45,7 +70,10 @@ class PaymentNoticeTest {
         val notice = parse(body = "Te enviaron \$1.250.000. Entra a tu app y revisa tu saldo.")
 
         assertEquals(125_000_000L, notice!!.amountMinor)
-        assertEquals("Pago recibido, 1250000 pesos", spokenAmount(notice))
+        assertEquals(
+            "Pago recibido, 1250000 pesos",
+            spokenAmount(notice, TestStrings.spanishSpeech.paymentReceived),
+        )
     }
 
     @Test
@@ -113,8 +141,15 @@ class PaymentNoticeTest {
             parse()!!,
             parse(body = "Te enviaron \$35.000. Entra a tu app y revisa tu saldo.")!!,
         ).forEach { notice ->
-            val spoken = spokenAmount(notice).lowercase()
-            assertFalse("must not claim a confirmation: $spoken", spoken.contains("confirm"))
+            listOf(
+                TestStrings.spanishSpeech.paymentReceived,
+                TestStrings.englishSpeech.paymentReceived,
+                TestStrings.chineseSpeech.paymentReceived,
+            ).forEach { template ->
+                val spoken = spokenAmount(notice, template).lowercase()
+                assertFalse("must not claim a confirmation: $spoken", spoken.contains("confirm"))
+                assertFalse("must not claim a confirmation: $spoken", spoken.contains("确认"))
+            }
         }
     }
 
@@ -178,19 +213,31 @@ class PaymentNoticeTest {
 
     @Test
     fun aSpokenAmountNeverKeepsTheDollarSign() {
-        assertEquals("Te enviaron 1000 pesos.", sanitizeSpokenMoney("Te enviaron \$1.000."))
-        assertEquals("Te enviaron 35000 pesos.", sanitizeSpokenMoney("Te enviaron \$35.000."))
+        val pesos = TestStrings.spanishSpeech.currency
+        assertEquals("Te enviaron 1000 pesos.", sanitizeSpokenMoney("Te enviaron \$1.000.", pesos))
+        assertEquals("Te enviaron 35000 pesos.", sanitizeSpokenMoney("Te enviaron \$35.000.", pesos))
     }
 
     @Test
     fun sanitisingDoesNotSayPesosTwice() {
-        assertEquals("1000 pesos", sanitizeSpokenMoney("\$1.000 pesos"))
-        assertEquals("1000 pesos", sanitizeSpokenMoney("\$1.000 Pesos"))
+        val pesos = TestStrings.spanishSpeech.currency
+        assertEquals("1000 pesos", sanitizeSpokenMoney("\$1.000 pesos", pesos))
+        assertEquals("1000 pesos", sanitizeSpokenMoney("\$1.000 Pesos", pesos))
+    }
+
+    @Test
+    fun theCurrencyWordFollowsTheLanguage() {
+        val chinese = TestStrings.chineseSpeech.currency
+        assertEquals("Te enviaron 1000 比索.", sanitizeSpokenMoney("Te enviaron \$1.000.", chinese))
+        assertEquals("1000 比索", sanitizeSpokenMoney("\$1.000 比索", chinese))
     }
 
     @Test
     fun aLoneDollarSignBecomesTheWordPesos() {
-        assertEquals("Cuesta pesos", sanitizeSpokenMoney("Cuesta \$"))
+        assertEquals(
+            "Cuesta pesos",
+            sanitizeSpokenMoney("Cuesta \$", TestStrings.spanishSpeech.currency),
+        )
     }
 
     @Test
@@ -202,7 +249,7 @@ class PaymentNoticeTest {
             "Cuesta \$ 2.500 y \$3.000",
             outgoingBody,
         ).forEach { raw ->
-            val spoken = sanitizeSpokenMoney(raw)
+            val spoken = sanitizeSpokenMoney(raw, TestStrings.spanishSpeech.currency)
             assertFalse("still has a dollar sign: $spoken", spoken.contains("$"))
         }
     }

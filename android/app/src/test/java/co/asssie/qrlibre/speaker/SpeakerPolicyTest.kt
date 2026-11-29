@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.speaker
 
+import co.asssie.qrlibre.TestStrings
 import co.asssie.qrlibre.data.DeviceRole
 import co.asssie.qrlibre.data.PairedPeer
 import org.junit.Assert.assertEquals
@@ -8,6 +9,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SpeakerPolicyTest {
+
+    private val spanish = TestStrings.spanishNotification
+    private val english = TestStrings.englishNotification
+    private val chinese = TestStrings.chineseNotification
 
     private val peer = PairedPeer(
         name = "Samsung del local",
@@ -35,41 +40,59 @@ class SpeakerPolicyTest {
     }
 
     @Test
-    fun theNotificationTitleSaysThePhoneIsListening() {
-        assertEquals("QR Libre está escuchando", speakerNotificationTitle())
+    fun theNotificationTitleSaysThePhoneIsListeningInEveryShippedLanguage() {
+        assertEquals("QR Libre está escuchando", spanish.title)
+        assertEquals("QR Libre is listening", english.title)
+        assertEquals("QR Libre 正在监听", chinese.title)
     }
 
     @Test
     fun theNotificationTextNamesThePeer() {
         assertEquals(
             "Conectado a Samsung del local",
-            speakerNotificationText("Samsung del local"),
+            speakerNotificationText("Samsung del local", spanish),
+        )
+        assertEquals(
+            "Connected to Samsung del local",
+            speakerNotificationText("Samsung del local", english),
+        )
+        assertEquals(
+            "已连接到 Samsung del local",
+            speakerNotificationText("Samsung del local", chinese),
         )
     }
 
     @Test
     fun theNotificationTextTrimsThePeerName() {
-        assertEquals("Conectado a Samsung", speakerNotificationText("  Samsung  "))
+        assertEquals("Conectado a Samsung", speakerNotificationText("  Samsung  ", spanish))
+        assertEquals("Connected to Samsung", speakerNotificationText("  Samsung  ", english))
+        assertEquals("已连接到 Samsung", speakerNotificationText("  Samsung  ", chinese))
     }
 
     @Test
     fun aMissingNameFallsBackToSearching() {
-        assertEquals("Buscando el teléfono que captura…", speakerNotificationText(null))
-        assertEquals("Buscando el teléfono que captura…", speakerNotificationText(""))
-        assertEquals("Buscando el teléfono que captura…", speakerNotificationText("   "))
+        listOf(spanish, english, chinese).forEach { strings ->
+            assertEquals(strings.searching, speakerNotificationText(null, strings))
+            assertEquals(strings.searching, speakerNotificationText("", strings))
+            assertEquals(strings.searching, speakerNotificationText("   ", strings))
+        }
     }
 
     @Test
     fun theNotificationNeverClaimsAPaymentWasConfirmed() {
-        val texts = listOf(
-            speakerNotificationTitle(),
-            speakerNotificationText("Samsung"),
-            speakerNotificationText(null),
-        )
-        texts.forEach { text ->
-            val lower = text.lowercase()
-            assertFalse("must not talk about a payment: $text", lower.contains("pago"))
-            assertFalse("must not claim a confirmation: $text", lower.contains("confirm"))
+        listOf(spanish, english, chinese).forEach { strings ->
+            listOf(
+                strings.title,
+                speakerNotificationText("Samsung", strings),
+                speakerNotificationText(null, strings),
+            ).forEach { text ->
+                val lower = text.lowercase()
+                assertFalse("must not talk about a payment: $text", lower.contains("pago"))
+                assertFalse("must not talk about a payment: $text", lower.contains("payment"))
+                assertFalse("must not talk about a payment: $text", lower.contains("付款"))
+                assertFalse("must not claim a confirmation: $text", lower.contains("confirm"))
+                assertFalse("must not claim a confirmation: $text", lower.contains("确认"))
+            }
         }
     }
 }

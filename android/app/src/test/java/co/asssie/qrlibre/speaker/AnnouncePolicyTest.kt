@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.speaker
 
+import co.asssie.qrlibre.TestStrings
 import co.asssie.qrlibre.data.DeviceRole
 import co.asssie.qrlibre.data.PairedPeer
 import org.junit.Assert.assertEquals
@@ -8,6 +9,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AnnouncePolicyTest {
+
+    private val spanish = TestStrings.spanishNotification
+    private val english = TestStrings.englishNotification
+    private val chinese = TestStrings.chineseNotification
 
     private val peer = PairedPeer(
         name = "Samsung del local",
@@ -41,21 +46,31 @@ class AnnouncePolicyTest {
 
     @Test
     fun anUnpairedCaptureNotificationSaysItAnnouncesHere() {
-        assertEquals(
-            "Anunciando avisos en este teléfono",
-            announceNotificationText(DeviceRole.CAPTURE, null),
-        )
-        assertEquals(
-            "Anunciando avisos en este teléfono",
-            announceNotificationText(DeviceRole.CAPTURE, "   "),
-        )
+        listOf(spanish, english, chinese).forEach { strings ->
+            assertEquals(
+                strings.announcingLocal,
+                announceNotificationText(DeviceRole.CAPTURE, null, strings),
+            )
+            assertEquals(
+                strings.announcingLocal,
+                announceNotificationText(DeviceRole.CAPTURE, "   ", strings),
+            )
+        }
     }
 
     @Test
     fun aPairedCaptureNotificationSaysItSendsToTheSpeaker() {
         assertEquals(
             "Enviando al teléfono que suena",
-            announceNotificationText(DeviceRole.CAPTURE, "Samsung del local"),
+            announceNotificationText(DeviceRole.CAPTURE, "Samsung del local", spanish),
+        )
+        assertEquals(
+            "Sending to the phone that announces",
+            announceNotificationText(DeviceRole.CAPTURE, "Samsung del local", english),
+        )
+        assertEquals(
+            "正在发送到负责播报的手机",
+            announceNotificationText(DeviceRole.CAPTURE, "Samsung del local", chinese),
         )
     }
 
@@ -63,11 +78,27 @@ class AnnouncePolicyTest {
     fun theSpeakerKeepsItsCurrentNotificationText() {
         assertEquals(
             "Conectado a Samsung del local",
-            announceNotificationText(DeviceRole.SPEAKER, "Samsung del local"),
+            announceNotificationText(DeviceRole.SPEAKER, "Samsung del local", spanish),
         )
         assertEquals(
             "Buscando el teléfono que captura…",
-            announceNotificationText(DeviceRole.SPEAKER, null),
+            announceNotificationText(DeviceRole.SPEAKER, null, spanish),
+        )
+        assertEquals(
+            "Connected to Samsung del local",
+            announceNotificationText(DeviceRole.SPEAKER, "Samsung del local", english),
+        )
+        assertEquals(
+            "Looking for the capture phone…",
+            announceNotificationText(DeviceRole.SPEAKER, null, english),
+        )
+        assertEquals(
+            "已连接到 Samsung del local",
+            announceNotificationText(DeviceRole.SPEAKER, "Samsung del local", chinese),
+        )
+        assertEquals(
+            "正在查找负责捕获的手机…",
+            announceNotificationText(DeviceRole.SPEAKER, null, chinese),
         )
     }
 
@@ -81,13 +112,18 @@ class AnnouncePolicyTest {
 
     @Test
     fun theLocalNotificationNeverClaimsAPaymentWasConfirmed() {
-        listOf(
-            announceNotificationText(DeviceRole.CAPTURE, null),
-            announceNotificationText(DeviceRole.CAPTURE, "Samsung"),
-        ).forEach { text ->
-            val lower = text.lowercase()
-            assertFalse("must not talk about a payment: $text", lower.contains("pago"))
-            assertFalse("must not claim a confirmation: $text", lower.contains("confirm"))
+        listOf(spanish, english, chinese).forEach { strings ->
+            listOf(
+                announceNotificationText(DeviceRole.CAPTURE, null, strings),
+                announceNotificationText(DeviceRole.CAPTURE, "Samsung", strings),
+            ).forEach { text ->
+                val lower = text.lowercase()
+                assertFalse("must not talk about a payment: $text", lower.contains("pago"))
+                assertFalse("must not talk about a payment: $text", lower.contains("payment"))
+                assertFalse("must not talk about a payment: $text", lower.contains("付款"))
+                assertFalse("must not claim a confirmation: $text", lower.contains("confirm"))
+                assertFalse("must not claim a confirmation: $text", lower.contains("确认"))
+            }
         }
     }
 }

@@ -1,10 +1,12 @@
 package co.asssie.qrlibre.pairing
 
 import co.asssie.qrlibre.data.NoticeKind
+import co.asssie.qrlibre.data.SpeechStrings
 import co.asssie.qrlibre.data.classifyNotice
 import co.asssie.qrlibre.data.parsePaymentNotice
 import co.asssie.qrlibre.data.sanitizeSpokenMoney
 import co.asssie.qrlibre.data.spokenAmount
+import java.util.Locale
 
 /**
  * The longest body the speaker reads. Notifications can carry a whole receipt;
@@ -16,20 +18,26 @@ private const val MAX_SPOKEN_BODY = 160
 /**
  * The sentence the speaker says for a verified [message].
  *
- * The shape is `Aviso de <app>. <body>`, falling back to the title when the
- * body is empty and to just the app when both are blank. It never adds a
- * confirmation: a notification is not a verified payment, and the app cannot
- * state otherwise. Whitespace is collapsed so the engine does not pause on
- * blank lines, and a long body is cut at a word boundary with an ellipsis.
+ * [strings] carries the localized wording: the shape is `<notice from app>.
+ * <body>`, falling back to the title when the body is empty and to just the
+ * app when both are blank. It never adds a confirmation: a notification is not
+ * a verified payment, and the app cannot state otherwise. Whitespace is
+ * collapsed so the engine does not pause on blank lines, and a long body is cut
+ * at a word boundary with an ellipsis.
  *
  * Every money string is sanitised first: a raw `$` would be read as "dólares"
- * by engines without a Colombian voice, so the sentence says `pesos` instead.
+ * by engines without a Colombian voice, so the sentence says the localized
+ * currency word instead.
  */
-fun spokenText(message: CaptureMessage): String {
-    val app = sanitizeSpokenMoney(message.app.trim())
-    val intro = if (app.isEmpty()) "Aviso." else "Aviso de $app."
+fun spokenText(message: CaptureMessage, strings: SpeechStrings): String {
+    val app = sanitizeSpokenMoney(message.app.trim(), strings.currency)
+    val intro = if (app.isEmpty()) {
+        strings.notice
+    } else {
+        String.format(Locale.ROOT, strings.noticeFrom, app)
+    }
     val text = speakable(message.body).ifEmpty { speakable(message.title) }
-    val spoken = sanitizeSpokenMoney(text)
+    val spoken = sanitizeSpokenMoney(text, strings.currency)
     return if (spoken.isEmpty()) intro else "$intro ${truncate(spoken)}"
 }
 
@@ -51,15 +59,20 @@ data class LocalAnnouncement(val text: String?, val cue: Boolean)
  * whether it is spoken. Only the exact Nequi Bre-B credit shape is announced,
  * as received and with only its amount, because reading the whole push repeats
  * what the owner already sees. A debit or an unrecognised notice is never read
- * aloud: no fallback sentence, no raw `$`, no cue.
+ * aloud: no fallback sentence, no raw `$`, no cue. [strings] supplies the
+ * localized payment sentence and the currency word.
  */
-fun localAnnouncement(packageName: String, message: CaptureMessage): LocalAnnouncement {
+fun localAnnouncement(
+    packageName: String,
+    message: CaptureMessage,
+    strings: SpeechStrings,
+): LocalAnnouncement {
     if (classifyNotice(packageName, message.title, message.body) != NoticeKind.CREDIT) {
         return LocalAnnouncement(text = null, cue = false)
     }
     val notice = parsePaymentNotice(packageName, message.title, message.body)
         ?: return LocalAnnouncement(text = null, cue = false)
-    return LocalAnnouncement(spokenAmount(notice), cue = true)
+    return LocalAnnouncement(spokenAmount(notice, strings.paymentReceived), cue = true)
 }
 
 private fun speakable(raw: String): String =
