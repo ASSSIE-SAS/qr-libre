@@ -1,5 +1,8 @@
 package co.asssie.qrlibre.pairing
 
+import co.asssie.qrlibre.data.parsePaymentNotice
+import co.asssie.qrlibre.data.spokenAmount
+
 /**
  * The longest body the speaker reads. Notifications can carry a whole receipt;
  * a shop only needs the beginning of it, and a shorter sentence finishes
@@ -22,6 +25,20 @@ fun spokenText(message: CaptureMessage): String {
     val text = speakable(message.body).ifEmpty { speakable(message.title) }
     return if (text.isEmpty()) intro else "$intro ${truncate(text)}"
 }
+
+/**
+ * The sentence the local announce path says for a capture stored on this
+ * phone.
+ *
+ * A recognised payment speaks only its amount, because reading the whole push
+ * repeats what the owner already sees. Everything else keeps [spokenText], so
+ * an unrecognised notice is never silenced. The two branches are exclusive, so
+ * one notice can never make two sounds.
+ */
+fun localSpokenText(packageName: String, message: CaptureMessage): String =
+    parsePaymentNotice(packageName, message.title, message.body)
+        ?.let(::spokenAmount)
+        ?: spokenText(message)
 
 private fun speakable(raw: String): String =
     raw.replace(Regex("\\s+"), " ").trim()

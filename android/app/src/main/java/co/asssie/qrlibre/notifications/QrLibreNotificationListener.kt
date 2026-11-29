@@ -100,7 +100,7 @@ class QrLibreNotificationListener : NotificationListenerService() {
                     pairing.announceLocal(),
                 )
                 if (announceHere) {
-                    LocalAnnouncer.publish(message)
+                    LocalAnnouncer.publish(sourcePackage, message)
                 }
             }
         } catch (error: Exception) {

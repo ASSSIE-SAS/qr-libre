@@ -6,6 +6,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
+ * A capture this phone stored and will announce itself.
+ *
+ * [packageName] travels with the message because the payment rule needs the
+ * exact source, and the Bluetooth [CaptureMessage] carries only the app label.
+ */
+data class LocalNotice(val packageName: String, val message: CaptureMessage)
+
+/**
  * The hand-off from the notification listener to the foreground service for
  * notices this phone captures and announces itself.
  *
@@ -16,18 +24,18 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 object LocalAnnouncer {
 
-    private val _lastMessage = MutableStateFlow<CaptureMessage?>(null)
+    private val _lastNotice = MutableStateFlow<LocalNotice?>(null)
 
-    /** The last stored capture, or null when nothing has been published. */
-    val lastMessage: StateFlow<CaptureMessage?> = _lastMessage.asStateFlow()
+    /** The last stored capture with its package, or null when nothing was published. */
+    val lastNotice: StateFlow<LocalNotice?> = _lastNotice.asStateFlow()
 
     /** Publishes [message]; called only after the row exists in the table. */
-    fun publish(message: CaptureMessage) {
-        _lastMessage.value = message
+    fun publish(packageName: String, message: CaptureMessage) {
+        _lastNotice.value = LocalNotice(packageName, message)
     }
 
     /** Drops the last notice, so a later service start does not replay it. */
     fun forget() {
-        _lastMessage.value = null
+        _lastNotice.value = null
     }
 }
