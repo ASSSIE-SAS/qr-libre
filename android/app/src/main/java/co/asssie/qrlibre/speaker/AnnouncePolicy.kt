@@ -16,18 +16,19 @@ fun shouldAnnounceLocally(role: DeviceRole, peer: PairedPeer?, enabled: Boolean)
 /**
  * The fixed-notification body for the service's current mode.
  *
- * The speaker keeps the copy it already shipped. A capture phone says where
- * its notices go: out loud here when unpaired, or to the speaker when a peer
- * is stored. The copy never mentions payments or confirmations.
+ * [strings] carries the localized wording, so the body follows the per-app
+ * language. A capture phone says where its notices go: out loud here when
+ * unpaired, or to the speaker when a peer is stored. A speaker says what the
+ * link is doing. The copy never mentions payments or confirmations.
  */
-fun announceNotificationText(role: DeviceRole, peerName: String?): String {
-    if (role == DeviceRole.SPEAKER) return speakerNotificationText(peerName)
+fun announceNotificationText(
+    role: DeviceRole,
+    peerName: String?,
+    strings: SpeakerNotificationStrings,
+): String {
+    if (role == DeviceRole.SPEAKER) return speakerNotificationText(peerName, strings)
     val name = peerName?.trim()
-    return if (name.isNullOrEmpty()) {
-        "Anunciando avisos en este teléfono"
-    } else {
-        "Enviando al teléfono que suena"
-    }
+    return if (name.isNullOrEmpty()) strings.announcingLocal else strings.forwarding
 }
 
 /**

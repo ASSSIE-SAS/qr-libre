@@ -125,6 +125,20 @@
     <string name="speaker_channel_name">Escuchando avisos</string>
     <string name="speaker_channel_description">Mantiene este teléfono escuchando los avisos del teléfono que captura, también con la pantalla bloqueada.</string>
 
+    <string name="speaker_notification_title">QR Libre está escuchando</string>
+    <string name="speaker_notification_connected">Conectado a %1$s</string>
+    <string name="speaker_notification_searching">Buscando el teléfono que captura…</string>
+    <string name="announce_notification_local">Anunciando avisos en este teléfono</string>
+    <string name="announce_notification_forward">Enviando al teléfono que suena</string>
+
+    <!-- Spoken sentences. The service reads them in the app's language; keep
+         every placeholder and its order. The currency word is separate so the
+         same sentence never claims dollars. -->
+    <string name="speech_notice_from">Aviso de %1$s.</string>
+    <string name="speech_notice">Aviso.</string>
+    <string name="speech_payment_received">Pago recibido, %1$d pesos</string>
+    <string name="speech_currency">pesos</string>
+
     <string name="pairing_speaker_last_title">Último aviso</string>
     <string name="pairing_speaker_last_meta">%1$s · %2$s</string>
     <string name="pairing_speaker_no_message">Todavía no llegó ningún aviso verificado.</string>

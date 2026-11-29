@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.pairing
 
+import co.asssie.qrlibre.TestStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -7,6 +8,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LocalAnnouncementTest {
+
+    private val spanish = TestStrings.spanishSpeech
+    private val english = TestStrings.englishSpeech
+    private val chinese = TestStrings.chineseSpeech
 
     private fun nequiMessage(
         title: String = "Te enviaron plata por Bre-B",
@@ -22,22 +27,53 @@ class LocalAnnouncementTest {
 
     @Test
     fun aMatchedPaymentAnnouncesTheReceivedAmount() {
-        val announcement = localAnnouncement("com.nequi.MobileApp", nequiMessage())
+        val announcement = localAnnouncement("com.nequi.MobileApp", nequiMessage(), spanish)
 
         assertEquals("Pago recibido, 1000 pesos", announcement.text)
         assertTrue("a recognised payment earns the cue", announcement.cue)
     }
 
     @Test
+    fun aMatchedPaymentIsAnnouncedInEveryShippedLanguage() {
+        val message = nequiMessage()
+
+        assertEquals(
+            "Pago recibido, 1000 pesos",
+            localAnnouncement("com.nequi.MobileApp", message, spanish).text,
+        )
+        assertEquals(
+            "Payment received, 1000 pesos",
+            localAnnouncement("com.nequi.MobileApp", message, english).text,
+        )
+        assertEquals(
+            "已收到付款，1000 比索",
+            localAnnouncement("com.nequi.MobileApp", message, chinese).text,
+        )
+    }
+
+    @Test
     fun tensOfThousandsAreSpokenWithoutSeparators() {
         val message = nequiMessage(body = "Te enviaron \$35.000. Entra a tu app y revisa tu saldo.")
 
-        assertEquals("Pago recibido, 35000 pesos", localAnnouncement("com.nequi.MobileApp", message).text)
+        assertEquals(
+            "Pago recibido, 35000 pesos",
+            localAnnouncement("com.nequi.MobileApp", message, spanish).text,
+        )
+        assertEquals(
+            "Payment received, 35000 pesos",
+            localAnnouncement("com.nequi.MobileApp", message, english).text,
+        )
+        assertEquals(
+            "已收到付款，35000 比索",
+            localAnnouncement("com.nequi.MobileApp", message, chinese).text,
+        )
     }
 
     @Test
     fun aMatchedPaymentNeverSpeaksTheRawSentence() {
-        val text = localAnnouncement("com.nequi.MobileApp", nequiMessage()).text.orEmpty()
+        val text = localAnnouncement("com.nequi.MobileApp", nequiMessage(), spanish)
+            .text
+            .orEmpty()
 
         assertFalse("the redundant sentence must not be read: $text", text.contains("Entra a tu app"))
         assertFalse("the app intro must not be read: $text", text.contains("Aviso"))
@@ -47,7 +83,7 @@ class LocalAnnouncementTest {
     fun anUnmatchedNoticeIsNeverSpokenAndGetsNoCue() {
         val message = nequiMessage(title = "Te llegó una transferencia")
 
-        val announcement = localAnnouncement("com.nequi.MobileApp", message)
+        val announcement = localAnnouncement("com.nequi.MobileApp", message, spanish)
 
         assertNull("an unmatched notice must stay silent", announcement.text)
         assertFalse("an unmatched notice never sounds like a payment", announcement.cue)
@@ -61,7 +97,7 @@ class LocalAnnouncementTest {
                 "Puedes revisar en tus movimientos el detalle del envío.",
         )
 
-        val announcement = localAnnouncement("com.nequi.MobileApp", message)
+        val announcement = localAnnouncement("com.nequi.MobileApp", message, spanish)
 
         assertNull("a debit must never be announced as money received", announcement.text)
         assertFalse("a debit gets no cue either", announcement.cue)
@@ -71,7 +107,7 @@ class LocalAnnouncementTest {
     fun aDifferentPackageIsNeverSpokenEvenWithTheCreditText() {
         val message = nequiMessage()
 
-        val announcement = localAnnouncement("com.bancolombia.app", message)
+        val announcement = localAnnouncement("com.bancolombia.app", message, spanish)
 
         assertNull("only Nequi's own push can be read as this payment", announcement.text)
         assertFalse("the cue belongs to the recognised source only", announcement.cue)
@@ -79,24 +115,33 @@ class LocalAnnouncementTest {
 
     @Test
     fun noAnnouncementCanSpeakADollarSign() {
-        listOf(
-            localAnnouncement("com.nequi.MobileApp", nequiMessage()),
-            localAnnouncement(
-                "com.nequi.MobileApp",
-                nequiMessage(body = "Te enviaron \$35.000. Entra a tu app y revisa tu saldo."),
-            ),
-        ).forEach { announcement ->
-            assertFalse(
-                "a raw \$ makes the engine say dólares: ${announcement.text}",
-                announcement.text.orEmpty().contains("$"),
-            )
+        listOf(spanish, english, chinese).forEach { strings ->
+            listOf(
+                localAnnouncement("com.nequi.MobileApp", nequiMessage(), strings),
+                localAnnouncement(
+                    "com.nequi.MobileApp",
+                    nequiMessage(body = "Te enviaron \$35.000. Entra a tu app y revisa tu saldo."),
+                    strings,
+                ),
+            ).forEach { announcement ->
+                assertFalse(
+                    "a raw \$ makes the engine say dólares: ${announcement.text}",
+                    announcement.text.orEmpty().contains("$"),
+                )
+            }
         }
     }
 
     @Test
     fun theAmountAnnouncementNeverClaimsAConfirmation() {
-        val text = localAnnouncement("com.nequi.MobileApp", nequiMessage()).text.orEmpty().lowercase()
+        listOf(spanish, english, chinese).forEach { strings ->
+            val text = localAnnouncement("com.nequi.MobileApp", nequiMessage(), strings)
+                .text
+                .orEmpty()
+                .lowercase()
 
-        assertFalse("must not claim a confirmation: $text", text.contains("confirm"))
+            assertFalse("must not claim a confirmation: $text", text.contains("confirm"))
+            assertFalse("must not claim a confirmation: $text", text.contains("确认"))
+        }
     }
 }
