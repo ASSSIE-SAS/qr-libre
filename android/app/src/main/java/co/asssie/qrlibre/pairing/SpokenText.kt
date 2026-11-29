@@ -27,18 +27,29 @@ fun spokenText(message: CaptureMessage): String {
 }
 
 /**
- * The sentence the local announce path says for a capture stored on this
+ * One local announcement: what to say for a stored capture, and whether it
+ * earns the short cue before the voice.
+ *
+ * The cue belongs only to a recognised payment, where the app knows the exact
+ * source and the push is an incoming transfer. Everything else keeps
+ * [spokenText] and no cue, so a lookalike notice never sounds like a payment.
+ */
+data class LocalAnnouncement(val text: String, val cue: Boolean)
+
+/**
+ * The announcement the local announce path makes for a capture stored on this
  * phone.
  *
- * A recognised payment speaks only its amount, because reading the whole push
- * repeats what the owner already sees. Everything else keeps [spokenText], so
- * an unrecognised notice is never silenced. The two branches are exclusive, so
- * one notice can never make two sounds.
+ * A recognised payment is announced as received, with only its amount, because
+ * reading the whole push repeats what the owner already sees. Everything else
+ * keeps [spokenText], so an unrecognised notice is never silenced. The two
+ * branches are exclusive, so one notice can never make two sounds.
  */
-fun localSpokenText(packageName: String, message: CaptureMessage): String =
-    parsePaymentNotice(packageName, message.title, message.body)
-        ?.let(::spokenAmount)
-        ?: spokenText(message)
+fun localAnnouncement(packageName: String, message: CaptureMessage): LocalAnnouncement {
+    val notice = parsePaymentNotice(packageName, message.title, message.body)
+        ?: return LocalAnnouncement(spokenText(message), cue = false)
+    return LocalAnnouncement(spokenAmount(notice), cue = true)
+}
 
 private fun speakable(raw: String): String =
     raw.replace(Regex("\\s+"), " ").trim()
