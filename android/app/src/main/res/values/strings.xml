@@ -133,8 +133,6 @@
     <string name="capture_verdict_payment">Es un pago</string>
     <string name="capture_verdict_not_payment">No es un pago</string>
     <string name="capture_verdict_hint">Según tu criterio, no una confirmación del banco. La app no confirma pagos. Toca la opción marcada para quitarla.</string>
-    <string name="verdict_marker_payment">Pago</string>
-    <string name="verdict_marker_not_payment">No es pago</string>
 
 
     <string name="apps_explanation">Elige de qué apps quieres guardar los avisos. Los avisos de las demás se ignoran.</string>

@@ -74,7 +74,6 @@ import co.asssie.qrlibre.data.CaptureEvents
 import co.asssie.qrlibre.data.CapturesDb
 import co.asssie.qrlibre.data.DeviceRole
 import co.asssie.qrlibre.data.NoticeKind
-import co.asssie.qrlibre.data.Verdict
 import co.asssie.qrlibre.data.classifyNotice
 import co.asssie.qrlibre.data.localDayRange
 import co.asssie.qrlibre.data.millisUntilNextLocalMidnight
@@ -192,12 +191,11 @@ internal fun HistoryScreen(
     val list = captures
     // The stored rows stay untouched; the selected tab only decides what this
     // screen paints. Export, the detail view and the clear action still use
-    // the full stored table.
+    // the full stored table. Only the credit count matters on "Hoy": it tells
+    // the hero whether the day has anything to total and the quiet line
+    // whether the day is empty.
     val todayCredits = remember(list) {
         list?.let { rows -> visibleTabCaptures(rows, HistoryTab.TODAY, ::classifyCapture) }
-    }
-    val visible = remember(list, tab) {
-        list?.let { rows -> visibleTabCaptures(rows, tab, ::classifyCapture) }
     }
     val hero = historyHeroFor(role)
     val presentation = remember(status, todayCredits, hero) {
@@ -320,20 +318,9 @@ internal fun HistoryScreen(
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             }
-        } else if (tab == HistoryTab.TODAY) {
-            if (presentation.showCaptures) {
-                items(visible.orEmpty(), key = { capture -> capture.id }) { capture ->
-                    CaptureCard(
-                        capture = capture,
-                        onOpen = { openCapture = capture },
-                        modifier = Modifier.animateItem(),
-                    )
-                }
-                item { ClearHistoryButton(onClick = { confirmClear = true }) }
-            } else if (presentation.showEmptyHistory) {
-                item { TabEmpty(stringResource(R.string.history_today_empty)) }
-            }
-        } else {
+        } else if (showsPaymentCards(tab)) {
+            // "Historial": the stored evidence list, newest first, detail on
+            // tap. Every kind of capture is listed here, untouched.
             if (list.isEmpty()) {
                 item { TabEmpty(stringResource(R.string.history_all_empty)) }
             } else {
@@ -345,6 +332,13 @@ internal fun HistoryScreen(
                     )
                 }
                 item { ClearHistoryButton(onClick = { confirmClear = true }) }
+            }
+        } else {
+            // "Hoy" is the hero alone: the day's total and the state of the
+            // listener. A day without credits gets one quiet line instead of
+            // cards; the hero already explains any unfinished setup.
+            if (presentation.showEmptyHistory) {
+                item { TodayQuietLine() }
             }
         }
     }
@@ -748,7 +742,7 @@ private fun HistoryTabSegment(
     }
 }
 
-/** The empty state of the selected tab, worded for what that tab lists. */
+/** "Historial"'s empty card: no stored avisos of any kind yet. */
 @Composable
 private fun TabEmpty(message: String) {
     FlatCard {
@@ -764,7 +758,24 @@ private fun TabEmpty(message: String) {
     }
 }
 
-/** Destructive action shared by both tabs; it always clears the whole table. */
+/**
+ * The one line "Hoy" adds under the hero on a day without credits. It is plain
+ * muted text, not a card: the hero is the only card the tab paints.
+ */
+@Composable
+private fun TodayQuietLine() {
+    Text(
+        text = stringResource(R.string.history_today_empty),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp, bottom = 8.dp),
+    )
+}
+
+/** Destructive action on "Historial"; it always clears the whole table. */
 @Composable
 private fun ClearHistoryButton(onClick: () -> Unit) {
     TextButton(
@@ -838,90 +849,6 @@ private data class LoadedHistory(
 /** The production classification rule shared by the list and its counter. */
 private fun classifyCapture(capture: Capture): NoticeKind =
     classifyNotice(capture.packageName, capture.title, capture.body)
-
-@Composable
-private fun CaptureCard(
-    capture: Capture,
-    onOpen: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    FlatCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(
-                onClickLabel = stringResource(R.string.history_open_detail),
-                onClick = onOpen,
-            ),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = capture.app,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = formatTimestamp(capture.epochMs),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            when (capture.verdict) {
-                // The word carries the meaning; the lime dot is only an accent.
-                Verdict.PAYMENT -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(QrLibreColors.Lime),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.verdict_marker_payment),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-
-                Verdict.NOT_PAYMENT -> Text(
-                    text = stringResource(R.string.verdict_marker_not_payment),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-
-                null -> Unit
-            }
-            if (capture.title.isNotEmpty()) {
-                Text(
-                    text = capture.title,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            if (capture.body.isNotEmpty()) {
-                Text(
-                    text = capture.body,
-                    style = MonoBody,
-                    color = QrLibreColors.CodeText,
-                    maxLines = 4,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-}
 
 private fun formatTimestamp(epochMs: Long): String =
     SimpleDateFormat("HH:mm dd/MM", Locale.getDefault()).format(Date(epochMs))
