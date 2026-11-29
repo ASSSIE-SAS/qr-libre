@@ -2,6 +2,8 @@ package co.asssie.qrlibre.ui
 
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,9 +47,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.PairingStore
+import co.asssie.qrlibre.data.decodeQrFromImage
+import co.asssie.qrlibre.data.isBreBPayload
 import co.asssie.qrlibre.pairing.pairingQrMatrix
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** One rasterisation per payload; 1024px keeps the modules sharp. */
 private const val BREB_QR_PIXELS = 1024
@@ -54,20 +62,69 @@ private const val BREB_QR_PIXELS = 1024
 /**
  * The owner's own Bre-B collection code.
  *
- * With nothing stored the screen offers the two ways in: the same embedded
- * ZXing scanner the pairing screen uses, or pasting the bank's string. Once a
- * payload is stored it is painted as a large dark-on-white code and can be
- * replaced or removed. The payload is never parsed: whatever the bank issued
- * is what is stored and drawn.
+ * With nothing stored the screen offers the ways in: the same embedded ZXing
+ * scanner the pairing screen uses, pasting the bank's string, or importing a
+ * screenshot with the system photo picker (which needs no storage permission).
+ * Once a payload is stored it is painted as a large dark-on-white code and can
+ * be replaced or removed. The payload is never parsed: whatever the bank issued
+ * is what is stored and drawn. Only the import path shape-checks it first.
  */
 @Composable
-internal fun QrScreen(onOpenSettings: () -> Unit) {
+internal fun QrScreen(
+    onOpenSettings: () -> Unit,
+    share: BreBShare? = null,
+) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val store = remember(context) { PairingStore(context) }
-    var code by remember { mutableStateOf(store.breBCode()) }
-    var pasteOpen by remember { mutableStateOf(false) }
-    var pasteText by remember { mutableStateOf("") }
-    var invalid by remember { mutableStateOf(false) }
+    // A share stores the code before this screen is shown. Keying the state on
+    // the share id re-reads it when the QR tab was already on screen.
+    var code by remember(share?.id) { mutableStateOf(store.breBCode()) }
+    var pasteOpen by remember(share?.id) { mutableStateOf(false) }
+    var pasteText by remember(share?.id) { mutableStateOf("") }
+    var invalid by remember(share?.id) { mutableStateOf(false) }
+    var importError by remember(share?.id) {
+        mutableStateOf(
+            if (share != null && !share.imported) ImportError.SHARE else ImportError.NONE,
+        )
+    }
+
+    // Imported payloads are held to the Bre-B shape. The code that was scanned
+    // or pasted keeps the existing, looser contract.
+    val saveImported: (String?) -> Unit = { candidate ->
+        if (candidate != null && isBreBPayload(candidate) && store.saveBreBCode(candidate)) {
+            code = store.breBCode()
+            pasteOpen = false
+            pasteText = ""
+            invalid = false
+            importError = ImportError.NONE
+        } else {
+            importError = ImportError.IMAGE
+        }
+    }
+    // The photo picker hands out a readable content URI, so the image is read
+    // through the content resolver with no storage permission at all.
+    val pick = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val decoded = withContext(Dispatchers.IO) { decodeQrFromImage(context, uri) }
+            saveImported(decoded)
+        }
+    }
+    val launchPicker: () -> Unit = {
+        invalid = false
+        importError = ImportError.NONE
+        try {
+            pick.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+            )
+        } catch (_: Exception) {
+            // No photo picker to handle the request. Nothing is read or stored.
+            importError = ImportError.IMAGE
+        }
+    }
 
     // The scanner activity owns the camera permission prompt, exactly as it
     // does on the pairing screen. A cancelled scan changes nothing.
@@ -91,6 +148,7 @@ internal fun QrScreen(onOpenSettings: () -> Unit) {
     }
     val launchScan: () -> Unit = {
         invalid = false
+        importError = ImportError.NONE
         try {
             scan.launch(scanOptions)
         } catch (_: Exception) {
@@ -104,6 +162,7 @@ internal fun QrScreen(onOpenSettings: () -> Unit) {
             pasteOpen = false
             pasteText = ""
             invalid = false
+            importError = ImportError.NONE
         } else {
             invalid = true
         }
@@ -136,11 +195,21 @@ internal fun QrScreen(onOpenSettings: () -> Unit) {
                 onClick = {
                     pasteOpen = !pasteOpen
                     invalid = false
+                    importError = ImportError.NONE
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
                     text = stringResource(R.string.breb_qr_paste),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+            TextButton(
+                onClick = launchPicker,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = stringResource(R.string.breb_qr_import),
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
@@ -170,6 +239,9 @@ internal fun QrScreen(onOpenSettings: () -> Unit) {
             }
             if (invalid) {
                 InvalidLine()
+            }
+            if (importError != ImportError.NONE) {
+                ImportErrorLine(importError)
             }
         } else {
             Text(
@@ -227,6 +299,7 @@ internal fun QrScreen(onOpenSettings: () -> Unit) {
                         pasteOpen = false
                         pasteText = ""
                         invalid = false
+                        importError = ImportError.NONE
                     },
                     colors = ButtonDefaults.textButtonColors(
                         contentColor = QrLibreColors.DangerText,
@@ -238,8 +311,20 @@ internal fun QrScreen(onOpenSettings: () -> Unit) {
                     )
                 }
             }
+            TextButton(
+                onClick = launchPicker,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = stringResource(R.string.breb_qr_import),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
             if (invalid) {
                 InvalidLine()
+            }
+            if (importError != ImportError.NONE) {
+                ImportErrorLine(importError)
             }
         }
     }
@@ -295,6 +380,28 @@ private fun QrHeader(
 private fun InvalidLine() {
     Text(
         text = stringResource(R.string.breb_qr_invalid),
+        style = MaterialTheme.typography.bodySmall,
+        color = QrLibreColors.DangerText,
+        modifier = Modifier.padding(top = 8.dp),
+    )
+}
+
+/** Why an imported image or a share was not stored. */
+private enum class ImportError {
+    NONE,
+    IMAGE,
+    SHARE,
+}
+
+@Composable
+private fun ImportErrorLine(error: ImportError) {
+    Text(
+        text = stringResource(
+            when (error) {
+                ImportError.SHARE -> R.string.breb_share_invalid
+                ImportError.IMAGE, ImportError.NONE -> R.string.breb_qr_import_invalid
+            },
+        ),
         style = MaterialTheme.typography.bodySmall,
         color = QrLibreColors.DangerText,
         modifier = Modifier.padding(top = 8.dp),
