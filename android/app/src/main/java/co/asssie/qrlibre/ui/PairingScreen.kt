@@ -325,7 +325,7 @@ private fun RoleOption(
                 selected = selected,
                 onClick = null,
                 colors = RadioButtonDefaults.colors(
-                    selectedColor = MaterialTheme.colorScheme.primary,
+                    selectedColor = QrLibreColors.Green,
                     unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 ),
             )
@@ -386,13 +386,13 @@ private fun CaptureSection(
     Spacer(Modifier.height(12.dp))
     Box(
         modifier = Modifier
-            // 512dp is the cap; the padding inside the light card is the quiet
-            // zone that keeps the code scannable on a dark screen.
+            // 512dp is the cap; the padding inside the white card is the quiet
+            // zone that keeps the code scannable.
             .widthIn(max = 512.dp)
             .fillMaxWidth()
             .aspectRatio(1f)
             .clip(MaterialTheme.shapes.large)
-            .background(QrLibreColors.Text)
+            .background(QrLibreColors.Card)
             .padding(20.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -535,7 +535,7 @@ private fun SpeakerLinkLine(connection: SpeakerConnection) {
         text = text,
         style = MaterialTheme.typography.titleSmall,
         color = when (connection) {
-            SpeakerConnection.CONNECTED -> MaterialTheme.colorScheme.primary
+            SpeakerConnection.CONNECTED -> QrLibreColors.Green
             SpeakerConnection.DISCONNECTED -> QrLibreColors.DangerText
             SpeakerConnection.IDLE,
             SpeakerConnection.CONNECTING,
@@ -617,7 +617,7 @@ private fun PairingStatusLine(summary: PairingSummary) {
         text = pairingStatusText(summary),
         style = MaterialTheme.typography.titleSmall,
         color = if (summary.paired) {
-            MaterialTheme.colorScheme.primary
+            QrLibreColors.Green
         } else {
             MaterialTheme.colorScheme.onSurfaceVariant
         },
@@ -733,13 +733,14 @@ internal fun pairingSettingsDetail(summary: PairingSummary): String = when (summ
 }
 
 /**
- * Turns the QR matrix into a bitmap on the light card colour. Dark modules use
- * the page colour so the code keeps maximum contrast against `#F5F4F0`.
+ * Turns the QR matrix into a bitmap on the white card colour. Dark modules use
+ * the near-black ink so the code keeps maximum contrast against `#FFFFFF` and
+ * stays a standard dark-on-light code.
  */
 private fun pairingQrImage(encodedPayload: String) =
     pairingQrMatrix(encodedPayload, QR_PIXELS).let { matrix ->
-        val dark = QrLibreColorValues.Page.toInt()
-        val light = QrLibreColorValues.Text.toInt()
+        val dark = QrLibreColorValues.Text.toInt()
+        val light = QrLibreColorValues.Card.toInt()
         val pixels = IntArray(matrix.width * matrix.height)
         var index = 0
         for (y in 0 until matrix.height) {

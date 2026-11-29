@@ -19,6 +19,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,10 +41,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.Capture
 import co.asssie.qrlibre.data.CaptureEvents
+import co.asssie.qrlibre.data.DeviceRole
 import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.exportCaptures
 import co.asssie.qrlibre.data.exportFileName
 import co.asssie.qrlibre.pairing.pairingSummary
+import co.asssie.qrlibre.speaker.SpeakerService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -51,9 +54,6 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun SettingsScreen(
     selectedApps: Int,
-    ttsReady: Boolean,
-    ttsMessage: String?,
-    onSpeak: () -> Unit,
     onOpenApps: () -> Unit,
     onOpenPairing: () -> Unit,
     onOpenPrivacy: () -> Unit,
@@ -65,10 +65,14 @@ internal fun SettingsScreen(
     val version by CaptureEvents.version.collectAsStateWithLifecycle()
     // Read on entry, so returning from Emparejamiento shows the current role
     // and peer. Leaving Settings drops this state with the composition.
-    val pairing = remember {
-        val store = PairingStore(context)
-        pairingSummary(store.role(), store.peer())
+    val pairingStore = remember(context) { PairingStore(context) }
+    val pairing = remember(pairingStore) {
+        pairingSummary(pairingStore.role(), pairingStore.peer())
     }
+    // The switch paints the effective state: a paired capture delegates, so it
+    // reads off even while the stored preference stays on for a later unpair.
+    var announceLocal by remember(pairingStore) { mutableStateOf(pairingStore.announceLocal()) }
+    val announceAvailable = pairing.peerName == null
     // Read on entry and whenever the table changes, so the action never offers
     // a stale list. Leaving Settings drops this state with the composition.
     var captures by remember { mutableStateOf<List<Capture>?>(null) }
@@ -146,27 +150,24 @@ internal fun SettingsScreen(
                 onClick = onOpenPairing,
             )
             SettingsDivider()
-            SettingsRow(
-                title = stringResource(R.string.voice_test),
-                detail = stringResource(R.string.voice_no_auto),
-                onClick = onSpeak,
-            )
-            if (ttsMessage != null) {
-                Text(
-                    text = ttsMessage,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.DangerText,
-                    modifier = Modifier.padding(start = 2.dp, bottom = 6.dp),
+            if (pairing.role == DeviceRole.CAPTURE) {
+                SettingsToggleRow(
+                    title = stringResource(R.string.announce_local_title),
+                    detail = if (announceAvailable) null else {
+                        stringResource(R.string.announce_local_delegated)
+                    },
+                    checked = announceLocal && announceAvailable,
+                    enabled = announceAvailable,
+                    onCheckedChange = { enabled ->
+                        pairingStore.setAnnounceLocal(enabled)
+                        announceLocal = enabled
+                        // The service owns the voice, so the toggle is applied
+                        // by reconciling it now instead of on the next launch.
+                        SpeakerService.reconcile(context)
+                    },
                 )
-            } else if (!ttsReady) {
-                Text(
-                    text = stringResource(R.string.voice_explanation),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 2.dp, bottom = 6.dp),
-                )
+                SettingsDivider()
             }
-            SettingsDivider()
             SettingsRow(
                 title = stringResource(R.string.privacy_headline),
                 onClick = onOpenPrivacy,
@@ -210,7 +211,7 @@ internal fun SettingsScreen(
                     feedback == ExportFeedback.DONE -> Text(
                         text = stringResource(R.string.settings_export_done),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = QrLibreColors.Green,
                     )
 
                     feedback == ExportFeedback.FAILED -> Text(
@@ -276,6 +277,49 @@ private fun SettingsRow(
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+@Composable
+private fun SettingsToggleRow(
+    title: String,
+    checked: Boolean,
+    enabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    detail: String? = null,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(enabled = enabled, role = Role.Switch) { onCheckedChange(!checked) }
+            .padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (detail != null) {
+                Text(
+                    text = detail,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(
+            checked = checked,
+            onCheckedChange = if (enabled) onCheckedChange else null,
+            enabled = enabled,
         )
     }
 }

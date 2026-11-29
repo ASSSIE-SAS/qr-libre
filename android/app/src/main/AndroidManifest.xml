@@ -30,15 +30,25 @@
     <uses-permission android:name="android.permission.CAMERA" />
 
     <!--
-      The speaker role keeps its GATT link open while the app is closed, so the
-      phone still hears the capture phone with the screen locked. The type is
-      connectedDevice because the Bluetooth link is the reason to run; it
-      requires an already-granted Bluetooth permission (declared above). The
-      fixed notification is required by the platform and gains no network
-      access. There is still deliberately no INTERNET permission.
+      The short cue that opens a recognised payment buzzes once before the
+      voice. VIBRATE is a normal permission: it is granted at install time and
+      never asks the owner, and it grants no network access.
+    -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!--
+      The foreground service keeps the voice alive while the app is closed, so
+      a locked phone still hears the capture phone or reads its own stored
+      notices. A paired speaker runs as connectedDevice because the Bluetooth
+      link is the reason to run; local announcing has no Bluetooth link and
+      runs as mediaPlayback because it is only text-to-speech. Both types are
+      declared, and each start passes only the type it needs. The fixed
+      notification is required by the platform and gains no network access.
+      There is still deliberately no INTERNET permission.
     -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Needed on Android 11+ to list apps that have a launcher screen. -->
@@ -55,23 +65,42 @@
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.QrLibre">
 
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!--
+              Sharing an image or a text code with QR Libre imports it into the
+              QR tab. The filter grants no storage or network access: the shared
+              content URI is read once through the content resolver, and the
+              system already gives this app read access to it.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
 
         <service
             android:name=".speaker.SpeakerService"
             android:exported="false"
-            android:foregroundServiceType="connectedDevice" />
+            android:foregroundServiceType="connectedDevice|mediaPlayback" />
 
         <service
             android:name=".notifications.QrLibreNotificationListener"

@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QR Libre</string>
+    <string name="app_tagline">捕获通知，数据不会离开手机。</string>
+    <string name="listener_label">QR Libre：通知捕获</string>
+
+    <string name="nav_back">返回</string>
+    <string name="nav_home">首页</string>
+    <string name="nav_qr">QR</string>
+    <string name="nav_history">历史</string>
+
+    <string name="history_label_today">今天</string>
+    <string name="history_headline">你的通知</string>
+    <string name="history_note">这些是保存下来的通知，不是付款确认。</string>
+    <string name="hero_listening">正在监听</string>
+    <string name="hero_connecting">正在连接系统…</string>
+    <string name="hero_connecting_body">权限已开启，但系统还没有连接服务。请在打开的页面里关闭后再重新开启。</string>
+    <string name="hero_connecting_action">打开通知使用权</string>
+    <string name="hero_active_summary">%1$s。%2$s。%3$s。%4$s。</string>
+    <string name="hero_announcing_local">正在这部手机播报</string>
+    <string name="hero_sending_to_speaker">正在发送到负责播报的手机</string>
+    <string name="hero_status_line">%1$s · %2$s</string>
+    <string name="hero_today_pending">正在统计付款</string>
+    <string name="hero_amount_pending">待确认金额</string>
+    <string name="hero_hide_balance">隐藏余额</string>
+    <string name="hero_show_balance">显示余额</string>
+    <plurals name="hero_today_payments">
+        <item quantity="other">共 %1$d 笔付款</item>
+    </plurals>
+    <plurals name="hero_apps_count">
+        <item quantity="other">%1$d 个应用</item>
+    </plurals>
+    <plurals name="hero_today_payments_spoken_hidden">
+        <item quantity="other">有若干笔付款</item>
+    </plurals>
+    <plurals name="hero_apps_count_spoken_hidden">
+        <item quantity="other">若干应用</item>
+    </plurals>
+    <string name="hero_no_apps">未选择应用</string>
+    <string name="hero_no_apps_action">选择应用</string>
+    <string name="hero_speaker_title">这部手机负责播报</string>
+    <string name="hero_speaker_linked">已连接到 %1$s</string>
+    <string name="hero_speaker_searching">正在查找负责捕获的手机…</string>
+    <string name="hero_speaker_unpaired">未配对</string>
+    <string name="hero_speaker_note">通知来自另一部手机，这里只负责播报。</string>
+    <string name="permission_missing_headline">缺少权限</string>
+    <string name="permission_grant_action">授予权限</string>
+    <string name="history_today_empty">今天还没有收到付款。</string>
+    <string name="history_all_empty">还没有捕获到通知。</string>
+
+    <string name="breb_qr_headline">你的收款二维码</string>
+    <string name="breb_qr_empty">把你的银行 Bre-B 二维码保存在这里，有人要付款时出示。</string>
+    <string name="breb_qr_scan">扫描我银行的二维码</string>
+    <string name="breb_qr_scan_prompt">扫描你银行的 Bre-B 二维码</string>
+    <string name="breb_qr_paste">粘贴代码</string>
+    <string name="breb_qr_import">从截图中导入</string>
+    <string name="breb_qr_import_invalid">那张图片里没有 Bre-B 二维码，未保存任何内容。</string>
+    <string name="breb_share_invalid">你分享的内容不是 Bre-B 二维码，未保存任何内容。</string>
+    <string name="breb_share_image_unreadable">无法读取你分享的图片中的二维码。</string>
+    <string name="breb_qr_paste_label">二维码内容</string>
+    <string name="breb_qr_save">保存</string>
+    <string name="breb_qr_stored_label">你的 Bre-B 二维码</string>
+    <string name="breb_qr_content_description">用于收款的 Bre-B 二维码</string>
+    <string name="breb_qr_change">更换</string>
+    <string name="breb_qr_delete">删除</string>
+    <string name="breb_qr_invalid">该代码不是有效的 Bre-B 二维码，未保存任何内容。</string>
+    <string name="breb_qr_render_failed">无法显示此代码，请删除后重新保存。</string>
+
+    <string name="settings_title">设置</string>
+    <string name="settings_open">设置</string>
+    <string name="settings_export">导出通知</string>
+    <string name="settings_export_hint">会保存一个 JSON 文件，位置由你选择。</string>
+    <string name="settings_export_empty">还没有可导出的通知。</string>
+    <string name="settings_export_done">已导出。</string>
+    <string name="settings_export_failed">导出失败，请重试。</string>
+    <string name="announce_local_title">在这部手机播报</string>
+    <string name="announce_local_delegated">通知会发送到负责播报的手机。</string>
+
+    <string name="pairing_title">配对</string>
+    <string name="pairing_intro">同一家店里的两部手机：一部捕获通知，另一部播报。</string>
+    <string name="pairing_role_question">这部手机负责什么？</string>
+    <string name="pairing_role_capture_title">这部手机负责捕获</string>
+    <string name="pairing_role_capture_body">保存你选择的应用发来的通知，并发送到负责播报的手机。</string>
+    <string name="pairing_role_speaker_title">这部手机负责播报</string>
+    <string name="pairing_role_speaker_body">放在店里，把收到的通知大声播报出来。</string>
+    <string name="pairing_role_change_note">更改角色会解除手机配对。</string>
+
+    <string name="pairing_status_capture_unpaired">未配对。请把这个码出示给负责播报的手机。</string>
+    <string name="pairing_status_capture_paired">已与 %1$s 配对。</string>
+    <string name="pairing_status_speaker_unpaired">未配对。请扫描负责捕获的手机上的码。</string>
+    <string name="pairing_status_speaker_paired">已与 %1$s 配对。</string>
+    <string name="pairing_settings_capture_unpaired">这部手机负责捕获，未配对。</string>
+    <string name="pairing_settings_capture_paired">捕获后发送到 %1$s。</string>
+    <string name="pairing_settings_speaker_unpaired">这部手机负责播报，未配对。</string>
+    <string name="pairing_settings_speaker_paired">与 %1$s 一起播报。</string>
+
+    <string name="pairing_bluetooth_permission_title">蓝牙权限</string>
+    <string name="pairing_bluetooth_permission_body">为了把通知发送到负责播报的手机，QR Libre 需要通过蓝牙广播并建立连接。没有此权限，通知仍会保存在这里，只是不再发送。</string>
+    <string name="pairing_bluetooth_permission_action">允许使用蓝牙</string>
+
+    <string name="pairing_speaker_permission_body">为了查找并接收负责捕获的手机发来的通知，QR Libre 需要扫描并通过蓝牙连接。在你允许之前，这部手机无法播报。</string>
+
+    <string name="pairing_speaker_notification_permission_title">常驻通知</string>
+    <string name="pairing_speaker_notification_permission_body">为了在锁屏时继续监听，QR Libre 在连接期间会显示一条常驻通知。没有此权限，手机仍会播报，但不会显示这条常驻通知。</string>
+    <string name="pairing_speaker_notification_permission_action">允许通知</string>
+    <string name="pairing_speaker_notification_hidden">没有此权限时不会显示常驻通知。监听和语音仍然正常工作。</string>
+
+    <string name="pairing_qr_label">配对二维码</string>
+    <string name="pairing_qr_name">码中的名称：%1$s</string>
+    <string name="pairing_qr_hint">另一部手机扫描一次即可。此码只显示在这个页面，不会发送到任何服务器。</string>
+    <string name="pairing_scan">扫描二维码</string>
+    <string name="pairing_scan_hint">对准负责捕获的手机上的码。只需扫描一次。</string>
+    <string name="pairing_scan_invalid">该码不是 QR Libre 的，未保存任何内容。</string>
+    <string name="pairing_speaker_android_11">在 Android 11 或更低版本上，此版本无法通过二维码配对：系统要求位置权限，而 QR Libre 不会申请。捕获功能仍然可用。</string>
+    <string name="pairing_unpair">解除配对</string>
+    <string name="pairing_already_paired">已与 %1$s 配对。要更换手机，请先解除配对。</string>
+
+    <string name="speaker_channel_name">监听通知</string>
+    <string name="speaker_channel_description">让这部手机在锁屏时也能持续监听负责捕获的手机发来的通知。</string>
+
+    <string name="speaker_notification_title">QR Libre 正在监听</string>
+    <string name="speaker_notification_connected">已连接到 %1$s</string>
+    <string name="speaker_notification_searching">正在查找负责捕获的手机…</string>
+    <string name="announce_notification_local">正在这部手机播报通知</string>
+    <string name="announce_notification_forward">正在发送到负责播报的手机</string>
+
+    <string name="speech_notice_from">来自 %1$s 的通知。</string>
+    <string name="speech_notice">通知。</string>
+    <string name="speech_payment_received">已收到付款，%1$d 比索</string>
+    <string name="speech_currency">比索</string>
+
+    <string name="pairing_speaker_last_title">最近一条通知</string>
+    <string name="pairing_speaker_last_meta">%1$s · %2$s</string>
+    <string name="pairing_speaker_no_message">还没有收到已验证的通知。</string>
+    <string name="pairing_speaker_dropped">因签名或格式无效而丢弃：%1$d</string>
+    <string name="pairing_speaker_open_notice">即使锁屏或离开应用，这部手机仍会继续监听。常驻通知表示它正在运行。</string>
+    <string name="pairing_speaker_link_idle">未连接。</string>
+    <string name="pairing_speaker_link_connecting">正在查找负责捕获的手机…</string>
+    <string name="pairing_speaker_link_connected">已连接，正在监听通知。</string>
+    <string name="pairing_speaker_link_disconnected">已断开，正在重试…</string>
+
+    <string name="apps_headline">你想记录的应用</string>
+    <plurals name="apps_selected_summary">
+        <item quantity="other">已选择 %1$d 个应用</item>
+    </plurals>
+
+    <string name="privacy_headline">隐私</string>
+    <string name="privacy_closing">一切都不会离开你的手机。</string>
+
+    <string name="permission_title">通知权限</string>
+    <string name="permission_granted">权限已开启，QR Libre 可以读取收到的通知。</string>
+    <string name="permission_missing">缺少权限。没有它，QR Libre 无法读取通知。</string>
+    <string name="permission_explanation">为了知道何时收到付款，应用需要读取手机上的通知。它只读取你选择的应用的标题和正文。数据不会离开手机。</string>
+    <string name="permission_steps">在列表中找到 QR Libre 并开启使用权。</string>
+    <string name="permission_open_settings">打开使用权设置</string>
+
+    <string name="history_title">历史</string>
+    <string name="history_clear">清空历史</string>
+    <string name="history_clear_title">要清空历史吗？</string>
+    <string name="history_clear_body">这部手机上保存的所有通知都会被删除，且无法恢复。</string>
+    <string name="history_clear_confirm">清空</string>
+    <string name="history_cancel">取消</string>
+    <string name="history_open_detail">打开完整通知</string>
+    <string name="capture_detail_back">返回</string>
+    <string name="capture_detail_copy">复制文本</string>
+    <string name="capture_detail_copy_hint">复制后，文本会进入剪贴板，你可以粘贴到其他应用中。在较新的 Android 上，后台的其他应用通常无法读取剪贴板内容。</string>
+    <string name="capture_detail_copied">文本已复制。</string>
+    <string name="capture_verdict_label">你的分类</string>
+    <string name="capture_verdict_payment">是付款</string>
+    <string name="capture_verdict_not_payment">不是付款</string>
+    <string name="capture_verdict_hint">这是你的判断，不是银行的确认。应用不会确认付款。点击已选中的选项即可取消。</string>
+
+
+    <string name="apps_explanation">选择要保存哪些应用的通知。其他应用的通知会被忽略。</string>
+    <string name="apps_selected_count">已选择：%1$d</string>
+    <string name="apps_search">搜索应用</string>
+    <string name="apps_empty">没有找到带启动图标的应用。</string>
+    <string name="apps_no_matches">没有应用与搜索条件匹配。</string>
+
+    <string name="privacy_intro">你的通知只留在这部手机上。以下是应用会做和不会做的事。</string>
+    <string name="privacy_reads_title">读取什么</string>
+    <string name="privacy_reads_body">只读取你选择的应用的通知标题和正文，忽略其他应用。</string>
+    <string name="privacy_stays_title">保存在哪里</string>
+    <string name="privacy_stays_body">保存在你的手机上。不会发送到服务器。应用没有联网权限。</string>
+    <string name="privacy_delete_title">你可以删除</string>
+    <string name="privacy_delete_body">“清空历史”按钮会删除所有已保存的通知，且无法恢复。</string>
+    <string name="privacy_identity_title">无需账号，没有广告</string>
+    <string name="privacy_identity_body">无需创建账号。没有广告，也没有跟踪。</string>
+    <string name="privacy_limit_title">不会做什么</string>
+    <string name="privacy_limit_body">它不会确认付款，也不会查询你的银行账户。银行的通知并不等于已验证的付款。</string>
+    <string name="privacy_source">开源项目，由 ASSSIE SAS 开发。</string>
+    <plurals name="history_all_count">
+        <item quantity="other">已捕获 %1$d 条通知</item>
+    </plurals>
+</resources>

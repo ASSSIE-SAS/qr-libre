@@ -11,24 +11,56 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Pins the accessibility contract of the real dark palette. The ratio math is
+ * Pins the accessibility contract of the real light palette. The ratio math is
  * intentionally test-local: production ships constants, not a contrast engine.
  */
 class ContrastTest {
 
-    private val surfaces = listOf(
+    private val textSurfaces = listOf(
         "Page" to QrLibreColorValues.Page,
         "Card" to QrLibreColorValues.Card,
         "Elevated" to QrLibreColorValues.Elevated,
-        "Divider" to QrLibreColorValues.Divider,
     )
+
+    @Test
+    fun inkAndMutedPassOnPageAndCard() {
+        assertContrast(
+            label = "ink on page",
+            foreground = QrLibreColorValues.Text,
+            background = QrLibreColorValues.Page,
+        )
+        assertContrast(
+            label = "ink on card",
+            foreground = QrLibreColorValues.Text,
+            background = QrLibreColorValues.Card,
+        )
+        assertContrast(
+            label = "muted on page",
+            foreground = QrLibreColorValues.Muted,
+            background = QrLibreColorValues.Page,
+        )
+        assertContrast(
+            label = "muted on card",
+            foreground = QrLibreColorValues.Muted,
+            background = QrLibreColorValues.Card,
+        )
+    }
+
+    @Test
+    fun inkOnLimeStaysReadableForTheBadgeAndAccents() {
+        assertContrast(
+            label = "onLime on lime",
+            foreground = QrLibreColorValues.OnLime,
+            background = QrLibreColorValues.Lime,
+        )
+    }
 
     @Test
     fun errorTextOnFilledErrorSurfaceMeetsNormalTextContrast() {
         assertContrast(
             label = "onError on error",
-            foreground = QrLibreDarkColors.onError.argbLong(),
-            background = QrLibreDarkColors.error.argbLong(),
+            foreground = QrLibreLightColors.onError.argbLong(),
+            background = QrLibreLightColors.error.argbLong(),
         )
     }
 
@@ -36,30 +68,36 @@ class ContrastTest {
     fun errorTextOnErrorContainerMeetsNormalTextContrast() {
         assertContrast(
             label = "onErrorContainer on errorContainer",
-            foreground = QrLibreDarkColors.onErrorContainer.argbLong(),
-            background = QrLibreDarkColors.errorContainer.argbLong(),
+            foreground = QrLibreLightColors.onErrorContainer.argbLong(),
+            background = QrLibreLightColors.errorContainer.argbLong(),
         )
     }
 
     @Test
-    fun visibleDangerTextMeetsNormalTextContrastOnEverySurface() {
-        surfaces.forEach { (name, surface) ->
+    fun visibleDangerAndSuccessTextMeetNormalTextContrastOnEverySurface() {
+        textSurfaces.forEach { (name, surface) ->
             assertContrast(
                 label = "DangerText on $name",
                 foreground = QrLibreColorValues.DangerText,
+                background = surface,
+            )
+            assertContrast(
+                label = "Green on $name",
+                foreground = QrLibreColorValues.Green,
                 background = surface,
             )
         }
     }
 
     @Test
-    fun baselineBodyAndMutedTextStayReadableOnEverySurface() {
+    fun baselineBodyMutedAndCodeTextStayReadableOnEverySurface() {
         val foregrounds = listOf(
             "Text" to QrLibreColorValues.Text,
             "Muted" to QrLibreColorValues.Muted,
+            "CodeText" to QrLibreColorValues.CodeText,
         )
         foregrounds.forEach { (foregroundName, foreground) ->
-            surfaces.forEach { (surfaceName, surface) ->
+            textSurfaces.forEach { (surfaceName, surface) ->
                 assertContrast(
                     label = "$foregroundName on $surfaceName",
                     foreground = foreground,
@@ -70,21 +108,65 @@ class ContrastTest {
     }
 
     @Test
-    fun errorTokensMapToTheIntendedPaletteValues() {
+    fun heroInkStaysReadableOnTheWhiteHeroSurface() {
+        assertContrast(
+            label = "HeroInk on HeroSurface",
+            foreground = QrLibreColorValues.HeroInk,
+            background = QrLibreColorValues.HeroSurface,
+        )
+    }
+
+    @Test
+    fun lightTokensMapToTheIntendedPaletteValues() {
         assertEquals(
-            "onError must use the dark text intended for the filled danger surface",
+            "the page is the near-white reference surface",
+            QrLibreColorValues.Page,
+            QrLibreLightColors.background.argbLong(),
+        )
+        assertEquals(
+            "cards are plain white",
+            QrLibreColorValues.Card,
+            QrLibreLightColors.surface.argbLong(),
+        )
+        assertEquals(
+            "body ink is the near-black reference colour",
+            QrLibreColorValues.Text,
+            QrLibreLightColors.onSurface.argbLong(),
+        )
+        assertEquals(
+            "secondary text is the muted grey reference colour",
+            QrLibreColorValues.Muted,
+            QrLibreLightColors.onSurfaceVariant.argbLong(),
+        )
+        assertEquals(
+            "lime is only the accent",
+            QrLibreColorValues.Lime,
+            QrLibreLightColors.primary.argbLong(),
+        )
+        assertEquals(
+            "onPrimary stays the near-black ink",
             QrLibreColorValues.OnLime,
-            QrLibreDarkColors.onError.argbLong(),
+            QrLibreLightColors.onPrimary.argbLong(),
+        )
+        assertEquals(
+            "dividers are the hairline grey",
+            QrLibreColorValues.Divider,
+            QrLibreLightColors.outlineVariant.argbLong(),
+        )
+        assertEquals(
+            "error is the filled danger surface",
+            QrLibreColorValues.Danger,
+            QrLibreLightColors.error.argbLong(),
+        )
+        assertEquals(
+            "onError must be white on the filled danger surface",
+            QrLibreColorValues.Card,
+            QrLibreLightColors.onError.argbLong(),
         )
         assertEquals(
             "onErrorContainer must use the readable danger text token",
             QrLibreColorValues.DangerText,
-            QrLibreDarkColors.onErrorContainer.argbLong(),
-        )
-        assertEquals(
-            "error itself stays the filled-surface token",
-            QrLibreColorValues.Danger,
-            QrLibreDarkColors.error.argbLong(),
+            QrLibreLightColors.onErrorContainer.argbLong(),
         )
     }
 

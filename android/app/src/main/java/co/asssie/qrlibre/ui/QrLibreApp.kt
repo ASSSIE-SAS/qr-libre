@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,28 +30,39 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import co.asssie.qrlibre.data.CapturesDb
+import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.SelectedApps
 import co.asssie.qrlibre.data.SelectionEvents
+import co.asssie.qrlibre.notifications.ListenerUiState
 import co.asssie.qrlibre.notifications.resolveListenerUiState
+import co.asssie.qrlibre.notifications.shouldOpenAccessSettings
+import co.asssie.qrlibre.speaker.SpeakerService
+import co.asssie.qrlibre.speaker.shouldAnnounceLocally
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 @Composable
-fun QrLibreApp(
+internal fun QrLibreApp(
     notificationAccess: Boolean,
     listenerConnected: Boolean,
-    ttsReady: Boolean,
-    ttsMessage: String?,
-    onSpeak: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
+    breBShare: BreBShare? = null,
 ) {
     var dest by rememberSaveable { mutableStateOf(Dest.HISTORY) }
+    // The bottom bar's selection. Kept apart from [dest] so Settings and the
+    // other pushed screens return to the root tab they were opened from.
+    var rootTab by rememberSaveable { mutableStateOf(RootTab.INICIO) }
     val context = LocalContext.current
+    val motionEnabled = rememberMotionEnabled()
     val density = LocalDensity.current
     // The keyboard is measured in pixels. The apps list keeps collapsing its
-    // chrome while it is up; the shell no longer has a bottom bar to hide.
+    // chrome while it is up; the root bottom bar stays above the keyboard.
     val imeVisible = WindowInsets.ime.getBottom(density) > 0
     // SelectedApps notifies SelectionEvents centrally, so read the count keyed
     // by that version instead of snapshotting the preferences once.
@@ -64,6 +76,67 @@ fun QrLibreApp(
             listenerConnected = listenerConnected,
             selectedApps = selectedApps,
         )
+    }
+    // The Historial hero depends on the persisted role, not on the listener:
+    // a speaker never captures. The role and the peer are re-read whenever the
+    // destination changes, so a role chosen on the pairing screen shows up on
+    // the way back without another activity resume.
+    val pairingStore = remember(context) { PairingStore(context) }
+    val role = remember(dest) { pairingStore.role() }
+    val peer = remember(dest) { pairingStore.peer() }
+    val peerName = peer?.name
+    // Local announcing is a persisted choice, so it is re-read with the role
+    // and peer whenever the destination changes.
+    val announcingLocally = shouldAnnounceLocally(
+        role = role,
+        peer = peer,
+        enabled = remember(dest) { pairingStore.announceLocal() },
+    )
+    // The service owns the link; the screen only paints its published state.
+    val speakerState by SpeakerService.state.collectAsStateWithLifecycle()
+
+    // A granted-but-unbound listener is not something the user can wait out.
+    // Once a capture phone sits on Inicio in CONNECTING for the grace period,
+    // the shell opens the screen where the access can be re-enabled. The
+    // single-shot flag lives here, not in HistoryScreen, so leaving and
+    // re-entering the screen cannot fire a second redirect. The timer only
+    // runs while the app is RESUMED: a backgrounded app must never start an
+    // activity, and the elapsed time does not grow while it is stopped.
+    var accessSettingsOpened by rememberSaveable { mutableStateOf(false) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val heroForRole = historyHeroFor(role)
+    LaunchedEffect(dest, rootTab, heroForRole, listenerStatus, accessSettingsOpened, lifecycleOwner) {
+        if (
+            dest != Dest.HISTORY ||
+            rootTab != RootTab.INICIO ||
+            heroForRole != HistoryHero.CAPTURE ||
+            listenerStatus != ListenerUiState.CONNECTING ||
+            accessSettingsOpened
+        ) {
+            return@LaunchedEffect
+        }
+        var elapsedMs = 0L
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (!shouldOpenAccessSettings(listenerStatus, elapsedMs, accessSettingsOpened)) {
+                delay(ACCESS_REDIRECT_TICK_MS)
+                elapsedMs += ACCESS_REDIRECT_TICK_MS
+            }
+            // A later resume re-enters this block; the flag must hold then too.
+            if (!accessSettingsOpened) {
+                accessSettingsOpened = true
+                onOpenNotificationSettings()
+            }
+        }
+    }
+
+    // A share lands on the QR tab from wherever the app was, including a
+    // pushed Settings screen. The payload was already stored by the activity,
+    // so the screen only needs to re-read it.
+    LaunchedEffect(breBShare) {
+        if (breBShare != null) {
+            dest = Dest.HISTORY
+            rootTab = RootTab.QR
+        }
     }
 
     // Back walks one level down to Historial and only then lets the activity
@@ -96,30 +169,61 @@ fun QrLibreApp(
                     .weight(1f),
                 transitionSpec = {
                     val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
-                    (
-                        fadeIn(tween(180)) +
-                            slideInHorizontally(tween(180)) { width -> direction * width / 14 }
-                        ).togetherWith(fadeOut(tween(140)))
+                    sectionTransition(direction, motionEnabled)
                 },
                 label = "dest-content",
             ) { target ->
                 when (target) {
-                    Dest.HISTORY -> HistoryScreen(
-                        status = listenerStatus,
-                        selectedApps = selectedApps,
-                        ttsReady = ttsReady,
-                        ttsMessage = ttsMessage,
-                        onSpeak = onSpeak,
-                        onOpenNotificationSettings = onOpenNotificationSettings,
-                        onOpenApps = { dest = Dest.APPS },
-                        onOpenSettings = { dest = gearDestination(target) },
-                    )
+                    Dest.HISTORY -> AnimatedContent(
+                        targetState = rootTab,
+                        modifier = Modifier.fillMaxSize(),
+                        transitionSpec = {
+                            val direction =
+                                if (targetState.ordinal > initialState.ordinal) 1 else -1
+                            sectionTransition(direction, motionEnabled)
+                        },
+                        label = "root-tab-content",
+                    ) { tab ->
+                        when (tab) {
+                            // "Inicio" is the day's answer: the hero alone,
+                            // with the capture states and the quiet empty line.
+                            RootTab.INICIO -> HistoryScreen(
+                                status = listenerStatus,
+                                tab = HistoryTab.TODAY,
+                                role = role,
+                                speakerState = speakerState,
+                                peerName = peerName,
+                                announcingLocally = announcingLocally,
+                                selectedApps = selectedApps,
+                                onOpenNotificationSettings = onOpenNotificationSettings,
+                                onOpenApps = { dest = Dest.APPS },
+                                onOpenSettings = { dest = gearDestination(target) },
+                            )
+
+                            // "Historial" is the stored evidence list, every
+                            // kind, with detail on tap.
+                            RootTab.HISTORIAL -> HistoryScreen(
+                                status = listenerStatus,
+                                tab = HistoryTab.ALL,
+                                role = role,
+                                speakerState = speakerState,
+                                peerName = peerName,
+                                announcingLocally = announcingLocally,
+                                selectedApps = selectedApps,
+                                onOpenNotificationSettings = onOpenNotificationSettings,
+                                onOpenApps = { dest = Dest.APPS },
+                                onOpenSettings = { dest = gearDestination(target) },
+                            )
+
+                            RootTab.QR -> QrScreen(
+                                onOpenSettings = { dest = gearDestination(target) },
+                                share = breBShare,
+                            )
+                        }
+                    }
 
                     Dest.SETTINGS -> SettingsScreen(
                         selectedApps = selectedApps,
-                        ttsReady = ttsReady,
-                        ttsMessage = ttsMessage,
-                        onSpeak = onSpeak,
                         onOpenApps = { dest = Dest.APPS },
                         onOpenPairing = { dest = Dest.PAIRING },
                         onOpenPrivacy = { dest = Dest.PRIVACY },
@@ -145,6 +249,22 @@ fun QrLibreApp(
                     )
                 }
             }
+
+            // The bar belongs to the three roots only: pushed screens keep
+            // their own back header and never show it.
+            if (dest == Dest.HISTORY) {
+                QrLibreBottomBar(
+                    selected = rootTab,
+                    onSelect = { rootTab = it },
+                )
+            }
         }
     }
 }
+
+/**
+ * Granularity of the CONNECTING grace timer. A plain delay loop keeps the
+ * elapsed time off the snapshot state, so a waiting screen does not recompose
+ * once per tick.
+ */
+private const val ACCESS_REDIRECT_TICK_MS = 1_000L

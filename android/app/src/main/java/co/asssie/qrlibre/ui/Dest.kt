@@ -1,9 +1,10 @@
 package co.asssie.qrlibre.ui
 
 /**
- * Every surface the app can show. Historial is the product screen and the only
- * root. Settings, Apps and Privacy are one level deep; Pairing lives under
- * Settings, so back there returns to Settings instead of jumping home.
+ * Every surface the app can show. Historial is the shell's root surface: the
+ * bottom bar's [RootTab] decides whether that root paints Inicio, QR or the
+ * history list. Settings, Apps and Privacy are one level deep; Pairing lives
+ * under Settings, so back there returns to Settings instead of jumping home.
  */
 internal enum class Dest {
     HISTORY,
