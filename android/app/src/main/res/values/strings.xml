@@ -14,6 +14,8 @@
     <string name="hero_connecting_body">El permiso está activo, pero el sistema todavía no ha conectado el servicio de avisos. Suele tardar un momento; si no cambia, revisa los ajustes.</string>
     <string name="hero_captured_suffix">avisos capturados hoy</string>
     <string name="hero_active_summary">Escuchando. %1$s %2$s. %3$s.</string>
+    <string name="hero_active_summary_local">Escuchando. %1$s %2$s. %3$s. Anunciando en este teléfono.</string>
+    <string name="hero_announcing_local">Anunciando en este teléfono</string>
     <plurals name="hero_apps_count">
         <item quantity="one">%1$d app</item>
         <item quantity="other">%1$d apps</item>
@@ -39,6 +41,8 @@
     <string name="settings_export_empty">Todavía no hay avisos para exportar.</string>
     <string name="settings_export_done">Exportado.</string>
     <string name="settings_export_failed">No se pudo exportar. Intenta de nuevo.</string>
+    <string name="announce_local_title">Anunciar en este teléfono</string>
+    <string name="announce_local_delegated">Los avisos se envían al teléfono que suena.</string>
 
     <string name="pairing_title">Emparejamiento</string>
     <string name="pairing_intro">Dos teléfonos en el mismo local: uno captura los avisos y el otro suena.</string>
