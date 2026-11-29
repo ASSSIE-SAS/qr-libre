@@ -4,6 +4,8 @@ import co.asssie.qrlibre.data.Capture
 import co.asssie.qrlibre.data.NoticeKind
 import co.asssie.qrlibre.data.classifyNotice
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -64,6 +66,22 @@ class HistoryTabTest {
         val visible = visibleTabCaptures(rows, HistoryTab.ALL, classify)
 
         assertEquals(listOf(1L, 2L, 3L, 4L, 5L), visible.map { it.id })
+    }
+
+    @Test
+    fun theTodayTabPaintsNoPaymentCards() {
+        assertFalse(
+            "Hoy shows only the day's total; the cards belong to Historial",
+            showsPaymentCards(HistoryTab.TODAY),
+        )
+    }
+
+    @Test
+    fun theAllTabPaintsTheStoredRowsAsCards() {
+        assertTrue(
+            "Historial still paints every stored row",
+            showsPaymentCards(HistoryTab.ALL),
+        )
     }
 
     @Test
