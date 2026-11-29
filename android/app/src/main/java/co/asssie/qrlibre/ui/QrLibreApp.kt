@@ -36,6 +36,7 @@ import co.asssie.qrlibre.data.SelectedApps
 import co.asssie.qrlibre.data.SelectionEvents
 import co.asssie.qrlibre.notifications.resolveListenerUiState
 import co.asssie.qrlibre.speaker.SpeakerService
+import co.asssie.qrlibre.speaker.shouldAnnounceLocally
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -73,7 +74,15 @@ fun QrLibreApp(
     // the way back without another activity resume.
     val pairingStore = remember(context) { PairingStore(context) }
     val role = remember(dest) { pairingStore.role() }
-    val peerName = remember(dest) { pairingStore.peer()?.name }
+    val peer = remember(dest) { pairingStore.peer() }
+    val peerName = peer?.name
+    // Local announcing is a persisted choice, so it is re-read with the role
+    // and peer whenever the destination changes.
+    val announcingLocally = shouldAnnounceLocally(
+        role = role,
+        peer = peer,
+        enabled = remember(dest) { pairingStore.announceLocal() },
+    )
     // The service owns the link; the screen only paints its published state.
     val speakerState by SpeakerService.state.collectAsStateWithLifecycle()
 
@@ -120,6 +129,7 @@ fun QrLibreApp(
                         role = role,
                         speakerState = speakerState,
                         peerName = peerName,
+                        announcingLocally = announcingLocally,
                         selectedApps = selectedApps,
                         ttsReady = ttsReady,
                         ttsMessage = ttsMessage,

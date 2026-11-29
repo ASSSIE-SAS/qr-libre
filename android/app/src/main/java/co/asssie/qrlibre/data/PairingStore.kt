@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import co.asssie.qrlibre.pairing.PairingPayload
 import co.asssie.qrlibre.pairing.randomPairingSecret
 import java.util.Base64
@@ -68,6 +69,35 @@ class PairingStore(context: Context) {
             ?.takeIf(::isUuid)
             ?: return null
         return PairedPeer(name = name, secretBase64Url = secret, serviceUuid = uuid)
+    }
+
+    /**
+     * Whether an unpaired capture phone reads its own notices out loud.
+     * Defaults to true, so a fresh install announces without visiting settings.
+     */
+    fun announceLocal(): Boolean =
+        decodeAnnounceLocal(prefs.getString(KEY_ANNOUNCE_LOCAL, null))
+
+    /** Persists [enabled] for the local announcer. */
+    fun setAnnounceLocal(enabled: Boolean) {
+        prefs.edit()
+            .putString(KEY_ANNOUNCE_LOCAL, encodeAnnounceLocal(enabled))
+            .apply()
+    }
+
+    /**
+     * Observes every persisted pairing change. The speaker service uses it to
+     * re-decide its mode when the role, peer or local setting changes without
+     * an explicit service reconcile, such as a speaker that connects for the
+     * first time while the capture screen is open.
+     */
+    fun observe(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+    }
+
+    /** Stops observing; safe even if [listener] was never registered. */
+    fun stopObserving(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.unregisterOnSharedPreferenceChangeListener(listener)
     }
 
     /** Stores [peer], replacing any previous one. There is only ever one. */
@@ -142,6 +172,7 @@ class PairingStore(context: Context) {
         const val KEY_LOCAL_NAME = "local_name"
         const val KEY_LOCAL_SECRET = "local_secret"
         const val KEY_LOCAL_UUID = "local_uuid"
+        const val KEY_ANNOUNCE_LOCAL = "announce_local"
 
         const val SECRET_BYTES = 16
         const val MAX_DEVICE_NAME = 64
