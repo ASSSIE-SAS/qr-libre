@@ -11,8 +11,43 @@ import com.google.zxing.MultiFormatReader
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer
 
-/** Longest edge kept when a picked image has to be downsampled before decoding. */
-internal const val QR_DECODE_MAX_EDGE = 2048
+/**
+ * Longest edge decoded at full resolution. A 1080x2400 screenshot and a
+ * 4096x4096 photo are decoded as-is: the QR may be a small part of the frame,
+ * and downsampling first is what made real screenshots unreadable.
+ */
+internal const val QR_DECODE_FULL_RES_EDGE = 4096
+
+/**
+ * Once the downsample ladder has brought the longest edge down to this size,
+ * further passes would only shrink a QR that is already struggling.
+ */
+internal const val QR_DECODE_MIN_EDGE = 2048
+
+/**
+ * Samples to try, sharpest first, for an image of [width] x [height].
+ *
+ * Images up to [QR_DECODE_FULL_RES_EDGE] on the longest edge start at 1 so the
+ * first attempt sees every pixel. Larger images start at the largest power of
+ * two that keeps the decoded edge inside the bound, avoiding an out-of-memory
+ * crash. Later entries double the sample only while the previous pass was
+ * still larger than [QR_DECODE_MIN_EDGE]; a successful pass ends the ladder
+ * early in [decodeQrFromImage].
+ */
+internal fun sampleLadder(width: Int, height: Int): List<Int> {
+    if (width <= 0 || height <= 0) return listOf(1)
+    val longest = maxOf(width, height)
+    var sample = 1
+    while (longest / sample > QR_DECODE_FULL_RES_EDGE) {
+        sample *= 2
+    }
+    val ladder = mutableListOf(sample)
+    while (longest / sample > QR_DECODE_MIN_EDGE) {
+        sample *= 2
+        ladder += sample
+    }
+    return ladder
+}
 
 /**
  * The QR text in [bitmap], or null when the image has no readable QR.
@@ -41,42 +76,35 @@ fun decodeQrFromBitmap(bitmap: Bitmap): String? {
  * Decodes the QR in the image behind [uri] without any storage permission.
  *
  * The photo picker (and a share) hands out a readable content URI. The image
- * is measured first and downsampled when it is larger than [QR_DECODE_MAX_EDGE]
- * so a modern camera picture does not need a full-size bitmap in memory.
+ * is measured first, then decoded at full resolution when that stays inside
+ * [QR_DECODE_FULL_RES_EDGE]; only when a pass finds no QR is the next, coarser
+ * sample tried. Each bitmap is recycled before the next attempt.
  */
 fun decodeQrFromImage(context: Context, uri: Uri): String? {
-    val bitmap = readDownsampledBitmap(context, uri) ?: return null
-    return try {
-        decodeQrFromBitmap(bitmap)
-    } finally {
-        bitmap.recycle()
+    val bounds = readImageBounds(context, uri) ?: return null
+    for (sample in sampleLadder(bounds.outWidth, bounds.outHeight)) {
+        val bitmap = readBitmap(context, uri, sample) ?: continue
+        val text = try {
+            decodeQrFromBitmap(bitmap)
+        } finally {
+            bitmap.recycle()
+        }
+        if (text != null) return text
     }
+    return null
 }
 
-/** Downsampling factor that keeps the longest edge at or below [maxEdge]. */
-internal fun qrSampleSize(width: Int, height: Int, maxEdge: Int = QR_DECODE_MAX_EDGE): Int {
-    if (width <= 0 || height <= 0 || maxEdge <= 0) return 1
-    var sample = 1
-    while (maxOf(width, height) / sample > maxEdge) {
-        sample *= 2
-    }
-    return sample
-}
-
-private fun readDownsampledBitmap(context: Context, uri: Uri): Bitmap? = runCatching {
+private fun readImageBounds(context: Context, uri: Uri): BitmapFactory.Options? = runCatching {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     context.contentResolver.openInputStream(uri)?.use {
         BitmapFactory.decodeStream(it, null, bounds)
     }
-    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-        // Not a readable image; the caller treats it like an image without a QR.
-        null
-    } else {
-        val options = BitmapFactory.Options().apply {
-            inSampleSize = qrSampleSize(bounds.outWidth, bounds.outHeight)
-        }
-        context.contentResolver.openInputStream(uri)?.use {
-            BitmapFactory.decodeStream(it, null, options)
-        }
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) null else bounds
+}.getOrNull()
+
+private fun readBitmap(context: Context, uri: Uri, sample: Int): Bitmap? = runCatching {
+    val options = BitmapFactory.Options().apply { inSampleSize = sample }
+    context.contentResolver.openInputStream(uri)?.use {
+        BitmapFactory.decodeStream(it, null, options)
     }
 }.getOrNull()

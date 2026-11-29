@@ -17,12 +17,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.decodeQrFromImage
-import co.asssie.qrlibre.data.isBreBPayload
 import co.asssie.qrlibre.notifications.ListenerConnection
 import co.asssie.qrlibre.notifications.NotificationAccess
 import co.asssie.qrlibre.speaker.SpeakerService
 import co.asssie.qrlibre.ui.BreBShare
+import co.asssie.qrlibre.ui.BreBShareOutcome
 import co.asssie.qrlibre.ui.QrLibreApp
+import co.asssie.qrlibre.ui.breBShareOutcome
 import co.asssie.qrlibre.ui.QrLibreTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -94,9 +95,11 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Handles ACTION_SEND from the share sheet. An image is decoded with ZXing
-     * off the main thread; plain text is used as-is. Either way only a payload
-     * that passes [isBreBPayload] is stored, and the QR tab is shown with the
-     * result. An unusable share stores nothing and shows an inline message.
+     * off the main thread; plain text is used as-is. Only a payload that
+     * passes the Bre-B shape check is stored, and the QR tab is shown with
+     * the result. An image whose QR cannot be read is reported as such and
+     * never falls back to the caption text; an unusable text share stores
+     * nothing and shows the general inline message.
      */
     private fun handleShare(intent: Intent?) {
         if (intent?.action != Intent.ACTION_SEND) return
@@ -109,23 +112,29 @@ class MainActivity : ComponentActivity() {
         if (stream == null && sharedText.isNullOrBlank()) return
 
         if (stream == null) {
-            publishShare(sharedText)
+            publishShare(sharedText, hadImage = false)
             return
         }
         lifecycleScope.launch {
             val decoded = withContext(Dispatchers.IO) {
-                decodeQrFromImage(this@MainActivity, stream) ?: sharedText
+                decodeQrFromImage(this@MainActivity, stream)
             }
-            publishShare(decoded)
+            publishShare(decoded, hadImage = true)
         }
     }
 
-    private fun publishShare(candidate: String?) {
+    private fun publishShare(decoded: String?, hadImage: Boolean) {
         val store = PairingStore(this)
-        val imported = candidate != null &&
-            isBreBPayload(candidate) &&
-            store.saveBreBCode(candidate)
-        breBShare = BreBShare(id = ++shareSequence, imported = imported)
+        val outcome = when (val classified = breBShareOutcome(decoded, hadImage)) {
+            BreBShareOutcome.IMPORTED ->
+                if (decoded != null && store.saveBreBCode(decoded)) {
+                    classified
+                } else {
+                    BreBShareOutcome.NOT_BREB
+                }
+            BreBShareOutcome.NOT_BREB, BreBShareOutcome.IMAGE_UNREADABLE -> classified
+        }
+        breBShare = BreBShare(id = ++shareSequence, outcome = outcome)
     }
 
     private fun openNotificationSettings() {
