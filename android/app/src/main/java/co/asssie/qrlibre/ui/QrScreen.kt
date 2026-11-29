@@ -23,6 +23,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -257,12 +262,15 @@ internal fun QrScreen(
                 ImportErrorLine(importError)
             }
         } else {
+            Spacer(Modifier.height(12.dp))
             Text(
                 text = stringResource(R.string.breb_qr_stored_label),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(16.dp))
             val qr = remember(storedCode) {
                 runCatching { breBQrImage(storedCode) }.getOrNull()
             }
@@ -277,10 +285,11 @@ internal fun QrScreen(
             } else {
                 Box(
                     modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
                         // The 24dp padding is the quiet zone; it is larger than
                         // the 16dp the code needs to stay scannable.
-                        .widthIn(max = 512.dp)
-                        .fillMaxWidth()
+                        .widthIn(max = 360.dp)
+                        .fillMaxWidth(0.88f)
                         .aspectRatio(1f)
                         .clip(RoundedCornerShape(24.dp))
                         .background(QrLibreColors.Card)
@@ -294,18 +303,34 @@ internal fun QrScreen(
                     )
                 }
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(20.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = launchScan) {
+                OutlinedButton(
+                    onClick = launchScan,
+                    modifier = Modifier
+                        .widthIn(min = 200.dp)
+                        .heightIn(min = 48.dp),
+                    border = BorderStroke(1.dp, QrLibreColors.Divider),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = QrLibreColors.Card,
+                        contentColor = QrLibreColors.Text,
+                    ),
+                ) {
                     Text(
                         text = stringResource(R.string.breb_qr_change),
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }
                 IconButton(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(QrLibreColors.Card)
+                        .border(1.dp, QrLibreColors.Divider, CircleShape),
                     onClick = {
                         store.clearBreBCode()
                         code = null
@@ -351,6 +376,8 @@ private fun QrHeader(
                 text = stringResource(R.string.breb_qr_headline),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onSurface,
+                textAlign = if (showIntro) TextAlign.Start else TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
             )
             if (showIntro) {
                 Text(
