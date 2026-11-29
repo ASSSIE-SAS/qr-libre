@@ -9,9 +9,16 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.ServiceInfo
+import android.media.AudioManager
+import android.media.ToneGenerator
+import android.os.Build
 import android.os.IBinder
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.speech.tts.TextToSpeech
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -21,9 +28,10 @@ import co.asssie.qrlibre.bluetooth.CaptureReceiver
 import co.asssie.qrlibre.data.DeviceRole
 import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.pairing.CaptureMessage
+import co.asssie.qrlibre.pairing.LocalAnnouncement
 import co.asssie.qrlibre.pairing.SpeakerConnection
 import co.asssie.qrlibre.pairing.SpeakerUiState
-import co.asssie.qrlibre.pairing.localSpokenText
+import co.asssie.qrlibre.pairing.localAnnouncement
 import co.asssie.qrlibre.pairing.spokenText
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
@@ -31,6 +39,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -74,6 +83,12 @@ class SpeakerService : Service() {
     private var localMode = false
     private var speakerJob: Job? = null
     private var localJob: Job? = null
+
+    /** The delayed voice and the tone cleanup for the current local cue. */
+    private var cueJob: Job? = null
+
+    /** The tone player of the current cue, released as soon as it is over. */
+    private var tone: ToneGenerator? = null
 
     /** Re-applies the mode when the store changes outside an explicit call. */
     private val storeListener =
@@ -124,6 +139,7 @@ class SpeakerService : Service() {
         scope.cancel()
         speakerJob = null
         localJob = null
+        stopCue()
         if (speakerMode) receiver.stop()
         tts?.stop()
         tts?.shutdown()
@@ -182,7 +198,13 @@ class SpeakerService : Service() {
             localMode = wantLocal
             localJob?.cancel()
             localJob = null
-            if (wantLocal) startLocalMode()
+            if (wantLocal) {
+                startLocalMode()
+            } else {
+                // Leaving local mode, e.g. because a speaker just paired, must
+                // not let a queued cue sound after the delegation.
+                stopCue()
+            }
         }
     }
 
@@ -201,7 +223,7 @@ class SpeakerService : Service() {
                 if (key == spokenKey) return@collect
                 spokenKey = key
                 Log.d(TAG, "verified notice ${message.id} received")
-                speak(message)
+                announce(message)
             }
         }
     }
@@ -218,7 +240,7 @@ class SpeakerService : Service() {
                 if (key == spokenKey) return@collect
                 spokenKey = key
                 Log.d(TAG, "local notice ${notice.message.id} captured")
-                speak(notice.message, notice.packageName)
+                announce(notice.message, notice.packageName)
             }
         }
     }
@@ -308,24 +330,129 @@ class SpeakerService : Service() {
     }
 
     /**
-     * Speaks one stored message: a verified Bluetooth frame on the speaker
+     * Announces one stored message: a verified Bluetooth frame on the speaker
      * side, or a capture row the listener already inserted on this phone.
      *
      * [packageName] is set only on the local path, where the exact source is
-     * known; a recognised payment then speaks its amount alone, and everything
-     * else falls back to the existing sentence. A missing engine stays silent,
-     * and the message is still shown.
+     * known. A recognised payment there plays the short cue and speaks a beat
+     * later; everything else speaks at once, exactly as before. Pending cue work
+     * is dropped first, so back-to-back notices never overlap and a notice never
+     * makes two sounds. A cue that fails still leaves the voice on.
      */
-    private fun speak(message: CaptureMessage, packageName: String? = null) {
+    private fun announce(message: CaptureMessage, packageName: String? = null) {
+        val announcement = if (packageName == null) {
+            LocalAnnouncement(spokenText(message), cue = false)
+        } else {
+            localAnnouncement(packageName, message)
+        }
+
+        stopCue()
+        if (!announcement.cue) {
+            speak(message, announcement.text)
+            return
+        }
+
+        playCue()
+        cueJob = scope.launch {
+            delay(LocalCue.SPEECH_DELAY_MS)
+            speak(message, announcement.text)
+            // The tone ends before the voice; release its audio track once the
+            // cue is over instead of holding it until the next notice.
+            delay(LocalCue.TONE_MS.toLong())
+            releaseTone()
+        }
+    }
+
+    /** Drops a queued sentence, stops the tone and cancels any vibration. */
+    private fun stopCue() {
+        cueJob?.cancel()
+        cueJob = null
+        releaseTone()
+        cancelVibration()
+    }
+
+    /** Starts the vibration and the tone together; each may fail on its own. */
+    private fun playCue() {
+        vibrate()
+        tone = startTone()
+    }
+
+    private fun vibrate() {
+        try {
+            val device = vibrator()
+            if (device == null || !device.hasVibrator()) {
+                Log.d(TAG, "cue vibration unavailable")
+                return
+            }
+            device.vibrate(VibrationEffect.createWaveform(LocalCue.VIBRATION_MS, -1))
+            Log.d(TAG, "cue vibration requested")
+        } catch (_: Exception) {
+            // No vibrator service, a refused call or a dead actuator: the tone
+            // and the voice are still worth having.
+            Log.d(TAG, "cue vibration failed")
+        }
+    }
+
+    private fun cancelVibration() {
+        try {
+            vibrator()?.cancel()
+        } catch (_: Exception) {
+            // Cancelling a vibration that never started is not an error.
+        }
+    }
+
+    private fun vibrator(): Vibrator? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            defaultVibrator()
+        } else {
+            @Suppress("DEPRECATION")
+            getSystemService(Vibrator::class.java)
+        }
+
+    @RequiresApi(Build.VERSION_CODES.S)
+    private fun defaultVibrator(): Vibrator? =
+        getSystemService(VibratorManager::class.java)?.defaultVibrator
+
+    /** A null result means "no tone", never a crash; the voice still follows. */
+    private fun startTone(): ToneGenerator? =
+        try {
+            val generator = ToneGenerator(AudioManager.STREAM_MUSIC, LocalCue.VOLUME)
+            if (generator.startTone(ToneGenerator.TONE_PROP_ACK, LocalCue.TONE_MS)) {
+                Log.d(TAG, "cue tone started")
+                generator
+            } else {
+                generator.release()
+                Log.d(TAG, "cue tone failed")
+                null
+            }
+        } catch (_: Exception) {
+            // Tone resources are missing on some builds or the track is refused.
+            Log.d(TAG, "cue tone failed")
+            null
+        }
+
+    private fun releaseTone() {
+        val generator = tone ?: return
+        tone = null
+        try {
+            generator.stopTone()
+            generator.release()
+        } catch (_: Exception) {
+            // Releasing a generator that is already gone must not crash.
+        }
+    }
+
+    /**
+     * Speaks [text] for [message] through the existing engine.
+     *
+     * A missing engine stays silent, and the message is still shown. The status
+     * log is emitted once per accepted utterance, never the text itself.
+     */
+    private fun speak(message: CaptureMessage, text: String) {
         val engine = tts
         if (engine == null) {
             Log.d(TAG, "speak skipped: no engine")
             return
-        }
-        val text = if (packageName == null) {
-            spokenText(message)
-        } else {
-            localSpokenText(packageName, message)
         }
         val result = try {
             engine.speak(

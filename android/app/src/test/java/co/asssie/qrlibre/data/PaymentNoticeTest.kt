@@ -27,25 +27,25 @@ class PaymentNoticeTest {
     }
 
     @Test
-    fun speaksOneThousandPesosWithoutSeparators() {
-        assertEquals("1000 pesos", spokenAmount(parse()!!))
+    fun announcesOneThousandPesosWithoutSeparators() {
+        assertEquals("Pago recibido, 1000 pesos", spokenAmount(parse()!!))
     }
 
     @Test
-    fun speaksThirtyFiveThousandPesosWithoutSeparators() {
+    fun announcesThirtyFiveThousandPesosWithoutSeparators() {
         val notice = parse(body = "Te enviaron \$35.000. Entra a tu app y revisa tu saldo.")
 
         assertEquals(3_500_000L, notice!!.amountMinor)
         assertEquals("35.000", notice.rawAmount)
-        assertEquals("35000 pesos", spokenAmount(notice))
+        assertEquals("Pago recibido, 35000 pesos", spokenAmount(notice))
     }
 
     @Test
-    fun parsesAMillionsGroupingWithoutSeparatorsEither() {
+    fun announcesAMillionsGroupingWithoutSeparatorsEither() {
         val notice = parse(body = "Te enviaron \$1.250.000. Entra a tu app y revisa tu saldo.")
 
         assertEquals(125_000_000L, notice!!.amountMinor)
-        assertEquals("1250000 pesos", spokenAmount(notice))
+        assertEquals("Pago recibido, 1250000 pesos", spokenAmount(notice))
     }
 
     @Test
