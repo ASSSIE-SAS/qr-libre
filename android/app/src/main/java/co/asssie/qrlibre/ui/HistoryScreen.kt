@@ -91,6 +91,7 @@ internal fun HistoryScreen(
     role: DeviceRole,
     speakerState: SpeakerUiState,
     peerName: String?,
+    announcingLocally: Boolean,
     selectedApps: Int,
     ttsReady: Boolean,
     ttsMessage: String?,
@@ -264,6 +265,7 @@ internal fun HistoryScreen(
                     status = status,
                     todayCount = todayCount,
                     selectedApps = selectedApps,
+                    announcingLocally = announcingLocally,
                     onOpenApps = onOpenApps,
                     onOpenNotificationSettings = onOpenNotificationSettings,
                 )
@@ -435,6 +437,7 @@ private fun HeroCard(
     status: ListenerUiState,
     todayCount: Long?,
     selectedApps: Int,
+    announcingLocally: Boolean,
     onOpenApps: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
 ) {
@@ -460,6 +463,7 @@ private fun HeroCard(
         ListenerUiState.ACTIVE -> ActiveSummary(
             todayCount = todayCount,
             selectedApps = selectedApps,
+            announcingLocally = announcingLocally,
         )
     }
 }
@@ -546,18 +550,23 @@ private fun SetupCard(
 /** Compact active summary; the count and suffix wrap instead of clipping. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ActiveSummary(todayCount: Long?, selectedApps: Int) {
+private fun ActiveSummary(
+    todayCount: Long?,
+    selectedApps: Int,
+    announcingLocally: Boolean,
+) {
     val countText = todayCount?.toString() ?: "—"
     val suffix = stringResource(R.string.hero_captured_suffix)
     val appsText = pluralStringResource(R.plurals.hero_apps_count, selectedApps, selectedApps)
-    // One merged accessibility node: TalkBack reads the status, the count and
-    // the app count in a single pass instead of disconnected fragments.
-    val spokenSummary = stringResource(
-        R.string.hero_active_summary,
-        countText,
-        suffix,
-        appsText,
-    )
+    val announcingText = stringResource(R.string.hero_announcing_local)
+    // One merged accessibility node: TalkBack reads the status, the count, the
+    // app count and the local announcing state in a single pass instead of
+    // disconnected fragments.
+    val spokenSummary = if (announcingLocally) {
+        stringResource(R.string.hero_active_summary_local, countText, suffix, appsText)
+    } else {
+        stringResource(R.string.hero_active_summary, countText, suffix, appsText)
+    }
     Card(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
@@ -612,6 +621,13 @@ private fun ActiveSummary(todayCount: Long?, selectedApps: Int) {
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (announcingLocally) {
+                Text(
+                    text = announcingText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }

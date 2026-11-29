@@ -30,15 +30,18 @@
     <uses-permission android:name="android.permission.CAMERA" />
 
     <!--
-      The speaker role keeps its GATT link open while the app is closed, so the
-      phone still hears the capture phone with the screen locked. The type is
-      connectedDevice because the Bluetooth link is the reason to run; it
-      requires an already-granted Bluetooth permission (declared above). The
-      fixed notification is required by the platform and gains no network
-      access. There is still deliberately no INTERNET permission.
+      The foreground service keeps the voice alive while the app is closed, so
+      a locked phone still hears the capture phone or reads its own stored
+      notices. A paired speaker runs as connectedDevice because the Bluetooth
+      link is the reason to run; local announcing has no Bluetooth link and
+      runs as mediaPlayback because it is only text-to-speech. Both types are
+      declared, and each start passes only the type it needs. The fixed
+      notification is required by the platform and gains no network access.
+      There is still deliberately no INTERNET permission.
     -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Needed on Android 11+ to list apps that have a launcher screen. -->
@@ -71,7 +74,7 @@
         <service
             android:name=".speaker.SpeakerService"
             android:exported="false"
-            android:foregroundServiceType="connectedDevice" />
+            android:foregroundServiceType="connectedDevice|mediaPlayback" />
 
         <service
             android:name=".notifications.QrLibreNotificationListener"

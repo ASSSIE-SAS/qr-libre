@@ -7,14 +7,18 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
+import android.content.pm.ServiceInfo
 import android.os.IBinder
 import android.speech.tts.TextToSpeech
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import co.asssie.qrlibre.MainActivity
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.bluetooth.CaptureReceiver
+import co.asssie.qrlibre.data.DeviceRole
 import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.pairing.SpeakerConnection
@@ -23,6 +27,7 @@ import co.asssie.qrlibre.pairing.spokenText
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,17 +37,18 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Keeps the speaker link alive while the app is closed or the screen is off.
+ * Keeps the voice alive while the app is closed or the screen is off.
  *
- * The service is the single owner of the GATT connection and of the voice: it
- * starts [CaptureReceiver] and a [TextToSpeech] of its own, and the activity
- * only reads its [state]. That is why a locked phone still hears the capture
- * phone; the app used to stop the receiver in `MainActivity.onStop`.
+ * The service is the single owner of the GATT connection, of the local
+ * announcer and of the voice. It runs in one of two mutually exclusive modes,
+ * decided from the store: a paired speaker listens for the capture phone, and
+ * an unpaired capture phone with local announcing on reads its own stored
+ * notices. In local mode it never touches [CaptureReceiver], so no GATT client
+ * is created. The activity only reads its [state].
  *
  * It is started and stopped only through [reconcile], never directly. A
  * [START_STICKY] restart re-reads the store, so a phone that was unpaired or
- * switched to the capture role while the process was dead does not come back
- * listening.
+ * switched role while the process was dead does not come back in a stale mode.
  *
  * The fixed notification is deliberately quiet: low importance, ongoing and
  * silent. Denying POST_NOTIFICATIONS hides it but does not stop the service,
@@ -63,18 +69,132 @@ class SpeakerService : Service() {
     /** True once [startForeground] accepted the notification. */
     private var inForeground = false
 
+    private var speakerMode = false
+    private var localMode = false
+    private var speakerJob: Job? = null
+    private var localJob: Job? = null
+
+    /** Re-applies the mode when the store changes outside an explicit call. */
+    private val storeListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> onStoreChanged() }
+
     override fun onCreate() {
         super.onCreate()
         createChannel()
         initTextToSpeech()
+        store.observe(storeListener)
+        applyModes()
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // A role change or a settings toggle can arrive while the service is
+        // already running, so the mode is re-read before deciding to stay.
+        applyModes()
+        val role = store.role()
+        val peer = store.peer()
+        if (!shouldRunVoiceService(role, peer, store.announceLocal())) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
+        val text = notificationText()
+        val type = if (speakerMode) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+        } else {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+        }
+        try {
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(text), type)
+            inForeground = true
+        } catch (error: Exception) {
+            // Missing prerequisite permission or a refused foreground start:
+            // leave the phone quiet rather than crash it.
+            Log.d(TAG, "foreground start refused: ${error.javaClass.simpleName}")
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
+        if (speakerMode) receiver.start()
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        store.stopObserving(storeListener)
+        scope.cancel()
+        speakerJob = null
+        localJob = null
+        if (speakerMode) receiver.stop()
+        tts?.stop()
+        tts?.shutdown()
+        tts = null
+        speakerMode = false
+        localMode = false
+        // The collector is gone, so the transition back to idle is published
+        // here; the last verified message is kept for the screen.
+        _state.update { it.copy(connection = SpeakerConnection.IDLE) }
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    /**
+     * Handles a pairing change made without reconcile, most importantly the
+     * first speaker that connects to the capture phone's GATT server. Once a
+     * peer exists the capture phone delegates and must stop speaking its own
+     * notices, so the stale local mode cannot double the voice.
+     */
+    private fun onStoreChanged() {
+        applyModes()
+        val role = store.role()
+        val peer = store.peer()
+        if (!shouldRunVoiceService(role, peer, store.announceLocal())) {
+            stopSelf()
+            return
+        }
+        updateNotification()
+    }
+
+    /**
+     * Brings the two modes in line with the store without restarting the
+     * process. Only one can be on at a time because their role and peer
+     * predicates cannot both hold.
+     */
+    private fun applyModes() {
+        val role = store.role()
+        val peer = store.peer()
+        val wantSpeaker = shouldRunSpeakerService(role, peer)
+        val wantLocal = shouldAnnounceLocally(role, peer, store.announceLocal())
+
+        if (wantSpeaker != speakerMode) {
+            speakerMode = wantSpeaker
+            speakerJob?.cancel()
+            speakerJob = null
+            if (wantSpeaker) {
+                startSpeakerMode()
+            } else {
+                receiver.stop()
+                _state.update { it.copy(connection = SpeakerConnection.IDLE) }
+            }
+        }
+
+        if (wantLocal != localMode) {
+            localMode = wantLocal
+            localJob?.cancel()
+            localJob = null
+            if (wantLocal) startLocalMode()
+        }
+    }
+
+    private fun startSpeakerMode() {
         // The process may already hold a verified message when the service
         // starts. It was shown by the app, not received by this service, so it
         // is never spoken on start; only frames that arrive now are.
+        spokenKey = null
         receiver.state.value.lastMessage?.let { spokenKey = keyOf(it) }
-        scope.launch {
+        speakerJob = scope.launch {
             receiver.state.collect { speakerState ->
                 _state.value = speakerState
-                updateNotification(speakerState.connection)
+                updateNotification()
                 val message = speakerState.lastMessage ?: return@collect
                 val key = keyOf(message)
                 if (key == spokenKey) return@collect
@@ -85,46 +205,22 @@ class SpeakerService : Service() {
         }
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val peer = store.peer()
-        if (!shouldRunSpeakerService(store.role(), peer)) {
-            stopSelf()
-            return START_NOT_STICKY
+    private fun startLocalMode() {
+        // Same rule as the speaker side: a notice stored before this mode
+        // started is not replayed now.
+        spokenKey = null
+        LocalAnnouncer.lastMessage.value?.let { spokenKey = keyOf(it) }
+        localJob = scope.launch {
+            LocalAnnouncer.lastMessage.collect { message ->
+                if (message == null) return@collect
+                val key = keyOf(message)
+                if (key == spokenKey) return@collect
+                spokenKey = key
+                Log.d(TAG, "local notice ${message.id} captured")
+                speak(message)
+            }
         }
-
-        val shown = if (receiver.state.value.connection == SpeakerConnection.CONNECTED) {
-            peer?.name
-        } else {
-            null
-        }
-        try {
-            startForeground(NOTIFICATION_ID, buildNotification(shown))
-            inForeground = true
-        } catch (error: Exception) {
-            // Missing prerequisite permission or a refused foreground start:
-            // leave the phone quiet rather than crash it.
-            Log.d(TAG, "foreground start refused: ${error.javaClass.simpleName}")
-            stopSelf()
-            return START_NOT_STICKY
-        }
-
-        receiver.start()
-        return START_STICKY
     }
-
-    override fun onDestroy() {
-        scope.cancel()
-        receiver.stop()
-        tts?.stop()
-        tts?.shutdown()
-        tts = null
-        // The collector is gone, so the transition back to idle is published
-        // here; the last verified message is kept for the screen.
-        _state.update { it.copy(connection = SpeakerConnection.IDLE) }
-        super.onDestroy()
-    }
-
-    override fun onBind(intent: Intent?): IBinder? = null
 
     private fun createChannel() {
         val manager = getSystemService(NotificationManager::class.java) ?: return
@@ -139,7 +235,7 @@ class SpeakerService : Service() {
         manager.createNotificationChannel(channel)
     }
 
-    private fun buildNotification(peerName: String?): Notification {
+    private fun buildNotification(text: String): Notification {
         val open = PendingIntent.getActivity(
             this,
             0,
@@ -149,7 +245,7 @@ class SpeakerService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_bell)
             .setContentTitle(speakerNotificationTitle())
-            .setContentText(speakerNotificationText(peerName))
+            .setContentText(text)
             .setContentIntent(open)
             .setCategory(Notification.CATEGORY_SERVICE)
             .setOngoing(true)
@@ -160,15 +256,34 @@ class SpeakerService : Service() {
     }
 
     /** Keeps the fixed notification in sync with the link, when it is shown. */
-    private fun updateNotification(connection: SpeakerConnection) {
+    private fun updateNotification() {
         if (!inForeground) return
-        val shown = if (connection == SpeakerConnection.CONNECTED) store.peer()?.name else null
         val manager = getSystemService(NotificationManager::class.java) ?: return
         try {
-            manager.notify(NOTIFICATION_ID, buildNotification(shown))
+            manager.notify(NOTIFICATION_ID, buildNotification(notificationText()))
         } catch (_: Exception) {
             // A refused notification update never stops the listening.
         }
+    }
+
+    /**
+     * The fixed-notification body for the mode this service currently owns.
+     *
+     * The speaker only names the capture phone once GATT is connected; while
+     * scanning it keeps saying it is searching. A capture phone never touches
+     * the receiver, so local mode cannot create a GATT client just to paint.
+     */
+    private fun notificationText(): String {
+        val role = store.role()
+        val peer = store.peer()
+        val name = if (role == DeviceRole.SPEAKER) {
+            val connected = speakerMode &&
+                receiver.state.value.connection == SpeakerConnection.CONNECTED
+            if (connected) peer?.name else null
+        } else {
+            peer?.name
+        }
+        return announceNotificationText(role, name)
     }
 
     private fun initTextToSpeech() {
@@ -192,9 +307,9 @@ class SpeakerService : Service() {
     }
 
     /**
-     * Speaks one message that already passed `verifyFrame`; this path never
-     * receives raw Bluetooth bytes. A missing engine stays silent, and the
-     * message is still shown on the pairing screen.
+     * Speaks one stored message: a verified Bluetooth frame on the speaker
+     * side, or a capture row the listener already inserted on this phone.
+     * A missing engine stays silent, and the message is still shown.
      */
     private fun speak(message: CaptureMessage) {
         val engine = tts
@@ -248,7 +363,12 @@ class SpeakerService : Service() {
             val app = context.applicationContext
             val store = PairingStore(app)
             val intent = Intent(app, SpeakerService::class.java)
-            if (shouldRunSpeakerService(store.role(), store.peer())) {
+            val run = shouldRunVoiceService(
+                store.role(),
+                store.peer(),
+                store.announceLocal(),
+            )
+            if (run) {
                 try {
                     ContextCompat.startForegroundService(app, intent)
                 } catch (error: Exception) {
