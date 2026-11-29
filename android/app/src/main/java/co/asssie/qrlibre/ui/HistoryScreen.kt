@@ -71,7 +71,9 @@ import co.asssie.qrlibre.data.Capture
 import co.asssie.qrlibre.data.CaptureEvents
 import co.asssie.qrlibre.data.CapturesDb
 import co.asssie.qrlibre.data.DeviceRole
+import co.asssie.qrlibre.data.NoticeKind
 import co.asssie.qrlibre.data.Verdict
+import co.asssie.qrlibre.data.classifyNotice
 import co.asssie.qrlibre.data.localDayRange
 import co.asssie.qrlibre.data.millisUntilNextLocalMidnight
 import co.asssie.qrlibre.notifications.ListenerUiState
@@ -93,9 +95,11 @@ internal fun HistoryScreen(
     peerName: String?,
     announcingLocally: Boolean,
     selectedApps: Int,
+    showAllNotices: Boolean,
     ttsReady: Boolean,
     ttsMessage: String?,
     onSpeak: () -> Unit,
+    onSetShowAllNotices: (Boolean) -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onOpenApps: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -110,12 +114,15 @@ internal fun HistoryScreen(
     // Bumped by a local midnight, a resume and a system time/time-zone change.
     var dayTick by remember { mutableStateOf(0) }
 
-    LaunchedEffect(version, dayTick) {
+    LaunchedEffect(version, dayTick, showAllNotices) {
         val loaded = withContext(Dispatchers.IO) {
             val rows = db.recentCaptures()
             val range = localDayRange(System.currentTimeMillis())
             val count = try {
-                db.countCapturesBetween(range.startMs, range.endMs)
+                // The counter follows the list: only rows the filter would show
+                // are counted, and the read is not capped by the display limit.
+                val today = db.capturesBetween(range.startMs, range.endMs)
+                visibleNotices(today, showAllNotices, ::classifyCapture).size.toLong()
             } catch (_: Exception) {
                 // A failed count is unknown, not zero.
                 null
@@ -171,14 +178,22 @@ internal fun HistoryScreen(
     val scope = rememberCoroutineScope()
     var confirmClear by remember { mutableStateOf(false) }
     val list = captures
+    // The stored rows stay untouched; only the list and its count read through
+    // the filter. Export and detail still use the full stored table.
+    val visible = remember(list, showAllNotices) {
+        list?.let { rows -> visibleNotices(rows, showAllNotices, ::classifyCapture) }
+    }
     val hero = historyHeroFor(role)
-    val presentation = remember(status, list, hero) {
+    val presentation = remember(status, visible, hero) {
         resolveHistoryPresentation(
             status = status,
-            hasCaptures = !list.isNullOrEmpty(),
+            hasCaptures = !visible.isNullOrEmpty(),
             hero = hero,
         )
     }
+    // Rows exist but every one is hidden: the empty state must explain the
+    // filter instead of claiming nothing was ever captured.
+    val hiddenByFilter = list != null && list.isNotEmpty() && visible?.isEmpty() == true
     val listState = rememberLazyListState()
     var openCapture by remember { mutableStateOf<Capture?>(null) }
     // System back closes the detail first; only an already-open list lets the
@@ -285,7 +300,10 @@ internal fun HistoryScreen(
             }
         } else {
             if (presentation.showCaptures) {
-                items(list, key = { capture -> capture.id }) { capture ->
+                if (showAllNotices) {
+                    item { ShowingAllNotices(onShowPayments = { onSetShowAllNotices(false) }) }
+                }
+                items(visible.orEmpty(), key = { capture -> capture.id }) { capture ->
                     CaptureCard(
                         capture = capture,
                         onOpen = { openCapture = capture },
@@ -305,6 +323,8 @@ internal fun HistoryScreen(
                         Text(stringResource(R.string.history_clear))
                     }
                 }
+            } else if (hiddenByFilter) {
+                item { HiddenNotices(onShowAll = { onSetShowAllNotices(true) }) }
             } else if (presentation.showEmptyHistory) {
                 item { EmptyHistory(onOpenApps = onOpenApps) }
             }
@@ -750,6 +770,80 @@ private fun EmptyHistory(onOpenApps: () -> Unit) {
         }
     }
 }
+
+/**
+ * The empty state for a history that is not empty: rows are stored, but the
+ * filter hides every one of them. It explains the rule and offers the muted
+ * way out instead of implying that nothing was ever captured.
+ */
+@Composable
+private fun HiddenNotices(onShowAll: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(56.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surface),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_bell),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+        Text(
+            text = stringResource(R.string.history_hidden_title),
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 26.sp),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = stringResource(R.string.history_hidden_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.widthIn(max = 320.dp),
+        )
+        TextButton(
+            onClick = onShowAll,
+            colors = ButtonDefaults.textButtonColors(
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
+        ) {
+            Text(stringResource(R.string.history_show_all))
+        }
+    }
+}
+
+/** Thin banner while the owner asked to review every captured row. */
+@Composable
+private fun ShowingAllNotices(onShowPayments: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = stringResource(R.string.history_showing_all),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = onShowPayments) {
+            Text(stringResource(R.string.history_show_payments))
+        }
+    }
+}
+
+/** The production classification rule shared by the list and its counter. */
+private fun classifyCapture(capture: Capture): NoticeKind =
+    classifyNotice(capture.packageName, capture.title, capture.body)
 
 @Composable
 private fun CaptureCard(

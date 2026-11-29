@@ -1,6 +1,8 @@
 package co.asssie.qrlibre.ui
 
+import co.asssie.qrlibre.data.Capture
 import co.asssie.qrlibre.data.DeviceRole
+import co.asssie.qrlibre.data.NoticeKind
 import co.asssie.qrlibre.notifications.ListenerUiState
 
 /**
@@ -41,3 +43,19 @@ fun resolveHistoryPresentation(
         showVoiceTest = captureActive,
     )
 }
+
+/**
+ * The rows the Historial list paints for [captures], before any count is made.
+ *
+ * A payment soundbox shows only money that arrives, so by default an outgoing
+ * transfer or a marketing push stays stored but is not listed. [showAll] is the
+ * owner's explicit choice to review everything that was captured. The filter
+ * never deletes, reorders or duplicates: it only drops rows whose [classify]
+ * is not [NoticeKind.CREDIT], and the caller owns the classification rule.
+ */
+fun visibleNotices(
+    captures: List<Capture>,
+    showAll: Boolean,
+    classify: (Capture) -> NoticeKind,
+): List<Capture> =
+    if (showAll) captures else captures.filter { classify(it) == NoticeKind.CREDIT }

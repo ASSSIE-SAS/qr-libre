@@ -90,6 +90,10 @@ fun QrLibreApp(
         peer = peer,
         enabled = remember(dest) { pairingStore.announceLocal() },
     )
+    // The history display filter is a persisted choice too, so it is re-read
+    // with the rest whenever the destination changes. Flipping it repaints the
+    // list immediately without another trip to Settings.
+    var showAllNotices by remember(dest) { mutableStateOf(pairingStore.showAllNotices()) }
     // The service owns the link; the screen only paints its published state.
     val speakerState by SpeakerService.state.collectAsStateWithLifecycle()
 
@@ -171,9 +175,14 @@ fun QrLibreApp(
                         peerName = peerName,
                         announcingLocally = announcingLocally,
                         selectedApps = selectedApps,
+                        showAllNotices = showAllNotices,
                         ttsReady = ttsReady,
                         ttsMessage = ttsMessage,
                         onSpeak = onSpeak,
+                        onSetShowAllNotices = { enabled ->
+                            pairingStore.setShowAllNotices(enabled)
+                            showAllNotices = enabled
+                        },
                         onOpenNotificationSettings = onOpenNotificationSettings,
                         onOpenApps = { dest = Dest.APPS },
                         onOpenSettings = { dest = gearDestination(target) },
@@ -181,9 +190,14 @@ fun QrLibreApp(
 
                     Dest.SETTINGS -> SettingsScreen(
                         selectedApps = selectedApps,
+                        showAllNotices = showAllNotices,
                         ttsReady = ttsReady,
                         ttsMessage = ttsMessage,
                         onSpeak = onSpeak,
+                        onSetShowAllNotices = { enabled ->
+                            pairingStore.setShowAllNotices(enabled)
+                            showAllNotices = enabled
+                        },
                         onOpenApps = { dest = Dest.APPS },
                         onOpenPairing = { dest = Dest.PAIRING },
                         onOpenPrivacy = { dest = Dest.PRIVACY },
