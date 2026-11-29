@@ -58,8 +58,7 @@ fun creditNotices(
 ): List<Capture> = captures.filter { classify(it) == NoticeKind.CREDIT }
 
 /**
- * The two halves of the segmented control that replaces the notices bell.
- *
+ * The two root tabs that share the history screen. The bottom bar picks one;
  * [TODAY] is the soundbox answer: the hero alone, today's total and the state
  * of the listener. [ALL] is the stored evidence list, one row per capture of
  * any kind.

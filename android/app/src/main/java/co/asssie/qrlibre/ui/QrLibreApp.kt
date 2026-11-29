@@ -54,10 +54,13 @@ fun QrLibreApp(
     onOpenNotificationSettings: () -> Unit,
 ) {
     var dest by rememberSaveable { mutableStateOf(Dest.HISTORY) }
+    // The bottom bar's selection. Kept apart from [dest] so Settings and the
+    // other pushed screens return to the root tab they were opened from.
+    var rootTab by rememberSaveable { mutableStateOf(RootTab.INICIO) }
     val context = LocalContext.current
     val density = LocalDensity.current
     // The keyboard is measured in pixels. The apps list keeps collapsing its
-    // chrome while it is up; the shell no longer has a bottom bar to hide.
+    // chrome while it is up; the root bottom bar stays above the keyboard.
     val imeVisible = WindowInsets.ime.getBottom(density) > 0
     // SelectedApps notifies SelectionEvents centrally, so read the count keyed
     // by that version instead of snapshotting the preferences once.
@@ -91,18 +94,19 @@ fun QrLibreApp(
     val speakerState by SpeakerService.state.collectAsStateWithLifecycle()
 
     // A granted-but-unbound listener is not something the user can wait out.
-    // Once a capture phone sits on Historial in CONNECTING for the grace
-    // period, the shell opens the screen where the access can be re-enabled.
-    // The single-shot flag lives here, not in HistoryScreen, so leaving and
+    // Once a capture phone sits on Inicio in CONNECTING for the grace period,
+    // the shell opens the screen where the access can be re-enabled. The
+    // single-shot flag lives here, not in HistoryScreen, so leaving and
     // re-entering the screen cannot fire a second redirect. The timer only
     // runs while the app is RESUMED: a backgrounded app must never start an
     // activity, and the elapsed time does not grow while it is stopped.
     var accessSettingsOpened by rememberSaveable { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
     val heroForRole = historyHeroFor(role)
-    LaunchedEffect(dest, heroForRole, listenerStatus, accessSettingsOpened, lifecycleOwner) {
+    LaunchedEffect(dest, rootTab, heroForRole, listenerStatus, accessSettingsOpened, lifecycleOwner) {
         if (
             dest != Dest.HISTORY ||
+            rootTab != RootTab.INICIO ||
             heroForRole != HistoryHero.CAPTURE ||
             listenerStatus != ListenerUiState.CONNECTING ||
             accessSettingsOpened
@@ -161,17 +165,57 @@ fun QrLibreApp(
                 label = "dest-content",
             ) { target ->
                 when (target) {
-                    Dest.HISTORY -> HistoryScreen(
-                        status = listenerStatus,
-                        role = role,
-                        speakerState = speakerState,
-                        peerName = peerName,
-                        announcingLocally = announcingLocally,
-                        selectedApps = selectedApps,
-                        onOpenNotificationSettings = onOpenNotificationSettings,
-                        onOpenApps = { dest = Dest.APPS },
-                        onOpenSettings = { dest = gearDestination(target) },
-                    )
+                    Dest.HISTORY -> AnimatedContent(
+                        targetState = rootTab,
+                        modifier = Modifier.fillMaxSize(),
+                        transitionSpec = {
+                            val direction =
+                                if (targetState.ordinal > initialState.ordinal) 1 else -1
+                            (
+                                fadeIn(tween(180)) +
+                                    slideInHorizontally(tween(180)) { width ->
+                                        direction * width / 14
+                                    }
+                                ).togetherWith(fadeOut(tween(140)))
+                        },
+                        label = "root-tab-content",
+                    ) { tab ->
+                        when (tab) {
+                            // "Inicio" is the day's answer: the hero alone,
+                            // with the capture states and the quiet empty line.
+                            RootTab.INICIO -> HistoryScreen(
+                                status = listenerStatus,
+                                tab = HistoryTab.TODAY,
+                                role = role,
+                                speakerState = speakerState,
+                                peerName = peerName,
+                                announcingLocally = announcingLocally,
+                                selectedApps = selectedApps,
+                                onOpenNotificationSettings = onOpenNotificationSettings,
+                                onOpenApps = { dest = Dest.APPS },
+                                onOpenSettings = { dest = gearDestination(target) },
+                            )
+
+                            // "Historial" is the stored evidence list, every
+                            // kind, with detail on tap.
+                            RootTab.HISTORIAL -> HistoryScreen(
+                                status = listenerStatus,
+                                tab = HistoryTab.ALL,
+                                role = role,
+                                speakerState = speakerState,
+                                peerName = peerName,
+                                announcingLocally = announcingLocally,
+                                selectedApps = selectedApps,
+                                onOpenNotificationSettings = onOpenNotificationSettings,
+                                onOpenApps = { dest = Dest.APPS },
+                                onOpenSettings = { dest = gearDestination(target) },
+                            )
+
+                            RootTab.QR -> QrScreen(
+                                onOpenSettings = { dest = gearDestination(target) },
+                            )
+                        }
+                    }
 
                     Dest.SETTINGS -> SettingsScreen(
                         selectedApps = selectedApps,
@@ -199,6 +243,15 @@ fun QrLibreApp(
                         onBack = { backDestination(Dest.PRIVACY)?.let { dest = it } },
                     )
                 }
+            }
+
+            // The bar belongs to the three roots only: pushed screens keep
+            // their own back header and never show it.
+            if (dest == Dest.HISTORY) {
+                QrLibreBottomBar(
+                    selected = rootTab,
+                    onSelect = { rootTab = it },
+                )
             }
         }
     }

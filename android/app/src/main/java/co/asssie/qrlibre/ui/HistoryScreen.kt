@@ -7,7 +7,6 @@ import android.content.IntentFilter
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,20 +14,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -45,17 +39,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -92,6 +83,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun HistoryScreen(
     status: ListenerUiState,
+    tab: HistoryTab,
     role: DeviceRole,
     speakerState: SpeakerUiState,
     peerName: String?,
@@ -105,10 +97,6 @@ internal fun HistoryScreen(
     val db = remember { CapturesDb.get(context) }
     val version by CaptureEvents.version.collectAsStateWithLifecycle()
     var captures by remember { mutableStateOf<List<Capture>?>(null) }
-    // The selected half of the segmented control. Kept across an open detail
-    // and across the activity being recreated, so back always returns to the
-    // tab the capture was opened from.
-    var tab by rememberSaveable { mutableStateOf(HistoryTab.TODAY) }
     // Null means the total is not known yet (or the day read failed); the
     // screen never presents an unread total as a confirmed zero.
     var todayTotal by remember { mutableStateOf<Long?>(null) }
@@ -274,10 +262,6 @@ internal fun HistoryScreen(
                     )
                 }
             }
-        }
-
-        item {
-            HistoryTabs(selected = tab, onSelect = { tab = it })
         }
 
         if (tab == HistoryTab.TODAY) {
@@ -671,69 +655,6 @@ private fun StatusCard(
                 Text(actionLabel)
             }
         }
-    }
-}
-
-/**
- * The two-tab segmented control that replaces the notices bell. Measured from
- * the reference: full width, 44dp tall, two equal halves, a 1dp outline around
- * the whole control and a white pill on the selected half.
- */
-@Composable
-private fun HistoryTabs(
-    selected: HistoryTab,
-    onSelect: (HistoryTab) -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(44.dp)
-            .clip(HistoryTabsShape)
-            .border(1.dp, QrLibreColors.Divider, HistoryTabsShape)
-            .padding(3.dp)
-            .selectableGroup(),
-    ) {
-        HistoryTabSegment(
-            label = stringResource(R.string.history_tab_today),
-            selected = selected == HistoryTab.TODAY,
-            onClick = { onSelect(HistoryTab.TODAY) },
-            modifier = Modifier.weight(1f),
-        )
-        HistoryTabSegment(
-            label = stringResource(R.string.history_tab_all),
-            selected = selected == HistoryTab.ALL,
-            onClick = { onSelect(HistoryTab.ALL) },
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-private val HistoryTabsShape = RoundedCornerShape(12.dp)
-private val HistoryTabPillShape = RoundedCornerShape(9.dp)
-
-@Composable
-private fun HistoryTabSegment(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .fillMaxHeight()
-            .clip(HistoryTabPillShape)
-            // The unselected half stays on the page colour; only the chosen
-            // half carries the white pill.
-            .background(if (selected) QrLibreColors.Card else Color.Transparent)
-            .selectable(selected = selected, role = Role.Tab, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (selected) QrLibreColors.Text else QrLibreColors.Muted,
-            maxLines = 1,
-        )
     }
 }
 
