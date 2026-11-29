@@ -24,9 +24,17 @@ class SpokenTextTest {
     @Test
     fun saysTheAppThenTheBody() {
         assertEquals(
-            "Aviso de Banco Demo. Recibiste \$50.000",
+            "Aviso de Banco Demo. Recibiste 50000 pesos",
             spokenText(message()),
         )
+    }
+
+    @Test
+    fun neverSpeaksADollarSignAsDollars() {
+        val text = spokenText(message(body = "Recibiste \$50.000"))
+
+        assertFalse("a raw \$ makes the engine say dólares: $text", text.contains("$"))
+        assertTrue("the amount is still heard", text.contains("50000 pesos"))
     }
 
     @Test
