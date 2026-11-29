@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,26 +15,27 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,14 +45,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -85,7 +90,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HistoryScreen(
     status: ListenerUiState,
@@ -102,9 +106,10 @@ internal fun HistoryScreen(
     val db = remember { CapturesDb.get(context) }
     val version by CaptureEvents.version.collectAsStateWithLifecycle()
     var captures by remember { mutableStateOf<List<Capture>?>(null) }
-    // Every stored row of the local day, unfiltered. The raw-notices panel
-    // shows these, while the main list keeps only credits.
-    var todayCaptures by remember { mutableStateOf<List<Capture>?>(null) }
+    // The selected half of the segmented control. Kept across an open detail
+    // and across the activity being recreated, so back always returns to the
+    // tab the capture was opened from.
+    var tab by rememberSaveable { mutableStateOf(HistoryTab.TODAY) }
     // Null means the total is not known yet (or the day read failed); the
     // screen never presents an unread total as a confirmed zero.
     var todayTotal by remember { mutableStateOf<Long?>(null) }
@@ -133,10 +138,9 @@ internal fun HistoryScreen(
                     },
                 )
             }
-            LoadedHistory(rows, today, total, credits?.size?.toLong())
+            LoadedHistory(rows, total, credits?.size?.toLong())
         }
         captures = loaded.recent
-        todayCaptures = loaded.today
         todayTotal = loaded.total
         todayCount = loaded.count
     }
@@ -186,31 +190,28 @@ internal fun HistoryScreen(
     val scope = rememberCoroutineScope()
     var confirmClear by remember { mutableStateOf(false) }
     val list = captures
-    // The stored rows stay untouched; only the main list reads through the
-    // credits filter. Export, the captured-notices panel and detail still use
+    // The stored rows stay untouched; the selected tab only decides what this
+    // screen paints. Export, the detail view and the clear action still use
     // the full stored table.
-    val visible = remember(list) {
-        list?.let { rows -> creditNotices(rows, ::classifyCapture) }
+    val todayCredits = remember(list) {
+        list?.let { rows -> visibleTabCaptures(rows, HistoryTab.TODAY, ::classifyCapture) }
+    }
+    val visible = remember(list, tab) {
+        list?.let { rows -> visibleTabCaptures(rows, tab, ::classifyCapture) }
     }
     val hero = historyHeroFor(role)
-    // The bell badge counts every raw row of the local day, so it is non-zero
-    // whenever the panel has something to show.
-    val noticesBadge = noticesBadgeCount(todayCaptures.orEmpty())
-    val presentation = remember(status, visible, hero) {
+    val presentation = remember(status, todayCredits, hero) {
         resolveHistoryPresentation(
             status = status,
-            hasCaptures = !visible.isNullOrEmpty(),
+            hasCaptures = !todayCredits.isNullOrEmpty(),
             hero = hero,
         )
     }
-    // Rows exist but not one of them is a credit: the billboard must explain
-    // the rule instead of claiming nothing was ever captured.
-    val noPaymentsYet = list != null && list.isNotEmpty() && visible?.isEmpty() == true
     val listState = rememberLazyListState()
     var openCapture by remember { mutableStateOf<Capture?>(null) }
-    var panelOpen by remember { mutableStateOf(false) }
     // System back closes the detail first; only an already-open list lets the
-    // activity handle back and exit. The bottom sheet owns its own back.
+    // activity handle back and exit. The selected tab is untouched, so back
+    // lands on the same half the capture was opened from.
     BackHandler(enabled = openCapture != null) { openCapture = null }
     val opened = openCapture
     if (opened != null) {
@@ -240,7 +241,6 @@ internal fun HistoryScreen(
     ) {
         item {
             val settingsLabel = stringResource(R.string.settings_open)
-            val noticesLabel = stringResource(R.string.history_notices_bell)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top,
@@ -266,46 +266,6 @@ internal fun HistoryScreen(
                     )
                 }
                 IconButton(
-                    onClick = { panelOpen = true },
-                    modifier = Modifier
-                        .size(48.dp)
-                        .semantics {
-                            contentDescription = noticesLabel
-                        },
-                ) {
-                    Box {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_bell),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(24.dp),
-                        )
-                        if (noticesBadge > 0) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(top = 2.dp, end = 2.dp)
-                                    .defaultMinSize(minWidth = 18.dp, minHeight = 18.dp)
-                                    .clip(CircleShape)
-                                    .background(QrLibreColors.Lime)
-                                    .padding(horizontal = 5.dp, vertical = 1.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    text = noticesBadge.toString(),
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontSize = 10.sp,
-                                        lineHeight = 12.sp,
-                                        letterSpacing = 0.sp,
-                                    ),
-                                    fontWeight = FontWeight.Bold,
-                                    color = QrLibreColors.OnLime,
-                                )
-                            }
-                        }
-                    }
-                }
-                IconButton(
                     onClick = onOpenSettings,
                     modifier = Modifier
                         .size(48.dp)
@@ -324,22 +284,28 @@ internal fun HistoryScreen(
         }
 
         item {
-            when (hero) {
-                HistoryHero.SPEAKER -> SpeakerHero(
-                    connection = speakerState.connection,
-                    peerName = peerName,
-                )
+            HistoryTabs(selected = tab, onSelect = { tab = it })
+        }
 
-                HistoryHero.CAPTURE -> HeroCard(
-                    status = status,
-                    todayTotal = todayTotal,
-                    todayCount = todayCount,
-                    selectedApps = selectedApps,
-                    announcingLocally = announcingLocally,
-                    peerName = peerName,
-                    onOpenApps = onOpenApps,
-                    onOpenNotificationSettings = onOpenNotificationSettings,
-                )
+        if (tab == HistoryTab.TODAY) {
+            item {
+                when (hero) {
+                    HistoryHero.SPEAKER -> SpeakerHero(
+                        connection = speakerState.connection,
+                        peerName = peerName,
+                    )
+
+                    HistoryHero.CAPTURE -> HeroCard(
+                        status = status,
+                        todayTotal = todayTotal,
+                        todayCount = todayCount,
+                        selectedApps = selectedApps,
+                        announcingLocally = announcingLocally,
+                        peerName = peerName,
+                        onOpenApps = onOpenApps,
+                        onOpenNotificationSettings = onOpenNotificationSettings,
+                    )
+                }
             }
         }
 
@@ -354,7 +320,7 @@ internal fun HistoryScreen(
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             }
-        } else {
+        } else if (tab == HistoryTab.TODAY) {
             if (presentation.showCaptures) {
                 items(visible.orEmpty(), key = { capture -> capture.id }) { capture ->
                     CaptureCard(
@@ -363,42 +329,24 @@ internal fun HistoryScreen(
                         modifier = Modifier.animateItem(),
                     )
                 }
-                item {
-                    TextButton(
-                        onClick = { confirmClear = true },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 4.dp),
-                        colors = ButtonDefaults.textButtonColors(
-                            contentColor = QrLibreColors.DangerText,
-                        ),
-                    ) {
-                        Text(stringResource(R.string.history_clear))
-                    }
-                }
-            } else if (noPaymentsYet) {
-                item { NoPaymentsYet(onOpenPanel = { panelOpen = true }) }
+                item { ClearHistoryButton(onClick = { confirmClear = true }) }
             } else if (presentation.showEmptyHistory) {
-                item {
-                    EmptyHistory(
-                        onOpenApps = onOpenApps,
-                        onOpenPanel = { panelOpen = true },
+                item { TabEmpty(stringResource(R.string.history_today_empty)) }
+            }
+        } else {
+            if (list.isEmpty()) {
+                item { TabEmpty(stringResource(R.string.history_all_empty)) }
+            } else {
+                items(list, key = { capture -> capture.id }) { capture ->
+                    CaptureListRow(
+                        capture = capture,
+                        onOpen = { openCapture = capture },
+                        modifier = Modifier.animateItem(),
                     )
                 }
+                item { ClearHistoryButton(onClick = { confirmClear = true }) }
             }
         }
-    }
-
-    if (panelOpen) {
-        CapturedNoticesSheet(
-            captures = todayCaptures.orEmpty(),
-            loading = todayCaptures == null,
-            onOpen = { capture ->
-                panelOpen = false
-                openCapture = capture
-            },
-            onDismiss = { panelOpen = false },
-        )
     }
 
     if (confirmClear) {
@@ -737,169 +685,120 @@ private fun StatusCard(
     }
 }
 
-@Composable
-private fun CapturedNoticesAction(onOpen: () -> Unit) {
-    TextButton(
-        onClick = onOpen,
-        modifier = Modifier.fillMaxWidth(),
-        colors = ButtonDefaults.textButtonColors(
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        ),
-    ) {
-        Text(
-            text = stringResource(R.string.history_view_captured),
-            style = MaterialTheme.typography.labelLarge,
-        )
-    }
-}
-
-@Composable
-private fun EmptyHistory(onOpenApps: () -> Unit, onOpenPanel: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 28.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surface),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_bell),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp),
-            )
-        }
-        Text(
-            text = stringResource(R.string.history_empty_title),
-            style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 26.sp),
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-            text = stringResource(R.string.history_empty),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(max = 300.dp),
-        )
-        TextButton(onClick = onOpenApps) {
-            Text(stringResource(R.string.history_choose_apps))
-        }
-        CapturedNoticesAction(onOpen = onOpenPanel)
-    }
-}
-
 /**
- * The state for a stored history whose rows are all debits or marketing: the
- * payments list is empty but the raw rows are still one tap away.
+ * The two-tab segmented control that replaces the notices bell. Measured from
+ * the reference: full width, 44dp tall, two equal halves, a 1dp outline around
+ * the whole control and a white pill on the selected half.
  */
 @Composable
-private fun NoPaymentsYet(onOpenPanel: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 28.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surface),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_bell),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp),
-            )
-        }
-        Text(
-            text = stringResource(R.string.history_no_payments_title),
-            style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 26.sp),
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-            text = stringResource(R.string.history_empty),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(max = 320.dp),
-        )
-        CapturedNoticesAction(onOpen = onOpenPanel)
-    }
-}
-
-/**
- * Every stored capture of the local day, credits and the rest, on demand. The
- * list is the raw evidence; only the main screen filters it.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun CapturedNoticesSheet(
-    captures: List<Capture>,
-    loading: Boolean,
-    onOpen: (Capture) -> Unit,
-    onDismiss: () -> Unit,
+private fun HistoryTabs(
+    selected: HistoryTab,
+    onSelect: (HistoryTab) -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(44.dp)
+            .clip(HistoryTabsShape)
+            .border(1.dp, QrLibreColors.Divider, HistoryTabsShape)
+            .padding(3.dp)
+            .selectableGroup(),
+    ) {
+        HistoryTabSegment(
+            label = stringResource(R.string.history_tab_today),
+            selected = selected == HistoryTab.TODAY,
+            onClick = { onSelect(HistoryTab.TODAY) },
+            modifier = Modifier.weight(1f),
+        )
+        HistoryTabSegment(
+            label = stringResource(R.string.history_tab_all),
+            selected = selected == HistoryTab.ALL,
+            onClick = { onSelect(HistoryTab.ALL) },
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+private val HistoryTabsShape = RoundedCornerShape(12.dp)
+private val HistoryTabPillShape = RoundedCornerShape(9.dp)
+
+@Composable
+private fun HistoryTabSegment(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .fillMaxHeight()
+            .clip(HistoryTabPillShape)
+            // The unselected half stays on the page colour; only the chosen
+            // half carries the white pill.
+            .background(if (selected) QrLibreColors.Card else Color.Transparent)
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected) QrLibreColors.Text else QrLibreColors.Muted,
+            maxLines = 1,
+        )
+    }
+}
+
+/** The empty state of the selected tab, worded for what that tab lists. */
+@Composable
+private fun TabEmpty(message: String) {
+    FlatCard {
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 24.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.history_captured_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
-            )
-            when {
-                loading -> Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 24.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-                }
-
-                captures.isEmpty() -> Text(
-                    text = stringResource(R.string.history_captured_empty),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-                )
-
-                else -> LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                    items(captures, key = { capture -> capture.id }) { capture ->
-                        CapturedNoticeRow(capture = capture, onOpen = { onOpen(capture) })
-                    }
-                }
-            }
-        }
+                .padding(horizontal = 20.dp, vertical = 24.dp),
+        )
     }
 }
 
-/** One raw capture inside the sheet: app, time and a three-line preview. */
+/** Destructive action shared by both tabs; it always clears the whole table. */
 @Composable
-private fun CapturedNoticeRow(capture: Capture, onOpen: () -> Unit) {
-    Column(
+private fun ClearHistoryButton(onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
         modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp),
+        colors = ButtonDefaults.textButtonColors(
+            contentColor = QrLibreColors.DangerText,
+        ),
+    ) {
+        Text(stringResource(R.string.history_clear))
+    }
+}
+
+/**
+ * One stored capture inside the "Historial" tab: app, date and time, and a
+ * three-line preview. This tab lists credits, debits and marketing alike; only
+ * "Hoy" reads through the credit rule.
+ */
+@Composable
+private fun CaptureListRow(
+    capture: Capture,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
             .fillMaxWidth()
             .clickable(
                 onClickLabel = stringResource(R.string.history_open_detail),
                 onClick = onOpen,
             )
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -932,7 +831,6 @@ private fun CapturedNoticeRow(capture: Capture, onOpen: () -> Unit) {
 /** One completed read of the table for the screen; null fields are unknown. */
 private data class LoadedHistory(
     val recent: List<Capture>,
-    val today: List<Capture>?,
     val total: Long?,
     val count: Long?,
 )

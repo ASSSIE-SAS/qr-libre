@@ -35,13 +35,10 @@
     <string name="hero_speaker_note">Los avisos llegan del otro teléfono. Aquí solo se escuchan.</string>
     <string name="permission_missing_headline">Falta un permiso</string>
     <string name="permission_grant_action">Dar acceso</string>
-    <string name="history_empty_title">Todavía no hay avisos</string>
-    <string name="history_choose_apps">Elegir apps</string>
-    <string name="history_no_payments_title">Todavía no hay pagos</string>
-    <string name="history_view_captured">Ver los avisos capturados</string>
-    <string name="history_notices_bell">Avisos capturados</string>
-    <string name="history_captured_title">Avisos capturados hoy</string>
-    <string name="history_captured_empty">No hay avisos capturados hoy.</string>
+    <string name="history_tab_today">Hoy</string>
+    <string name="history_tab_all">Historial</string>
+    <string name="history_today_empty">Hoy todavía no te ha llegado ningún pago.</string>
+    <string name="history_all_empty">Todavía no hay avisos capturados.</string>
 
     <string name="settings_title">Ajustes</string>
     <string name="settings_open">Ajustes</string>
@@ -123,7 +120,6 @@
 
     <string name="history_title">Historial</string>
     <string name="history_clear">Vaciar historial</string>
-    <string name="history_empty">Aquí aparecen los pagos que te llegan.</string>
     <string name="history_clear_title">¿Vaciar el historial?</string>
     <string name="history_clear_body">Se borran todos los avisos guardados en este teléfono. No se puede deshacer.</string>
     <string name="history_clear_confirm">Vaciar</string>
