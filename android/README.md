@@ -4,8 +4,10 @@ An installable debug app that listens to notifications from the apps you pick,
 stores their text on the phone, and shows the history. It exists to collect
 real bank and wallet notification texts before writing payment rules.
 
-It does **not** detect payments, amounts, banks or rules. It never says a
-payment was confirmed.
+It recognises the one Nequi Bre-B incoming-transfer push captured on the
+device and reads a recognised notice as "Pago recibido, <amount> pesos" after a
+short chime and vibration; every other notice is read as it arrives. It never
+says a payment was confirmed.
 
 ## What it does
 
@@ -237,7 +239,9 @@ input.
 - `BLUETOOTH_ADVERTISE`/`BLUETOOTH_CONNECT` let the capture phone announce and
   send; `BLUETOOTH_SCAN` (with `neverForLocation`) and `BLUETOOTH_CONNECT` let
   the speaker find and receive. `CAMERA` is only for the embedded QR scanner
-  activity. Legacy `BLUETOOTH`/`BLUETOOTH_ADMIN` are capped at API 30.
+  activity. `VIBRATE` is a normal permission used only by the short cue that
+  opens a recognised payment. Legacy `BLUETOOTH`/`BLUETOOTH_ADMIN` are capped at
+  API 30.
 - Captures stay in the app's private SQLite database and preferences. The
   pairing secret lives in private preferences, travels only inside the QR and is
   never written to an advertisement or a log.

@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import co.asssie.qrlibre.pairing.PairingPayload
 import co.asssie.qrlibre.pairing.randomPairingSecret
 import java.util.Base64
@@ -68,6 +69,86 @@ class PairingStore(context: Context) {
             ?.takeIf(::isUuid)
             ?: return null
         return PairedPeer(name = name, secretBase64Url = secret, serviceUuid = uuid)
+    }
+
+    /**
+     * Whether an unpaired capture phone reads its own notices out loud.
+     * Defaults to true, so a fresh install announces without visiting settings.
+     */
+    fun announceLocal(): Boolean =
+        decodeAnnounceLocal(prefs.getString(KEY_ANNOUNCE_LOCAL, null))
+
+    /** Persists [enabled] for the local announcer. */
+    fun setAnnounceLocal(enabled: Boolean) {
+        prefs.edit()
+            .putString(KEY_ANNOUNCE_LOCAL, encodeAnnounceLocal(enabled))
+            .apply()
+    }
+
+    /**
+     * Whether the history lists every stored notice. Defaults to false: only
+     * incoming payments are shown, while outgoing and marketing rows stay
+     * stored for the learning corpus and the export.
+     */
+    fun showAllNotices(): Boolean =
+        decodeShowAllNotices(prefs.getString(KEY_SHOW_ALL_NOTICES, null))
+
+    /** Persists [enabled] for the history filter. No row is ever deleted. */
+    fun setShowAllNotices(enabled: Boolean) {
+        prefs.edit()
+            .putString(KEY_SHOW_ALL_NOTICES, encodeShowAllNotices(enabled))
+            .apply()
+    }
+
+    /**
+     * Whether the Inicio hero masks the day's total. Defaults to false: the
+     * amount is shown until the owner chooses to hide it.
+     */
+    fun hideBalance(): Boolean =
+        decodeHideBalance(prefs.getString(KEY_HIDE_BALANCE, null))
+
+    /** Persists [hidden] for the hero's amount. */
+    fun setHideBalance(hidden: Boolean) {
+        prefs.edit()
+            .putString(KEY_HIDE_BALANCE, encodeHideBalance(hidden))
+            .apply()
+    }
+
+    /**
+     * The owner's Bre-B QR payload, or null when nothing usable is stored.
+     * It belongs in this store because it is a per-install preference, but it
+     * is independent of the role and the peer.
+     */
+    fun breBCode(): String? = decodeBreBCode(prefs.getString(KEY_BREB_CODE, null))
+
+    /**
+     * Stores [raw] verbatim after trimming the edges. Returns false and writes
+     * nothing when the payload is blank or outside the accepted length.
+     */
+    fun saveBreBCode(raw: String?): Boolean {
+        val code = encodeBreBCode(raw) ?: return false
+        prefs.edit().putString(KEY_BREB_CODE, code).apply()
+        return true
+    }
+
+    /** Forgets the stored Bre-B payload without touching pairing or settings. */
+    fun clearBreBCode() {
+        prefs.edit().remove(KEY_BREB_CODE).apply()
+    }
+
+    /**
+     * Observes every persisted pairing change. The speaker service uses it to
+     * re-decide its mode when the role, peer or local setting changes without
+     * an explicit service reconcile, such as a speaker that connects for the
+     * first time while the capture screen is open.
+     */
+    fun observe(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+    }
+
+    /** Stops observing; safe even if [listener] was never registered. */
+    fun stopObserving(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.unregisterOnSharedPreferenceChangeListener(listener)
     }
 
     /** Stores [peer], replacing any previous one. There is only ever one. */
@@ -142,6 +223,10 @@ class PairingStore(context: Context) {
         const val KEY_LOCAL_NAME = "local_name"
         const val KEY_LOCAL_SECRET = "local_secret"
         const val KEY_LOCAL_UUID = "local_uuid"
+        const val KEY_ANNOUNCE_LOCAL = "announce_local"
+        const val KEY_SHOW_ALL_NOTICES = "show_all_notices"
+        const val KEY_HIDE_BALANCE = "hide_balance"
+        const val KEY_BREB_CODE = "breb_code"
 
         const val SECRET_BYTES = 16
         const val MAX_DEVICE_NAME = 64

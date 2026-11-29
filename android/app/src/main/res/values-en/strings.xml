@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QR Libre</string>
+    <string name="app_tagline">Captures notices. Nothing leaves the phone.</string>
+    <string name="listener_label">QR Libre: notice capture</string>
+
+    <string name="nav_back">Back</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_qr">QR</string>
+    <string name="nav_history">History</string>
+
+    <string name="history_label_today">TODAY</string>
+    <string name="history_headline">Your notices</string>
+    <string name="history_note">These are saved notifications, not payment confirmations.</string>
+    <string name="hero_listening">Listening</string>
+    <string name="hero_connecting">Connecting to the system…</string>
+    <string name="hero_connecting_body">The permission is on, but the system has not connected the service. Turn it off and on again on the screen that opens.</string>
+    <string name="hero_connecting_action">Open notification access</string>
+    <string name="hero_active_summary">%1$s. %2$s. %3$s. %4$s.</string>
+    <string name="hero_announcing_local">Announcing on this phone</string>
+    <string name="hero_sending_to_speaker">Sending to the phone that announces</string>
+    <string name="hero_status_line">%1$s · %2$s</string>
+    <string name="hero_today_pending">counting the payments</string>
+    <string name="hero_amount_pending">Pending amount</string>
+    <string name="hero_hide_balance">Hide balance</string>
+    <string name="hero_show_balance">Show balance</string>
+    <plurals name="hero_today_payments">
+        <item quantity="one">in %1$d payment</item>
+        <item quantity="other">in %1$d payments</item>
+    </plurals>
+    <plurals name="hero_apps_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <plurals name="hero_today_payments_spoken_hidden">
+        <item quantity="one">in one payment</item>
+        <item quantity="other">in several payments</item>
+    </plurals>
+    <plurals name="hero_apps_count_spoken_hidden">
+        <item quantity="one">one app</item>
+        <item quantity="other">several apps</item>
+    </plurals>
+    <string name="hero_no_apps">No apps selected</string>
+    <string name="hero_no_apps_action">Choose apps</string>
+    <string name="hero_speaker_title">This phone announces</string>
+    <string name="hero_speaker_linked">Connected to %1$s</string>
+    <string name="hero_speaker_searching">Looking for the capture phone…</string>
+    <string name="hero_speaker_unpaired">Unpaired</string>
+    <string name="hero_speaker_note">Notices come from the other phone. Here they are only heard.</string>
+    <string name="permission_missing_headline">A permission is missing</string>
+    <string name="permission_grant_action">Give access</string>
+    <string name="history_today_empty">No payments have arrived today yet.</string>
+    <string name="history_all_empty">No notices captured yet.</string>
+
+    <string name="breb_qr_headline">Your QR to get paid</string>
+    <string name="breb_qr_empty">Save the Bre-B QR from your bank here to show it when someone is about to pay you.</string>
+    <string name="breb_qr_scan">Scan the QR from my bank</string>
+    <string name="breb_qr_scan_prompt">Scan the Bre-B QR from your bank</string>
+    <string name="breb_qr_paste">Paste the code</string>
+    <string name="breb_qr_import">Import from a screenshot</string>
+    <string name="breb_qr_import_invalid">That image has no Bre-B QR. Nothing was saved.</string>
+    <string name="breb_share_invalid">What you shared is not a Bre-B QR. Nothing was saved.</string>
+    <string name="breb_share_image_unreadable">Could not read the QR in the image you shared.</string>
+    <string name="breb_qr_paste_label">QR code</string>
+    <string name="breb_qr_save">Save</string>
+    <string name="breb_qr_stored_label">Your Bre-B QR</string>
+    <string name="breb_qr_content_description">Bre-B QR code to get paid</string>
+    <string name="breb_qr_change">Change</string>
+    <string name="breb_qr_delete">Delete</string>
+    <string name="breb_qr_invalid">That code is not a valid Bre-B QR. Nothing was saved.</string>
+    <string name="breb_qr_render_failed">This code could not be displayed. Delete it and save another.</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_open">Settings</string>
+    <string name="settings_export">Export notices</string>
+    <string name="settings_export_hint">A JSON file is saved. You choose where.</string>
+    <string name="settings_export_empty">There are no notices to export yet.</string>
+    <string name="settings_export_done">Exported.</string>
+    <string name="settings_export_failed">Export failed. Try again.</string>
+    <string name="announce_local_title">Announce on this phone</string>
+    <string name="announce_local_delegated">Notices are sent to the phone that announces.</string>
+
+    <string name="pairing_title">Pairing</string>
+    <string name="pairing_intro">Two phones in the same shop: one captures notices and the other announces.</string>
+    <string name="pairing_role_question">What does this phone do?</string>
+    <string name="pairing_role_capture_title">This phone captures</string>
+    <string name="pairing_role_capture_body">It saves notices from the apps you choose and sends them to the phone that announces.</string>
+    <string name="pairing_role_speaker_title">This phone announces</string>
+    <string name="pairing_role_speaker_body">It stays in the shop and reads incoming notices aloud.</string>
+    <string name="pairing_role_change_note">Changing roles unpairs the phone.</string>
+
+    <string name="pairing_status_capture_unpaired">Unpaired. Show this code to the phone that announces.</string>
+    <string name="pairing_status_capture_paired">Paired with %1$s.</string>
+    <string name="pairing_status_speaker_unpaired">Unpaired. Scan the code on the capture phone.</string>
+    <string name="pairing_status_speaker_paired">Paired with %1$s.</string>
+    <string name="pairing_settings_capture_unpaired">This phone captures. Unpaired.</string>
+    <string name="pairing_settings_capture_paired">Sends captures to %1$s.</string>
+    <string name="pairing_settings_speaker_unpaired">This phone announces. Unpaired.</string>
+    <string name="pairing_settings_speaker_paired">Announces for %1$s.</string>
+
+    <string name="pairing_bluetooth_permission_title">Bluetooth permission</string>
+    <string name="pairing_bluetooth_permission_body">To send notices to the phone that announces, QR Libre needs to advertise and connect over Bluetooth. Without this permission notices are still saved here; only sending stops.</string>
+    <string name="pairing_bluetooth_permission_action">Allow Bluetooth</string>
+
+    <string name="pairing_speaker_permission_body">To find and receive notices from the capture phone, QR Libre needs to scan and connect over Bluetooth. Until you allow it, this phone cannot announce.</string>
+
+    <string name="pairing_speaker_notification_permission_title">Ongoing notice</string>
+    <string name="pairing_speaker_notification_permission_body">To keep listening with the screen locked, QR Libre keeps an ongoing notice while connected. Without this permission the phone still announces, but the ongoing notice will not be shown.</string>
+    <string name="pairing_speaker_notification_permission_action">Allow notifications</string>
+    <string name="pairing_speaker_notification_hidden">Without the permission, the ongoing notice will not be shown. Listening and voice still work.</string>
+
+    <string name="pairing_qr_label">Pairing QR code</string>
+    <string name="pairing_qr_name">Name in the code: %1$s</string>
+    <string name="pairing_qr_hint">The other phone scans it once. The code is only shown on this screen and is not sent to any server.</string>
+    <string name="pairing_scan">Scan QR</string>
+    <string name="pairing_scan_hint">Point at the code on the capture phone. You only need to scan it once.</string>
+    <string name="pairing_scan_invalid">That code is not from QR Libre. Nothing was saved.</string>
+    <string name="pairing_speaker_android_11">On Android 11 or older, this version cannot pair by QR: the system requires a location permission that QR Libre does not request. Capture still works.</string>
+    <string name="pairing_unpair">Unpair</string>
+    <string name="pairing_already_paired">Already paired with %1$s. To change phones, unpair first.</string>
+
+    <string name="speaker_channel_name">Listening for notices</string>
+    <string name="speaker_channel_description">Keeps this phone listening for notices from the capture phone, even with the screen locked.</string>
+
+    <string name="speaker_notification_title">QR Libre is listening</string>
+    <string name="speaker_notification_connected">Connected to %1$s</string>
+    <string name="speaker_notification_searching">Looking for the capture phone…</string>
+    <string name="announce_notification_local">Announcing notices on this phone</string>
+    <string name="announce_notification_forward">Sending to the phone that announces</string>
+
+    <string name="speech_notice_from">Notice from %1$s.</string>
+    <string name="speech_notice">Notice.</string>
+    <string name="speech_payment_received">Payment received, %1$d pesos</string>
+    <string name="speech_currency">pesos</string>
+
+    <string name="pairing_speaker_last_title">Last notice</string>
+    <string name="pairing_speaker_last_meta">%1$s · %2$s</string>
+    <string name="pairing_speaker_no_message">No verified notice has arrived yet.</string>
+    <string name="pairing_speaker_dropped">Discarded for invalid signature or format: %1$d</string>
+    <string name="pairing_speaker_open_notice">This phone keeps listening even when the screen is locked or you leave the app. The ongoing notice shows it is active.</string>
+    <string name="pairing_speaker_link_idle">Not connected.</string>
+    <string name="pairing_speaker_link_connecting">Looking for the capture phone…</string>
+    <string name="pairing_speaker_link_connected">Connected. Listening for notices.</string>
+    <string name="pairing_speaker_link_disconnected">Disconnected. Retrying…</string>
+
+    <string name="apps_headline">Apps you want to record</string>
+    <plurals name="apps_selected_summary">
+        <item quantity="one">%1$d app selected</item>
+        <item quantity="other">%1$d apps selected</item>
+    </plurals>
+
+    <string name="privacy_headline">Privacy</string>
+    <string name="privacy_closing">Nothing leaves your phone.</string>
+
+    <string name="permission_title">Notification permission</string>
+    <string name="permission_granted">The permission is on. QR Libre can read incoming notices.</string>
+    <string name="permission_missing">The permission is missing. Without it, QR Libre cannot see notifications.</string>
+    <string name="permission_explanation">To know when a payment comes in, the app needs to read the notices on the phone. It only reads the title and text of the apps you choose. Nothing leaves the phone.</string>
+    <string name="permission_steps">In the list, find QR Libre and turn on access.</string>
+    <string name="permission_open_settings">Open access settings</string>
+
+    <string name="history_title">History</string>
+    <string name="history_clear">Clear history</string>
+    <string name="history_clear_title">Clear history?</string>
+    <string name="history_clear_body">All notices saved on this phone will be deleted. This cannot be undone.</string>
+    <string name="history_clear_confirm">Clear</string>
+    <string name="history_cancel">Cancel</string>
+    <string name="history_open_detail">Open the full notice</string>
+    <string name="capture_detail_back">Back</string>
+    <string name="capture_detail_copy">Copy text</string>
+    <string name="capture_detail_copy_hint">When you copy, the text goes to the clipboard and you can paste it into another app. On modern Android, other apps in the background generally do not read it.</string>
+    <string name="capture_detail_copied">Text copied.</string>
+    <string name="capture_verdict_label">Your classification</string>
+    <string name="capture_verdict_payment">It is a payment</string>
+    <string name="capture_verdict_not_payment">It is not a payment</string>
+    <string name="capture_verdict_hint">According to your judgment, not a bank confirmation. The app does not confirm payments. Tap the selected option to clear it.</string>
+
+
+    <string name="apps_explanation">Choose which apps you want to save notices from. Notices from the others are ignored.</string>
+    <string name="apps_selected_count">Selected: %1$d</string>
+    <string name="apps_search">Search apps</string>
+    <string name="apps_empty">No apps with a launcher screen were found.</string>
+    <string name="apps_no_matches">No app matches the search.</string>
+
+    <string name="privacy_intro">Your notices stay on this phone. This is what the app does and does not do.</string>
+    <string name="privacy_reads_title">What it reads</string>
+    <string name="privacy_reads_body">Only the title and text of notifications from the apps you choose. It ignores the rest.</string>
+    <string name="privacy_stays_title">Where it stays</string>
+    <string name="privacy_stays_body">On your phone. Nothing is sent to a server. The app has no internet permission.</string>
+    <string name="privacy_delete_title">You can delete it</string>
+    <string name="privacy_delete_body">The “Clear history” button deletes all saved notices. They cannot be recovered.</string>
+    <string name="privacy_identity_title">No account and no ads</string>
+    <string name="privacy_identity_body">You do not need to create an account. There are no ads or tracking.</string>
+    <string name="privacy_limit_title">What it does not do</string>
+    <string name="privacy_limit_body">It does not confirm payments or check your bank account. A bank notice is not a verified payment.</string>
+    <string name="privacy_source">Open source. A project by ASSSIE SAS.</string>
+    <plurals name="history_all_count">
+        <item quantity="one">%1$d notice captured</item>
+        <item quantity="other">%1$d notices captured</item>
+    </plurals>
+</resources>

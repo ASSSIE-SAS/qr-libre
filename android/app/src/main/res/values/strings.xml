@@ -5,27 +5,73 @@
     <string name="listener_label">QR Libre: captura de avisos</string>
 
     <string name="nav_back">Volver</string>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_qr">QR</string>
+    <string name="nav_history">Historial</string>
 
     <string name="history_label_today">HOY</string>
     <string name="history_headline">Tus avisos</string>
     <string name="history_note">Son notificaciones guardadas, no confirmaciones de pago.</string>
     <string name="hero_listening">Escuchando</string>
     <string name="hero_connecting">Conectando con el sistema…</string>
-    <string name="hero_connecting_body">El permiso está activo, pero el sistema todavía no ha conectado el servicio de avisos. Suele tardar un momento; si no cambia, revisa los ajustes.</string>
-    <string name="hero_captured_suffix">avisos capturados hoy</string>
-    <string name="hero_active_summary">Escuchando. %1$s %2$s. %3$s.</string>
+    <string name="hero_connecting_body">El permiso está activo, pero el sistema no ha conectado el servicio. Desactívalo y vuelve a activarlo en la pantalla que se abre.</string>
+    <string name="hero_connecting_action">Abrir el acceso a notificaciones</string>
+    <string name="hero_active_summary">%1$s. %2$s. %3$s. %4$s.</string>
+    <string name="hero_announcing_local">Anunciando en este teléfono</string>
+    <string name="hero_sending_to_speaker">Enviando al teléfono que suena</string>
+    <string name="hero_status_line">%1$s · %2$s</string>
+    <string name="hero_today_pending">contando los pagos</string>
+    <string name="hero_amount_pending">Saldo pendiente</string>
+    <string name="hero_hide_balance">Ocultar saldo</string>
+    <string name="hero_show_balance">Mostrar saldo</string>
+    <plurals name="hero_today_payments">
+        <item quantity="one">en %1$d pago</item>
+        <item quantity="other">en %1$d pagos</item>
+    </plurals>
     <plurals name="hero_apps_count">
         <item quantity="one">%1$d app</item>
         <item quantity="other">%1$d apps</item>
     </plurals>
+    <!-- Spoken while the balance is hidden: no digits, so the amount and the
+         counts it could imply never reach TalkBack. The visible lines keep the
+         real counts. -->
+    <plurals name="hero_today_payments_spoken_hidden">
+        <item quantity="one">en un pago</item>
+        <item quantity="other">en varios pagos</item>
+    </plurals>
+    <plurals name="hero_apps_count_spoken_hidden">
+        <item quantity="one">una app</item>
+        <item quantity="other">varias apps</item>
+    </plurals>
     <string name="hero_no_apps">Ninguna app seleccionada</string>
     <string name="hero_no_apps_action">Elegir apps</string>
+    <string name="hero_speaker_title">Este teléfono suena</string>
+    <string name="hero_speaker_linked">Conectado a %1$s</string>
+    <string name="hero_speaker_searching">Buscando el teléfono que captura…</string>
+    <string name="hero_speaker_unpaired">Desemparejado</string>
+    <string name="hero_speaker_note">Los avisos llegan del otro teléfono. Aquí solo se escuchan.</string>
     <string name="permission_missing_headline">Falta un permiso</string>
     <string name="permission_grant_action">Dar acceso</string>
-    <string name="voice_test">Probar la voz</string>
-    <string name="voice_no_auto">La voz lee una frase de prueba y, en el teléfono que suena, los avisos verificados que llegan.</string>
-    <string name="history_empty_title">Todavía no hay avisos</string>
-    <string name="history_choose_apps">Elegir apps</string>
+    <string name="history_today_empty">Hoy todavía no te ha llegado ningún pago.</string>
+    <string name="history_all_empty">Todavía no hay avisos capturados.</string>
+
+    <string name="breb_qr_headline">Tu QR para cobrar</string>
+    <string name="breb_qr_empty">Guarda aquí el QR de Bre-B de tu banco para mostrarlo cuando te vayan a pagar.</string>
+    <string name="breb_qr_scan">Escanear el QR de mi banco</string>
+    <string name="breb_qr_scan_prompt">Escanea el QR de Bre-B de tu banco</string>
+    <string name="breb_qr_paste">Pegar el código</string>
+    <string name="breb_qr_import">Importar desde una captura</string>
+    <string name="breb_qr_import_invalid">Esa imagen no tiene un QR de Bre-B. No se guardó nada.</string>
+    <string name="breb_share_invalid">Lo que compartiste no es un QR de Bre-B. No se guardó nada.</string>
+    <string name="breb_share_image_unreadable">No pude leer el QR de la imagen que compartiste.</string>
+    <string name="breb_qr_paste_label">Código del QR</string>
+    <string name="breb_qr_save">Guardar</string>
+    <string name="breb_qr_stored_label">Tu QR de Bre-B</string>
+    <string name="breb_qr_content_description">Código QR de Bre-B para cobrar</string>
+    <string name="breb_qr_change">Cambiar</string>
+    <string name="breb_qr_delete">Borrar</string>
+    <string name="breb_qr_invalid">Ese código no sirve como QR de Bre-B. No se guardó nada.</string>
+    <string name="breb_qr_render_failed">No se pudo mostrar este código. Bórralo y guarda otro.</string>
 
     <string name="settings_title">Ajustes</string>
     <string name="settings_open">Ajustes</string>
@@ -34,6 +80,8 @@
     <string name="settings_export_empty">Todavía no hay avisos para exportar.</string>
     <string name="settings_export_done">Exportado.</string>
     <string name="settings_export_failed">No se pudo exportar. Intenta de nuevo.</string>
+    <string name="announce_local_title">Anunciar en este teléfono</string>
+    <string name="announce_local_delegated">Los avisos se envían al teléfono que suena.</string>
 
     <string name="pairing_title">Emparejamiento</string>
     <string name="pairing_intro">Dos teléfonos en el mismo local: uno captura los avisos y el otro suena.</string>
@@ -77,6 +125,20 @@
     <string name="speaker_channel_name">Escuchando avisos</string>
     <string name="speaker_channel_description">Mantiene este teléfono escuchando los avisos del teléfono que captura, también con la pantalla bloqueada.</string>
 
+    <string name="speaker_notification_title">QR Libre está escuchando</string>
+    <string name="speaker_notification_connected">Conectado a %1$s</string>
+    <string name="speaker_notification_searching">Buscando el teléfono que captura…</string>
+    <string name="announce_notification_local">Anunciando avisos en este teléfono</string>
+    <string name="announce_notification_forward">Enviando al teléfono que suena</string>
+
+    <!-- Spoken sentences. The service reads them in the app's language; keep
+         every placeholder and its order. The currency word is separate so the
+         same sentence never claims dollars. -->
+    <string name="speech_notice_from">Aviso de %1$s.</string>
+    <string name="speech_notice">Aviso.</string>
+    <string name="speech_payment_received">Pago recibido, %1$d pesos</string>
+    <string name="speech_currency">pesos</string>
+
     <string name="pairing_speaker_last_title">Último aviso</string>
     <string name="pairing_speaker_last_meta">%1$s · %2$s</string>
     <string name="pairing_speaker_no_message">Todavía no llegó ningún aviso verificado.</string>
@@ -102,11 +164,9 @@
     <string name="permission_explanation">Para saber cuándo entra un pago, la app necesita leer los avisos del teléfono. Solo lee el título y el texto de las apps que tú elijas. Nada sale del teléfono.</string>
     <string name="permission_steps">En la lista busca QR Libre y activa el acceso.</string>
     <string name="permission_open_settings">Abrir ajustes de acceso</string>
-    <string name="permission_review_settings">Revisar ajustes</string>
 
     <string name="history_title">Historial</string>
     <string name="history_clear">Vaciar historial</string>
-    <string name="history_empty">Todavía no hay avisos guardados. Cuando una app que elijas muestre una notificación, aparecerá aquí.</string>
     <string name="history_clear_title">¿Vaciar el historial?</string>
     <string name="history_clear_body">Se borran todos los avisos guardados en este teléfono. No se puede deshacer.</string>
     <string name="history_clear_confirm">Vaciar</string>
@@ -120,17 +180,7 @@
     <string name="capture_verdict_payment">Es un pago</string>
     <string name="capture_verdict_not_payment">No es un pago</string>
     <string name="capture_verdict_hint">Según tu criterio, no una confirmación del banco. La app no confirma pagos. Toca la opción marcada para quitarla.</string>
-    <string name="verdict_marker_payment">Pago</string>
-    <string name="verdict_marker_not_payment">No es pago</string>
 
-    <string name="voice_title">Leer en voz alta</string>
-    <string name="voice_explanation">Una frase de prueba para confirmar que la voz funciona.</string>
-    <string name="voice_ready">La voz está lista en este teléfono.</string>
-    <string name="voice_action">Leer en voz alta</string>
-    <string name="voice_unavailable">La voz no está disponible en este teléfono. Revisa si tienes un motor de texto a voz instalado.</string>
-    <string name="voice_language_missing">El motor de voz no tiene instalado el español.</string>
-    <string name="voice_error">El motor de voz devolvió un error.</string>
-    <string name="voice_sentence">Prueba de voz de QR Libre. Si escuchas esto, la lectura en voz alta funciona.</string>
 
     <string name="apps_explanation">Elige de qué apps quieres guardar los avisos. Los avisos de las demás se ignoran.</string>
     <string name="apps_selected_count">Elegidas: %1$d</string>
@@ -150,4 +200,8 @@
     <string name="privacy_limit_title">Qué no hace</string>
     <string name="privacy_limit_body">No confirma pagos ni consulta tu cuenta del banco. Un aviso del banco no es un pago verificado.</string>
     <string name="privacy_source">Código abierto. Un proyecto de ASSSIE SAS.</string>
+    <plurals name="history_all_count">
+        <item quantity="one">%1$d aviso capturado</item>
+        <item quantity="other">%1$d avisos capturados</item>
+    </plurals>
 </resources>

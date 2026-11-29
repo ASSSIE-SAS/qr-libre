@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The languages the per-app language selector offers. Spanish is the default
+  resource set; English and Simplified Chinese are shipped as translations.
+-->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="es" />
+    <locale android:name="en" />
+    <locale android:name="zh" />
+</locale-config>

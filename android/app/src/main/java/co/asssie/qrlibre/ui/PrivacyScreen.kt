@@ -98,7 +98,7 @@ private fun PrivacySectionRow(section: PrivacySection) {
         Icon(
             painter = painterResource(section.icon),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .padding(top = 2.dp)
                 .size(20.dp),
@@ -129,7 +129,7 @@ private fun ClosingLine() {
         Icon(
             painter = painterResource(R.drawable.ic_device),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp),
         )
         Spacer(Modifier.width(12.dp))

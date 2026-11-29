@@ -1,22 +1,96 @@
 package co.asssie.qrlibre.ui
 
+import co.asssie.qrlibre.data.Capture
+import co.asssie.qrlibre.data.DeviceRole
+import co.asssie.qrlibre.data.NoticeKind
 import co.asssie.qrlibre.notifications.ListenerUiState
+
+/**
+ * Which hero the Historial screen paints for this phone's role.
+ *
+ * The speaker never captures, so the notification-listener state and the
+ * capture counts are meaningless there and must not paint a capture hero.
+ */
+enum class HistoryHero { CAPTURE, SPEAKER }
+
+fun historyHeroFor(role: DeviceRole): HistoryHero = when (role) {
+    DeviceRole.CAPTURE -> HistoryHero.CAPTURE
+    DeviceRole.SPEAKER -> HistoryHero.SPEAKER
+}
 
 /**
  * Visibility decisions the Historial screen consumes for a loaded capture
  * list. Kept pure so the first-run gating is covered without Compose UI tests.
+ *
+ * The capture-only empty state is gated on [HistoryHero.CAPTURE]: the speaker
+ * role offers no "Elegir apps" billboard, whatever its listener says.
  */
 data class HistoryPresentation(
     val showCaptures: Boolean,
     val showEmptyHistory: Boolean,
-    val showVoiceTest: Boolean,
 )
 
 fun resolveHistoryPresentation(
     status: ListenerUiState,
     hasCaptures: Boolean,
-): HistoryPresentation = HistoryPresentation(
-    showCaptures = hasCaptures,
-    showEmptyHistory = status == ListenerUiState.ACTIVE && !hasCaptures,
-    showVoiceTest = status == ListenerUiState.ACTIVE,
-)
+    hero: HistoryHero = HistoryHero.CAPTURE,
+): HistoryPresentation {
+    val captureActive = hero == HistoryHero.CAPTURE && status == ListenerUiState.ACTIVE
+    return HistoryPresentation(
+        showCaptures = hasCaptures,
+        showEmptyHistory = captureActive && !hasCaptures,
+    )
+}
+
+/**
+ * The rows the Historial main list paints for [captures], before any count is
+ * made.
+ *
+ * A payment soundbox shows only money that arrives, so an outgoing transfer or
+ * a marketing push stays stored but is not listed. The raw rows remain
+ * reachable from the "Historial" tab. The filter never deletes, reorders or
+ * duplicates: it only drops rows whose [classify] is not [NoticeKind.CREDIT],
+ * and the caller owns the classification rule.
+ */
+fun creditNotices(
+    captures: List<Capture>,
+    classify: (Capture) -> NoticeKind,
+): List<Capture> = captures.filter { classify(it) == NoticeKind.CREDIT }
+
+/**
+ * The two root tabs that share the history screen. The bottom bar picks one;
+ * [TODAY] is the soundbox answer: the hero alone, today's total and the state
+ * of the listener. [ALL] is the stored evidence list, one row per capture of
+ * any kind.
+ */
+enum class HistoryTab { TODAY, ALL }
+
+/**
+ * The rows the selected tab paints for [captures], keeping the stored order.
+ *
+ * [HistoryTab.TODAY] applies the credits-only rule through [classify], so a
+ * debit or a marketing push never reaches the payment list. [HistoryTab.ALL]
+ * returns every row untouched. Neither branch deletes beyond the credit rule,
+ * reorders or duplicates.
+ */
+fun visibleTabCaptures(
+    captures: List<Capture>,
+    tab: HistoryTab,
+    classify: (Capture) -> NoticeKind,
+): List<Capture> = when (tab) {
+    HistoryTab.TODAY -> creditNotices(captures, classify)
+    HistoryTab.ALL -> captures
+}
+
+/**
+ * Whether [tab] paints one card per capture under the hero.
+ *
+ * "Hoy" answers one question — how much has arrived today — and the hero
+ * already says it, so the per-payment cards belong to "Historial", the stored
+ * evidence list. This is a presentation rule only: neither tab changes which
+ * rows are stored.
+ */
+fun showsPaymentCards(tab: HistoryTab): Boolean = when (tab) {
+    HistoryTab.TODAY -> false
+    HistoryTab.ALL -> true
+}
