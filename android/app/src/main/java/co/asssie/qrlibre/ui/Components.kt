@@ -1,5 +1,7 @@
 package co.asssie.qrlibre.ui
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -14,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -21,15 +24,34 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import co.asssie.qrlibre.R
 
+/**
+ * The light card used across the app: a white surface on the page, a hairline
+ * outline and no shadow. Keeping it in one place stops a screen from silently
+ * drifting back to an elevated card.
+ */
 @Composable
-internal fun EmptyCard(text: String) {
+internal fun FlatCard(
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.surface,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Card(
+        modifier = modifier,
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            containerColor = containerColor,
+            contentColor = contentColor,
         ),
-    ) {
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        content = content,
+    )
+}
+
+@Composable
+internal fun EmptyCard(text: String) {
+    FlatCard(contentColor = MaterialTheme.colorScheme.onSurfaceVariant) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,

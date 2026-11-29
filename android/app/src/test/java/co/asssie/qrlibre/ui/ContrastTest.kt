@@ -11,24 +11,56 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Pins the accessibility contract of the real dark palette. The ratio math is
+ * Pins the accessibility contract of the real light palette. The ratio math is
  * intentionally test-local: production ships constants, not a contrast engine.
  */
 class ContrastTest {
 
-    private val surfaces = listOf(
+    private val textSurfaces = listOf(
         "Page" to QrLibreColorValues.Page,
         "Card" to QrLibreColorValues.Card,
         "Elevated" to QrLibreColorValues.Elevated,
-        "Divider" to QrLibreColorValues.Divider,
     )
+
+    @Test
+    fun inkAndMutedPassOnPageAndCard() {
+        assertContrast(
+            label = "ink on page",
+            foreground = QrLibreColorValues.Text,
+            background = QrLibreColorValues.Page,
+        )
+        assertContrast(
+            label = "ink on card",
+            foreground = QrLibreColorValues.Text,
+            background = QrLibreColorValues.Card,
+        )
+        assertContrast(
+            label = "muted on page",
+            foreground = QrLibreColorValues.Muted,
+            background = QrLibreColorValues.Page,
+        )
+        assertContrast(
+            label = "muted on card",
+            foreground = QrLibreColorValues.Muted,
+            background = QrLibreColorValues.Card,
+        )
+    }
+
+    @Test
+    fun inkOnLimeStaysReadableForTheBadgeAndAccents() {
+        assertContrast(
+            label = "onLime on lime",
+            foreground = QrLibreColorValues.OnLime,
+            background = QrLibreColorValues.Lime,
+        )
+    }
 
     @Test
     fun errorTextOnFilledErrorSurfaceMeetsNormalTextContrast() {
         assertContrast(
             label = "onError on error",
-            foreground = QrLibreDarkColors.onError.argbLong(),
-            background = QrLibreDarkColors.error.argbLong(),
+            foreground = QrLibreLightColors.onError.argbLong(),
+            background = QrLibreLightColors.error.argbLong(),
         )
     }
 
@@ -36,30 +68,36 @@ class ContrastTest {
     fun errorTextOnErrorContainerMeetsNormalTextContrast() {
         assertContrast(
             label = "onErrorContainer on errorContainer",
-            foreground = QrLibreDarkColors.onErrorContainer.argbLong(),
-            background = QrLibreDarkColors.errorContainer.argbLong(),
+            foreground = QrLibreLightColors.onErrorContainer.argbLong(),
+            background = QrLibreLightColors.errorContainer.argbLong(),
         )
     }
 
     @Test
-    fun visibleDangerTextMeetsNormalTextContrastOnEverySurface() {
-        surfaces.forEach { (name, surface) ->
+    fun visibleDangerAndSuccessTextMeetNormalTextContrastOnEverySurface() {
+        textSurfaces.forEach { (name, surface) ->
             assertContrast(
                 label = "DangerText on $name",
                 foreground = QrLibreColorValues.DangerText,
+                background = surface,
+            )
+            assertContrast(
+                label = "Green on $name",
+                foreground = QrLibreColorValues.Green,
                 background = surface,
             )
         }
     }
 
     @Test
-    fun baselineBodyAndMutedTextStayReadableOnEverySurface() {
+    fun baselineBodyMutedAndCodeTextStayReadableOnEverySurface() {
         val foregrounds = listOf(
             "Text" to QrLibreColorValues.Text,
             "Muted" to QrLibreColorValues.Muted,
+            "CodeText" to QrLibreColorValues.CodeText,
         )
         foregrounds.forEach { (foregroundName, foreground) ->
-            surfaces.forEach { (surfaceName, surface) ->
+            textSurfaces.forEach { (surfaceName, surface) ->
                 assertContrast(
                     label = "$foregroundName on $surfaceName",
                     foreground = foreground,
@@ -70,46 +108,65 @@ class ContrastTest {
     }
 
     @Test
-    fun limeHeroInkStaysReadableAtEveryAlphaItShips() {
-        val surface = QrLibreColorValues.HeroSurface
-        val foregrounds = listOf(
-            "HeroInk" to QrLibreColorValues.HeroInk,
-            "HeroInk at label/subline alpha" to compositeOver(
-                foreground = QrLibreColorValues.HeroInk,
-                alpha = QrLibreColorValues.HeroMutedAlpha,
-                background = surface,
-            ),
-            "HeroInk at status alpha" to compositeOver(
-                foreground = QrLibreColorValues.HeroInk,
-                alpha = QrLibreColorValues.HeroStatusAlpha,
-                background = surface,
-            ),
+    fun heroInkStaysReadableOnTheWhiteHeroSurface() {
+        assertContrast(
+            label = "HeroInk on HeroSurface",
+            foreground = QrLibreColorValues.HeroInk,
+            background = QrLibreColorValues.HeroSurface,
         )
-        foregrounds.forEach { (label, foreground) ->
-            assertContrast(
-                label = "$label on HeroSurface",
-                foreground = foreground,
-                background = surface,
-            )
-        }
     }
 
     @Test
-    fun errorTokensMapToTheIntendedPaletteValues() {
+    fun lightTokensMapToTheIntendedPaletteValues() {
         assertEquals(
-            "onError must use the dark text intended for the filled danger surface",
+            "the page is the near-white reference surface",
+            QrLibreColorValues.Page,
+            QrLibreLightColors.background.argbLong(),
+        )
+        assertEquals(
+            "cards are plain white",
+            QrLibreColorValues.Card,
+            QrLibreLightColors.surface.argbLong(),
+        )
+        assertEquals(
+            "body ink is the near-black reference colour",
+            QrLibreColorValues.Text,
+            QrLibreLightColors.onSurface.argbLong(),
+        )
+        assertEquals(
+            "secondary text is the muted grey reference colour",
+            QrLibreColorValues.Muted,
+            QrLibreLightColors.onSurfaceVariant.argbLong(),
+        )
+        assertEquals(
+            "lime is only the accent",
+            QrLibreColorValues.Lime,
+            QrLibreLightColors.primary.argbLong(),
+        )
+        assertEquals(
+            "onPrimary stays the near-black ink",
             QrLibreColorValues.OnLime,
-            QrLibreDarkColors.onError.argbLong(),
+            QrLibreLightColors.onPrimary.argbLong(),
+        )
+        assertEquals(
+            "dividers are the hairline grey",
+            QrLibreColorValues.Divider,
+            QrLibreLightColors.outlineVariant.argbLong(),
+        )
+        assertEquals(
+            "error is the filled danger surface",
+            QrLibreColorValues.Danger,
+            QrLibreLightColors.error.argbLong(),
+        )
+        assertEquals(
+            "onError must be white on the filled danger surface",
+            QrLibreColorValues.Card,
+            QrLibreLightColors.onError.argbLong(),
         )
         assertEquals(
             "onErrorContainer must use the readable danger text token",
             QrLibreColorValues.DangerText,
-            QrLibreDarkColors.onErrorContainer.argbLong(),
-        )
-        assertEquals(
-            "error itself stays the filled-surface token",
-            QrLibreColorValues.Danger,
-            QrLibreDarkColors.error.argbLong(),
+            QrLibreLightColors.onErrorContainer.argbLong(),
         )
     }
 
@@ -123,21 +180,6 @@ class ContrastTest {
 }
 
 private fun Color.argbLong(): Long = toArgb().toLong() and 0xFFFFFFFFL
-
-/**
- * The opaque colour a translucent foreground paints over [background], channel
- * by channel with the standard source-over formula. Test-only, so the shipped
- * app never carries an alpha compositor.
- */
-private fun compositeOver(foreground: Long, alpha: Float, background: Long): Long {
-    fun channel(shift: Int): Long {
-        val front = ((foreground shr shift) and 0xFF).toDouble()
-        val back = ((background shr shift) and 0xFF).toDouble()
-        val blended = front * alpha + back * (1.0 - alpha)
-        return Math.round(blended).coerceIn(0L, 0xFF)
-    }
-    return (0xFFL shl 24) or (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
-}
 
 /**
  * WCAG 2.1 relative-luminance contrast for opaque sRGB colors.

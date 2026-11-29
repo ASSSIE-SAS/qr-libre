@@ -28,8 +28,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -279,7 +277,7 @@ internal fun HistoryScreen(
                         Icon(
                             painter = painterResource(R.drawable.ic_bell),
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(24.dp),
                         )
                         if (noticesBadge > 0) {
@@ -318,7 +316,7 @@ internal fun HistoryScreen(
                     Icon(
                         painter = painterResource(R.drawable.ic_settings),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(24.dp),
                     )
                 }
@@ -437,13 +435,7 @@ internal fun HistoryScreen(
  */
 @Composable
 private fun SpeakerHero(connection: SpeakerConnection, peerName: String?) {
-    Card(
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-    ) {
+    FlatCard {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -455,13 +447,13 @@ private fun SpeakerHero(connection: SpeakerConnection, peerName: String?) {
                     modifier = Modifier
                         .size(8.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary),
+                        .background(QrLibreColors.Lime),
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = stringResource(R.string.hero_speaker_title),
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
             if (!peerName.isNullOrBlank()) {
@@ -509,7 +501,8 @@ private fun SpeakerLinkLine(connection: SpeakerConnection, peerName: String?) {
         text = text,
         style = MaterialTheme.typography.bodySmall,
         color = when (connection) {
-            SpeakerConnection.CONNECTED -> MaterialTheme.colorScheme.primary
+            // A dark green keeps the linked state readable on the light card.
+            SpeakerConnection.CONNECTED -> QrLibreColors.Green
             SpeakerConnection.CONNECTING,
             SpeakerConnection.DISCONNECTED,
             SpeakerConnection.IDLE,
@@ -561,13 +554,7 @@ private fun HeroCard(
 /** Compact permission card: the single primary action is the system grant. */
 @Composable
 private fun PermissionCard(onOpenNotificationSettings: () -> Unit) {
-    Card(
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-        ),
-    ) {
+    FlatCard {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -577,18 +564,16 @@ private fun PermissionCard(onOpenNotificationSettings: () -> Unit) {
             Text(
                 text = stringResource(R.string.permission_missing_headline),
                 style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
                 text = stringResource(R.string.permission_missing),
                 style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Button(
                 onClick = onOpenNotificationSettings,
                 modifier = Modifier.padding(top = 4.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.onPrimary,
-                    contentColor = MaterialTheme.colorScheme.primary,
-                ),
             ) {
                 Text(stringResource(R.string.permission_grant_action))
             }
@@ -604,13 +589,7 @@ private fun SetupCard(
     actionLabel: String,
     onAction: () -> Unit,
 ) {
-    Card(
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-    ) {
+    FlatCard {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -639,9 +618,10 @@ private fun SetupCard(
 
 /**
  * Compact active summary shaped like the reference "money grows every day"
- * card: lime surface, near-black ink, a small uppercase label, the big daily
- * total and two muted lines. The small line alphas ship only because the
- * contrast test pins each one over the lime surface at 4.5:1.
+ * card, moved to the light theme: a white card with a hairline border, a small
+ * muted uppercase label, the big daily total in near-black and two muted lines.
+ * Lime is no longer the card surface; it stays for the bell badge and the
+ * active-state accents elsewhere.
  */
 @Composable
 private fun ActiveSummary(
@@ -678,12 +658,10 @@ private fun ActiveSummary(
         appsText,
     )
     val ink = QrLibreColors.HeroInk
-    Card(
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = QrLibreColors.HeroSurface,
-            contentColor = ink,
-        ),
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    FlatCard(
+        containerColor = QrLibreColors.HeroSurface,
+        contentColor = ink,
     ) {
         Column(
             modifier = Modifier
@@ -695,26 +673,29 @@ private fun ActiveSummary(
             Text(
                 text = stringResource(R.string.history_label_today),
                 style = MaterialTheme.typography.labelSmall,
-                color = ink.copy(alpha = QrLibreColorValues.HeroMutedAlpha),
+                color = muted,
             )
             Text(
+                // 44sp with tabular figures fits "$ 1.250.000" on one line on
+                // a 392dp-wide phone without ever shrinking a real amount.
                 text = totalText,
                 style = MaterialTheme.typography.displayMedium.copy(
-                    fontSize = 48.sp,
-                    lineHeight = 52.sp,
+                    fontSize = 44.sp,
+                    lineHeight = 48.sp,
                     letterSpacing = (-1.5).sp,
                 ),
                 color = ink,
+                maxLines = 1,
             )
             Text(
                 text = paymentsText,
                 style = MaterialTheme.typography.bodyMedium,
-                color = ink.copy(alpha = QrLibreColorValues.HeroMutedAlpha),
+                color = muted,
             )
             Text(
                 text = statusLine,
                 style = MaterialTheme.typography.bodySmall,
-                color = ink.copy(alpha = QrLibreColorValues.HeroStatusAlpha),
+                color = muted,
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
@@ -729,13 +710,7 @@ private fun StatusCard(
     actionLabel: String,
     onAction: () -> Unit,
 ) {
-    Card(
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-    ) {
+    FlatCard {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -972,18 +947,13 @@ private fun CaptureCard(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(
+    FlatCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable(
                 onClickLabel = stringResource(R.string.history_open_detail),
                 onClick = onOpen,
             ),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
     ) {
         Column(
             modifier = Modifier
@@ -1009,12 +979,22 @@ private fun CaptureCard(
                 )
             }
             when (capture.verdict) {
-                Verdict.PAYMENT -> Text(
-                    text = stringResource(R.string.verdict_marker_payment),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = QrLibreColors.Lime,
-                )
+                // The word carries the meaning; the lime dot is only an accent.
+                Verdict.PAYMENT -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(6.dp)
+                            .clip(CircleShape)
+                            .background(QrLibreColors.Lime),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.verdict_marker_payment),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
 
                 Verdict.NOT_PAYMENT -> Text(
                     text = stringResource(R.string.verdict_marker_not_payment),
@@ -1036,7 +1016,7 @@ private fun CaptureCard(
                 Text(
                     text = capture.body,
                     style = MonoBody,
-                    color = QrLibreColors.LimeText,
+                    color = QrLibreColors.CodeText,
                     maxLines = 4,
                     overflow = TextOverflow.Ellipsis,
                 )

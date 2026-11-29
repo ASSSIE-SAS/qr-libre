@@ -97,7 +97,7 @@ internal fun CaptureDetailScreen(
                     Text(
                         text = capture.packageName,
                         style = MonoBody,
-                        color = QrLibreColors.LimeText,
+                        color = QrLibreColors.CodeText,
                     )
                 }
                 if (capture.title.isNotEmpty()) {
@@ -113,7 +113,7 @@ internal fun CaptureDetailScreen(
                     Text(
                         text = capture.body,
                         style = MonoBody,
-                        color = QrLibreColors.LimeText,
+                        color = QrLibreColors.CodeText,
                     )
                 }
             }
@@ -173,7 +173,7 @@ internal fun CaptureDetailScreen(
                 Text(
                     text = stringResource(R.string.capture_detail_copied),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = QrLibreColors.Green,
                     modifier = Modifier.semantics {
                         liveRegion = LiveRegionMode.Polite
                     },
