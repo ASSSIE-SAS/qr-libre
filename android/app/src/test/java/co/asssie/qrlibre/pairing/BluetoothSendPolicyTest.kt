@@ -31,37 +31,42 @@ class BluetoothSendPolicyTest {
     }
 
     @Test
-    fun sendRequiresCapturePairedAndConnected() {
-        assertTrue(shouldSend(DeviceRole.CAPTURE, peer, connected = true))
+    fun sendNeedsNoStoredPeerAndOnlyOneSubscriber() {
+        // A display is just another subscriber; the stored speaker peer is not
+        // a precondition any more.
+        assertTrue(shouldSend(DeviceRole.CAPTURE, subscribersConnected = 1))
+        assertTrue(shouldSend(DeviceRole.CAPTURE, subscribersConnected = 2))
+    }
 
+    @Test
+    fun noConnectedSubscriberStopsSending() {
+        assertFalse(shouldSend(DeviceRole.CAPTURE, subscribersConnected = 0))
         assertFalse(
-            "an unpaired emitter has nowhere to send",
-            shouldSend(DeviceRole.CAPTURE, peer = null, connected = true),
-        )
-        assertFalse(
-            "a dropped link stops sending",
-            shouldSend(DeviceRole.CAPTURE, peer, connected = false),
-        )
-        assertFalse(
-            "the speaker never transmits capture frames",
-            shouldSend(DeviceRole.SPEAKER, peer, connected = true),
+            "a nonsensical count fails closed",
+            shouldSend(DeviceRole.CAPTURE, subscribersConnected = -1),
         )
     }
 
     @Test
-    fun everyCombinationFailsClosedExceptTheOneAllowedSend() {
+    fun theSpeakerNeverTransmitsCaptureFrames() {
+        for (subscribers in listOf(0, 1, 2)) {
+            assertFalse(
+                "the speaker failed at $subscribers subscriber(s)",
+                shouldSend(DeviceRole.SPEAKER, subscribersConnected = subscribers),
+            )
+        }
+    }
+
+    @Test
+    fun everyCombinationFailsClosedExceptCaptureWithSubscribers() {
         for (role in DeviceRole.values()) {
-            for (candidate in listOf(null, peer)) {
-                for (connected in listOf(false, true)) {
-                    val expected = role == DeviceRole.CAPTURE &&
-                        candidate != null &&
-                        connected
-                    assertEquals(
-                        "unexpected send decision for $role/$candidate/$connected",
-                        expected,
-                        shouldSend(role, candidate, connected),
-                    )
-                }
+            for (subscribers in listOf(-1, 0, 1, 3)) {
+                val expected = role == DeviceRole.CAPTURE && subscribers > 0
+                assertEquals(
+                    "unexpected send decision for $role/$subscribers",
+                    expected,
+                    shouldSend(role, subscribersConnected = subscribers),
+                )
             }
         }
     }
