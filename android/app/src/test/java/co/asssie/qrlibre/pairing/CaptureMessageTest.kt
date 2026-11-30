@@ -18,14 +18,15 @@ class CaptureMessageTest {
         body = "Recibiste \$50.000",
         epochMs = 1_700_000_000_000,
         verdict = "payment",
+        amountMinor = 5_000_000,
     )
 
     // Produced independently with HMAC-SHA256 over the exact payload bytes.
     private val knownPayload =
         "{\"id\":7,\"app\":\"Banco Demo\",\"title\":\"Te llegó un pago\"," +
             "\"body\":\"Recibiste \$50.000\",\"epoch_ms\":1700000000000," +
-            "\"verdict\":\"payment\"}"
-    private val knownSignature = "v1:TPWcP_JPRFU1GZPpVbb4iQl7V__gTvgF3TYMxnnRTs0"
+            "\"verdict\":\"payment\",\"amount_minor\":5000000}"
+    private val knownSignature = "v1:uz8UR3YAu2clcY5Ix4qlkf1cLtJUtlpq-lurxuve_GA"
 
     @Test
     fun encodeUsesCompactJsonWithTheStableKeyOrder() {
@@ -47,7 +48,7 @@ class CaptureMessageTest {
             "{\"id\":-3,\"app\":\"Banco \\\"Demo\\\"\"," +
                 "\"title\":\"Línea1\\nLínea2\"," +
                 "\"body\":\"a\\\\b\\tc\\u0001\"," +
-                "\"epoch_ms\":0,\"verdict\":null}",
+                "\"epoch_ms\":0,\"verdict\":null,\"amount_minor\":null}",
             encodeCaptureMessage(escaped),
         )
     }
@@ -61,10 +62,34 @@ class CaptureMessageTest {
 
     @Test
     fun encodeWritesTheVerdictAsNullOrAQuotedWireToken() {
-        assertTrue(encodeCaptureMessage(message.copy(verdict = null)).endsWith("\"verdict\":null}"))
+        assertTrue(
+            encodeCaptureMessage(message.copy(verdict = null))
+                .endsWith("\"verdict\":null,\"amount_minor\":5000000}"),
+        )
         assertTrue(
             encodeCaptureMessage(message.copy(verdict = "not_payment"))
-                .endsWith("\"verdict\":\"not_payment\"}"),
+                .endsWith("\"verdict\":\"not_payment\",\"amount_minor\":5000000}"),
+        )
+    }
+
+    @Test
+    fun encodeWritesTheAmountAsNullWhenItIsUnknown() {
+        assertTrue(
+            encodeCaptureMessage(message.copy(amountMinor = null))
+                .endsWith("\"verdict\":\"payment\",\"amount_minor\":null}"),
+        )
+    }
+
+    @Test
+    fun encodeKeepsTheWireKeyOrderStable() {
+        val keys = Regex("\"(\\w+)\":")
+            .findAll(encodeCaptureMessage(message))
+            .map { it.groupValues[1] }
+            .toList()
+
+        assertEquals(
+            listOf("id", "app", "title", "body", "epoch_ms", "verdict", "amount_minor"),
+            keys,
         )
     }
 
