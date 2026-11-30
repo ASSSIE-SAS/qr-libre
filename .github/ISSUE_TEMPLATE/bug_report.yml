@@ -1,0 +1,50 @@
+name: Reporte de error
+description: Informa un fallo en QR Libre para que podamos reproducirlo y corregirlo.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por tomarte el tiempo de reportar un error.
+
+        Antes de continuar, revisa que no exista una issue abierta con el mismo problema. Si se trata de un tema de seguridad, no lo publiques aquí: usa el canal indicado en el sitio del proyecto.
+
+  - type: textarea
+    id: que-pasa
+    attributes:
+      label: Qué pasa
+      description: Describe el fallo y qué esperabas que ocurriera.
+    validations:
+      required: true
+  - type: textarea
+    id: como-reproducir
+    attributes:
+      label: Cómo reproducirlo
+      description: Pasos concretos para repetir el problema.
+      placeholder: |
+        1. Abre la app
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión
+      description: La ves en Ajustes, o el nombre del APK instalado
+    validations:
+      required: true
+  - type: input
+    id: dispositivo
+    attributes:
+      label: Dispositivo y versión de Android
+      placeholder: "POCO F3, Android 15 / MIUI"
+    validations:
+      required: true
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto adicional
+      description: Capturas, registros o cualquier dato que ayude a entender el problema.
+    validations:
+      required: false
