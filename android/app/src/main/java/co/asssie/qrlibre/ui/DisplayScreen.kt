@@ -42,6 +42,7 @@ import co.asssie.qrlibre.bluetooth.FoundDisplay
 import co.asssie.qrlibre.bluetooth.bluetoothReceivePermissions
 import co.asssie.qrlibre.bluetooth.hasBluetoothReceivePermissions
 import co.asssie.qrlibre.data.PairingStore
+import co.asssie.qrlibre.speaker.SpeakerService
 
 /**
  * "Pantalla externa": scans for the display service, shows what it found, and
@@ -122,6 +123,10 @@ internal fun DisplayScreen(onBack: () -> Unit) {
                     onClick = {
                         pairer.forget()
                         storedDisplay = null
+                        // The voice may have been stopped while the display
+                        // was bonded, and its preference listener is gone with
+                        // it. Reconcile now so local announcing comes back.
+                        SpeakerService.reconcile(context)
                     },
                 )
                 return@Column
