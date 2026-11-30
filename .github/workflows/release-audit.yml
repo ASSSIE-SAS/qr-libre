@@ -3,6 +3,11 @@ name: Release audit
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Etiqueta de una release ya publicada"
+        required: true
 
 permissions:
   contents: read
@@ -17,7 +22,7 @@ jobs:
       - name: Download the published APK
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           mkdir -p "$RUNNER_TEMP/audit"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.apk" --dir "$RUNNER_TEMP/audit"
@@ -47,7 +52,7 @@ jobs:
       - name: Version matches the tag
         shell: bash
         env:
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           aapt2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
           version=$("$aapt2" dump badging "$APK" | head -1 | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
