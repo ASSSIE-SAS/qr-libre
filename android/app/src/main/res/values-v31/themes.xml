@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Android 12+ system splash. It keeps the light page colour and shows the
+      grille on a lime icon disc. Theme.QrLibre.Splash is a child of
+      Theme.QrLibre, so the activity also keeps the normal window styling after
+      the splash without a separate post-splash theme.
+    -->
+    <style name="Theme.QrLibre.Splash" parent="Theme.QrLibre">
+        <item name="android:windowSplashScreenBackground">@color/window_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
+    </style>
+</resources>

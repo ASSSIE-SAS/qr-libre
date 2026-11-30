@@ -7,4 +7,13 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
+
+    <!--
+      Launch theme for API < 31. It only restates the light page colour, so the
+      starting window matches the first frame instead of flashing white. The
+      API 31 splash attributes live in values-v31.
+    -->
+    <style name="Theme.QrLibre.Splash" parent="Theme.QrLibre">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
 </resources>
