@@ -66,6 +66,12 @@ android {
                 storePassword = keystoreProperties.getProperty("storePassword")
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
+                // Ship every scheme the platform understands: v1 for old
+                // devices, v2 for Android 7+, v3 for key rotation. A v2-only
+                // APK looks older to installers and scanners than it is.
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }
