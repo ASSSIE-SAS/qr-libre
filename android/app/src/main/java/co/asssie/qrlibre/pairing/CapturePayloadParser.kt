@@ -19,9 +19,11 @@ private val KNOWN_VERDICTS = setOf("payment", "not_payment")
  * is part of the JVM test surface and the platform stub is not.
  *
  * Returns null for anything that is not that object with usable
- * `id`, `app`, `title`, `body`, `epoch_ms` and `verdict` fields. Unknown extra
- * keys with primitive values are ignored so a newer emitter can add a field
- * without breaking older receivers. Never throws.
+ * `id`, `app`, `title`, `body`, `epoch_ms` and `verdict` fields. The optional
+ * `amount_minor` is null when the key is absent or JSON null, and a malformed
+ * value fails the whole frame. Unknown extra keys with primitive values are
+ * ignored so a newer emitter can add a field without breaking older receivers.
+ * Never throws.
  */
 fun decodeCaptureMessage(payload: String): CaptureMessage? {
     if (payload.length > MAX_PAYLOAD_CHARS) return null
@@ -43,6 +45,13 @@ fun decodeCaptureMessage(payload: String): CaptureMessage? {
         is JsonValue.Text -> value.value.takeIf { it in KNOWN_VERDICTS } ?: return null
         else -> return null
     }
+    val amountMinor = when (val value = fields["amount_minor"]) {
+        // A frame from before the field existed carries no amount.
+        null -> null
+        JsonValue.Null -> null
+        is JsonValue.Number -> value.raw.toLongOrNull() ?: return null
+        else -> return null
+    }
 
     return CaptureMessage(
         id = id,
@@ -51,6 +60,7 @@ fun decodeCaptureMessage(payload: String): CaptureMessage? {
         body = body,
         epochMs = epochMs,
         verdict = verdict,
+        amountMinor = amountMinor,
     )
 }
 

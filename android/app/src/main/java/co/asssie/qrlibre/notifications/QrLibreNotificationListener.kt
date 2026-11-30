@@ -13,6 +13,7 @@ import co.asssie.qrlibre.data.CapturesDb
 import co.asssie.qrlibre.data.DeviceRole
 import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.SelectedApps
+import co.asssie.qrlibre.data.parsePaymentNotice
 import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.speaker.LocalAnnouncer
 import co.asssie.qrlibre.speaker.shouldAnnounceLocally
@@ -80,6 +81,9 @@ class QrLibreNotificationListener : NotificationListenerService() {
             )
             if (rowId > 0) {
                 CaptureEvents.notifyChanged()
+                // The same parse the local announcement uses: a recognised
+                // credit carries its amount to the wire, anything else null.
+                val amountMinor = parsePaymentNotice(sourcePackage, title, body)?.amountMinor
                 val message = CaptureMessage(
                     id = rowId,
                     app = app,
@@ -87,6 +91,7 @@ class QrLibreNotificationListener : NotificationListenerService() {
                     body = body,
                     epochMs = epochMs,
                     verdict = null,
+                    amountMinor = amountMinor,
                 )
                 broadcastCapture(message)
                 // Only a row that exists reaches the local voice, and only
