@@ -25,6 +25,7 @@ import co.asssie.qrlibre.data.DeviceRole
 import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.pairing.encodeBase64Url
+import co.asssie.qrlibre.pairing.hasAdvertisingCapacity
 import co.asssie.qrlibre.pairing.peerOnFirstConnection
 import co.asssie.qrlibre.pairing.refreshedPeerName
 import co.asssie.qrlibre.pairing.shouldAdvertise
@@ -112,7 +113,7 @@ class CaptureBroadcaster private constructor(context: Context) {
                 // A fresh install, a role change or a rotated payload leaves
                 // the running server stale until the next capture.
                 ensureServerLocked(payload.serviceUuid)
-                if (!advertising && connectedDevices.isEmpty()) {
+                if (!advertising && hasAdvertisingCapacity(connectedDevices.size)) {
                     startAdvertisingLocked(payload.serviceUuid)
                 }
 
@@ -175,7 +176,9 @@ class CaptureBroadcaster private constructor(context: Context) {
             }
 
             ensureServerLocked(payload.serviceUuid)
-            if (connectedDevices.isEmpty()) startAdvertisingLocked(payload.serviceUuid)
+            if (hasAdvertisingCapacity(connectedDevices.size)) {
+                startAdvertisingLocked(payload.serviceUuid)
+            }
         } catch (error: Exception) {
             debug("start failed: ${error.javaClass.simpleName}")
         }
@@ -198,9 +201,13 @@ class CaptureBroadcaster private constructor(context: Context) {
                     when (newState) {
                         BluetoothGatt.STATE_CONNECTED -> {
                             if (device != null) connectedDevices += device
-                            // One peer per emitter: stop looking once someone
-                            // is attached, and reopen the door on disconnect.
-                            stopAdvertisingLocked()
+                            // Advertising may stay up while connections are
+                            // active, so keep the door open until the cap is
+                            // reached; one speaker must not hide the phone
+                            // from the display, or the reverse.
+                            if (!hasAdvertisingCapacity(connectedDevices.size)) {
+                                stopAdvertisingLocked()
+                            }
                             recordFirstPeerLocked(device)
                             refreshPeerNameLocked(device)
                             debug("peer connected")

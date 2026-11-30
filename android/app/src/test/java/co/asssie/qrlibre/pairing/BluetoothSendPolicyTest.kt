@@ -70,4 +70,23 @@ class BluetoothSendPolicyTest {
             }
         }
     }
+
+    @Test
+    fun advertisingContinuesWhileSubscribersHaveRoom() {
+        assertEquals("the counter keeps a speaker and a display attached", 3, MAX_SUBSCRIBERS)
+        assertTrue(hasAdvertisingCapacity(connectedDevices = 0))
+        assertTrue(hasAdvertisingCapacity(connectedDevices = 1))
+        assertTrue(hasAdvertisingCapacity(connectedDevices = 2))
+    }
+
+    @Test
+    fun theThirdConnectionFillsTheAdvertisingCapacity() {
+        assertFalse(hasAdvertisingCapacity(connectedDevices = 3))
+        assertFalse(hasAdvertisingCapacity(connectedDevices = 4))
+    }
+
+    @Test
+    fun aNonsensicalConnectionCountFailsClosed() {
+        assertFalse(hasAdvertisingCapacity(connectedDevices = -1))
+    }
 }
