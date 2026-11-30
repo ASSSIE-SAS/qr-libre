@@ -20,7 +20,7 @@ Si venías de una compilación de depuración, desinstala antes de instalar esta
 
 ## Estado
 
-Beta, en uso con comerciantes. No está en Play Store y no hay fecha para estarlo.
+Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 
 Lo que sigue es lo que la versión 0.5.0 hace de verdad, y lo que deliberadamente no hace.
 
