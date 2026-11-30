@@ -76,6 +76,22 @@
     <string name="announce_local_title">在这部手机播报</string>
     <string name="announce_local_delegated">通知会发送到负责播报的手机。</string>
 
+    <string name="display_title">外部显示屏</string>
+    <string name="display_settings_unpaired">未配对。</string>
+    <string name="display_settings_paired">已配对：%1$s。</string>
+    <string name="display_intro">连接显示屏后，它可以显示金额和你的 Bre-B 密钥。显示屏只有在配对模式下才能被找到。</string>
+    <string name="display_search">搜索显示屏</string>
+    <string name="display_searching">正在搜索显示屏……（10 秒）</string>
+    <string name="display_found_headline">找到的显示屏</string>
+    <string name="display_none">没有找到任何显示屏。</string>
+    <string name="display_connecting">正在连接 %1$s……</string>
+    <string name="display_code">请输入显示屏上显示的代码。</string>
+    <string name="display_paired">显示屏已配对：%1$s。</string>
+    <string name="display_error">无法配对显示屏，请重试。</string>
+    <string name="display_permission_title">蓝牙权限</string>
+    <string name="display_permission_body">为了查找并连接显示屏，QR Libre 需要扫描并通过蓝牙连接。没有此权限就无法配对显示屏。</string>
+    <string name="display_permission_action">允许使用蓝牙</string>
+
     <string name="pairing_title">配对</string>
     <string name="pairing_intro">同一家店里的两部手机：一部捕获通知，另一部播报。</string>
     <string name="pairing_role_question">这部手机负责什么？</string>

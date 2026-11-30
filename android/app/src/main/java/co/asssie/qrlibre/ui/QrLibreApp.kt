@@ -226,6 +226,7 @@ internal fun QrLibreApp(
                         selectedApps = selectedApps,
                         onOpenApps = { dest = Dest.APPS },
                         onOpenPairing = { dest = Dest.PAIRING },
+                        onOpenDisplay = { dest = Dest.DISPLAY },
                         onOpenPrivacy = { dest = Dest.PRIVACY },
                         onBack = { backDestination(Dest.SETTINGS)?.let { dest = it } },
                         loadCaptures = {
@@ -237,6 +238,10 @@ internal fun QrLibreApp(
 
                     Dest.PAIRING -> PairingScreen(
                         onBack = { backDestination(Dest.PAIRING)?.let { dest = it } },
+                    )
+
+                    Dest.DISPLAY -> DisplayScreen(
+                        onBack = { backDestination(Dest.DISPLAY)?.let { dest = it } },
                     )
 
                     Dest.APPS -> AppsScreen(
