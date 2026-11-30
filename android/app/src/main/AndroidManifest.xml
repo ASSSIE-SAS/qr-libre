@@ -10,11 +10,13 @@
     <!--
       Both roles speak and listen over Bluetooth. Android 12+ splits Bluetooth
       into runtime permissions; older releases keep the install-time pair.
-      both. BLUETOOTH_SCAN is for the speaker looking for the capture service and
-      for the external display screen looking for the provisioning service, and
-      neverForLocation keeps it from implying location access. CAMERA is used
-      only by the QR scanner activity the speaker opens. None grants network
-      access.
+      BLUETOOTH_SCAN is for the speaker looking for the capture service and for
+      the external display screen looking for the provisioning service, and
+      neverForLocation keeps it from implying location access. None grants
+      network access.
+
+      No CAMERA: QR codes are decoded from images the user shares into the app
+      (ACTION_SEND with image/* or text/plain), never from a live camera feed.
     -->
     <uses-permission
         android:name="android.permission.BLUETOOTH"
@@ -28,7 +30,6 @@
         android:name="android.permission.BLUETOOTH_SCAN"
         android:usesPermissionFlags="neverForLocation"
         tools:targetApi="s" />
-    <uses-permission android:name="android.permission.CAMERA" />
 
     <!--
       The short cue that opens a recognised payment buzzes once before the
