@@ -137,6 +137,15 @@ class PairingStore(context: Context) {
     }
 
     /**
+     * The Bre-B key implied by the stored payload, or null when no payload is
+     * stored or it carries no recognisable key.
+     *
+     * It is derived on read from what the owner already imported; there is no
+     * separate field to type or keep in sync with the payload.
+     */
+    fun breBKeyText(): String? = breBCode()?.let(::breBKey)
+
+    /**
      * Observes every persisted pairing change. The speaker service uses it to
      * re-decide its mode when the role, peer or local setting changes without
      * an explicit service reconcile, such as a speaker that connects for the
