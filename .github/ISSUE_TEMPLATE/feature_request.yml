@@ -1,0 +1,31 @@
+name: Solicitud de función
+description: Propón una mejora o una función nueva para QR Libre.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Antes de proponer, revisa que no exista una issue abierta con la misma idea.
+        Cuanto más claro sea el problema, más fácil será evaluar la propuesta.
+
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué problema resuelve
+      description: Explica la necesidad o el inconveniente actual.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Qué propones
+      description: Describe la solución que imaginas.
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas que consideraste
+      description: Otras ideas o soluciones que descartaste y por qué.
+    validations:
+      required: false
