@@ -8,48 +8,91 @@ Un proyecto de [ASSSIE SAS](https://www.asssie.co) · [asssie.co/qr-libre](https
 
 ---
 
+## Descarga
+
+**Versión 0.5.0** · Android 8.0 o superior · no está en Play Store.
+
+**[Descargar la APK firmada](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.5.0-android/QR-Libre-0.5.0-signed.apk)** · [Todas las versiones](https://github.com/ASSSIE-SAS/qr-libre/releases)
+
+Se instala a mano. Al abrir el archivo, Android pide permiso para instalar apps de esta fuente, y Play Protect advierte que la app puede leer datos sensibles. La advertencia es correcta y es el punto: la app lee notificaciones, y no viene de Play Store. No es un análisis del código; es un aviso de procedencia.
+
+Si venías de una compilación de depuración, desinstala antes de instalar esta: la firma cambia y Android no deja actualizar entre firmas distintas.
+
 ## Estado
 
-**En construcción.** Aquí todavía no hay una app instalable.
+Beta, en uso con comerciantes. No está en Play Store y no hay fecha para estarlo.
 
-Lo que existe hoy, en este repositorio:
+Lo que sigue es lo que la versión 0.5.0 hace de verdad, y lo que deliberadamente no hace.
 
-- Un backend de ejemplo en Rust (Axum) que registra *observaciones*, no pagos.
-- La documentación del pipeline de Android que se va a construir.
-- Nada de código Android todavía.
+## Qué hace
 
-Lo que **no** existe: la app, un APK, parsers de notificaciones por banco, ni ninguna integración con entidades financieras.
+- **Lee los avisos que ya llegan al teléfono**, solo de las apps que tú marques. Los avisos de las demás se ignoran.
+- **Solo anuncia lo que entra.** Distingue abonos de débitos: un envío no se anuncia y no aparece en el historial del día.
+- **Dice el monto, no el texto completo.** «Pago recibido, 1.000 pesos», con un tono corto y una vibración antes de la voz.
+- **Historial local** con el total del día, que puedes ocultar con un toque, el detalle de cada aviso y su copia al portapapeles.
+- **Exporta el historial a JSON**, para llevarlo a otro lado.
+- **La llave Bre-B** se extrae del QR que cargues; no hay que escribirla a mano.
+- **Dos teléfonos.** Uno captura los avisos y otro los anuncia, emparejados una vez por Bluetooth.
+- **Pantalla externa, experimental.** La app ya busca y empareja una pantalla ESP32-C3 por Bluetooth; el firmware todavía no está compilado, así que hoy no hay pantalla que emparejar.
+- **Español, inglés y chino**, con selector de idioma por app.
 
-Si llegaste buscando el APK, todavía no está. Cuando esté, va a estar publicado aquí y en la página del proyecto.
+## Qué no hace
 
-## Qué va a hacer
-
-- Escuchar los avisos de pago que ya llegan al teléfono, **solo de las apps que tú actives**.
-- Convertir ese aviso en una frase corta y decirla en voz alta.
-- Guardar un historial local de avisos.
-
-## Qué no va a hacer
-
-- **No confirma pagos.** Un aviso del banco no es un pago verificado.
+- **No confirma pagos.** Un aviso del banco es una observación, no un pago verificado. El comprobante y el saldo siguen siendo los del banco.
 - **No se conecta a tu cuenta bancaria** ni consulta saldos ni movimientos.
-- **No reemplaza el comprobante del banco.** El comprobante y el saldo siguen siendo los del banco.
-- No pide cuenta, no muestra anuncios y no envía el contenido de los mensajes a ningún servidor.
+- **No usa internet.** La app no declara `android.permission.INTERNET`, y la integración continua falla si alguien la agrega.
+- **No manda nada a ningún servidor.** Los avisos se leen, se guardan y se dicen dentro del teléfono.
+- **No pide cuenta, no muestra anuncios, no rastrea.**
+- **No reemplaza el comprobante del banco.**
 
-## Cómo va a funcionar
+## Permisos
+
+| Permiso | Para qué |
+|---|---|
+| Acceso a notificaciones | Leer los avisos que llegan. Es el corazón de la app y se concede desde Ajustes, no al instalar. |
+| `POST_NOTIFICATIONS` | La notificación fija del servicio que mantiene la voz viva. |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Seguir anunciando con la pantalla apagada y la app cerrada. |
+| `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE` | Buscar y hablar con el otro teléfono o con la pantalla. |
+| `BLUETOOTH`, `BLUETOOTH_ADMIN` | Lo mismo en Android 11 y anteriores, donde el permiso no está separado. |
+| `VIBRATE` | La vibración que precede al aviso. |
+
+No están `android.permission.INTERNET` ni la ubicación: el escaneo Bluetooth se declara `neverForLocation` para que no pueda implicar acceso a la ubicación. Tampoco se pide la cámara: los QR se leen de imágenes que compartes con la app, no de una cámara.
+
+## Cómo funciona
 
 ```
-App Android (Kotlin + Compose)
-  └─ NotificationListenerService
-       └─ parser por app de origen (banco / billetera)
-            └─ clasificación: abono, débito, desconocido
-                 └─ deduplicación
-                      └─ Room (historial local)
-                           └─ TextToSpeech
+Teléfono que captura                      Teléfono que anuncia o pantalla
+  NotificationListenerService
+    └─ parser por app de origen
+         └─ clasificación: abono, débito, desconocido
+              └─ deduplicación
+                   └─ Room (historial local)
+                        ├─ TextToSpeech
+                        └─ Bluetooth LE ──► frame firmado (HMAC-SHA256)
+                                              ├─ voz
+                                              └─ monto en la pantalla
 ```
 
-El backend es opcional y nunca convierte una observación en un pago confirmado.
+El aviso nunca asciende de categoría: se guarda y se dice como **observación**. Nada en este repositorio convierte una notificación en un pago confirmado.
 
-## El backend de ejemplo
+Cuando hay una pantalla emparejada, el teléfono se queda callado y es la pantalla la que muestra el monto. Es una decisión del proyecto, no un defecto: en el mostrador solo debe sonar un sitio.
+
+## Compilar
+
+### La app
+
+Requiere JDK 17 y el SDK de Android 35.
+
+```bash
+cd android
+./gradlew testDebugUnitTest assembleDebug
+```
+
+La APK de depuración queda en `android/app/build/outputs/apk/debug/`.
+
+Para firmar una versión de release necesitas tu propio keystore, fuera del repositorio. El proyecto lo busca en `keystore.properties` o en la ruta que indique `QR_LIBRE_KEYSTORE_PROPERTIES`. Sin ese archivo, la compilación de release usa la llave de depuración y lo avisa en el log; nunca falla por eso.
+
+### El backend
 
 Requiere Rust y Cargo.
 
@@ -63,41 +106,31 @@ curl http://localhost:3000/health
 
 Escucha solo en `127.0.0.1:3000`. **No tiene autenticación ni persistencia**: está para probar el modelo de datos, no para producción. No lo expongas a internet ni le mandes datos reales.
 
-## Roadmap
+## Firmware
 
-**Milestone 0 — investigación**
+El firmware de la pantalla ESP32-C3 vive en el repositorio privado `qr-libre-firmware` de la organización, junto con su protocolo de emparejamiento y sus instrucciones de compilación. No forma parte de este repositorio ni de su integración continua.
 
-- [ ] Confirmar los textos reales de notificaciones de los bancos y billeteras que usan los comerciantes, con muestras anonimizadas y consentimiento.
-- [ ] Auditar licencias de los proyectos de referencia.
+El lado público del contrato, que es el que implementa la app, está descrito en [`odd/tasks/esp32-display.md`](odd/tasks/esp32-display.md).
 
-**Milestone 1 — MVP solo Android**
+## Qué sigue
 
-- [ ] `NotificationListenerService` y onboarding explícito del permiso.
-- [ ] Parsers por app de origen, clasificador abono/débito, deduplicación.
-- [ ] Historial local con Room, aviso por voz.
-- [ ] Pruebas: falsos positivos, notificaciones perdidas, latencia, reinicios.
-
-**Milestone 2 — sincronización opcional**
-
-- [ ] Registro de dispositivos, HTTPS, credenciales revocables.
-- [ ] Almacén multi-comercio, idempotencia.
-- [ ] Sincronización que el usuario habilita a mano.
-
-**Milestone 3 — confirmaciones oficiales**
-
-- [ ] Proveedor contratado con sandbox y firmas documentadas.
-- [ ] Webhooks firmados, conciliación por referencia.
-- [ ] Conservar la procedencia: una observación nunca asciende a pago confirmado sin evidencia oficial.
+- **Compilar y flashear** el firmware de la pantalla, y que la app escriba el monto en cada aviso, no solo el emparejamiento.
+- **Importar** un respaldo exportado: hoy la app solo exporta.
+- **Publicación en Play** mediante pruebas internas, para que Play Protect deje de advertir al instalar.
+- **Confirmaciones oficiales**, con un proveedor contratado, sandbox y firmas documentadas. Una observación nunca asciende a pago confirmado sin esa evidencia.
+- **Sincronización opcional**, que el usuario habilita a mano, y nunca como requisito para que la app funcione.
 
 ## Privacidad
 
-La política completa está en [asssie.co/qr-libre/privacidad](https://www.asssie.co/qr-libre/privacidad). Aplica cuando la app esté publicada.
+La política completa está en [asssie.co/qr-libre/privacidad](https://www.asssie.co/qr-libre/privacidad).
 
-En corto: los avisos se leen en el teléfono, se guardan en el teléfono, y no se envían a ningún servidor.
+En corto: los avisos se leen en el teléfono, se guardan en el teléfono y no se envían a ningún servidor. El código está aquí para que puedas comprobarlo.
 
 ## Contribuir
 
-Todavía es temprano. Si trabajas en Android, en accesibilidad o conoces de cerca cómo llegan estos avisos en Colombia, abre un issue contando qué ves. Especialmente útil: textos reales de notificaciones, anonimizados.
+Toda contribución empieza con una issue: `main` está protegida y no acepta push directo. El flujo, las ramas y lo que nunca se sube están en [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+Lo más útil que puedes aportar, si conoces de cerca cómo llegan estos avisos en Colombia: **textos reales de notificaciones, anonimizados**, de bancos y billeteras que todavía no tienen parser.
 
 ## Licencia
 
