@@ -1,0 +1,62 @@
+package co.asssie.qrlibre.pairing
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Test
+
+class DisplayPairingTest {
+
+    private val secret = "AAECAwQFBgcICQoLDA0ODw"
+    private val service = "1b4e28ba-2fa1-11d2-883f-0016d3cca427"
+    private val key = "3229201506"
+
+    @Test
+    fun encodeWritesTheProvisioningObjectWithTheExactKeyOrder() {
+        assertEquals(
+            "{\"v\":1,\"secret\":\"$secret\"," +
+                "\"svc\":\"$service\",\"key\":\"$key\"}",
+            encodeDisplayPairing(secret, service, key),
+        )
+    }
+
+    @Test
+    fun encodeOmitsTheKeyEntirelyWhenThereIsNone() {
+        val payload = encodeDisplayPairing(secret, service, null)
+
+        assertEquals("{\"v\":1,\"secret\":\"$secret\",\"svc\":\"$service\"}", payload)
+        assertFalse("an absent key is omitted, not written as null", payload.contains("key"))
+        assertFalse(payload.contains("null"))
+    }
+
+    @Test
+    fun encodeEscapesStringsLikeTheOtherBuilders() {
+        assertEquals(
+            "{\"v\":1,\"secret\":\"a\\\"b\\\\c\"," +
+                "\"svc\":\"svc\\n1\",\"key\":\"llave\\t\\\"2\\\"\"}",
+            encodeDisplayPairing("a\"b\\c", "svc\n1", "llave\t\"2\""),
+        )
+    }
+
+    @Test
+    fun encodeKeepsTheWireKeyOrderStableWithAndWithoutAKey() {
+        assertEquals(
+            listOf("v", "secret", "svc", "key"),
+            keysOf(encodeDisplayPairing(secret, service, key)),
+        )
+        assertEquals(
+            listOf("v", "secret", "svc"),
+            keysOf(encodeDisplayPairing(secret, service, null)),
+        )
+    }
+
+    @Test
+    fun encodeWritesTheVersionAsANumber() {
+        assertEquals(
+            "{\"v\":1,\"secret\":\"$secret\",\"svc\":\"$service\"}",
+            encodeDisplayPairing(secret, service, null),
+        )
+    }
+
+    private fun keysOf(json: String): List<String> =
+        Regex("\"(\\w+)\":").findAll(json).map { it.groupValues[1] }.toList()
+}
