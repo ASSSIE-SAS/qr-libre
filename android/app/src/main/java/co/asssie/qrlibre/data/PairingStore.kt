@@ -146,6 +146,27 @@ class PairingStore(context: Context) {
     fun breBKeyText(): String? = breBCode()?.let(::breBKey)
 
     /**
+     * The provisioned external display, stored as its advertised name or, when
+     * the name is unreadable, its MAC address. Null when no display is paired.
+     */
+    fun displayId(): String? =
+        prefs.getString(KEY_DISPLAY_ID, null)?.takeIf { it.isNotBlank() }
+
+    /**
+     * Remembers the display that accepted the provisioning write. Blank input
+     * is ignored, so a nameless device is recorded by its address instead.
+     */
+    fun saveDisplay(macOrName: String) {
+        val id = macOrName.trim().takeIf { it.isNotEmpty() } ?: return
+        prefs.edit().putString(KEY_DISPLAY_ID, id).apply()
+    }
+
+    /** Forgets the external display without touching the speaker peer. */
+    fun clearDisplay() {
+        prefs.edit().remove(KEY_DISPLAY_ID).apply()
+    }
+
+    /**
      * Observes every persisted pairing change. The speaker service uses it to
      * re-decide its mode when the role, peer or local setting changes without
      * an explicit service reconcile, such as a speaker that connects for the
@@ -236,6 +257,7 @@ class PairingStore(context: Context) {
         const val KEY_SHOW_ALL_NOTICES = "show_all_notices"
         const val KEY_HIDE_BALANCE = "hide_balance"
         const val KEY_BREB_CODE = "breb_code"
+        const val KEY_DISPLAY_ID = "display_id"
 
         const val SECRET_BYTES = 16
         const val MAX_DEVICE_NAME = 64
