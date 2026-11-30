@@ -7,8 +7,7 @@
       the splash without a separate post-splash theme.
     -->
     <style name="Theme.QrLibre.Splash" parent="Theme.QrLibre">
-        <item name="android:windowSplashScreenBackground">@color/window_background</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
     </style>
 </resources>

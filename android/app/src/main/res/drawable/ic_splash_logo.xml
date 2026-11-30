@@ -1,20 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  QR Libre splash mark, 288 x 288 viewport.
-
-  Same grille as the launcher foreground, scaled 3.3231x so the tile is 172.8dp
-  (60% of the canvas) and centred at (144, 144). The background is transparent:
-  the platform paints the lime icon disc behind it, so the three slots show lime
-  through the black tile.
+  Splash mark: a lime disc with three black slots, so the shape matches the
+  circular mask Android draws around the splash icon. The rounded-square
+  launcher icon stays as it is; this is the splash-only variant.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="288dp"
     android:height="288dp"
     android:viewportWidth="288"
     android:viewportHeight="288">
-
+    <!-- Disc -->
+    <path
+        android:fillColor="#CFFF2E"
+        android:pathData="M144,32a112,112 0 1,0 0.001,0z" />
+    <!-- Three slots, cut so the disc shows through: drawn black on top -->
     <path
         android:fillColor="#0E0E0E"
-        android:fillType="evenOdd"
-        android:pathData="M107.45,57.60 H180.55 A49.85,49.85 0 0 1 230.40,107.45 V180.55 A49.85,49.85 0 0 1 180.55,230.40 H107.45 A49.85,49.85 0 0 1 57.60,180.55 V107.45 A49.85,49.85 0 0 1 107.45,57.60 Z M97.48,100.80 A13.29,13.29 0 0 1 110.77,114.09 V173.91 A13.29,13.29 0 0 1 97.48,187.20 A13.29,13.29 0 0 1 84.18,173.91 V114.09 A13.29,13.29 0 0 1 97.48,100.80 Z M144.00,84.18 A13.29,13.29 0 0 1 157.29,97.48 V190.52 A13.29,13.29 0 0 1 144.00,203.82 A13.29,13.29 0 0 1 130.71,190.52 V97.48 A13.29,13.29 0 0 1 144.00,84.18 Z M190.52,94.15 A13.29,13.29 0 0 1 203.82,107.45 V180.55 A13.29,13.29 0 0 1 190.52,193.85 A13.29,13.29 0 0 1 177.23,180.55 V107.45 A13.29,13.29 0 0 1 190.52,94.15 Z" />
+        android:pathData="M105,112h18a6,6 0 0 1 6,6v52a6,6 0 0 1 -6,6h-18a6,6 0 0 1 -6,-6v-52a6,6 0 0 1 6,-6z" />
+    <path
+        android:fillColor="#0E0E0E"
+        android:pathData="M135,96h18a6,6 0 0 1 6,6v68a6,6 0 0 1 -6,6h-18a6,6 0 0 1 -6,-6v-68a6,6 0 0 1 6,-6z" />
+    <path
+        android:fillColor="#0E0E0E"
+        android:pathData="M165,108h18a6,6 0 0 1 6,6v60a6,6 0 0 1 -6,6h-18a6,6 0 0 1 -6,-6v-60a6,6 0 0 1 6,-6z" />
 </vector>
