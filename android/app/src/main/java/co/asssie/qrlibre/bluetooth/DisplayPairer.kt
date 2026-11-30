@@ -441,14 +441,17 @@ class DisplayPairer private constructor(context: Context) {
                 }
                 if (written) return@synchronized
                 written = true
-                val id = selectedName ?: selectedAddress ?: return@synchronized
-                store.saveDisplay(id)
+                // The address is the display's identity; the label is only what
+                // it advertised, and every board advertises the same name.
+                val address = selectedAddress ?: return@synchronized
+                val label = selectedName ?: address
+                store.saveDisplay(address = address, label = label)
                 // The device leaves provisioning mode after the write. Release
                 // the link first so its disconnect callback cannot overwrite
                 // the successful state.
                 _state.value = DisplayPairingUiState(
                     step = DisplayPairingStep.PAIRED,
-                    name = id,
+                    name = label,
                 )
                 closeGattLocked()
             }

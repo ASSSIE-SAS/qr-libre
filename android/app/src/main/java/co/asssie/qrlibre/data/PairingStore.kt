@@ -37,6 +37,18 @@ class PairingStore(context: Context) {
     private val prefs = context.applicationContext
         .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    private val displayStore = DisplayBondStore(
+        object : DisplayPreferences {
+            override fun read(key: String): String? = prefs.getString(key, null)
+
+            override fun write(key: String, value: String?) {
+                val editor = prefs.edit()
+                if (value == null) editor.remove(key) else editor.putString(key, value)
+                editor.apply()
+            }
+        },
+    )
+
     /** Defaults to [DeviceRole.CAPTURE] so a fresh install keeps capturing as today. */
     fun role(): DeviceRole =
         when (prefs.getString(KEY_ROLE, null)) {
@@ -146,24 +158,36 @@ class PairingStore(context: Context) {
     fun breBKeyText(): String? = breBCode()?.let(::breBKey)
 
     /**
-     * The provisioned external display, stored as its advertised name or, when
-     * the name is unreadable, its MAC address. Null when no display is paired.
+     * The BLE address of the provisioned external display, or null when no
+     * display is paired or the bond predates the address being stored.
+     *
+     * The address is the display's identity: every board advertises the same
+     * "QR Libre" name, so only the address tells a display from the speaker on
+     * the GATT server.
      */
-    fun displayId(): String? =
-        prefs.getString(KEY_DISPLAY_ID, null)?.takeIf { it.isNotBlank() }
+    fun displayAddress(): String? = displayStore.bond()?.address
+
+    /** The human label the display advertised, or null when no display is paired. */
+    fun displayLabel(): String? = displayStore.bond()?.label
 
     /**
-     * Remembers the display that accepted the provisioning write. Blank input
-     * is ignored, so a nameless device is recorded by its address instead.
+     * The provisioned external display as the owner saw it. Kept for the
+     * screens; [displayAddress] is the identity used on the link.
      */
-    fun saveDisplay(macOrName: String) {
-        val id = macOrName.trim().takeIf { it.isNotEmpty() } ?: return
-        prefs.edit().putString(KEY_DISPLAY_ID, id).apply()
+    fun displayId(): String? = displayLabel()
+
+    /**
+     * Remembers the display that accepted the provisioning write, keeping its
+     * address and its label apart. A blank address is ignored because it can
+     * never match a connection.
+     */
+    fun saveDisplay(address: String, label: String) {
+        displayStore.save(address = address, label = label)
     }
 
     /** Forgets the external display without touching the speaker peer. */
     fun clearDisplay() {
-        prefs.edit().remove(KEY_DISPLAY_ID).apply()
+        displayStore.clear()
     }
 
     /**
@@ -257,7 +281,6 @@ class PairingStore(context: Context) {
         const val KEY_SHOW_ALL_NOTICES = "show_all_notices"
         const val KEY_HIDE_BALANCE = "hide_balance"
         const val KEY_BREB_CODE = "breb_code"
-        const val KEY_DISPLAY_ID = "display_id"
 
         const val SECRET_BYTES = 16
         const val MAX_DEVICE_NAME = 64
