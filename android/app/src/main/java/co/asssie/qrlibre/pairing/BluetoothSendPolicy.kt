@@ -25,3 +25,22 @@ fun shouldAdvertise(role: DeviceRole, peer: PairedPeer?): Boolean =
  */
 fun shouldSend(role: DeviceRole, subscribersConnected: Int): Boolean =
     role == DeviceRole.CAPTURE && subscribersConnected > 0
+
+/**
+ * How many centrals may stay attached at once.
+ *
+ * Android allows a GATT server to advertise while connections are active, so
+ * the emitter only stops looking when this many devices are attached. Three
+ * leaves room for the speaker, the display and one replacement while a device
+ * reconnects.
+ */
+const val MAX_SUBSCRIBERS = 3
+
+/**
+ * Whether one more central still fits under [MAX_SUBSCRIBERS].
+ *
+ * A nonsensical negative count fails closed so a broken caller does not keep
+ * advertising forever.
+ */
+fun hasAdvertisingCapacity(connectedDevices: Int): Boolean =
+    connectedDevices in 0 until MAX_SUBSCRIBERS
