@@ -15,11 +15,13 @@ fun shouldAdvertise(role: DeviceRole, peer: PairedPeer?): Boolean =
     role == DeviceRole.CAPTURE
 
 /**
- * Whether a captured message may be sent to the peer right now.
+ * Whether a captured message may be sent right now.
  *
- * All three conditions must hold: this phone captures, a peer is stored and
- * the GATT link is up. Anything else fails closed, so an unpaired,
- * disconnected or speaker phone never transmits.
+ * A stored peer is no longer a precondition: any central that subscribed to the
+ * capture characteristic is a consumer, whether it is the speaker phone or a
+ * display. The send only needs this phone to capture and at least one live
+ * subscriber; no subscriber or another role fails closed. Local announcing has
+ * its own rule and is not decided here.
  */
-fun shouldSend(role: DeviceRole, peer: PairedPeer?, connected: Boolean): Boolean =
-    role == DeviceRole.CAPTURE && peer != null && connected
+fun shouldSend(role: DeviceRole, subscribersConnected: Int): Boolean =
+    role == DeviceRole.CAPTURE && subscribersConnected > 0

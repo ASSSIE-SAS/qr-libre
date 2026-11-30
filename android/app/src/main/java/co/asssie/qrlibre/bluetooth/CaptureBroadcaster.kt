@@ -34,8 +34,8 @@ import java.util.UUID
 
 /**
  * The emitter side of the Bluetooth link: a GATT server that announces the
- * service named in the pairing QR and pushes signed capture frames to a
- * subscribed speaker.
+ * service named in the pairing QR and pushes signed capture frames to every
+ * subscribed central (the speaker phone, a display, or both).
  *
  * The class fails closed. Missing runtime permission, Bluetooth off, no
  * adapter, no local payload or a failed GATT call all end in a debug log line
@@ -89,8 +89,10 @@ class CaptureBroadcaster private constructor(context: Context) {
     }
 
     /**
-     * Sends [message] to every subscribed speaker when this phone is a paired,
-     * connected capture device. Returns without sending otherwise.
+     * Sends [message] to every subscribed central when this phone captures and
+     * at least one subscriber is live. A stored peer is not required, so a
+     * display can receive frames without a speaker ever pairing. Returns
+     * without sending otherwise.
      */
     fun onCaptured(message: CaptureMessage) {
         synchronized(lock) {
@@ -114,9 +116,8 @@ class CaptureBroadcaster private constructor(context: Context) {
                     startAdvertisingLocked(payload.serviceUuid)
                 }
 
-                val peer = store.peer()
-                if (!shouldSend(role, peer, connectedDevices.isNotEmpty())) {
-                    debug("send skipped: unpaired or no connection")
+                if (!shouldSend(role, subscribers.size)) {
+                    debug("send skipped: no subscribed consumer")
                     return
                 }
 
