@@ -44,3 +44,15 @@ const val MAX_SUBSCRIBERS = 3
  */
 fun hasAdvertisingCapacity(connectedDevices: Int): Boolean =
     connectedDevices in 0 until MAX_SUBSCRIBERS
+
+/**
+ * Whether the remote device that just connected is the stored display.
+ *
+ * The address is the only reliable identity: every board advertises the name
+ * "QR Libre". A null display address never matches, so a phone without a
+ * paired display still becomes the speaker peer as before.
+ */
+fun isStoredDisplay(remoteAddress: String?, displayAddress: String?): Boolean =
+    !remoteAddress.isNullOrBlank() &&
+        !displayAddress.isNullOrBlank() &&
+        remoteAddress.equals(displayAddress, ignoreCase = true)
