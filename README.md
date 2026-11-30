@@ -31,7 +31,7 @@ Lo que sigue es lo que la versión 0.5.0 hace de verdad, y lo que deliberadament
 - **Dice el monto, no el texto completo.** «Pago recibido, 1.000 pesos», con un tono corto y una vibración antes de la voz.
 - **Historial local** con el total del día, que puedes ocultar con un toque, el detalle de cada aviso y su copia al portapapeles.
 - **Exporta el historial a JSON**, para llevarlo a otro lado.
-- **La llave Bre-B** se extrae del QR que cargues; no hay que escribirla a mano.
+- **La llave Bre-B** se extrae del QR que cargues o escanees; no hay que escribirla a mano.
 - **Dos teléfonos.** Uno captura los avisos y otro los anuncia, emparejados una vez por Bluetooth.
 - **Pantalla externa, experimental.** La app ya busca y empareja una pantalla ESP32-C3 por Bluetooth; el firmware todavía no está compilado, así que hoy no hay pantalla que emparejar.
 - **Español, inglés y chino**, con selector de idioma por app.
@@ -55,8 +55,9 @@ Lo que sigue es lo que la versión 0.5.0 hace de verdad, y lo que deliberadament
 | `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE` | Buscar y hablar con el otro teléfono o con la pantalla. |
 | `BLUETOOTH`, `BLUETOOTH_ADMIN` | Lo mismo en Android 11 y anteriores, donde el permiso no está separado. |
 | `VIBRATE` | La vibración que precede al aviso. |
+| `CAMERA` | Escanear un código QR: la llave Bre-B y el QR que empareja los dos teléfonos. Solo se abre cuando tú pulsas escanear; también puedes cargar el código como imagen compartida, sin usar la cámara. |
 
-No están `android.permission.INTERNET` ni la ubicación: el escaneo Bluetooth se declara `neverForLocation` para que no pueda implicar acceso a la ubicación. Tampoco se pide la cámara: los QR se leen de imágenes que compartes con la app, no de una cámara.
+No están `android.permission.INTERNET` ni la ubicación: el escaneo Bluetooth se declara `neverForLocation` para que no pueda implicar acceso a la ubicación.
 
 ## Cómo funciona
 

@@ -27,20 +27,38 @@ jobs:
       - name: Pruebas unitarias y APK de depuración
         working-directory: android
         run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
-      - name: Sin permiso de INTERNET
+      - name: Permissions
         working-directory: android
         shell: bash
         run: |
-          # Inspect the APK, not the merged manifest: that file keeps the
-          # comments where the project explains that the permission is absent,
-          # and searching for it as text gives a false positive.
-          aapt=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
-          echo "aapt: $aapt"
-          if "$aapt" dump permissions app/build/outputs/apk/debug/app-debug.apk | grep -q "android.permission.INTERNET"; then
+          # aapt (v1) hides CAMERA on this APK, so the manifest is read with
+          # aapt2. The allowlist is deliberate: a dependency can add a
+          # permission through manifest merging, and that must not pass silently.
+          aapt2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          echo "aapt2: $aapt2"
+          perms=$("$aapt2" dump permissions app/build/outputs/apk/debug/app-debug.apk)
+          echo "$perms"
+
+          if echo "$perms" | grep -q "android.permission.INTERNET"; then
             echo "::error::La app declara android.permission.INTERNET, prohibido en este proyecto."
             exit 1
           fi
-          echo "Sin android.permission.INTERNET."
+
+          for denied in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION \
+                        ACCESS_BACKGROUND_LOCATION READ_CONTACTS READ_SMS \
+                        RECORD_AUDIO READ_PHONE_STATE READ_CALL_LOG; do
+            if echo "$perms" | grep -q "android.permission.$denied"; then
+              echo "::error::Permiso inesperado: android.permission.$denied. Si es intencional, actualiza esta lista y el README."
+              exit 1
+            fi
+          done
+
+          if ! echo "$perms" | grep -q "android.permission.CAMERA"; then
+            echo "::error::Falta CAMERA: el escaner de QR lo necesita. Si se retiro a proposito, actualiza esta comprobacion y el README."
+            exit 1
+          fi
+
+          echo "Permisos como se esperaba."
 
   backend:
     name: backend
