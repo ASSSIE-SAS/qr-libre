@@ -13,4 +13,3 @@ android/build/
 android/app/build/
 local.properties
 odd/tasks/*-report.md
-/firmware/display/target
