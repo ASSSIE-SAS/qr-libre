@@ -26,6 +26,7 @@ import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.pairing.encodeBase64Url
 import co.asssie.qrlibre.pairing.hasAdvertisingCapacity
+import co.asssie.qrlibre.pairing.isStoredDisplay
 import co.asssie.qrlibre.pairing.peerOnFirstConnection
 import co.asssie.qrlibre.pairing.refreshedPeerName
 import co.asssie.qrlibre.pairing.shouldAdvertise
@@ -208,9 +209,16 @@ class CaptureBroadcaster private constructor(context: Context) {
                             if (!hasAdvertisingCapacity(connectedDevices.size)) {
                                 stopAdvertisingLocked()
                             }
-                            recordFirstPeerLocked(device)
-                            refreshPeerNameLocked(device)
-                            debug("peer connected")
+                            if (isStoredDisplay(remoteAddressOf(device), store.displayAddress())) {
+                                // The display is a consumer, not the speaker.
+                                // Recording it as the peer would make
+                                // "Desemparejar" forget the wrong device.
+                                debug("display connected")
+                            } else {
+                                recordFirstPeerLocked(device)
+                                refreshPeerNameLocked(device)
+                                debug("peer connected")
+                            }
                         }
 
                         BluetoothGatt.STATE_DISCONNECTED -> {
@@ -339,6 +347,8 @@ class CaptureBroadcaster private constructor(context: Context) {
      * with it, so reaching the service is the authorization; this only keeps
      * the persisted peer in step with the live link. An existing peer is never
      * replaced, and neither the remote name nor the secret reaches the log.
+     * The display is excluded by address before this runs, so it never becomes
+     * the stored speaker.
      */
     private fun recordFirstPeerLocked(device: BluetoothDevice?) {
         try {
@@ -378,6 +388,16 @@ class CaptureBroadcaster private constructor(context: Context) {
             // An unreadable name must not break the link; try again next time.
             debug("peer refresh failed: ${error.javaClass.simpleName}")
         }
+    }
+
+    /**
+     * The remote MAC address, or null when the stack refuses to read it. The
+     * address itself never reaches the log.
+     */
+    private fun remoteAddressOf(device: BluetoothDevice?): String? = try {
+        device?.address
+    } catch (_: Exception) {
+        null
     }
 
     private fun startAdvertisingLocked(serviceUuid: String) {

@@ -89,4 +89,30 @@ class BluetoothSendPolicyTest {
     fun aNonsensicalConnectionCountFailsClosed() {
         assertFalse(hasAdvertisingCapacity(connectedDevices = -1))
     }
+
+    @Test
+    fun theStoredDisplayIsRecognisedByItsAddress() {
+        assertTrue(
+            isStoredDisplay(
+                remoteAddress = "AA:BB:CC:DD:EE:FF",
+                displayAddress = "aa:bb:cc:dd:ee:ff",
+            ),
+        )
+        assertFalse(
+            isStoredDisplay(
+                remoteAddress = "11:22:33:44:55:66",
+                displayAddress = "AA:BB:CC:DD:EE:FF",
+            ),
+        )
+    }
+
+    @Test
+    fun anUnknownAddressNeverMatchesTheDisplay() {
+        assertFalse(
+            "a phone without a stored display must still become the peer",
+            isStoredDisplay(remoteAddress = "AA:BB:CC:DD:EE:FF", displayAddress = null),
+        )
+        assertFalse(isStoredDisplay(remoteAddress = null, displayAddress = "AA:BB:CC:DD:EE:FF"))
+        assertFalse(isStoredDisplay(remoteAddress = "", displayAddress = ""))
+    }
 }
