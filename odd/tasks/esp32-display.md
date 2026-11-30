@@ -1,30 +1,41 @@
-# ESP32-C3 display: amount and Bre-B key
+# Pantalla ESP32-C3: monto y llave Bre-B
 
-Target hardware: Spotpear ESP32-C3 1.44" (ST7735S, SPI, 128x128), 5V, optional
-3.7V LiPo. Rust firmware. Transport: BLE, same signed frames as the speaker.
+Hardware objetivo: Spotpear ESP32-C3 1.44" (ST7735S, SPI, 128x128), 5 V, LiPo
+de 3.7 V opcional. Firmware en C++ con PlatformIO (Arduino + NimBLE-Arduino).
+Transporte: BLE. La pantalla es un central que se suscribe al servicio de
+captura y recibe los mismos frames firmados que el parlante.
 
-The firmware source lives in the private repository `ASSSIE-SAS/qr-libre-firmware`;
-this repository keeps only the app side and the wire contract described below,
-because the firmware itself is not public.
+El código del firmware vive en el repositorio privado
+`ASSSIE-SAS/qr-libre-firmware`; este repositorio guarda solo el lado de la app y
+el contrato de cable descrito abajo, porque el firmware no es público.
 
-Decision: the screen is 128 px wide and the Bre-B QR needs 85 modules (3 px
-each = 255 px), so **the QR is not drawn on this device**. It shows the amount
-when a payment arrives and the merchant's Bre-B key when idle.
+Decisión: la pantalla mide 128 px de ancho y el QR Bre-B necesita 85 módulos
+(3 px cada uno = 255 px), así que **el QR no se dibuja en este dispositivo**.
+Muestra el monto cuando llega un pago y la llave Bre-B del comerciante cuando
+está en reposo.
 
-## App side (this wave)
+## Lado de la app (este repositorio)
 
-1. **Frame v2**: add `amount_minor` (null when the notice is not recognised as
-   a credit) so the display can render "$ 35.000" instead of the raw text.
-2. **Send to every subscriber**: today sending requires a stored peer, which
-   also silences local announcing. The display must be an extra consumer, not a
-   replacement: send whenever at least one subscriber is connected.
-3. **Extract the key from the Bre-B payload**: `CO.COM.RBM.LLA` → tag 01 holds
-   the key (`3229201506`). Pure, tested.
-4. **Provisioning**: a screen "Pantalla externa" writes `{v, secret, svc, key}`
-   to the device over BLE so the ESP32 can verify frames and draw the key
-   without any keyboard.
+1. **Frame v2**: incluye `amount_minor` (null cuando el aviso no se reconoce
+   como abono) para que la pantalla muestre "$ 35.000" en vez del texto crudo.
+2. **Envío a cada suscriptor**: el emisor notifica a todo central suscrito al
+   servicio de captura, sea el parlante o la pantalla. La pantalla es un
+   consumidor adicional, no un reemplazo. El emisor sigue anunciándose mientras
+   haya cupo, hasta tres dispositivos conectados a la vez.
+3. **Extracción de la llave del payload Bre-B**: `CO.COM.RBM.LLA` → la etiqueta
+   01 guarda la llave (`3229201506`). Puro y probado.
+4. **Provisionamiento**: la pantalla "Pantalla externa" escribe
+   `{v, secret, svc, key}` al dispositivo por BLE para que el ESP32 pueda
+   verificar los frames y dibujar la llave sin teclado. La app guarda la
+   dirección BLE y la etiqueta de la pantalla por separado, porque todas las
+   placas se anuncian con el mismo nombre.
 
-## Provisioning contract (firmware must implement)
+La app no escribe frames de pago en la pantalla. Solo escribe el objeto de
+provisionamiento. Después de eso, la pantalla se conecta como central y se
+suscribe a las notificaciones del servicio de captura; el teléfono nunca le
+envía pagos por escritura.
+
+## Contrato de provisionamiento (lo implementa el firmware)
 
 - Device name `QR Libre`; service `6f2a0001-9c3b-4d1e-8a55-7b0d6c1e2f10`, advertised
   only while in provisioning mode (button held at boot).
@@ -36,18 +47,21 @@ when a payment arrives and the merchant's Bre-B key when idle.
 - After the write the device leaves provisioning mode and reconnects as a
   subscriber to the capture service.
 
-## Firmware (next wave)
+## Firmware (siguiente ola)
 
-- `esp-idf-svc` + `esp32-nimble` (BLE), `hmac` + `sha2` (verify), `embedded-graphics`
-  + an ST7735 driver on SPI.
-- Idle: "Bre-B" + key in large text. On a verified frame with `amount_minor`:
-  amount big for 8 s, then back to idle.
-- No internet, no Wi-Fi.
+- C++ con PlatformIO, Arduino y NimBLE-Arduino para BLE.
+- Al arrancar en modo normal: escanea y se conecta al servicio de captura
+  provisionado, se suscribe a la característica y verifica cada frame con el
+  `secret` guardado (HMAC-SHA256). No recibe pagos por escritura desde el
+  teléfono.
+- En reposo: "Bre-B" y la llave en texto grande. Con un frame verificado que
+  traiga `amount_minor`: el monto grande durante 8 s y luego vuelve al reposo.
+- Sin internet ni Wi-Fi.
 
-## Acceptance
+## Aceptación
 
-- App: frame carries the amount for Nequi Bre-B, null otherwise; a connected
-  subscriber receives frames even with no speaker peer; the key is extracted
-  from the stored payload; 275 existing tests stay green.
-- Firmware: cannot be verified until the board is flashed; the app side must not
-  depend on it.
+- App: el frame lleva el monto para Nequi Bre-B y null en los demás casos; un
+  suscriptor conectado recibe frames aunque no haya parlante emparejado; la
+  llave se extrae del payload guardado; las pruebas existentes siguen verdes.
+- Firmware: no se puede verificar hasta flashear la placa; el lado de la app no
+  debe depender de él.
