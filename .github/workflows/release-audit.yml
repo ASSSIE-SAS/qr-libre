@@ -1,0 +1,74 @@
+name: Release audit
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the published APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/audit"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.apk" --dir "$RUNNER_TEMP/audit"
+          count=$(find "$RUNNER_TEMP/audit" -maxdepth 1 -name "*.apk" | wc -l)
+          echo "APKs attached: $count"
+          if [ "$count" -ne 1 ]; then
+            echo "::error::La release debe traer exactamente un APK; trae $count."
+            exit 1
+          fi
+          echo "APK=$(find "$RUNNER_TEMP/audit" -maxdepth 1 -name '*.apk' | head -1)" >> "$GITHUB_ENV"
+
+      - name: Permissions match the documented set
+        shell: bash
+        run: |
+          # aapt (v1) hides CAMERA on this APK, so the manifest is read with aapt2.
+          aapt2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$aapt2" dump permissions "$APK" \
+            | sed -n "s/^uses-permission: name='\(android\.permission\.[^']*\)'.*/\1/p" \
+            | sort > "$RUNNER_TEMP/actual.txt"
+          sort .github/release-permissions.txt > "$RUNNER_TEMP/expected.txt"
+          if ! diff -u "$RUNNER_TEMP/expected.txt" "$RUNNER_TEMP/actual.txt"; then
+            echo "::error::El APK publicado declara permisos distintos de .github/release-permissions.txt. Actualiza esa lista y el README en el mismo cambio."
+            exit 1
+          fi
+          echo "Permisos como se documentan."
+
+      - name: Version matches the tag
+        shell: bash
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          aapt2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          version=$("$aapt2" dump badging "$APK" | head -1 | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+          expected=$(echo "$TAG" | sed -e 's/^v//' -e 's/-android$//')
+          echo "APK $version, tag $expected"
+          if [ "$version" != "$expected" ]; then
+            echo "::error::El APK dice $version y la etiqueta dice $expected. Se publicó el archivo equivocado."
+            exit 1
+          fi
+
+      - name: Signature
+        shell: bash
+        run: |
+          build_tools=$(dirname "$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)")
+          "$build_tools/apksigner" verify "$APK"
+          dn=$("$build_tools/apksigner" verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate DN: //p' | head -1)
+          echo "Certificado: $dn"
+          case "$dn" in
+            *"CN=ASSSIE SAS"*) echo "Firma como se esperaba." ;;
+            *)
+              echo "::error::Firma inesperada: $dn"
+              exit 1
+              ;;
+          esac
