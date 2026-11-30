@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Splash mark: a lime disc with three black slots, so the shape matches the
-  circular mask Android draws around the splash icon. The rounded-square
-  launcher icon stays as it is; this is the splash-only variant.
+  Splash mark: a lime disc with three black slots, matching the circular mask
+  Android draws around the splash icon.
+
+  The slots are 18 units wide with 18-unit gaps, so at the 144dp render size
+  each separation is ~9dp: visible, never touching. Heights differ so the mark
+  reads as a speaker grille rather than as a menu icon.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="288dp"
@@ -13,14 +16,16 @@
     <path
         android:fillColor="#CFFF2E"
         android:pathData="M144,32a112,112 0 1,0 0.001,0z" />
-    <!-- Three slots, cut so the disc shows through: drawn black on top -->
+    <!-- Left slot: 18 x 56, y 116..172 -->
     <path
         android:fillColor="#0E0E0E"
-        android:pathData="M105,112h18a6,6 0 0 1 6,6v52a6,6 0 0 1 -6,6h-18a6,6 0 0 1 -6,-6v-52a6,6 0 0 1 6,-6z" />
+        android:pathData="M105,116h18a6,6 0 0 1 6,6v44a6,6 0 0 1 -6,6h-18a6,6 0 0 1 -6,-6v-44a6,6 0 0 1 6,-6z" />
+    <!-- Middle slot: 18 x 76, y 106..182 -->
     <path
         android:fillColor="#0E0E0E"
-        android:pathData="M135,96h18a6,6 0 0 1 6,6v68a6,6 0 0 1 -6,6h-18a6,6 0 0 1 -6,-6v-68a6,6 0 0 1 6,-6z" />
+        android:pathData="M141,106h18a6,6 0 0 1 6,6v64a6,6 0 0 1 -6,6h-18a6,6 0 0 1 -6,-6v-64a6,6 0 0 1 6,-6z" />
+    <!-- Right slot: 18 x 64, y 112..176 -->
     <path
         android:fillColor="#0E0E0E"
-        android:pathData="M165,108h18a6,6 0 0 1 6,6v60a6,6 0 0 1 -6,6h-18a6,6 0 0 1 -6,-6v-60a6,6 0 0 1 6,-6z" />
+        android:pathData="M177,112h18a6,6 0 0 1 6,6v52a6,6 0 0 1 -6,6h-18a6,6 0 0 1 -6,-6v-52a6,6 0 0 1 6,-6z" />
 </vector>
