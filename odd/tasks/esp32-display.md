@@ -16,18 +16,21 @@ when a payment arrives and the merchant's Bre-B key when idle.
    replacement: send whenever at least one subscriber is connected.
 3. **Extract the key from the Bre-B payload**: `CO.COM.RBM.LLA` → tag 01 holds
    the key (`3229201506`). Pure, tested.
-4. **Provisioning**: a screen "Pantalla externa" writes `{secret, service_uuid,
-   key}` to the device over BLE so the ESP32 can verify frames and draw the key
+4. **Provisioning**: a screen "Pantalla externa" writes `{v, secret, svc, key}`
+   to the device over BLE so the ESP32 can verify frames and draw the key
    without any keyboard.
 
 ## Provisioning contract (firmware must implement)
 
-- Service `6f2a0001-9c3b-4d1e-8a55-7b0d6c1e2f10`, device advertises it only
-  while in provisioning mode (button held at boot).
-- Characteristic `6f2a0002-...`, write, accepts one UTF-8 JSON:
-  `{"v":1,"secret":"<base64url>","service":"<uuid>","key":"<llave>"}`.
-- Device replies by writing `{"ok":true}` to `6f2a0003-...` (notify) and leaves
-  provisioning mode.
+- Device name `QR Libre`; service `6f2a0001-9c3b-4d1e-8a55-7b0d6c1e2f10`, advertised
+  only while in provisioning mode (button held at boot).
+- Characteristic `6f2a0002-...`, write, accepts one UTF-8 JSON with the keys in
+  this order: `{"v":1,"secret":"<base64url>","svc":"<uuid>","key":"<llave>"}`.
+  `key` is omitted, not null, when the phone has no Bre-B payload.
+- LE bonding with a 6-digit passkey shown on the device screen; the system
+  dialog on the phone handles the code.
+- After the write the device leaves provisioning mode and reconnects as a
+  subscriber to the capture service.
 
 ## Firmware (next wave)
 
