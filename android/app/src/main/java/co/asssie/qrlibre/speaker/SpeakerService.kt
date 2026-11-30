@@ -67,6 +67,12 @@ import kotlinx.coroutines.launch
  * [START_STICKY] restart re-reads the store, so a phone that was unpaired or
  * switched role while the process was dead does not come back in a stale mode.
  *
+ * The emitter side, `CaptureBroadcaster`, is not owned by this service. The
+ * broadcaster lives in the process and is reconciled by the notification
+ * listener, so stopping the voice (for example, because a display is bonded)
+ * leaves it advertising and serving the GATT characteristic the display
+ * depends on.
+ *
  * The fixed notification is deliberately quiet: low importance, ongoing and
  * silent. Denying POST_NOTIFICATIONS hides it but does not stop the service,
  * because the audio is the product and the notification is only the visible
@@ -164,6 +170,9 @@ class SpeakerService : Service() {
         localJob = null
         watchdogJob = null
         stopCue()
+        // Only the speaker client stops. CaptureBroadcaster is process-wide
+        // and stays up: a bonded display depends on the emitter while the
+        // voice is off.
         if (speakerMode) receiver.stop()
         tts?.stop()
         tts?.shutdown()
