@@ -67,13 +67,13 @@ jobs:
         shell: bash
         run: |
           build_tools=$(dirname "$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)")
-          "$build_tools/apksigner" verify "$APK"
-          dn=$("$build_tools/apksigner" verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate DN: //p' | head -1)
-          echo "Certificado: $dn"
-          case "$dn" in
-            *"CN=ASSSIE SAS"*) echo "Firma como se esperaba." ;;
-            *)
-              echo "::error::Firma inesperada: $dn"
-              exit 1
-              ;;
-          esac
+          # Some build-tools versions print the certificates on stderr, so the
+          # combined output is captured. The signer is checked as text instead
+          # of parsing a prefix that changes between versions.
+          out=$("$build_tools/apksigner" verify --print-certs "$APK" 2>&1)
+          echo "$out" | head -20
+          if ! echo "$out" | grep -q 'CN=ASSSIE SAS'; then
+            echo "::error::La firma no es la del proyecto (CN=ASSSIE SAS). Revisa con que llave se firmo."
+            exit 1
+          fi
+          echo "Firma como se esperaba."
