@@ -15,8 +15,12 @@
       neverForLocation keeps it from implying location access. None grants
       network access.
 
-      No CAMERA: QR codes are decoded from images the user shares into the app
-      (ACTION_SEND with image/* or text/plain), never from a live camera feed.
+      CAMERA belongs to the embedded QR scanner (zxing-android-embedded): the
+      merchant can scan the Bre-B code with the camera, and two phones pair by
+      scanning the capture phone's QR. The library injects this permission into
+      the merged manifest on its own, so it is declared here on purpose: a
+      permission that is written down and explained gets reviewed, one that
+      appears from a dependency does not. It grants no network access.
     -->
     <uses-permission
         android:name="android.permission.BLUETOOTH"
@@ -30,6 +34,7 @@
         android:name="android.permission.BLUETOOTH_SCAN"
         android:usesPermissionFlags="neverForLocation"
         tools:targetApi="s" />
+    <uses-permission android:name="android.permission.CAMERA" />
 
     <!--
       The short cue that opens a recognised payment buzzes once before the
