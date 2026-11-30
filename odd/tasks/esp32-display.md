@@ -3,6 +3,10 @@
 Target hardware: Spotpear ESP32-C3 1.44" (ST7735S, SPI, 128x128), 5V, optional
 3.7V LiPo. Rust firmware. Transport: BLE, same signed frames as the speaker.
 
+The firmware source lives in the private repository `ASSSIE-SAS/qr-libre-firmware`;
+this repository keeps only the app side and the wire contract described below,
+because the firmware itself is not public.
+
 Decision: the screen is 128 px wide and the Bre-B QR needs 85 modules (3 px
 each = 255 px), so **the QR is not drawn on this device**. It shows the amount
 when a payment arrives and the merchant's Bre-B key when idle.
