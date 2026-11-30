@@ -75,6 +75,7 @@
     <string name="settings_export_failed">导出失败，请重试。</string>
     <string name="announce_local_title">在这部手机播报</string>
     <string name="announce_local_delegated">通知会发送到负责播报的手机。</string>
+    <string name="announce_local_display">通知会显示在已配对的显示屏上。</string>
 
     <string name="display_title">外部显示屏</string>
     <string name="display_settings_unpaired">未配对。</string>

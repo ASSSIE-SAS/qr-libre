@@ -6,12 +6,20 @@ import co.asssie.qrlibre.data.PairedPeer
 /**
  * Whether this phone reads its own captures out loud.
  *
- * Only an unpaired capture phone with the setting on announces locally. A
- * paired capture delegates to the speaker, so the same notice never produces
- * two sounds, and a speaker never captures in the first place.
+ * Only a capture phone with the setting on, no stored speaker and no bonded
+ * display announces locally. A speaker peer or a display bond means the notice
+ * already has another destination, so the same capture never produces two
+ * sounds. The display input is the persisted bond, not the live connection:
+ * a display that reboots or walks out of range does not make the phone talk
+ * again, and unpairing it restores local announcing.
  */
-fun shouldAnnounceLocally(role: DeviceRole, peer: PairedPeer?, enabled: Boolean): Boolean =
-    role == DeviceRole.CAPTURE && enabled && peer == null
+fun shouldAnnounceLocally(
+    role: DeviceRole,
+    peer: PairedPeer?,
+    enabled: Boolean,
+    displayBonded: Boolean,
+): Boolean =
+    role == DeviceRole.CAPTURE && enabled && peer == null && !displayBonded
 
 /**
  * The fixed-notification body for the service's current mode.
@@ -32,14 +40,16 @@ fun announceNotificationText(
 }
 
 /**
- * Whether the foreground service has anything to do: a paired speaker
- * listens, and an unpaired capture with local announcing on speaks its own
- * captures.
+ * Whether the foreground service has any voice work: a paired speaker
+ * listens, and a capture phone with local announcing on speaks its own
+ * captures. A bonded display silences the capture voice, so it leaves the
+ * service with nothing to do.
  */
 fun shouldRunVoiceService(
     role: DeviceRole,
     peer: PairedPeer?,
     announceLocal: Boolean,
+    displayBonded: Boolean,
 ): Boolean =
     shouldRunSpeakerService(role, peer) ||
-        shouldAnnounceLocally(role, peer, announceLocal)
+        shouldAnnounceLocally(role, peer, announceLocal, displayBonded)

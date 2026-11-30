@@ -79,6 +79,7 @@
     <string name="settings_export_failed">Export failed. Try again.</string>
     <string name="announce_local_title">Announce on this phone</string>
     <string name="announce_local_delegated">Notices are sent to the phone that announces.</string>
+    <string name="announce_local_display">Notices are shown on the paired display.</string>
 
     <string name="display_title">External display</string>
     <string name="display_settings_unpaired">Unpaired.</string>

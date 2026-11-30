@@ -129,7 +129,8 @@ class SpeakerService : Service() {
         applyModes()
         val role = store.role()
         val peer = store.peer()
-        if (!shouldRunVoiceService(role, peer, store.announceLocal())) {
+        val displayBonded = store.displayAddress() != null
+        if (!shouldRunVoiceService(role, peer, store.announceLocal(), displayBonded)) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -187,7 +188,8 @@ class SpeakerService : Service() {
         applyModes()
         val role = store.role()
         val peer = store.peer()
-        if (!shouldRunVoiceService(role, peer, store.announceLocal())) {
+        val displayBonded = store.displayAddress() != null
+        if (!shouldRunVoiceService(role, peer, store.announceLocal(), displayBonded)) {
             stopSelf()
             return
         }
@@ -203,7 +205,12 @@ class SpeakerService : Service() {
         val role = store.role()
         val peer = store.peer()
         val wantSpeaker = shouldRunSpeakerService(role, peer)
-        val wantLocal = shouldAnnounceLocally(role, peer, store.announceLocal())
+        val wantLocal = shouldAnnounceLocally(
+            role,
+            peer,
+            store.announceLocal(),
+            displayBonded = store.displayAddress() != null,
+        )
 
         if (wantSpeaker != speakerMode) {
             speakerMode = wantSpeaker
@@ -609,6 +616,7 @@ class SpeakerService : Service() {
                 store.role(),
                 store.peer(),
                 store.announceLocal(),
+                store.displayAddress() != null,
             )
             if (run) {
                 try {

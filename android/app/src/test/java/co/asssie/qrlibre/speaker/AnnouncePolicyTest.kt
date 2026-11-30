@@ -22,26 +22,104 @@ class AnnouncePolicyTest {
 
     @Test
     fun anUnpairedCaptureAnnouncesLocallyWhenEnabled() {
-        assertTrue(shouldAnnounceLocally(DeviceRole.CAPTURE, null, enabled = true))
+        assertTrue(
+            shouldAnnounceLocally(
+                DeviceRole.CAPTURE,
+                null,
+                enabled = true,
+                displayBonded = false,
+            ),
+        )
     }
 
     @Test
     fun aPairedCaptureDelegatesToTheSpeaker() {
         assertFalse(
             "a paired phone must never sound twice for one notice",
-            shouldAnnounceLocally(DeviceRole.CAPTURE, peer, enabled = true),
+            shouldAnnounceLocally(
+                DeviceRole.CAPTURE,
+                peer,
+                enabled = true,
+                displayBonded = false,
+            ),
+        )
+    }
+
+    @Test
+    fun aBondedDisplaySilencesAnOtherwiseLocalCapture() {
+        assertFalse(
+            "the display is the only place that should show the notice",
+            shouldAnnounceLocally(
+                DeviceRole.CAPTURE,
+                peer = null,
+                enabled = true,
+                displayBonded = true,
+            ),
+        )
+    }
+
+    @Test
+    fun unpairingTheDisplayRestoresLocalAnnouncing() {
+        assertFalse(
+            shouldAnnounceLocally(
+                DeviceRole.CAPTURE,
+                peer = null,
+                enabled = true,
+                displayBonded = true,
+            ),
+        )
+        assertTrue(
+            shouldAnnounceLocally(
+                DeviceRole.CAPTURE,
+                peer = null,
+                enabled = true,
+                displayBonded = false,
+            ),
+        )
+    }
+
+    @Test
+    fun aDisplayBondNeverMakesASpeakerAnnounceItsOwnCaptures() {
+        assertFalse(
+            shouldAnnounceLocally(
+                DeviceRole.SPEAKER,
+                peer = null,
+                enabled = true,
+                displayBonded = true,
+            ),
         )
     }
 
     @Test
     fun theSettingOffSilencesLocalAnnouncing() {
-        assertFalse(shouldAnnounceLocally(DeviceRole.CAPTURE, null, enabled = false))
+        assertFalse(
+            shouldAnnounceLocally(
+                DeviceRole.CAPTURE,
+                null,
+                enabled = false,
+                displayBonded = false,
+            ),
+        )
     }
 
     @Test
     fun theSpeakerNeverAnnouncesItsOwnCaptures() {
-        assertFalse(shouldAnnounceLocally(DeviceRole.SPEAKER, null, enabled = true))
-        assertFalse(shouldAnnounceLocally(DeviceRole.SPEAKER, peer, enabled = true))
+        assertFalse(
+            shouldAnnounceLocally(
+                DeviceRole.SPEAKER,
+                null,
+                enabled = true,
+                displayBonded = false,
+            ),
+        )
+        assertFalse(
+            shouldAnnounceLocally(
+                DeviceRole.SPEAKER,
+                peer,
+                enabled = true,
+                displayBonded = false,
+            ),
+        )
     }
 
     @Test
@@ -104,10 +182,62 @@ class AnnouncePolicyTest {
 
     @Test
     fun theServiceRunsForAPairedSpeakerOrALocalAnnouncer() {
-        assertTrue(shouldRunVoiceService(DeviceRole.SPEAKER, peer, announceLocal = false))
-        assertTrue(shouldRunVoiceService(DeviceRole.CAPTURE, null, announceLocal = true))
-        assertFalse(shouldRunVoiceService(DeviceRole.CAPTURE, peer, announceLocal = true))
-        assertFalse(shouldRunVoiceService(DeviceRole.CAPTURE, null, announceLocal = false))
+        assertTrue(
+            shouldRunVoiceService(
+                DeviceRole.SPEAKER,
+                peer,
+                announceLocal = false,
+                displayBonded = false,
+            ),
+        )
+        assertTrue(
+            shouldRunVoiceService(
+                DeviceRole.CAPTURE,
+                null,
+                announceLocal = true,
+                displayBonded = false,
+            ),
+        )
+        assertFalse(
+            shouldRunVoiceService(
+                DeviceRole.CAPTURE,
+                peer,
+                announceLocal = true,
+                displayBonded = false,
+            ),
+        )
+        assertFalse(
+            shouldRunVoiceService(
+                DeviceRole.CAPTURE,
+                null,
+                announceLocal = false,
+                displayBonded = false,
+            ),
+        )
+    }
+
+    @Test
+    fun aBondedDisplayLeavesTheCaptureVoiceNothingToRun() {
+        assertFalse(
+            shouldRunVoiceService(
+                DeviceRole.CAPTURE,
+                null,
+                announceLocal = true,
+                displayBonded = true,
+            ),
+        )
+    }
+
+    @Test
+    fun aDisplayBondDoesNotStopTheSpeakerVoice() {
+        assertTrue(
+            shouldRunVoiceService(
+                DeviceRole.SPEAKER,
+                peer,
+                announceLocal = true,
+                displayBonded = true,
+            ),
+        )
     }
 
     @Test
