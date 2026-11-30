@@ -34,6 +34,8 @@ La integración continua ejecuta tres jobs:
 - `backend`: `cargo test --all-targets` y `cargo clippy --all-targets -- -D warnings`.
 - `linked-issue`: verifica que el pull request enlace una issue.
 
+Además, al publicar una release corre una **auditoría del APK**: descarga el archivo adjunto y comprueba que sus permisos coincidan con `.github/release-permissions.txt`, que la versión coincida con la etiqueta y que la firma sea la del proyecto. Si cambias los permisos de la app, actualiza esa lista y el README en el mismo cambio: la auditoría falla si no coinciden.
+
 Además, hay dos reglas de proyecto que no se negocian:
 
 - La app nunca declara `android.permission.INTERNET`.
