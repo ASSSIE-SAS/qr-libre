@@ -91,6 +91,7 @@ internal fun QrLibreApp(
         role = role,
         peer = peer,
         enabled = remember(dest) { pairingStore.announceLocal() },
+        displayBonded = remember(dest) { pairingStore.displayAddress() != null },
     )
     // The service owns the link; the screen only paints its published state.
     val speakerState by SpeakerService.state.collectAsStateWithLifecycle()
