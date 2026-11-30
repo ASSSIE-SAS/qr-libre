@@ -13,6 +13,7 @@ class CapturePayloadParserTest {
         body = "Recibiste \$50.000",
         epochMs = 1_700_000_000_000,
         verdict = "payment",
+        amountMinor = 5_000_000,
     )
 
     private val encoded = encodeCaptureMessage(message)
@@ -41,7 +42,20 @@ class CapturePayloadParserTest {
                 "\"body\":\"Recibiste \$50.000\",\"epoch_ms\":1700000000000," +
                 "\"verdict\":\"payment\"}"
 
-        assertEquals(message, decodeCaptureMessage(known))
+        // A frame from before the amount existed still decodes, with no amount.
+        assertEquals(message.copy(amountMinor = null), decodeCaptureMessage(known))
+    }
+
+    @Test
+    fun parsesTheAmountWhenPresent() {
+        assertEquals(5_000_000L, decodeCaptureMessage(encoded)?.amountMinor)
+    }
+
+    @Test
+    fun treatsAnAbsentAmountAsUnknown() {
+        val legacy = encoded.replace(",\"amount_minor\":5000000", "")
+
+        assertEquals(message.copy(amountMinor = null), decodeCaptureMessage(legacy))
     }
 
     @Test
@@ -61,6 +75,9 @@ class CapturePayloadParserTest {
             encoded.replace("\"epoch_ms\":1700000000000", "\"epoch_ms\":1700000000000.5"),
             encoded.replace("\"verdict\":\"payment\"", "\"verdict\":7"),
             encoded.replace("\"verdict\":\"payment\"", "\"verdict\":\"unknown\""),
+            encoded.replace("\"amount_minor\":5000000", "\"amount_minor\":\"5000000\""),
+            encoded.replace("\"amount_minor\":5000000", "\"amount_minor\":5000000.5"),
+            encoded.replace("\"amount_minor\":5000000", "\"amount_minor\":true"),
             encoded.replace("\"app\":\"Banco Demo\"", "\"app\":\"Banco \\q Demo\""),
             encoded.replace("\"app\":\"Banco Demo\"", "\"app\":\"Banco\u0001Demo\""),
         )

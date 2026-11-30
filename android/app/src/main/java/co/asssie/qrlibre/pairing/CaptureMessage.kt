@@ -11,6 +11,10 @@ import javax.crypto.spec.SecretKeySpec
  * [verdict] is the owner's classification as the wire token (`payment`,
  * `not_payment`) or null when it has not been set yet. The emitter sends what
  * was stored at capture time; a later classification is not re-sent.
+ *
+ * [amountMinor] is the parsed credit amount in centavos, or null when the
+ * notice was not recognised as a credit. A receiver that only knows the older
+ * frame ignores it.
  */
 data class CaptureMessage(
     val id: Long,
@@ -19,14 +23,20 @@ data class CaptureMessage(
     val body: String,
     val epochMs: Long,
     val verdict: String?,
+    val amountMinor: Long? = null,
 )
 
 /** Marks the only signature scheme this version produces. */
 private const val SIGNATURE_PREFIX = "v1:"
 
 /**
- * Compact JSON with the keys in a fixed order:
- * `id`, `app`, `title`, `body`, `epoch_ms`, `verdict`.
+ * Compact JSON with the keys in this fixed order:
+ * `id`, `app`, `title`, `body`, `epoch_ms`, `verdict`, `amount_minor`.
+ *
+ * `amount_minor` was appended last, so it is an additive revision: an older
+ * receiver ignores the unknown key and a payload stored before it existed still
+ * decodes with no amount. The signature covers the whole payload, so no
+ * protocol version bump is needed; [SIGNATURE_PREFIX] stays `v1:`.
  *
  * Strings use the same escaping as the export document, so the two wire
  * formats cannot drift. The payload contains no raw line break; the newline in
@@ -39,7 +49,8 @@ fun encodeCaptureMessage(message: CaptureMessage): String =
         "\"title\":${jsonString(message.title)}," +
         "\"body\":${jsonString(message.body)}," +
         "\"epoch_ms\":${message.epochMs}," +
-        "\"verdict\":${jsonVerdict(message.verdict)}" +
+        "\"verdict\":${jsonVerdict(message.verdict)}," +
+        "\"amount_minor\":${jsonAmount(message.amountMinor)}" +
         "}"
 
 /**
@@ -91,6 +102,10 @@ private const val ALGORITHM = "HmacSHA256"
 /** The verdict field: a quoted wire token or a bare JSON null. */
 private fun jsonVerdict(verdict: String?): String =
     if (verdict == null) "null" else jsonString(verdict)
+
+/** The amount field: whole centavos or a bare JSON null when unknown. */
+private fun jsonAmount(amountMinor: Long?): String =
+    amountMinor?.toString() ?: "null"
 
 private fun base64Url(bytes: ByteArray): String =
     Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
