@@ -82,6 +82,7 @@
     <string name="settings_export_failed">No se pudo exportar. Intenta de nuevo.</string>
     <string name="announce_local_title">Anunciar en este teléfono</string>
     <string name="announce_local_delegated">Los avisos se envían al teléfono que suena.</string>
+    <string name="announce_local_display">Los avisos se muestran en la pantalla emparejada.</string>
 
     <string name="display_title">Pantalla externa</string>
     <string name="display_settings_unpaired">Sin emparejar.</string>

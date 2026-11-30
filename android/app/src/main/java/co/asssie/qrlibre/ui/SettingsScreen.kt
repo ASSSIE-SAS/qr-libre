@@ -73,10 +73,13 @@ internal fun SettingsScreen(
     // Read on every entry so returning from the display screen shows the name
     // the pairer just persisted.
     val displayId = pairingStore.displayId()
+    // A bonded display is another destination, so local announcing has no
+    // effect while it is stored, exactly like a paired speaker.
+    val displayBonded = pairingStore.displayAddress() != null
     // The switch paints the effective state: a paired capture delegates, so it
     // reads off even while the stored preference stays on for a later unpair.
     var announceLocal by remember(pairingStore) { mutableStateOf(pairingStore.announceLocal()) }
-    val announceAvailable = pairing.peerName == null
+    val announceAvailable = pairing.peerName == null && !displayBonded
     // Read on entry and whenever the table changes, so the action never offers
     // a stale list. Leaving Settings drops this state with the composition.
     var captures by remember { mutableStateOf<List<Capture>?>(null) }
@@ -167,8 +170,14 @@ internal fun SettingsScreen(
             if (pairing.role == DeviceRole.CAPTURE) {
                 SettingsToggleRow(
                     title = stringResource(R.string.announce_local_title),
-                    detail = if (announceAvailable) null else {
-                        stringResource(R.string.announce_local_delegated)
+                    detail = when {
+                        pairing.peerName != null ->
+                            stringResource(R.string.announce_local_delegated)
+
+                        displayBonded ->
+                            stringResource(R.string.announce_local_display)
+
+                        else -> null
                     },
                     checked = announceLocal && announceAvailable,
                     enabled = announceAvailable,

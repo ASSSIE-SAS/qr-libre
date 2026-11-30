@@ -103,6 +103,7 @@ class QrLibreNotificationListener : NotificationListenerService() {
                     pairing.role(),
                     pairing.peer(),
                     pairing.announceLocal(),
+                    displayBonded = pairing.displayAddress() != null,
                 )
                 if (announceHere) {
                     LocalAnnouncer.publish(sourcePackage, message)
