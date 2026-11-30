@@ -635,7 +635,7 @@ private fun AlreadyPairedLine(peerName: String?) {
 }
 
 @Composable
-private fun UnpairButton(onClick: () -> Unit) {
+internal fun UnpairButton(onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
@@ -655,7 +655,7 @@ private fun UnpairButton(onClick: () -> Unit) {
  * only hides the visible handle, so the copy always says what still works.
  */
 @Composable
-private fun PermissionCard(
+internal fun PermissionCard(
     title: String,
     body: String,
     action: String,

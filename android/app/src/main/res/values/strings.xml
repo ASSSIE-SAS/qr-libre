@@ -83,6 +83,22 @@
     <string name="announce_local_title">Anunciar en este teléfono</string>
     <string name="announce_local_delegated">Los avisos se envían al teléfono que suena.</string>
 
+    <string name="display_title">Pantalla externa</string>
+    <string name="display_settings_unpaired">Sin emparejar.</string>
+    <string name="display_settings_paired">Emparejada: %1$s.</string>
+    <string name="display_intro">Conecta una pantalla para que muestre el monto y tu llave Bre-B. La pantalla solo se deja encontrar mientras está en modo de emparejamiento.</string>
+    <string name="display_search">Buscar pantallas</string>
+    <string name="display_searching">Buscando pantallas… (10 segundos)</string>
+    <string name="display_found_headline">Pantallas encontradas</string>
+    <string name="display_none">No se encontró ninguna pantalla.</string>
+    <string name="display_connecting">Conectando con %1$s…</string>
+    <string name="display_code">Escribe el código que muestra la pantalla.</string>
+    <string name="display_paired">Pantalla emparejada: %1$s.</string>
+    <string name="display_error">No se pudo emparejar la pantalla. Intenta de nuevo.</string>
+    <string name="display_permission_title">Permiso de Bluetooth</string>
+    <string name="display_permission_body">Para buscar y conectar la pantalla, QR Libre necesita escanear y conectarse por Bluetooth. Sin este permiso no se puede emparejar.</string>
+    <string name="display_permission_action">Permitir Bluetooth</string>
+
     <string name="pairing_title">Emparejamiento</string>
     <string name="pairing_intro">Dos teléfonos en el mismo local: uno captura los avisos y el otro suena.</string>
     <string name="pairing_role_question">¿Qué hace este teléfono?</string>

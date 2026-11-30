@@ -80,6 +80,22 @@
     <string name="announce_local_title">Announce on this phone</string>
     <string name="announce_local_delegated">Notices are sent to the phone that announces.</string>
 
+    <string name="display_title">External display</string>
+    <string name="display_settings_unpaired">Unpaired.</string>
+    <string name="display_settings_paired">Paired: %1$s.</string>
+    <string name="display_intro">Connect a display so it can show the amount and your Bre-B key. The display is only discoverable while it is in pairing mode.</string>
+    <string name="display_search">Search for displays</string>
+    <string name="display_searching">Looking for displays… (10 seconds)</string>
+    <string name="display_found_headline">Displays found</string>
+    <string name="display_none">No display was found.</string>
+    <string name="display_connecting">Connecting to %1$s…</string>
+    <string name="display_code">Type the code shown on the display.</string>
+    <string name="display_paired">Display paired: %1$s.</string>
+    <string name="display_error">Could not pair the display. Try again.</string>
+    <string name="display_permission_title">Bluetooth permission</string>
+    <string name="display_permission_body">To find and connect the display, QR Libre needs to scan and connect over Bluetooth. Without this permission the display cannot be paired.</string>
+    <string name="display_permission_action">Allow Bluetooth</string>
+
     <string name="pairing_title">Pairing</string>
     <string name="pairing_intro">Two phones in the same shop: one captures notices and the other announces.</string>
     <string name="pairing_role_question">What does this phone do?</string>

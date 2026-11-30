@@ -56,6 +56,7 @@ internal fun SettingsScreen(
     selectedApps: Int,
     onOpenApps: () -> Unit,
     onOpenPairing: () -> Unit,
+    onOpenDisplay: () -> Unit,
     onOpenPrivacy: () -> Unit,
     onBack: () -> Unit,
     loadCaptures: suspend () -> List<Capture>,
@@ -69,6 +70,9 @@ internal fun SettingsScreen(
     val pairing = remember(pairingStore) {
         pairingSummary(pairingStore.role(), pairingStore.peer())
     }
+    // Read on every entry so returning from the display screen shows the name
+    // the pairer just persisted.
+    val displayId = pairingStore.displayId()
     // The switch paints the effective state: a paired capture delegates, so it
     // reads off even while the stored preference stays on for a later unpair.
     var announceLocal by remember(pairingStore) { mutableStateOf(pairingStore.announceLocal()) }
@@ -148,6 +152,16 @@ internal fun SettingsScreen(
                 title = stringResource(R.string.pairing_title),
                 detail = pairingSettingsDetail(pairing),
                 onClick = onOpenPairing,
+            )
+            SettingsDivider()
+            SettingsRow(
+                title = stringResource(R.string.display_title),
+                detail = if (displayId == null) {
+                    stringResource(R.string.display_settings_unpaired)
+                } else {
+                    stringResource(R.string.display_settings_paired, displayId)
+                },
+                onClick = onOpenDisplay,
             )
             SettingsDivider()
             if (pairing.role == DeviceRole.CAPTURE) {
