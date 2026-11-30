@@ -56,7 +56,9 @@ La app sí es pública y su lado del contrato está documentado en `odd/tasks/es
 
 ## Idioma
 
-El código y los identificadores van en inglés. La documentación y los textos visibles para el usuario van en español.
+El código y los identificadores van en inglés. **Los mensajes de commit y los comentarios del código también.** La documentación y los textos visibles para el usuario van en español.
+
+El historial se lee mucho más de lo que se escribe: un commit en español obliga a traducirlo cada vez que alguien busca por qué cambió algo.
 
 ## Licencia
 
