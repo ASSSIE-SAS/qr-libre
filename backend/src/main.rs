@@ -1,4 +1,11 @@
-use axum::{extract::State, http::StatusCode, routing::{get, post}, Json, Router};
+use axum::{
+    extract::{Request, State},
+    http::{header::HeaderMap, StatusCode},
+    middleware::{self, Next},
+    response::Response,
+    routing::{get, post},
+    Json, Router,
+};
 use serde::{Deserialize, Serialize};
 use std::sync::{Arc, Mutex};
 use uuid::Uuid;
@@ -60,15 +67,50 @@ async fn list_observations(State(store): State<Store>) -> Result<Json<Vec<Observ
     Ok(Json(store.lock().map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?.clone()))
 }
 
+/// The bearer token from the Authorization header, or None.
+fn extract_bearer(headers: &HeaderMap) -> Option<&str> {
+    headers
+        .get(axum::http::header::AUTHORIZATION)?
+        .to_str()
+        .ok()?
+        .strip_prefix("Bearer ")
+}
+
+/// Whether a request may pass. No configured token means the API is open.
+fn authorized(headers: &HeaderMap, token: Option<&str>) -> bool {
+    match token {
+        None => true,
+        Some(expected) => extract_bearer(headers) == Some(expected),
+    }
+}
+
+async fn require_token(
+    State(token): State<Option<String>>,
+    req: Request,
+    next: Next,
+) -> Result<Response, StatusCode> {
+    // /health stays open for Docker and uptime probes; the rest is gated.
+    if req.uri().path() != "/health" && !authorized(req.headers(), token.as_deref()) {
+        return Err(StatusCode::UNAUTHORIZED);
+    }
+    Ok(next.run(req).await)
+}
+
 #[tokio::main]
 async fn main() -> std::io::Result<()> {
     let store: Store = Arc::new(Mutex::new(Vec::new()));
+    // Set only when the API is exposed beyond the loopback; /health stays open.
+    let token: Option<String> = std::env::var("QR_LIBRE_TOKEN")
+        .ok()
+        .filter(|value| !value.is_empty());
     let app = Router::new()
         .route("/health", get(health))
         .route("/v1/observations", post(create_observation).get(list_observations))
-        .with_state(store);
-    // Localhost only: no authentication or persistence yet.
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await?;
+        .with_state(store)
+        .layer(middleware::from_fn_with_state(token, require_token));
+    // Loopback by default; the container image overrides it to 0.0.0.0.
+    let bind = std::env::var("QR_LIBRE_BIND").unwrap_or_else(|_| "127.0.0.1:3000".into());
+    let listener = tokio::net::TcpListener::bind(&bind).await?;
     axum::serve(listener, app).await
 }
 
@@ -84,5 +126,34 @@ mod tests {
     #[test]
     fn observation_source_is_distinct_from_verified_payment() {
         assert_eq!(serde_json::to_string(&ObservationSource::AndroidNotification).unwrap(), "\"android_notification\"");
+    }
+
+    #[test]
+    fn bearer_token_is_stripped_from_the_header() {
+        let mut headers = HeaderMap::new();
+        headers.insert(
+            axum::http::header::AUTHORIZATION,
+            axum::http::HeaderValue::from_static("Bearer secreto"),
+        );
+        assert_eq!(extract_bearer(&headers), Some("secreto"));
+    }
+
+    #[test]
+    fn no_token_is_open_and_a_wrong_token_is_rejected() {
+        let mut headers = HeaderMap::new();
+        assert!(authorized(&headers, None));
+
+        headers.insert(
+            axum::http::header::AUTHORIZATION,
+            axum::http::HeaderValue::from_static("Bearer equivocado"),
+        );
+        assert!(!authorized(&headers, Some("correcto")));
+
+        let mut headers = HeaderMap::new();
+        headers.insert(
+            axum::http::header::AUTHORIZATION,
+            axum::http::HeaderValue::from_static("Bearer correcto"),
+        );
+        assert!(authorized(&headers, Some("correcto")));
     }
 }
