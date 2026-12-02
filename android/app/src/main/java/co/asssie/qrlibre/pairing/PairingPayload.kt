@@ -18,8 +18,9 @@ private const val MAX_PAYLOAD_LENGTH = 512
 /**
  * What the emitter shows in a QR and the receiver keeps after scanning.
  *
- * [secret] is the HMAC-SHA256 key shared by both phones; it is never announced
- * over Bluetooth, only carried inside the QR. [serviceUuid] is the GATT service
+ * [secret] is the pairing secret shared by both phones; the frame key is
+ * derived from it with HKDF-SHA256. It is never announced over Bluetooth, only
+ * carried inside the QR. [serviceUuid] is the GATT service
  * the receiver looks for. [version] is the wire version and stays 1 for now.
  */
 data class PairingPayload(
@@ -116,7 +117,7 @@ fun pairingQrMatrix(payload: String, sizePx: Int): BitMatrix =
         ),
     )
 
-/** A fresh 16-byte HMAC key from [SecureRandom]. */
+/** A fresh 16-byte pairing secret from [SecureRandom]. */
 fun randomPairingSecret(): ByteArray =
     ByteArray(SECRET_BYTES).also { RANDOM.nextBytes(it) }
 

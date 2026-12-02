@@ -13,7 +13,7 @@ class DisplayPairingTest {
     @Test
     fun encodeWritesTheProvisioningObjectWithTheExactKeyOrder() {
         assertEquals(
-            "{\"v\":1,\"secret\":\"$secret\"," +
+            "{\"v\":2,\"secret\":\"$secret\"," +
                 "\"svc\":\"$service\",\"key\":\"$key\"}",
             encodeDisplayPairing(secret, service, key),
         )
@@ -23,7 +23,7 @@ class DisplayPairingTest {
     fun encodeOmitsTheKeyEntirelyWhenThereIsNone() {
         val payload = encodeDisplayPairing(secret, service, null)
 
-        assertEquals("{\"v\":1,\"secret\":\"$secret\",\"svc\":\"$service\"}", payload)
+        assertEquals("{\"v\":2,\"secret\":\"$secret\",\"svc\":\"$service\"}", payload)
         assertFalse("an absent key is omitted, not written as null", payload.contains("key"))
         assertFalse(payload.contains("null"))
     }
@@ -31,7 +31,7 @@ class DisplayPairingTest {
     @Test
     fun encodeEscapesStringsLikeTheOtherBuilders() {
         assertEquals(
-            "{\"v\":1,\"secret\":\"a\\\"b\\\\c\"," +
+            "{\"v\":2,\"secret\":\"a\\\"b\\\\c\"," +
                 "\"svc\":\"svc\\n1\",\"key\":\"llave\\t\\\"2\\\"\"}",
             encodeDisplayPairing("a\"b\\c", "svc\n1", "llave\t\"2\""),
         )
@@ -52,7 +52,7 @@ class DisplayPairingTest {
     @Test
     fun encodeWritesTheVersionAsANumber() {
         assertEquals(
-            "{\"v\":1,\"secret\":\"$secret\",\"svc\":\"$service\"}",
+            "{\"v\":2,\"secret\":\"$secret\",\"svc\":\"$service\"}",
             encodeDisplayPairing(secret, service, null),
         )
     }

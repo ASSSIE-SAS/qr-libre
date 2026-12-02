@@ -11,21 +11,21 @@ private const val MAX_PAYLOAD_CHARS = 4096
 private val KNOWN_VERDICTS = setOf("payment", "not_payment")
 
 /**
- * Parses the JSON payload carried inside a verified capture frame.
+ * Parses the JSON payload carried inside an authenticated capture frame.
  *
  * This is a deliberately small reader for the flat object
- * `encodeCaptureMessage` writes: string, number, boolean and null values, no
+ * `encodeCaptureFrame` writes: string, number, boolean and null values, no
  * nested objects or arrays. It exists instead of `org.json` because the parser
  * is part of the JVM test surface and the platform stub is not.
  *
- * Returns null for anything that is not that object with usable
- * `id`, `app`, `title`, `body`, `epoch_ms` and `verdict` fields. The optional
- * `amount_minor` is null when the key is absent or JSON null, and a malformed
- * value fails the whole frame. Unknown extra keys with primitive values are
- * ignored so a newer emitter can add a field without breaking older receivers.
- * Never throws.
+ * The required fields are `id`, `app`, `epoch_ms`, `verdict`, `amount_minor`
+ * and `counter`. The optional `amount_minor` is null when the capture phone did
+ * not recognise a credit; a malformed value fails the whole frame. Unknown
+ * extra keys with primitive values are ignored so a newer emitter can add a
+ * field without breaking older receivers. There is no `title` or `body`: those
+ * never cross the Bluetooth link. Never throws.
  */
-fun decodeCaptureMessage(payload: String): CaptureMessage? {
+fun decodeCaptureFrame(payload: String): CaptureFrame? {
     if (payload.length > MAX_PAYLOAD_CHARS) return null
 
     val fields = try {
@@ -36,8 +36,6 @@ fun decodeCaptureMessage(payload: String): CaptureMessage? {
 
     val id = fields.longValue("id") ?: return null
     val app = fields.stringValue("app") ?: return null
-    val title = fields.stringValue("title") ?: return null
-    val body = fields.stringValue("body") ?: return null
     val epochMs = fields.longValue("epoch_ms") ?: return null
     val verdict = when (val value = fields["verdict"]) {
         null -> return null
@@ -46,21 +44,21 @@ fun decodeCaptureMessage(payload: String): CaptureMessage? {
         else -> return null
     }
     val amountMinor = when (val value = fields["amount_minor"]) {
-        // A frame from before the field existed carries no amount.
-        null -> null
+        null -> return null
         JsonValue.Null -> null
         is JsonValue.Number -> value.raw.toLongOrNull() ?: return null
         else -> return null
     }
+    val counter = fields.longValue("counter") ?: return null
+    if (counter <= 0) return null
 
-    return CaptureMessage(
+    return CaptureFrame(
         id = id,
         app = app,
-        title = title,
-        body = body,
         epochMs = epochMs,
         verdict = verdict,
         amountMinor = amountMinor,
+        counter = counter,
     )
 }
 
@@ -80,7 +78,7 @@ private sealed interface JsonValue {
 
 /**
  * A single-pass reader. Every malformed input ends in [IllegalArgumentException],
- * which [decodeCaptureMessage] turns into null.
+ * which [decodeCaptureFrame] turns into null.
  */
 private class JsonReader(private val text: String) {
 
@@ -180,8 +178,9 @@ private class JsonReader(private val text: String) {
     }
 
     /**
-     * Reads an integer. Fractions and exponents are refused: `id` and
-     * `epoch_ms` are whole numbers, so a decimal means the frame is not ours.
+     * Reads an integer. Fractions and exponents are refused: `id`, `epoch_ms`
+     * and `counter` are whole numbers, so a decimal means the frame is not
+     * ours.
      */
     private fun readNumber(): JsonValue {
         val start = index

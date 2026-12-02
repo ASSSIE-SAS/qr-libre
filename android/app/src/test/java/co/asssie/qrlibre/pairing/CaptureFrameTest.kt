@@ -1,0 +1,99 @@
+package co.asssie.qrlibre.pairing
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CaptureFrameTest {
+
+    private val frame = CaptureFrame(
+        id = 7,
+        app = "Banco Demo",
+        epochMs = 1_700_000_000_000,
+        verdict = "payment",
+        amountMinor = 5_000_000,
+        counter = 42,
+    )
+
+    private val known =
+        "{\"id\":7,\"app\":\"Banco Demo\",\"epoch_ms\":1700000000000," +
+            "\"verdict\":\"payment\",\"amount_minor\":5000000,\"counter\":42}"
+
+    @Test
+    fun encodeUsesCompactJsonWithTheStableKeyOrder() {
+        assertEquals(known, encodeCaptureFrame(frame))
+    }
+
+    @Test
+    fun theWireNeverCarriesTitleOrBody() {
+        val encoded = encodeCaptureFrame(frame)
+
+        assertFalse("the wire must not carry a title", encoded.contains("\"title\""))
+        assertFalse("the wire must not carry a body", encoded.contains("\"body\""))
+        assertFalse("the wire must not carry notification text", encoded.contains("Te llegó un pago"))
+    }
+
+    @Test
+    fun encodeEscapesStringsLikeTheExportBuilder() {
+        val escaped = frame.copy(app = "Banco \"Demo\" Café ☕", verdict = null, amountMinor = null)
+
+        assertEquals(
+            "{\"id\":7,\"app\":\"Banco \\\"Demo\\\" Café ☕\",\"epoch_ms\":1700000000000," +
+                "\"verdict\":null,\"amount_minor\":null,\"counter\":42}",
+            encodeCaptureFrame(escaped),
+        )
+    }
+
+    @Test
+    fun encodeWritesTheVerdictAsNullOrAQuotedWireToken() {
+        assertTrue(encodeCaptureFrame(frame.copy(verdict = null)).contains("\"verdict\":null"))
+        assertTrue(
+            encodeCaptureFrame(frame.copy(verdict = "not_payment"))
+                .contains("\"verdict\":\"not_payment\""),
+        )
+    }
+
+    @Test
+    fun encodeWritesTheAmountAsNullWhenItIsUnknown() {
+        assertTrue(
+            encodeCaptureFrame(frame.copy(amountMinor = null))
+                .contains("\"amount_minor\":null"),
+        )
+    }
+
+    @Test
+    fun encodeKeepsTheWireKeyOrderStable() {
+        val keys = Regex("\"(\\w+)\":")
+            .findAll(encodeCaptureFrame(frame))
+            .map { it.groupValues[1] }
+            .toList()
+
+        assertEquals(
+            listOf("id", "app", "epoch_ms", "verdict", "amount_minor", "counter"),
+            keys,
+        )
+    }
+
+    @Test
+    fun decodeIgnoresUnknownPrimitiveKeysForForwardCompatibility() {
+        val withExtra = known.replace(
+            "\"counter\":42",
+            "\"counter\":42,\"future_flag\":true,\"future_text\":\"x\"",
+        )
+
+        assertEquals(frame, decodeCaptureFrame(withExtra))
+    }
+
+    @Test
+    fun decodeIgnoresExtraTitleAndBodyKeysFromAnOldShape() {
+        // Extra title/body keys are not required and are not exposed in the
+        // frame. The parsed model has no place to keep them.
+        val oldShape = known.replace(
+            "\"epoch_ms\":1700000000000",
+            "\"title\":\"Te llegó un pago\",\"body\":\"Recibiste \$50.000\",\"epoch_ms\":1700000000000",
+        )
+
+        assertEquals(frame, decodeCaptureFrame(oldShape))
+    }
+}
