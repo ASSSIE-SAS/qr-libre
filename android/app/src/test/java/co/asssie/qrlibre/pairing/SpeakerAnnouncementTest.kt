@@ -18,6 +18,8 @@ class SpeakerAnnouncementTest {
     ) = CaptureFrame(
         id = 7,
         app = app,
+        pkg = "com.nequi.MobileApp",
+        providerVerified = true,
         epochMs = 1_700_000_000_000,
         verdict = "payment",
         amountMinor = amountMinor,

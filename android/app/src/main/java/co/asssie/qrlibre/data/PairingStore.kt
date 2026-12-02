@@ -23,6 +23,8 @@ data class PairedPeer(
     val name: String,
     val secretBase64Url: String,
     val serviceUuid: String,
+    /** Public BLE address recorded on the first connection, when available. */
+    val address: String? = null,
 )
 
 /**
@@ -108,7 +110,12 @@ class PairingStore(context: Context) {
         val uuid = prefs.getString(KEY_PEER_UUID, null)
             ?.takeIf(::isUuid)
             ?: return null
-        return PairedPeer(name = name, secretBase64Url = secret, serviceUuid = uuid)
+        return PairedPeer(
+            name = name,
+            secretBase64Url = secret,
+            serviceUuid = uuid,
+            address = prefs.getString(KEY_PEER_ADDRESS, null)?.takeIf { it.isNotBlank() },
+        )
     }
 
     /**
@@ -257,6 +264,7 @@ class PairingStore(context: Context) {
             .putString(KEY_PEER_NAME, peer.name)
             .putString(KEY_PEER_SECRET, peer.secretBase64Url)
             .putString(KEY_PEER_UUID, peer.serviceUuid)
+            .putString(KEY_PEER_ADDRESS, peer.address)
             // A new peer starts with no accepted frame; the old counter belongs
             // to the previous link and must not reject the first fresh frame.
             .remove(KEY_LAST_FRAME_COUNTER)
@@ -320,6 +328,7 @@ class PairingStore(context: Context) {
             .remove(KEY_PEER_NAME)
             .remove(KEY_PEER_SECRET)
             .remove(KEY_PEER_UUID)
+            .remove(KEY_PEER_ADDRESS)
             .remove(KEY_FRAME_COUNTER)
             .remove(KEY_LAST_FRAME_COUNTER)
 
@@ -329,6 +338,7 @@ class PairingStore(context: Context) {
         const val KEY_PEER_NAME = "peer_name"
         const val KEY_PEER_SECRET = "peer_secret"
         const val KEY_PEER_UUID = "peer_uuid"
+        const val KEY_PEER_ADDRESS = "peer_address"
         const val KEY_LOCAL_NAME = "local_name"
         const val KEY_LOCAL_SECRET = "local_secret"
         const val KEY_LOCAL_UUID = "local_uuid"
