@@ -276,4 +276,18 @@ class PairingStateTest {
             recorded,
         )
     }
+
+    @Test
+    fun recordsTheFirstPeerAddressForTheAllowlist() {
+        val recorded = peerOnFirstConnection(
+            existing = null,
+            remoteName = "Barra",
+            localSecretBase64Url = "AAECAwQFBgcICQoLDA0ODw",
+            serviceUuid = "6f1d3c2a-6d1b-4c54-9d1a-1f0e2c3b4a59",
+            remoteAddress = "AA:BB:CC:DD:EE:FF",
+        )
+
+        assertEquals("AA:BB:CC:DD:EE:FF", recorded?.address)
+    }
+
 }

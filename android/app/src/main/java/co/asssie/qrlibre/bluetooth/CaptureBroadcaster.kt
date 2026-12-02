@@ -27,6 +27,7 @@ import co.asssie.qrlibre.pairing.CaptureFrame
 import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.pairing.encodeBase64Url
 import co.asssie.qrlibre.pairing.hasAdvertisingCapacity
+import co.asssie.qrlibre.pairing.isAllowedSubscriber
 import co.asssie.qrlibre.pairing.isStoredDisplay
 import co.asssie.qrlibre.pairing.peerOnFirstConnection
 import co.asssie.qrlibre.pairing.refreshedPeerName
@@ -140,6 +141,8 @@ class CaptureBroadcaster private constructor(context: Context) {
                 val frame = CaptureFrame(
                     id = message.id,
                     app = message.app,
+                    pkg = message.packageName,
+                    providerVerified = message.providerVerified,
                     epochMs = message.epochMs,
                     verdict = message.verdict,
                     amountMinor = checkNotNull(amountMinor),
@@ -221,6 +224,18 @@ class CaptureBroadcaster private constructor(context: Context) {
                 synchronized(lock) {
                     when (newState) {
                         BluetoothGatt.STATE_CONNECTED -> {
+                            // With a provisioned display, only that public
+                            // address may connect. Anything else is cancelled
+                            // before it can subscribe or become the peer.
+                            val displayAddress = store.displayAddress()
+                            if (device != null &&
+                                displayAddress != null &&
+                                !isStoredDisplay(remoteAddressOf(device), displayAddress)
+                            ) {
+                                debug("non-display connection rejected")
+                                server?.cancelConnection(device)
+                                return@synchronized
+                            }
                             if (device != null) connectedDevices += device
                             // Advertising may stay up while connections are
                             // active, so keep the door open until the cap is
@@ -274,6 +289,24 @@ class CaptureBroadcaster private constructor(context: Context) {
                             value.contentEquals(BluetoothGattDescriptor.ENABLE_INDICATION_VALUE)
                         )
                 if (descriptor?.uuid == CLIENT_CONFIG_UUID && device != null) {
+                    val allowed = isAllowedSubscriber(
+                        remoteAddress = remoteAddressOf(device),
+                        displayAddress = store.displayAddress(),
+                        peerAddress = store.peer()?.address,
+                    )
+                    if (enabled && !allowed) {
+                        if (responseNeeded) {
+                            server?.sendResponse(
+                                device,
+                                requestId,
+                                BluetoothGatt.GATT_INSUFFICIENT_AUTHORIZATION,
+                                offset,
+                                null,
+                            )
+                        }
+                        debug("subscription rejected")
+                        return
+                    }
                     synchronized(lock) {
                         if (enabled) subscribers += device else subscribers -= device
                     }
@@ -374,12 +407,16 @@ class CaptureBroadcaster private constructor(context: Context) {
         try {
             if (device == null) return
             if (store.role() != DeviceRole.CAPTURE) return
+            // A provisioned display is the only consumer; never let a
+            // non-display connection become the stored speaker.
+            if (store.displayAddress() != null) return
             val payload = store.localPayload() ?: return
             val peer = peerOnFirstConnection(
                 existing = store.peer(),
                 remoteName = device.name,
                 localSecretBase64Url = encodeBase64Url(payload.secret),
                 serviceUuid = payload.serviceUuid,
+                remoteAddress = remoteAddressOf(device),
             ) ?: return
             store.savePeer(peer)
             debug("first peer recorded")
@@ -400,6 +437,9 @@ class CaptureBroadcaster private constructor(context: Context) {
         try {
             if (device == null) return
             if (store.role() != DeviceRole.CAPTURE) return
+            // A provisioned display is the only consumer; never let a
+            // non-display connection become the stored speaker.
+            if (store.displayAddress() != null) return
             val peer = store.peer() ?: return
             val refreshed = refreshedPeerName(peer, device.name) ?: return
             store.savePeer(refreshed)

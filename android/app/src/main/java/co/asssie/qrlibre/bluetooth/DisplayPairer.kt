@@ -222,6 +222,11 @@ class DisplayPairer private constructor(context: Context) {
             selectedName = null
             found.clear()
             store.clearDisplay()
+            // A photographed provisioning secret must not survive forgetting
+            // the display. If a speaker peer is still paired it shares the
+            // same secret, so rotating would break it; that re-pair is a 0.7
+            // task until the display has its own secret.
+            if (store.peer() == null) store.rotateLocalPayload()
             _state.value = DisplayPairingUiState()
         }
     }
@@ -553,6 +558,7 @@ class DisplayPairer private constructor(context: Context) {
             secretBase64Url = encodeBase64Url(payload.secret),
             captureServiceUuid = payload.serviceUuid,
             key = store.breBKeyText(),
+            qr = store.breBCode(),
         )
     }
 

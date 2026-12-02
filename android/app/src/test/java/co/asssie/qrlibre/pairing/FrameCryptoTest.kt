@@ -16,6 +16,8 @@ class FrameCryptoTest {
     private val frame = CaptureFrame(
         id = 7,
         app = "Banco Demo",
+        pkg = "com.nequi.MobileApp",
+        providerVerified = true,
         epochMs = 1_700_000_000_000,
         verdict = "payment",
         amountMinor = 5_000_000,
