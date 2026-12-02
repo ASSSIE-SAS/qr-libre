@@ -33,12 +33,12 @@ import co.asssie.qrlibre.notifications.ListenerConnection
 import co.asssie.qrlibre.notifications.NotificationAccess
 import co.asssie.qrlibre.notifications.REBIND_WATCHDOG_INTERVAL_MS
 import co.asssie.qrlibre.notifications.shouldWatchdogRebind
+import co.asssie.qrlibre.pairing.CaptureFrame
 import co.asssie.qrlibre.pairing.CaptureMessage
-import co.asssie.qrlibre.pairing.LocalAnnouncement
 import co.asssie.qrlibre.pairing.SpeakerConnection
 import co.asssie.qrlibre.pairing.SpeakerUiState
 import co.asssie.qrlibre.pairing.localAnnouncement
-import co.asssie.qrlibre.pairing.spokenText
+import co.asssie.qrlibre.pairing.speakerAnnouncement
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -263,7 +263,7 @@ class SpeakerService : Service() {
                 if (key == spokenKey) return@collect
                 spokenKey = key
                 Log.d(TAG, "verified notice ${message.id} received")
-                announce(message)
+                announceFrame(message)
             }
         }
     }
@@ -280,7 +280,7 @@ class SpeakerService : Service() {
                 if (key == spokenKey) return@collect
                 spokenKey = key
                 Log.d(TAG, "local notice ${notice.message.id} captured")
-                announce(notice.message, notice.packageName)
+                announceLocal(notice)
             }
         }
         startRebindWatchdog()
@@ -448,35 +448,42 @@ class SpeakerService : Service() {
     }
 
     /**
-     * Announces one stored message: a verified Bluetooth frame on the speaker
-     * side, or a capture row the listener already inserted on this phone.
+     * Announces one verified Bluetooth frame.
      *
-     * [packageName] is set only on the local path, where the exact source is
-     * known. A recognised credit there plays the short cue and speaks a beat
-     * later; a debit or an unrecognised notice is dropped without a sound even
-     * though it is already stored and shown. Pending cue work is dropped first,
-     * so back-to-back notices never overlap and a notice never makes two
-     * sounds. A cue that fails still leaves the voice on.
+     * The wire carries no notification text, so there is nothing to read even
+     * if a sender tried. Only a frame whose capture phone parsed a positive
+     * credit amount is spoken, using the payment-only template. The cue is not
+     * played here: the capture phone owns that decision in local mode.
      */
-    private fun announce(message: CaptureMessage, packageName: String? = null) {
-        val strings = speechStrings()
-        val announcement = if (packageName == null) {
-            LocalAnnouncement(spokenText(message, strings), cue = false)
-        } else {
-            localAnnouncement(packageName, message, strings)
-        }
+    private fun announceFrame(frame: CaptureFrame) {
+        val announcement = speakerAnnouncement(frame, speechStrings())
+        val text = announcement.text ?: return
+        stopCue()
+        speak(frame.id, text)
+    }
 
+    /**
+     * Announces one stored capture on this phone.
+     *
+     * Only the exact Nequi Bre-B credit shape earns the cue and the voice; a
+     * debit or an unrecognised notice is dropped without a sound even though it
+     * is already stored and shown. Pending cue work is dropped first, so
+     * back-to-back notices never overlap and a notice never makes two sounds. A
+     * cue that fails still leaves the voice on.
+     */
+    private fun announceLocal(notice: LocalNotice) {
+        val announcement = localAnnouncement(notice.packageName, notice.message, speechStrings())
         stopCue()
         val text = announcement.text ?: return
         if (!announcement.cue) {
-            speak(message, text)
+            speak(notice.message.id, text)
             return
         }
 
         playCue()
         cueJob = scope.launch {
             delay(LocalCue.SPEECH_DELAY_MS)
-            speak(message, text)
+            speak(notice.message.id, text)
             // The tone ends before the voice; release its audio track once the
             // cue is over instead of holding it until the next notice.
             delay(LocalCue.TONE_MS.toLong())
@@ -564,12 +571,13 @@ class SpeakerService : Service() {
     }
 
     /**
-     * Speaks [text] for [message] through the existing engine.
+     * Speaks [text] for the notice identified by [id] through the existing
+     * engine.
      *
      * A missing engine stays silent, and the message is still shown. The status
      * log is emitted once per accepted utterance, never the text itself.
      */
-    private fun speak(message: CaptureMessage, text: String) {
+    private fun speak(id: Long, text: String) {
         val engine = tts
         if (engine == null) {
             Log.d(TAG, "speak skipped: no engine")
@@ -580,16 +588,16 @@ class SpeakerService : Service() {
                 text,
                 TextToSpeech.QUEUE_FLUSH,
                 null,
-                "$UTTERANCE_ID-${message.id}",
+                "$UTTERANCE_ID-$id",
             )
         } catch (_: Exception) {
             TextToSpeech.ERROR
         }
         if (result == TextToSpeech.ERROR) {
-            Log.d(TAG, "speak failed for notice ${message.id}")
+            Log.d(TAG, "speak failed for notice $id")
         } else {
             // Status only: the notice text itself never reaches the log.
-            Log.d(TAG, "speaking notice ${message.id}")
+            Log.d(TAG, "speaking notice $id")
         }
     }
 
@@ -649,5 +657,8 @@ class SpeakerService : Service() {
         }
 
         private fun keyOf(message: CaptureMessage): String = "${message.id}:${message.epochMs}"
+
+        private fun keyOf(frame: CaptureFrame): String =
+            "${frame.id}:${frame.epochMs}:${frame.counter}"
     }
 }

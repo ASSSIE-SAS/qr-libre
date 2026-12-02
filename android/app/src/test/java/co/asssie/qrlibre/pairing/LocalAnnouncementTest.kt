@@ -29,7 +29,7 @@ class LocalAnnouncementTest {
     fun aMatchedPaymentAnnouncesTheReceivedAmount() {
         val announcement = localAnnouncement("com.nequi.MobileApp", nequiMessage(), spanish)
 
-        assertEquals("Pago recibido, 1000 pesos", announcement.text)
+        assertEquals("Aviso de pago, 1000 pesos", announcement.text)
         assertTrue("a recognised payment earns the cue", announcement.cue)
     }
 
@@ -38,15 +38,15 @@ class LocalAnnouncementTest {
         val message = nequiMessage()
 
         assertEquals(
-            "Pago recibido, 1000 pesos",
+            "Aviso de pago, 1000 pesos",
             localAnnouncement("com.nequi.MobileApp", message, spanish).text,
         )
         assertEquals(
-            "Payment received, 1000 pesos",
+            "Payment notice, 1000 pesos",
             localAnnouncement("com.nequi.MobileApp", message, english).text,
         )
         assertEquals(
-            "已收到付款，1000 比索",
+            "付款通知，1000 比索",
             localAnnouncement("com.nequi.MobileApp", message, chinese).text,
         )
     }
@@ -56,15 +56,15 @@ class LocalAnnouncementTest {
         val message = nequiMessage(body = "Te enviaron \$35.000. Entra a tu app y revisa tu saldo.")
 
         assertEquals(
-            "Pago recibido, 35000 pesos",
+            "Aviso de pago, 35000 pesos",
             localAnnouncement("com.nequi.MobileApp", message, spanish).text,
         )
         assertEquals(
-            "Payment received, 35000 pesos",
+            "Payment notice, 35000 pesos",
             localAnnouncement("com.nequi.MobileApp", message, english).text,
         )
         assertEquals(
-            "已收到付款，35000 比索",
+            "付款通知，35000 比索",
             localAnnouncement("com.nequi.MobileApp", message, chinese).text,
         )
     }
@@ -76,7 +76,7 @@ class LocalAnnouncementTest {
             .orEmpty()
 
         assertFalse("the redundant sentence must not be read: $text", text.contains("Entra a tu app"))
-        assertFalse("the app intro must not be read: $text", text.contains("Aviso"))
+        assertFalse("the app intro must not be read: $text", text.contains("Aviso de Nequi"))
     }
 
     @Test

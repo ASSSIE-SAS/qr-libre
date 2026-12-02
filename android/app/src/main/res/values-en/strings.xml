@@ -147,7 +147,7 @@
 
     <string name="speech_notice_from">Notice from %1$s.</string>
     <string name="speech_notice">Notice.</string>
-    <string name="speech_payment_received">Payment received, %1$d pesos</string>
+    <string name="speech_payment_received">Payment notice, %1$d pesos</string>
     <string name="speech_currency">pesos</string>
 
     <string name="pairing_speaker_last_title">Last notice</string>
@@ -167,12 +167,12 @@
     </plurals>
 
     <string name="privacy_headline">Privacy</string>
-    <string name="privacy_closing">Nothing leaves your phone.</string>
+    <string name="privacy_closing">Your notices stay on your phone; only the amount travels to the second device.</string>
 
     <string name="permission_title">Notification permission</string>
     <string name="permission_granted">The permission is on. QR Libre can read incoming notices.</string>
     <string name="permission_missing">The permission is missing. Without it, QR Libre cannot see notifications.</string>
-    <string name="permission_explanation">To know when a payment comes in, the app needs to read the notices on the phone. It only reads the title and text of the apps you choose. Nothing leaves the phone.</string>
+    <string name="permission_explanation">To know when a payment comes in, the app needs to read the notices on the phone. It only reads the title and text of the apps you choose. The text does not leave the phone; only the payment amount and the source app go over Bluetooth to the device you pair.</string>
     <string name="permission_steps">In the list, find QR Libre and turn on access.</string>
     <string name="permission_open_settings">Open access settings</string>
 
@@ -199,11 +199,11 @@
     <string name="apps_empty">No apps with a launcher screen were found.</string>
     <string name="apps_no_matches">No app matches the search.</string>
 
-    <string name="privacy_intro">Your notices stay on this phone. This is what the app does and does not do.</string>
+    <string name="privacy_intro">Your notices stay on this phone. Only a payment amount can leave over Bluetooth to the device you pair. This is what the app does and does not do.</string>
     <string name="privacy_reads_title">What it reads</string>
     <string name="privacy_reads_body">Only the title and text of notifications from the apps you choose. It ignores the rest.</string>
     <string name="privacy_stays_title">Where it stays</string>
-    <string name="privacy_stays_body">On your phone. Nothing is sent to a server. The app has no internet permission.</string>
+    <string name="privacy_stays_body">On your phone. Nothing is sent to a server and the app has no internet permission. If you pair a second phone or a display, only the payment amount and the source app leave over Bluetooth, encrypted.</string>
     <string name="privacy_delete_title">You can delete it</string>
     <string name="privacy_delete_body">The “Clear history” button deletes all saved notices. They cannot be recovered.</string>
     <string name="privacy_identity_title">No account and no ads</string>

@@ -46,12 +46,13 @@ fun SpeakerConnection.reduce(event: SpeakerEvent): SpeakerConnection = when (eve
 /**
  * The speaker surface: the link state plus the last verified message.
  *
- * [lastMessage] is written only after `verifyFrame` accepted the frame, so an
- * unauthenticated payload is never exposed or spoken. [droppedFrames] counts
- * frames the receiver refused; it is a diagnostic, not a history.
+ * [lastMessage] is written only after `openFrame` authenticated the frame and
+ * its counter was accepted, so an unauthenticated or replayed payload is never
+ * exposed or spoken. [droppedFrames] counts frames the receiver refused; it is
+ * a diagnostic, not a history.
  */
 data class SpeakerUiState(
     val connection: SpeakerConnection = SpeakerConnection.IDLE,
-    val lastMessage: CaptureMessage? = null,
+    val lastMessage: CaptureFrame? = null,
     val droppedFrames: Int = 0,
 )
