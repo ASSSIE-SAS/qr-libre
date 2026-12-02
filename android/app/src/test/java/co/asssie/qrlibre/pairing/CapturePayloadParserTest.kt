@@ -9,6 +9,8 @@ class CapturePayloadParserTest {
     private val frame = CaptureFrame(
         id = 7,
         app = "Banco Demo",
+        pkg = "com.nequi.MobileApp",
+        providerVerified = true,
         epochMs = 1_700_000_000_000,
         verdict = "payment",
         amountMinor = 5_000_000,
@@ -36,10 +38,23 @@ class CapturePayloadParserTest {
     @Test
     fun parsesTheKnownMinimalPayloadFromTheWireContract() {
         val known =
-            "{\"id\":7,\"app\":\"Banco Demo\",\"epoch_ms\":1700000000000," +
+            "{\"id\":7,\"app\":\"Banco Demo\",\"pkg\":\"com.nequi.MobileApp\"," +
+                "\"provider_verified\":true,\"epoch_ms\":1700000000000," +
                 "\"verdict\":\"payment\",\"amount_minor\":5000000,\"counter\":42}"
 
         assertEquals(frame, decodeCaptureFrame(known))
+    }
+
+    @Test
+    fun acceptsAnOlderFrameWithoutPkgOrProviderVerified() {
+        val older = encoded
+            .replace("\"pkg\":\"com.nequi.MobileApp\",", "")
+            .replace("\"provider_verified\":true,", "")
+
+        val decoded = decodeCaptureFrame(older)
+        assertEquals("", decoded?.pkg)
+        assertEquals(false, decoded?.providerVerified)
+        assertEquals(frame.copy(pkg = "", providerVerified = false), decoded)
     }
 
     @Test

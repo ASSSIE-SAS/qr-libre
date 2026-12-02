@@ -38,6 +38,16 @@ class DisplayPairingTest {
     }
 
     @Test
+    fun encodeIncludesTheFullQrWhenPresent() {
+        val qr = "00020101021226670016COM.NEQUI.WWW.WWW0118..."
+        assertEquals(
+            "{\"v\":2,\"secret\":\"$secret\",\"svc\":\"$service\"," +
+                "\"key\":\"$key\",\"qr\":\"$qr\"}",
+            encodeDisplayPairing(secret, service, key, qr),
+        )
+    }
+
+    @Test
     fun encodeKeepsTheWireKeyOrderStableWithAndWithoutAKey() {
         assertEquals(
             listOf("v", "secret", "svc", "key"),
@@ -46,6 +56,10 @@ class DisplayPairingTest {
         assertEquals(
             listOf("v", "secret", "svc"),
             keysOf(encodeDisplayPairing(secret, service, null)),
+        )
+        assertEquals(
+            listOf("v", "secret", "svc", "key", "qr"),
+            keysOf(encodeDisplayPairing(secret, service, key, "qr")),
         )
     }
 

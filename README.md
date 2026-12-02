@@ -37,7 +37,7 @@ Lo que sigue es lo que la versión 0.6.0 hace de verdad, y lo que deliberadament
 - **Exporta el historial a JSON**, para llevarlo a otro lado.
 - **La llave Bre-B** se extrae del QR que cargues o escanees; no hay que escribirla a mano.
 - **Dos teléfonos.** Uno captura los avisos y otro los anuncia, emparejados una vez por Bluetooth.
-- **Pantalla externa, experimental.** La app ya busca y empareja una pantalla ESP32-C3 por Bluetooth; el firmware todavía no está compilado, así que hoy no hay pantalla que emparejar.
+- **Pantalla externa 2,8" (en preparación).** Producto oficial: ESP32-32E de 2,8" con batería, parlante y QR Bre-B. La C3 de 1,44" queda como kit de validación. La app ya empareja y aprovisiona; el firmware v2 se está cerrando en `qr-libre-firmware#49`.
 - **Español, inglés y chino**, con selector de idioma por app.
 
 ## Qué no hace
@@ -113,13 +113,13 @@ Escucha solo en `127.0.0.1:3000`. **No tiene autenticación ni persistencia**: e
 
 ## Firmware
 
-El firmware de la pantalla ESP32-C3 vive en el repositorio privado `qr-libre-firmware` de la organización, junto con su protocolo de emparejamiento y sus instrucciones de compilación. No forma parte de este repositorio ni de su integración continua.
+El firmware de la pantalla oficial ESP32-32E de 2,8" (y de la C3 de validación) vive en el repositorio privado `qr-libre-firmware` de la organización, junto con su protocolo de emparejamiento y sus instrucciones de compilación. No forma parte de este repositorio ni de su integración continua.
 
 El lado público del contrato, que es el que implementa la app, está descrito en [`odd/tasks/esp32-display.md`](odd/tasks/esp32-display.md).
 
 ## Qué sigue
 
-- **Compilar y flashear** el firmware de la pantalla, y que la app escriba el monto en cada aviso, no solo el emparejamiento.
+- **Cerrar el firmware v2**: AES-GCM, `counter`, provisioning v2 con QR, allowlist y la placa 2,8" con voz/batería. La app ya envía `pkg`/verificación y el QR completo.
 - **Importar** un respaldo exportado: hoy la app solo exporta.
 - **Publicación en Play** mediante pruebas internas, para que Play Protect deje de advertir al instalar.
 - **Confirmaciones oficiales**, con un proveedor contratado, sandbox y firmas documentadas. Una observación nunca asciende a pago confirmado sin esa evidencia.

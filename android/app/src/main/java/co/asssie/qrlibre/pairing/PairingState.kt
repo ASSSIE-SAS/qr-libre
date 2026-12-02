@@ -90,12 +90,14 @@ fun peerOnFirstConnection(
     remoteName: String?,
     localSecretBase64Url: String,
     serviceUuid: String,
+    remoteAddress: String? = null,
 ): PairedPeer? {
     if (existing != null) return null
     return PairedPeer(
         name = remoteName?.trim()?.takeIf { it.isNotEmpty() } ?: FALLBACK_PEER_NAME,
         secretBase64Url = localSecretBase64Url,
         serviceUuid = serviceUuid,
+        address = remoteAddress?.trim()?.takeIf { it.isNotEmpty() },
     )
 }
 
