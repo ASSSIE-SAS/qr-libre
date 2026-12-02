@@ -16,8 +16,11 @@ está en reposo.
 
 ## Lado de la app (este repositorio)
 
-1. **Frame v2**: incluye `amount_minor` (null cuando el aviso no se reconoce
-   como abono) para que la pantalla muestre "$ 35.000" en vez del texto crudo.
+1. **Frame cifrado `v2:`**: AES-128-GCM con una llave derivada del `secret`
+   por HKDF-SHA256 (el viejo frame `v1:` en texto plano se rechaza). Incluye `amount_minor` (null cuando el aviso no se reconoce como
+   abono) para que la pantalla muestre "$ 35.000" en vez del texto crudo. No
+   incluye `title` ni `body`; la pantalla nunca recibe el texto de la
+   notificación. El `counter` persistente permite rechazar un frame repetido.
 2. **Envío a cada suscriptor**: el emisor notifica a todo central suscrito al
    servicio de captura, sea el parlante o la pantalla. La pantalla es un
    consumidor adicional, no un reemplazo. El emisor sigue anunciándose mientras
@@ -40,7 +43,7 @@ envía pagos por escritura.
 - Device name `QR Libre`; service `6f2a0001-9c3b-4d1e-8a55-7b0d6c1e2f10`, advertised
   only while in provisioning mode (button held at boot).
 - Characteristic `6f2a0002-...`, write, accepts one UTF-8 JSON with the keys in
-  this order: `{"v":1,"secret":"<base64url>","svc":"<uuid>","key":"<llave>"}`.
+  this order: `{"v":2,"secret":"<base64url>","svc":"<uuid>","key":"<llave>"}`.
   `key` is omitted, not null, when the phone has no Bre-B payload.
 - LE bonding with a 6-digit passkey shown on the device screen; the system
   dialog on the phone handles the code.
@@ -51,9 +54,11 @@ envía pagos por escritura.
 
 - C++ con PlatformIO, Arduino y NimBLE-Arduino para BLE.
 - Al arrancar en modo normal: escanea y se conecta al servicio de captura
-  provisionado, se suscribe a la característica y verifica cada frame con el
-  `secret` guardado (HMAC-SHA256). No recibe pagos por escritura desde el
-  teléfono.
+  provisionado, se suscribe a la característica y descifra/verifica cada frame
+  con la llave derivada del `secret` guardado (HKDF-SHA256 + AES-128-GCM).
+  Guarda el último `counter` aceptado en NVS y descarta cualquier frame que no
+  sea estrictamente mayor, incluso después de un reinicio. No recibe pagos por
+  escritura desde el teléfono.
 - En reposo: "Bre-B" y la llave en texto grande. Con un frame verificado que
   traiga `amount_minor`: el monto grande durante 8 s y luego vuelve al reposo.
 - Sin internet ni Wi-Fi.

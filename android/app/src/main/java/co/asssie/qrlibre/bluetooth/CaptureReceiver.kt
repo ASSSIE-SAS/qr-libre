@@ -26,13 +26,12 @@ import android.util.Log
 import co.asssie.qrlibre.data.DeviceRole
 import co.asssie.qrlibre.data.PairedPeer
 import co.asssie.qrlibre.data.PairingStore
-import co.asssie.qrlibre.pairing.CaptureMessage
+import co.asssie.qrlibre.pairing.CaptureFrame
 import co.asssie.qrlibre.pairing.SpeakerConnection
 import co.asssie.qrlibre.pairing.SpeakerEvent
 import co.asssie.qrlibre.pairing.SpeakerUiState
-import co.asssie.qrlibre.pairing.decodeCaptureMessage
+import co.asssie.qrlibre.pairing.openFrame
 import co.asssie.qrlibre.pairing.reduce
-import co.asssie.qrlibre.pairing.verifyFrame
 import java.util.Base64
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,11 +44,13 @@ import kotlinx.coroutines.flow.update
  * scanned pairing QR, connects as a GATT client, and keeps the last verified
  * capture in a [StateFlow].
  *
- * Every frame goes through [verifyFrame] with the secret from the QR. A frame
- * that fails, or a payload that does not parse, is counted and dropped; it is
- * never exposed in [state] and never reaches the voice. The class fails closed
- * on a missing permission, Bluetooth off, a missing adapter or a failed GATT
- * call, without throwing into the caller.
+ * Every frame goes through [openFrame] with the secret from the QR and then
+ * through the persisted frame counter. A frame that fails authentication, or a
+ * payload that does not parse, or a counter that is not strictly greater than
+ * the last accepted one, is counted and dropped; it is never exposed in [state]
+ * and never reaches the voice. The class fails closed on a missing permission,
+ * Bluetooth off, a missing adapter or a failed GATT call, without throwing into
+ * the caller.
  *
  * This is the engine of the speaker link, not a policy surface. It is started
  * and stopped by `SpeakerService`, which owns the connection for as long as the
@@ -440,23 +441,22 @@ class CaptureReceiver private constructor(context: Context) {
         }
 
         val secret = activeSecret ?: return
-        val message: CaptureMessage? = try {
-            val frame = String(value, Charsets.UTF_8)
-            verifyFrame(frame, secret)?.let(::decodeCaptureMessage)
+        val frame: CaptureFrame? = try {
+            openFrame(String(value, Charsets.UTF_8), secret)
         } catch (_: Exception) {
             null
         }
 
         synchronized(lock) {
             if (source !== gatt) return
-            if (message == null) {
+            if (frame == null || !store.acceptFrameCounter(frame.counter)) {
                 _state.update { it.copy(droppedFrames = it.droppedFrames + 1) }
                 return
             }
             _state.update {
                 it.copy(
                     connection = SpeakerConnection.CONNECTED,
-                    lastMessage = message,
+                    lastMessage = frame,
                 )
             }
         }

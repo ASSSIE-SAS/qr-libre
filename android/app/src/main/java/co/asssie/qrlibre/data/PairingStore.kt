@@ -69,6 +69,34 @@ class PairingStore(context: Context) {
         editor.apply()
     }
 
+    /**
+     * The next framing counter for this capture phone. Persisted so a process
+     * restart does not reuse a value and let an old frame look fresh.
+     */
+    @Synchronized
+    fun nextFrameCounter(): Long {
+        val next = FrameCounter.next(prefs.getLong(KEY_FRAME_COUNTER, 0L))
+        // commit(), not apply(): the value must be durable before the frame is
+        // sent, otherwise a crash could reuse it and re-open a replay window.
+        check(prefs.edit().putLong(KEY_FRAME_COUNTER, next).commit()) {
+            "frame counter not persisted"
+        }
+        return next
+    }
+
+    /**
+     * Accepts [counter] once. The speaker persists the last value it accepted
+     * and rejects anything that is not strictly greater, which blocks replays
+     * of a captured frame.
+     */
+    @Synchronized
+    fun acceptFrameCounter(counter: Long): Boolean {
+        val last = prefs.getLong(KEY_LAST_FRAME_COUNTER, 0L)
+        if (!FrameCounter.accepts(last, counter)) return false
+        // Persist before exposing the frame; a failed write fails closed.
+        return prefs.edit().putLong(KEY_LAST_FRAME_COUNTER, counter).commit()
+    }
+
     /** The stored peer, or null when unpaired or when the stored data is unusable. */
     fun peer(): PairedPeer? {
         val name = prefs.getString(KEY_PEER_NAME, null)
@@ -149,6 +177,24 @@ class PairingStore(context: Context) {
     }
 
     /**
+     * Forgets the emitter identity so the next capture use mints a new QR and a
+     * new frame key. Called when the owner unpairs: a QR photographed during
+     * the pairing window must not keep authorising a new peer afterwards.
+     *
+     * Returns false when the new state could not be persisted; the caller keeps
+     * the old QR instead of showing one that will not survive a restart.
+     */
+    @Synchronized
+    fun rotateLocalPayload(): Boolean =
+        prefs.edit()
+            .remove(KEY_LOCAL_NAME)
+            .remove(KEY_LOCAL_SECRET)
+            .remove(KEY_LOCAL_UUID)
+            .remove(KEY_FRAME_COUNTER)
+            .remove(KEY_LAST_FRAME_COUNTER)
+            .commit()
+
+    /**
      * The Bre-B key implied by the stored payload, or null when no payload is
      * stored or it carries no recognisable key.
      *
@@ -211,6 +257,9 @@ class PairingStore(context: Context) {
             .putString(KEY_PEER_NAME, peer.name)
             .putString(KEY_PEER_SECRET, peer.secretBase64Url)
             .putString(KEY_PEER_UUID, peer.serviceUuid)
+            // A new peer starts with no accepted frame; the old counter belongs
+            // to the previous link and must not reject the first fresh frame.
+            .remove(KEY_LAST_FRAME_COUNTER)
             .apply()
     }
 
@@ -256,6 +305,10 @@ class PairingStore(context: Context) {
             .putString(KEY_LOCAL_NAME, payload.deviceName)
             .putString(KEY_LOCAL_SECRET, encodeSecret(payload.secret))
             .putString(KEY_LOCAL_UUID, payload.serviceUuid)
+            // A new secret starts a new frame sequence. The previous counters
+            // belong to a key that no receiver should accept again.
+            .remove(KEY_FRAME_COUNTER)
+            .remove(KEY_LAST_FRAME_COUNTER)
             .apply()
         return payload
     }
@@ -267,6 +320,8 @@ class PairingStore(context: Context) {
             .remove(KEY_PEER_NAME)
             .remove(KEY_PEER_SECRET)
             .remove(KEY_PEER_UUID)
+            .remove(KEY_FRAME_COUNTER)
+            .remove(KEY_LAST_FRAME_COUNTER)
 
     private companion object {
         const val PREFS_NAME = "qr_libre_pairing"
@@ -281,6 +336,8 @@ class PairingStore(context: Context) {
         const val KEY_SHOW_ALL_NOTICES = "show_all_notices"
         const val KEY_HIDE_BALANCE = "hide_balance"
         const val KEY_BREB_CODE = "breb_code"
+        const val KEY_FRAME_COUNTER = "frame_counter"
+        const val KEY_LAST_FRAME_COUNTER = "last_frame_counter"
 
         const val SECRET_BYTES = 16
         const val MAX_DEVICE_NAME = 64

@@ -20,8 +20,13 @@ siendo cierta. Alcance de local, sin router.
 - Emisor: `BluetoothGattServer` que anuncia un servicio propio, más un
   characteristic de avisos con `notify`.
 - Receptor: `BluetoothGatt` cliente, se conecta y se suscribe.
-- Cada mensaje va firmado con HMAC-SHA256 usando el secreto del emparejamiento;
-  el receptor descarta lo que no verifique.
+- Cada mensaje va cifrado con AES-128-GCM; la llave se deriva del secreto del
+  emparejamiento con HKDF-SHA256. El receptor descarta lo que no abra.
+- El frame solo lleva `id`, `app`, `epoch_ms`, `verdict`, `amount_minor` y
+  `counter`. Nunca el título ni el cuerpo de la notificación.
+- El contador es persistente y monótono. El receptor guarda el último aceptado y
+  rechaza cualquier frame que no sea estrictamente mayor, lo que bloquea un
+  replay aunque el atacante haya capturado un frame válido.
 
 ## Emparejamiento por QR
 
@@ -52,15 +57,15 @@ Nada más.
 - [ ] **P1** Codec del payload + render del QR a Bitmap. Puro y probado.
 - [ ] **P2** Rol y estado de emparejamiento persistidos; pantalla de ajustes con
       "Este teléfono captura" / "Este teléfono suena" y "Desemparejar".
-- [ ] **P3** Emisor: GATT server, anuncio, envío firmado al capturar.
-- [x] **P4** Receptor: escáner QR, conexión, verificación HMAC, voz.
+- [ ] **P3** Emisor: GATT server, anuncio, envío cifrado al capturar.
+- [x] **P4** Receptor: escáner QR, conexión, descifrado AES-GCM y contador, voz.
 - [ ] **P5** Validación con dos teléfonos reales.
 
 ## Criterios
 
 - Sin `INTERNET` en el manifiesto.
 - Un aviso capturado en el emisor suena en el receptor en menos de ~2 segundos.
-- Un mensaje con firma inválida no suena y no se muestra.
+- Un frame con autenticación inválida no suena y no se muestra.
 - Desemparejar detiene el envío y la escucha.
 - La app sin emparejar se comporta exactamente como hoy.
 - Pruebas existentes (60) siguen verdes.

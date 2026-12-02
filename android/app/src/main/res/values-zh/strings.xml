@@ -143,7 +143,7 @@
 
     <string name="speech_notice_from">来自 %1$s 的通知。</string>
     <string name="speech_notice">通知。</string>
-    <string name="speech_payment_received">已收到付款，%1$d 比索</string>
+    <string name="speech_payment_received">付款通知，%1$d 比索</string>
     <string name="speech_currency">比索</string>
 
     <string name="pairing_speaker_last_title">最近一条通知</string>
@@ -162,12 +162,12 @@
     </plurals>
 
     <string name="privacy_headline">隐私</string>
-    <string name="privacy_closing">一切都不会离开你的手机。</string>
+    <string name="privacy_closing">你的通知留在手机上；只有金额会发送到第二台设备。</string>
 
     <string name="permission_title">通知权限</string>
     <string name="permission_granted">权限已开启，QR Libre 可以读取收到的通知。</string>
     <string name="permission_missing">缺少权限。没有它，QR Libre 无法读取通知。</string>
-    <string name="permission_explanation">为了知道何时收到付款，应用需要读取手机上的通知。它只读取你选择的应用的标题和正文。数据不会离开手机。</string>
+    <string name="permission_explanation">为了知道何时收到付款，应用需要读取手机上的通知。它只读取你选择的应用的标题和正文。正文不会离开手机；只有付款金额和来源应用会通过蓝牙发送到你配对的设备。</string>
     <string name="permission_steps">在列表中找到 QR Libre 并开启使用权。</string>
     <string name="permission_open_settings">打开使用权设置</string>
 
@@ -194,11 +194,11 @@
     <string name="apps_empty">没有找到带启动图标的应用。</string>
     <string name="apps_no_matches">没有应用与搜索条件匹配。</string>
 
-    <string name="privacy_intro">你的通知只留在这部手机上。以下是应用会做和不会做的事。</string>
+    <string name="privacy_intro">你的通知留在这部手机上。只有付款金额会通过蓝牙发送到你配对的设备。以下是应用会做和不会做的事。</string>
     <string name="privacy_reads_title">读取什么</string>
     <string name="privacy_reads_body">只读取你选择的应用的通知标题和正文，忽略其他应用。</string>
     <string name="privacy_stays_title">保存在哪里</string>
-    <string name="privacy_stays_body">保存在你的手机上。不会发送到服务器。应用没有联网权限。</string>
+    <string name="privacy_stays_body">保存在你的手机上。不会发送到服务器，应用没有联网权限。如果你配对了第二部手机或显示屏，只有付款金额和来源应用会通过蓝牙加密发送。</string>
     <string name="privacy_delete_title">你可以删除</string>
     <string name="privacy_delete_body">“清空历史”按钮会删除所有已保存的通知，且无法恢复。</string>
     <string name="privacy_identity_title">无需账号，没有广告</string>

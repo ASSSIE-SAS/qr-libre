@@ -56,7 +56,7 @@ import co.asssie.qrlibre.bluetooth.hasBluetoothSendPermissions
 import co.asssie.qrlibre.data.DeviceRole
 import co.asssie.qrlibre.data.PairedPeer
 import co.asssie.qrlibre.data.PairingStore
-import co.asssie.qrlibre.pairing.CaptureMessage
+import co.asssie.qrlibre.pairing.CaptureFrame
 import co.asssie.qrlibre.pairing.PairingPayload
 import co.asssie.qrlibre.pairing.PairingStatus
 import co.asssie.qrlibre.pairing.PairingSummary
@@ -161,12 +161,14 @@ internal fun PairingScreen(onBack: () -> Unit) {
     // Minted once per capture role and persisted by the store, so a rotation,
     // a recomposition or a role round-trip reuses the same secret. The speaker
     // role never mints one.
-    val payload = remember(role) {
-        if (role == DeviceRole.CAPTURE) {
-            store.localPayloadOrCreate(Build.MODEL)
-        } else {
-            null
-        }
+    var payload by remember(role) {
+        mutableStateOf(
+            if (role == DeviceRole.CAPTURE) {
+                store.localPayloadOrCreate(Build.MODEL)
+            } else {
+                null
+            },
+        )
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -232,6 +234,11 @@ internal fun PairingScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(20.dp))
             val onUnpair = {
                 store.clearPeer()
+                if (role == DeviceRole.CAPTURE && store.rotateLocalPayload()) {
+                    // A photographed QR must stop working once the peer is
+                    // forgotten. The next capture use mints a new identity.
+                    payload = store.localPayloadOrCreate(Build.MODEL)
+                }
                 peer = null
                 // No peer means there is nothing to listen to: stop the
                 // foreground service before it can scan again.
@@ -582,7 +589,7 @@ private fun SpeakerLastMessage(receiverState: SpeakerUiState) {
 }
 
 @Composable
-private fun SpeakerMessageBody(message: CaptureMessage) {
+private fun SpeakerMessageBody(message: CaptureFrame) {
     Text(
         text = stringResource(
             R.string.pairing_speaker_last_meta,
@@ -592,17 +599,12 @@ private fun SpeakerMessageBody(message: CaptureMessage) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    if (message.title.isNotBlank()) {
+    // The wire carries no title or body. Only a parsed credit has an amount;
+    // everything else stays silent here too.
+    message.amountMinor?.takeIf { it > 0 }?.let { amount ->
         Text(
-            text = message.title,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-    }
-    if (message.body.isNotBlank()) {
-        Text(
-            text = message.body,
-            style = MaterialTheme.typography.bodyMedium,
+            text = formatCop(amount),
+            style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )
     }

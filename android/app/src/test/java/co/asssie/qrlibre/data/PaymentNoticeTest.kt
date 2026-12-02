@@ -30,7 +30,7 @@ class PaymentNoticeTest {
     @Test
     fun announcesOneThousandPesosWithoutSeparators() {
         assertEquals(
-            "Pago recibido, 1000 pesos",
+            "Aviso de pago, 1000 pesos",
             spokenAmount(parse()!!, TestStrings.spanishSpeech.paymentReceived),
         )
     }
@@ -40,15 +40,15 @@ class PaymentNoticeTest {
         val notice = parse()!!
 
         assertEquals(
-            "Pago recibido, 1000 pesos",
+            "Aviso de pago, 1000 pesos",
             spokenAmount(notice, TestStrings.spanishSpeech.paymentReceived),
         )
         assertEquals(
-            "Payment received, 1000 pesos",
+            "Payment notice, 1000 pesos",
             spokenAmount(notice, TestStrings.englishSpeech.paymentReceived),
         )
         assertEquals(
-            "已收到付款，1000 比索",
+            "付款通知，1000 比索",
             spokenAmount(notice, TestStrings.chineseSpeech.paymentReceived),
         )
     }
@@ -60,7 +60,7 @@ class PaymentNoticeTest {
         assertEquals(3_500_000L, notice!!.amountMinor)
         assertEquals("35.000", notice.rawAmount)
         assertEquals(
-            "Pago recibido, 35000 pesos",
+            "Aviso de pago, 35000 pesos",
             spokenAmount(notice, TestStrings.spanishSpeech.paymentReceived),
         )
     }
@@ -71,7 +71,7 @@ class PaymentNoticeTest {
 
         assertEquals(125_000_000L, notice!!.amountMinor)
         assertEquals(
-            "Pago recibido, 1250000 pesos",
+            "Aviso de pago, 1250000 pesos",
             spokenAmount(notice, TestStrings.spanishSpeech.paymentReceived),
         )
     }
