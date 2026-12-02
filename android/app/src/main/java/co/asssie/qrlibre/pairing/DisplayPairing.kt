@@ -6,9 +6,12 @@ import co.asssie.qrlibre.data.jsonString
  * The single provisioning write the ESP32-C3 display accepts.
  *
  * Compact JSON with the keys in this fixed order: `v`, `secret`, `svc`,
- * `key`. `v` is the numeric protocol revision. [secretBase64Url] is the HMAC
- * key the display uses to verify capture frames, [captureServiceUuid] is the
- * service it subscribes to afterwards, and [key] is the owner's Bre-B key.
+ * `key`. `v` is the numeric protocol revision. [secretBase64Url] is the
+ * pairing secret from which the display derives the AES-128-GCM frame key with
+ * HKDF-SHA256, [captureServiceUuid] is the service it subscribes to afterwards,
+ * and [key] is the owner's Bre-B key. Revision 2 means the capture frames are
+ * AES-GCM and carry no notification text; revision 1 (HMAC, plaintext) is no
+ * longer produced or accepted.
  *
  * An absent key is omitted, never written as `null`: a display with no key
  * keeps its idle screen. Strings use the same escaping as the capture frame
@@ -21,7 +24,7 @@ fun encodeDisplayPairing(
     key: String?,
 ): String =
     "{" +
-        "\"v\":1," +
+        "\"v\":2," +
         "\"secret\":${jsonString(secretBase64Url)}," +
         "\"svc\":${jsonString(captureServiceUuid)}" +
         (if (key == null) "" else ",\"key\":${jsonString(key)}") +

@@ -22,13 +22,17 @@ Si venías de una compilación de depuración, desinstala antes de instalar esta
 
 Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 
+> **Próxima versión 0.6.0:** el enlace Bluetooth cambia a frames cifrados con
+> AES-GCM y sin texto de la notificación. Actualiza los dos teléfonos y vuelve a
+> emparejar; una 0.5.1 no puede hablar con una 0.6.0.
+
 Lo que sigue es lo que la versión 0.5.0 hace de verdad, y lo que deliberadamente no hace.
 
 ## Qué hace
 
 - **Lee los avisos que ya llegan al teléfono**, solo de las apps que tú marques. Los avisos de las demás se ignoran.
 - **Solo anuncia lo que entra.** Distingue abonos de débitos: un envío no se anuncia y no aparece en el historial del día.
-- **Dice el monto, no el texto completo.** «Pago recibido, 1.000 pesos», con un tono corto y una vibración antes de la voz.
+- **Dice el monto, no el texto completo.** «Aviso de pago, 1.000 pesos», con un tono corto y una vibración antes de la voz. El segundo teléfono o la pantalla reciben solo el monto y la app de origen, cifrados.
 - **Historial local** con el total del día, que puedes ocultar con un toque, el detalle de cada aviso y su copia al portapapeles.
 - **Exporta el historial a JSON**, para llevarlo a otro lado.
 - **La llave Bre-B** se extrae del QR que cargues o escanees; no hay que escribirla a mano.
@@ -69,12 +73,12 @@ Teléfono que captura                      Teléfono que anuncia o pantalla
               └─ deduplicación
                    └─ Room (historial local)
                         ├─ TextToSpeech
-                        └─ Bluetooth LE ──► frame firmado (HMAC-SHA256)
+                        └─ Bluetooth LE ──► frame cifrado (AES-128-GCM, sin texto)
                                               ├─ voz
                                               └─ monto en la pantalla
 ```
 
-El aviso nunca asciende de categoría: se guarda y se dice como **observación**. Nada en este repositorio convierte una notificación en un pago confirmado.
+El frame que cruza Bluetooth lleva solo `id`, app, hora, veredicto, monto y un contador; nunca el título ni el cuerpo de la notificación. El contador persistente hace que un frame capturado no se pueda repetir. El aviso nunca asciende de categoría: se guarda y se dice como **observación**. Nada en este repositorio convierte una notificación en un pago confirmado.
 
 Cuando hay una pantalla emparejada, el teléfono se queda callado y es la pantalla la que muestra el monto. Es una decisión del proyecto, no un defecto: en el mostrador solo debe sonar un sitio.
 
@@ -125,7 +129,7 @@ El lado público del contrato, que es el que implementa la app, está descrito e
 
 La política completa está en [asssie.co/qr-libre/privacidad](https://www.asssie.co/qr-libre/privacidad).
 
-En corto: los avisos se leen en el teléfono, se guardan en el teléfono y no se envían a ningún servidor. El código está aquí para que puedas comprobarlo.
+En corto: los avisos se leen y se guardan en el teléfono y no se envían a ningún servidor. La app no tiene permiso de internet. Si emparejas un segundo teléfono o una pantalla, solo el monto del pago y la app de origen salen por Bluetooth, cifrados con AES-128-GCM; el texto de la notificación nunca sale del teléfono. El código está aquí para que puedas comprobarlo.
 
 ## Contribuir
 

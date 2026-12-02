@@ -15,21 +15,21 @@ object TestStrings {
     val spanishSpeech = SpeechStrings(
         noticeFrom = "Aviso de %1\$s.",
         notice = "Aviso.",
-        paymentReceived = "Pago recibido, %1\$d pesos",
+        paymentReceived = "Aviso de pago, %1\$d pesos",
         currency = "pesos",
     )
 
     val englishSpeech = SpeechStrings(
         noticeFrom = "Notice from %1\$s.",
         notice = "Notice.",
-        paymentReceived = "Payment received, %1\$d pesos",
+        paymentReceived = "Payment notice, %1\$d pesos",
         currency = "pesos",
     )
 
     val chineseSpeech = SpeechStrings(
         noticeFrom = "来自 %1\$s 的通知。",
         notice = "通知。",
-        paymentReceived = "已收到付款，%1\$d 比索",
+        paymentReceived = "付款通知，%1\$d 比索",
         currency = "比索",
     )
 

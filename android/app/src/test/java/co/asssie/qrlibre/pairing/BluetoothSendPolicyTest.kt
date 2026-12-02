@@ -48,6 +48,14 @@ class BluetoothSendPolicyTest {
     }
 
     @Test
+    fun onlyAParsedCreditCrossesTheLink() {
+        assertTrue(shouldBroadcast(100_000L))
+        assertFalse("a debit or unknown notice has no amount", shouldBroadcast(null))
+        assertFalse(shouldBroadcast(0L))
+        assertFalse(shouldBroadcast(-1L))
+    }
+
+    @Test
     fun theSpeakerNeverTransmitsCaptureFrames() {
         for (subscribers in listOf(0, 1, 2)) {
             assertFalse(

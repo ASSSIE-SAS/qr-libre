@@ -1,53 +1,18 @@
 package co.asssie.qrlibre.pairing
 
 import co.asssie.qrlibre.data.NoticeKind
+import co.asssie.qrlibre.data.PaymentNotice
 import co.asssie.qrlibre.data.SpeechStrings
 import co.asssie.qrlibre.data.classifyNotice
 import co.asssie.qrlibre.data.parsePaymentNotice
-import co.asssie.qrlibre.data.sanitizeSpokenMoney
 import co.asssie.qrlibre.data.spokenAmount
-import java.util.Locale
 
 /**
- * The longest body the speaker reads. Notifications can carry a whole receipt;
- * a shop only needs the beginning of it, and a shorter sentence finishes
- * sooner and overlaps less with the next notice.
- */
-private const val MAX_SPOKEN_BODY = 160
-
-/**
- * The sentence the speaker says for a verified [message].
+ * One announcement: what to say, and whether it earns the short cue before the
+ * voice.
  *
- * [strings] carries the localized wording: the shape is `<notice from app>.
- * <body>`, falling back to the title when the body is empty and to just the
- * app when both are blank. It never adds a confirmation: a notification is not
- * a verified payment, and the app cannot state otherwise. Whitespace is
- * collapsed so the engine does not pause on blank lines, and a long body is cut
- * at a word boundary with an ellipsis.
- *
- * Every money string is sanitised first: a raw `$` would be read as "dólares"
- * by engines without a Colombian voice, so the sentence says the localized
- * currency word instead.
- */
-fun spokenText(message: CaptureMessage, strings: SpeechStrings): String {
-    val app = sanitizeSpokenMoney(message.app.trim(), strings.currency)
-    val intro = if (app.isEmpty()) {
-        strings.notice
-    } else {
-        String.format(Locale.ROOT, strings.noticeFrom, app)
-    }
-    val text = speakable(message.body).ifEmpty { speakable(message.title) }
-    val spoken = sanitizeSpokenMoney(text, strings.currency)
-    return if (spoken.isEmpty()) intro else "$intro ${truncate(spoken)}"
-}
-
-/**
- * One local announcement: what to say for a stored capture, and whether it
- * earns the short cue before the voice.
- *
- * A null [text] means stay silent. A shop phone only sounds for a
- * [NoticeKind.CREDIT]; the cue belongs to that same decision, so a debit or an
- * unrecognised notice makes neither the tone nor the voice.
+ * A null [text] means stay silent. The cue belongs to the same decision, so a
+ * notice that is not announced makes neither the tone nor the voice.
  */
 data class LocalAnnouncement(val text: String?, val cue: Boolean)
 
@@ -75,16 +40,27 @@ fun localAnnouncement(
     return LocalAnnouncement(spokenAmount(notice, strings.paymentReceived), cue = true)
 }
 
-private fun speakable(raw: String): String =
-    raw.replace(Regex("\\s+"), " ").trim()
-
-private fun truncate(text: String): String {
-    if (text.length <= MAX_SPOKEN_BODY) return text
-
-    val cut = text.take(MAX_SPOKEN_BODY)
-    val lastSpace = cut.lastIndexOf(' ')
-    // Cutting at a space keeps the last word whole; a single huge token is cut
-    // as is rather than dropped entirely.
-    val body = if (lastSpace >= MAX_SPOKEN_BODY / 2) cut.take(lastSpace) else cut
-    return body.trimEnd() + "…"
+/**
+ * The announcement the speaker phone makes for a frame received over
+ * Bluetooth.
+ *
+ * The wire carries no notification text, and this path deliberately does not
+ * invent one. A frame is spoken only when the capture phone parsed a positive
+ * credit amount; a debit, marketing notice or unknown notice arrives with a
+ * null amount and stays silent. The sentence is the same payment-only template
+ * the local path uses, so the speaker cannot read a body or a title that the
+ * wire never carried.
+ */
+fun speakerAnnouncement(
+    frame: CaptureFrame,
+    strings: SpeechStrings,
+): LocalAnnouncement {
+    val amountMinor = frame.amountMinor ?: return LocalAnnouncement(text = null, cue = false)
+    if (amountMinor <= 0) return LocalAnnouncement(text = null, cue = false)
+    val notice = PaymentNotice(
+        provider = frame.app,
+        amountMinor = amountMinor,
+        rawAmount = "",
+    )
+    return LocalAnnouncement(spokenAmount(notice, strings.paymentReceived), cue = false)
 }

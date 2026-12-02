@@ -23,15 +23,17 @@ import android.os.ParcelUuid
 import android.util.Log
 import co.asssie.qrlibre.data.DeviceRole
 import co.asssie.qrlibre.data.PairingStore
+import co.asssie.qrlibre.pairing.CaptureFrame
 import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.pairing.encodeBase64Url
 import co.asssie.qrlibre.pairing.hasAdvertisingCapacity
 import co.asssie.qrlibre.pairing.isStoredDisplay
 import co.asssie.qrlibre.pairing.peerOnFirstConnection
 import co.asssie.qrlibre.pairing.refreshedPeerName
+import co.asssie.qrlibre.pairing.sealFrame
 import co.asssie.qrlibre.pairing.shouldAdvertise
+import co.asssie.qrlibre.pairing.shouldBroadcast
 import co.asssie.qrlibre.pairing.shouldSend
-import co.asssie.qrlibre.pairing.signedFrame
 import java.util.UUID
 
 /**
@@ -122,16 +124,34 @@ class CaptureBroadcaster private constructor(context: Context) {
                     debug("send skipped: no subscribed consumer")
                     return
                 }
+                // A debit, marketing notice or unknown notice stays on the
+                // capture phone. Only a parsed credit crosses the link.
+                val amountMinor = message.amountMinor
+                if (!shouldBroadcast(amountMinor)) {
+                    debug("send skipped: not a parsed credit")
+                    return
+                }
 
                 val server = server ?: return
                 val characteristic = characteristic ?: return
-                val frame = signedFrame(message, payload.secret).toByteArray(Charsets.UTF_8)
+                // The wire never carries title/body. The counter is persisted
+                // before the frame leaves, so a restart cannot reuse it and the
+                // receiver can reject a replay.
+                val frame = CaptureFrame(
+                    id = message.id,
+                    app = message.app,
+                    epochMs = message.epochMs,
+                    verdict = message.verdict,
+                    amountMinor = checkNotNull(amountMinor),
+                    counter = store.nextFrameCounter(),
+                )
+                val sealed = sealFrame(frame, payload.secret).toByteArray(Charsets.UTF_8)
 
                 // Only subscribed centrals get a notification. A stale device
                 // that never wrote the CCCD would just drop it.
                 var sent = 0
                 for (device in subscribers.toList()) {
-                    if (notify(server, characteristic, device, frame)) sent++
+                    if (notify(server, characteristic, device, sealed)) sent++
                 }
                 debug("frame sent to $sent subscriber(s)")
             } catch (error: Exception) {

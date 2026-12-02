@@ -27,6 +27,17 @@ fun shouldSend(role: DeviceRole, subscribersConnected: Int): Boolean =
     role == DeviceRole.CAPTURE && subscribersConnected > 0
 
 /**
+ * Whether a stored notice should cross the Bluetooth link.
+ *
+ * Only a parsed credit with a positive amount is sent. Debits, marketing and
+ * unknown notices stay on the capture phone: the speaker and the display have
+ * nothing to do with them, and sending their metadata would only widen the
+ * exposure for no product benefit.
+ */
+fun shouldBroadcast(amountMinor: Long?): Boolean =
+    amountMinor != null && amountMinor > 0
+
+/**
  * How many centrals may stay attached at once.
  *
  * Android allows a GATT server to advertise while connections are active, so
