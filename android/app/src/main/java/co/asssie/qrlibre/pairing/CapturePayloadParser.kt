@@ -36,6 +36,18 @@ fun decodeCaptureFrame(payload: String): CaptureFrame? {
 
     val id = fields.longValue("id") ?: return null
     val app = fields.stringValue("app") ?: return null
+    val pkg = when (val value = fields["pkg"]) {
+        null -> ""
+        JsonValue.Null -> ""
+        is JsonValue.Text -> value.value
+        else -> return null
+    }
+    val providerVerified = when (val value = fields["provider_verified"]) {
+        null -> false
+        JsonValue.Null -> false
+        is JsonValue.Flag -> value.value
+        else -> return null
+    }
     val epochMs = fields.longValue("epoch_ms") ?: return null
     val verdict = when (val value = fields["verdict"]) {
         null -> return null
@@ -55,6 +67,8 @@ fun decodeCaptureFrame(payload: String): CaptureFrame? {
     return CaptureFrame(
         id = id,
         app = app,
+        pkg = pkg,
+        providerVerified = providerVerified,
         epochMs = epochMs,
         verdict = verdict,
         amountMinor = amountMinor,

@@ -99,6 +99,20 @@ class BluetoothSendPolicyTest {
     }
 
     @Test
+    fun onlyTheStoredDisplayOrPeerMaySubscribeOnceKnown() {
+        assertTrue(isAllowedSubscriber("AA:BB", "AA:BB", null))
+        assertTrue(isAllowedSubscriber("CC:DD", "AA:BB", "CC:DD"))
+        assertFalse(isAllowedSubscriber("EE:FF", "AA:BB", "CC:DD"))
+        assertFalse(isAllowedSubscriber(null, "AA:BB", null))
+        assertFalse(isAllowedSubscriber("", "AA:BB", null))
+    }
+
+    @Test
+    fun theFirstConnectionIsAllowedBeforeAnyAddressIsKnown() {
+        assertTrue(isAllowedSubscriber("AA:BB", null, null))
+    }
+
+    @Test
     fun theStoredDisplayIsRecognisedByItsAddress() {
         assertTrue(
             isStoredDisplay(

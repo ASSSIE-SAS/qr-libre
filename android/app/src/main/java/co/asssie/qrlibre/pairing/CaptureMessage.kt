@@ -16,6 +16,10 @@ data class CaptureMessage(
     val epochMs: Long,
     val verdict: String?,
     val amountMinor: Long? = null,
+    /** The source package; used by the local verifier and sent on the wire. */
+    val packageName: String = "",
+    /** True only when the source package passed the trusted-installer check. */
+    val providerVerified: Boolean = false,
 )
 
 /**
@@ -30,6 +34,8 @@ data class CaptureMessage(
 data class CaptureFrame(
     val id: Long,
     val app: String,
+    val pkg: String,
+    val providerVerified: Boolean,
     val epochMs: Long,
     val verdict: String?,
     val amountMinor: Long?,
@@ -47,6 +53,8 @@ fun encodeCaptureFrame(frame: CaptureFrame): String =
     "{" +
         "\"id\":${frame.id}," +
         "\"app\":${jsonString(frame.app)}," +
+        "\"pkg\":${jsonString(frame.pkg)}," +
+        "\"provider_verified\":${frame.providerVerified}," +
         "\"epoch_ms\":${frame.epochMs}," +
         "\"verdict\":${jsonVerdict(frame.verdict)}," +
         "\"amount_minor\":${jsonAmount(frame.amountMinor)}," +

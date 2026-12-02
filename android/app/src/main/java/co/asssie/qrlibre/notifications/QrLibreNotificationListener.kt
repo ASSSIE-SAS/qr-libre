@@ -81,9 +81,15 @@ class QrLibreNotificationListener : NotificationListenerService() {
             )
             if (rowId > 0) {
                 CaptureEvents.notifyChanged()
-                // The same parse the local announcement uses: a recognised
-                // credit carries its amount to the wire, anything else null.
-                val amountMinor = parsePaymentNotice(sourcePackage, title, body)?.amountMinor
+                // Only the real provider can mark a credit. A sideloaded
+                // lookalike with the same package is stored in the local
+                // history but never announced or sent over Bluetooth.
+                val providerVerified = ProviderVerifier.isTrusted(this, sourcePackage)
+                val amountMinor = if (providerVerified) {
+                    parsePaymentNotice(sourcePackage, title, body)?.amountMinor
+                } else {
+                    null
+                }
                 val message = CaptureMessage(
                     id = rowId,
                     app = app,
@@ -92,6 +98,8 @@ class QrLibreNotificationListener : NotificationListenerService() {
                     epochMs = epochMs,
                     verdict = null,
                     amountMinor = amountMinor,
+                    packageName = sourcePackage,
+                    providerVerified = providerVerified,
                 )
                 broadcastCapture(message)
                 // Only a row that exists reaches the local voice, and only
@@ -105,7 +113,7 @@ class QrLibreNotificationListener : NotificationListenerService() {
                     pairing.announceLocal(),
                     displayBonded = pairing.displayAddress() != null,
                 )
-                if (announceHere) {
+                if (announceHere && providerVerified) {
                     LocalAnnouncer.publish(sourcePackage, message)
                 }
             }

@@ -38,6 +38,30 @@ fun shouldBroadcast(amountMinor: Long?): Boolean =
     amountMinor != null && amountMinor > 0
 
 /**
+ * Whether a central may subscribe to capture frames.
+ *
+ * Once the owner has provisioned a display or paired a speaker, only those
+ * addresses are accepted. Before any address is known, the first connection is
+ * allowed: that is the QR pairing window. The display address comes from the
+ * bonded provisioning write; the speaker address is recorded on its first
+ * connection. A null or blank remote address fails closed.
+ */
+fun isAllowedSubscriber(
+    remoteAddress: String?,
+    displayAddress: String?,
+    peerAddress: String?,
+): Boolean {
+    if (remoteAddress.isNullOrBlank()) return false
+    if (!displayAddress.isNullOrBlank() && remoteAddress.equals(displayAddress, ignoreCase = true)) {
+        return true
+    }
+    if (!peerAddress.isNullOrBlank() && remoteAddress.equals(peerAddress, ignoreCase = true)) {
+        return true
+    }
+    return displayAddress.isNullOrBlank() && peerAddress.isNullOrBlank()
+}
+
+/**
  * How many centrals may stay attached at once.
  *
  * Android allows a GATT server to advertise while connections are active, so

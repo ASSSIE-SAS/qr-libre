@@ -10,6 +10,8 @@ class CaptureFrameTest {
     private val frame = CaptureFrame(
         id = 7,
         app = "Banco Demo",
+        pkg = "com.nequi.MobileApp",
+        providerVerified = true,
         epochMs = 1_700_000_000_000,
         verdict = "payment",
         amountMinor = 5_000_000,
@@ -17,7 +19,8 @@ class CaptureFrameTest {
     )
 
     private val known =
-        "{\"id\":7,\"app\":\"Banco Demo\",\"epoch_ms\":1700000000000," +
+        "{\"id\":7,\"app\":\"Banco Demo\",\"pkg\":\"com.nequi.MobileApp\"," +
+            "\"provider_verified\":true,\"epoch_ms\":1700000000000," +
             "\"verdict\":\"payment\",\"amount_minor\":5000000,\"counter\":42}"
 
     @Test
@@ -39,8 +42,9 @@ class CaptureFrameTest {
         val escaped = frame.copy(app = "Banco \"Demo\" Café ☕", verdict = null, amountMinor = null)
 
         assertEquals(
-            "{\"id\":7,\"app\":\"Banco \\\"Demo\\\" Café ☕\",\"epoch_ms\":1700000000000," +
-                "\"verdict\":null,\"amount_minor\":null,\"counter\":42}",
+            "{\"id\":7,\"app\":\"Banco \\\"Demo\\\" Café ☕\"," +
+                "\"pkg\":\"com.nequi.MobileApp\",\"provider_verified\":true," +
+                "\"epoch_ms\":1700000000000,\"verdict\":null,\"amount_minor\":null,\"counter\":42}",
             encodeCaptureFrame(escaped),
         )
     }
@@ -70,7 +74,10 @@ class CaptureFrameTest {
             .toList()
 
         assertEquals(
-            listOf("id", "app", "epoch_ms", "verdict", "amount_minor", "counter"),
+            listOf(
+                "id", "app", "pkg", "provider_verified", "epoch_ms",
+                "verdict", "amount_minor", "counter",
+            ),
             keys,
         )
     }
