@@ -1,6 +1,6 @@
 # Cómo contribuir a QR Libre
 
-QR Libre es un proyecto de código abierto de ASSSIE SAS: una app de Android que avisa en voz alta cuando entra un pago por QR, y un backend en Rust. El firmware de la pantalla ESP32-C3 vive en un repositorio privado de la organización; este repositorio solo conserva la parte que se ejecuta en el teléfono. Las contribuciones son bienvenidas, siempre que respeten el flujo y las reglas descritas en este documento.
+QR Libre es un proyecto de código abierto de ASSSIE SAS: una app de Android que avisa en voz alta cuando entra un pago por QR. El firmware de la pantalla ESP32-C3 vive en un repositorio privado de la organización; este repositorio solo conserva la parte que se ejecuta en el teléfono. El backend en Rust vive en el repositorio privado `qr-libre-backend`. Las contribuciones son bienvenidas, siempre que respeten el flujo y las reglas descritas en este documento.
 
 ## El flujo: issue primero
 
@@ -28,10 +28,9 @@ Seguimos Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, 
 
 ## Qué se revisa
 
-La integración continua ejecuta tres jobs:
+La integración continua ejecuta dos jobs:
 
 - `android`: pruebas unitarias y compilación del APK de depuración con `./gradlew testDebugUnitTest assembleDebug`.
-- `backend`: `cargo test --all-targets` y `cargo clippy --all-targets -- -D warnings`.
 - `linked-issue`: verifica que el pull request enlace una issue.
 
 Además, al publicar una release corre una **auditoría del APK**: descarga el archivo adjunto y comprueba que sus permisos coincidan con `.github/release-permissions.txt`, que la versión coincida con la etiqueta y que la firma sea la del proyecto. Si cambias los permisos de la app, actualiza esa lista y el README en el mismo cambio: la auditoría falla si no coinciden.

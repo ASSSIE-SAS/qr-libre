@@ -11,7 +11,7 @@
 - [ ] Offline Room history; TTS; display merchant's issued Bre-B QR.
 - [ ] Tests: false positive rate, missing notifications, latency, device reboots.
 
-## Milestone 2 - Rust sync backend
+## Milestone 2 - Rust sync backend (repositorio privado)
 - [ ] Authenticated device registration, HTTPS only, revocable credentials.
 - [ ] PostgreSQL multi-tenant event store, audit log, idempotency keys.
 - [ ] Background sync, report reconciliation states without claiming bank verification.
