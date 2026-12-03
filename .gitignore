@@ -1,5 +1,3 @@
-/backend/target/
-backend/fixtures/private/
 *.apk
 *.aab
 *.jks
