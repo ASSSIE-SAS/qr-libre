@@ -99,17 +99,7 @@ Para firmar una versión de release necesitas tu propio keystore, fuera del repo
 
 ### El backend
 
-Requiere Rust y Cargo.
-
-```bash
-cd backend
-cargo test
-cargo run
-# en otra terminal
-curl http://localhost:3000/health
-```
-
-Escucha solo en `127.0.0.1:3000`. **No tiene autenticación ni persistencia**: está para probar el modelo de datos, no para producción. No lo expongas a internet ni le mandes datos reales.
+El backend en Rust que ingiere avisos de correo y expone la API vive en el repositorio privado `qr-libre-backend` de la organización. No forma parte de este repositorio ni de su integración continua.
 
 ## Firmware
 

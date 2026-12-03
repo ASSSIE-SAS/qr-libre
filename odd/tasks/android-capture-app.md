@@ -36,7 +36,7 @@ Dentro:
 Fuera:
 
 - Detección de pagos, montos, bancos o reglas.
-- Sincronización, red, backend, cuentas.
+- Sincronización, red, backend privado, cuentas.
 - Room, KSP, KAPT, Hilt, navegación multi-pantalla.
 - Publicación en Play Store.
 

@@ -35,7 +35,7 @@ model owns the values and their serialization.
 - No new dependencies, no INTERNET, no account, no analytics.
 - Existing data must survive the migration; never drop the table.
 - Keep the honest wording: the app does not confirm payments.
-- `cargo`/backend untouched.
+- El backend privado no se tocó.
 - Existing 40 tests stay green.
 
 ## Acceptance
