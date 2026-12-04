@@ -209,4 +209,8 @@
     <plurals name="history_all_count">
         <item quantity="other">已捕获 %1$d 条通知</item>
     </plurals>
+    <string name="crash_report_title">应用已关闭</string>
+    <string name="crash_report_body">上次应用因错误而关闭。你可以报告，以便我们排查。</string>
+    <string name="crash_report_send">报告</string>
+    <string name="crash_report_dismiss">忽略</string>
 </resources>

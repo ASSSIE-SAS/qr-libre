@@ -15,6 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import co.asssie.qrlibre.crash.CrashReport
+import co.asssie.qrlibre.crash.CrashStore
+import co.asssie.qrlibre.crash.crashFile
 import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.decodeQrFromImage
 import co.asssie.qrlibre.notifications.ListenerConnection
@@ -32,6 +35,7 @@ import kotlinx.coroutines.withContext
 class MainActivity : ComponentActivity() {
 
     private var notificationAccess by mutableStateOf(false)
+    private var crashReport by mutableStateOf<String?>(null)
 
     // A share is handed to the shell as the outcome only; the payload stays in
     // the private store and is never logged.
@@ -48,6 +52,8 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.light(pageScrim, pageScrim),
             navigationBarStyle = SystemBarStyle.light(pageScrim, pageScrim),
         )
+        val crashStore = CrashStore(crashFile(filesDir))
+        crashReport = crashStore.read()
         setContent {
             QrLibreTheme {
                 val listenerConnected by
@@ -60,6 +66,16 @@ class MainActivity : ComponentActivity() {
                     listenerConnected = listenerConnected,
                     onOpenNotificationSettings = ::openNotificationSettings,
                     breBShare = breBShare,
+                    crashReport = crashReport,
+                    onReportCrash = { report ->
+                        openCrashReport(report)
+                        crashStore.clear()
+                        crashReport = null
+                    },
+                    onDismissCrash = {
+                        crashStore.clear()
+                        crashReport = null
+                    },
                 )
             }
         }
@@ -67,6 +83,14 @@ class MainActivity : ComponentActivity() {
         // stored code already survives in preferences, so only a fresh launch
         // imports it.
         if (savedInstanceState == null) handleShare(intent)
+    }
+
+    private fun openCrashReport(report: String) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(CrashReport.issueUrl(report)))
+        try {
+            startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
