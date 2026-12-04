@@ -61,11 +61,32 @@ internal fun QrLibreApp(
     crashReport: String? = null,
     onReportCrash: (String) -> Unit = {},
     onDismissCrash: () -> Unit = {},
+    onboardingSeen: Boolean = true,
+    onOnboardingSeen: () -> Unit = {},
 ) {
     var dest by rememberSaveable { mutableStateOf(Dest.HISTORY) }
     // The bottom bar's selection. Kept apart from [dest] so Settings and the
     // other pushed screens return to the root tab they were opened from.
     var rootTab by rememberSaveable { mutableStateOf(RootTab.INICIO) }
+    var showOnboarding by rememberSaveable { mutableStateOf(!onboardingSeen) }
+    if (showOnboarding) {
+        OnboardingScreen(
+            notificationAccess = notificationAccess,
+            onOpenNotificationSettings = onOpenNotificationSettings,
+            onSkip = {
+                onOnboardingSeen()
+                showOnboarding = false
+            },
+            onFinish = { openPairing ->
+                onOnboardingSeen()
+                if (openPairing) {
+                    dest = Dest.PAIRING
+                }
+                showOnboarding = false
+            },
+        )
+        return
+    }
     val context = LocalContext.current
     val motionEnabled = rememberMotionEnabled()
     val density = LocalDensity.current

@@ -18,6 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import co.asssie.qrlibre.crash.CrashReport
 import co.asssie.qrlibre.crash.CrashStore
 import co.asssie.qrlibre.crash.crashFile
+import co.asssie.qrlibre.data.OnboardingStore
 import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.decodeQrFromImage
 import co.asssie.qrlibre.notifications.ListenerConnection
@@ -54,6 +55,7 @@ class MainActivity : ComponentActivity() {
         )
         val crashStore = CrashStore(crashFile(filesDir))
         crashReport = crashStore.read()
+        val onboardingStore = OnboardingStore(this)
         setContent {
             QrLibreTheme {
                 val listenerConnected by
@@ -76,6 +78,8 @@ class MainActivity : ComponentActivity() {
                         crashStore.clear()
                         crashReport = null
                     },
+                    onboardingSeen = onboardingStore.seen(),
+                    onOnboardingSeen = onboardingStore::markSeen,
                 )
             }
         }

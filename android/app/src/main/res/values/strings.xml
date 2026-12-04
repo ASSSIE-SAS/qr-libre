@@ -225,4 +225,18 @@
     <string name="crash_report_body">La última vez la app se cerró por un error. Podés reportarlo para que lo revisemos.</string>
     <string name="crash_report_send">Reportar</string>
     <string name="crash_report_dismiss">Descartar</string>
+    <string name="onboarding_skip">Saltar</string>
+    <string name="onboarding_continue">Continuar</string>
+    <string name="onboarding_value_title">Tu pago suena</string>
+    <string name="onboarding_value_body">QR Libre lee los avisos de pago que elijas y dice el monto en voz alta.</string>
+    <string name="onboarding_privacy">Tus avisos se guardan en el teléfono. La app no tiene permiso de internet.</string>
+    <string name="onboarding_access_title">Permiso para leer avisos</string>
+    <string name="onboarding_access_body">Android necesita acceso a las notificaciones para leer los avisos de pago. Podés darlo ahora o después.</string>
+    <string name="onboarding_access_pending">Todavía no diste el acceso.</string>
+    <string name="onboarding_access_granted">Acceso concedido.</string>
+    <string name="onboarding_access_button">Abrir ajustes</string>
+    <string name="onboarding_pair_title">Dos teléfonos o una pantalla</string>
+    <string name="onboarding_pair_body">Podés emparejar un segundo teléfono o la pantalla para que suene en el mostrador. Es opcional.</string>
+    <string name="onboarding_pair_button">Emparejar ahora</string>
+    <string name="onboarding_pair_skip">Después</string>
 </resources>
