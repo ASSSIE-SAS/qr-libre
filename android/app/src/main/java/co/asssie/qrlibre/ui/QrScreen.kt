@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,6 +30,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -192,74 +195,130 @@ internal fun QrScreen(
 
         val storedCode = code
         if (storedCode == null) {
-            Button(
-                onClick = launchScan,
+            Card(
+                colors = CardDefaults.cardColors(containerColor = QrLibreColors.Card),
+                shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(
-                    text = stringResource(R.string.breb_qr_scan),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
-            TextButton(
-                onClick = {
-                    pasteOpen = !pasteOpen
-                    invalid = false
-                    importError = ImportError.NONE
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    text = stringResource(R.string.breb_qr_paste),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
-            TextButton(
-                onClick = launchPicker,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    text = stringResource(R.string.breb_qr_import),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
-            if (pasteOpen) {
-                OutlinedTextField(
-                    value = pasteText,
-                    onValueChange = {
-                        pasteText = it
-                        invalid = false
-                    },
-                    label = { Text(stringResource(R.string.breb_qr_paste_label)) },
-                    minLines = 3,
-                    maxLines = 6,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(8.dp))
-                Button(
-                    onClick = savePasted,
-                    enabled = pasteText.isNotBlank(),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = QrLibreColors.Lime,
-                        contentColor = QrLibreColors.OnLime,
-                        disabledContainerColor = QrLibreColors.Divider,
-                        disabledContentColor = QrLibreColors.Muted,
-                    ),
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    Box(
+                        modifier = Modifier
+                            .size(88.dp)
+                            .clip(RoundedCornerShape(28.dp))
+                            .background(QrLibreColors.LimeSoft),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_qr),
+                            contentDescription = null,
+                            tint = QrLibreColors.OnLime,
+                            modifier = Modifier.size(44.dp),
+                        )
+                    }
+                    Button(
+                        onClick = launchScan,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 52.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_camera),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.breb_qr_scan),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            pasteOpen = !pasteOpen
+                            invalid = false
+                            importError = ImportError.NONE
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 52.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_clipboard),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.breb_qr_paste),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = launchPicker,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 52.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_image),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.breb_qr_import),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
                     Text(
-                        text = stringResource(R.string.breb_qr_save),
-                        style = MaterialTheme.typography.labelLarge,
+                        text = stringResource(R.string.breb_qr_empty_privacy),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
                     )
+                    if (pasteOpen) {
+                        OutlinedTextField(
+                            value = pasteText,
+                            onValueChange = {
+                                pasteText = it
+                                invalid = false
+                            },
+                            label = { Text(stringResource(R.string.breb_qr_paste_label)) },
+                            minLines = 3,
+                            maxLines = 6,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Button(
+                            onClick = savePasted,
+                            enabled = pasteText.isNotBlank(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = QrLibreColors.Lime,
+                                contentColor = QrLibreColors.OnLime,
+                                disabledContainerColor = QrLibreColors.Divider,
+                                disabledContentColor = QrLibreColors.Muted,
+                            ),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.breb_qr_save),
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
+                    }
+                    if (invalid) {
+                        InvalidLine()
+                    }
+                    if (importError != ImportError.NONE) {
+                        ImportErrorLine(importError)
+                    }
                 }
-            }
-            if (invalid) {
-                InvalidLine()
-            }
-            if (importError != ImportError.NONE) {
-                ImportErrorLine(importError)
             }
         } else {
             Spacer(Modifier.height(12.dp))

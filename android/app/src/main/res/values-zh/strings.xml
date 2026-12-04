@@ -11,6 +11,7 @@
 
     <string name="history_label_today">今天</string>
     <string name="history_headline">你的通知</string>
+    <string name="history_headline_history">收款历史</string>
     <string name="history_note">这些是保存下来的通知，不是付款确认。</string>
     <string name="hero_listening">正在监听</string>
     <string name="hero_connecting">正在连接系统…</string>
@@ -50,6 +51,7 @@
 
     <string name="breb_qr_headline">你的收款二维码</string>
     <string name="breb_qr_empty">把你的银行 Bre-B 二维码保存在这里，有人要付款时出示。</string>
+    <string name="breb_qr_empty_privacy">你的二维码保存在这台手机上，不会发送到任何服务器。</string>
     <string name="breb_qr_scan">扫描我银行的二维码</string>
     <string name="breb_qr_scan_prompt">扫描你银行的 Bre-B 二维码</string>
     <string name="breb_qr_paste">粘贴代码</string>
