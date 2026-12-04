@@ -257,4 +257,22 @@
         <item quantity="one">Last notice %1$d d ago</item>
         <item quantity="other">Last notice %1$d d ago</item>
     </plurals>
+
+    <!-- Stronger validation: educational, no connection from the app yet. -->
+    <string name="validation_title">Stronger validation</string>
+    <string name="validation_detail">How to add the bank email</string>
+    <string name="validation_headline">Stronger validation</string>
+    <string name="validation_intro">The app already announces notifications. You can add the bank email as a second source. The app sends nothing: you set up forwarding in your email, and the connection from the app is not enabled yet.</string>
+    <string name="validation_step_email_title">Turn on your bank\'s email alerts</string>
+    <string name="validation_step_email_body">The bank sends one email per payment, with the amount and date.</string>
+    <string name="validation_step_forward_title">Forward those emails to your ingest address</string>
+    <string name="validation_step_forward_body">It is the address ASSSIE SAS gave you during setup. It is not your token.</string>
+    <string name="validation_step_token_title">When the app connects, link your merchant token</string>
+    <string name="validation_step_token_body">The token will let you see those payments in the app. Not enabled yet.</string>
+    <string name="validation_token_title">Why the token</string>
+    <string name="validation_token_forward">Forwarding does not use the token: it uses your ingest address.</string>
+    <string name="validation_token_scope">The token identifies your merchant so you only read your own payments.</string>
+    <string name="validation_token_server">It is issued by the server, revocable, and stored hashed.</string>
+    <string name="validation_token_not_proof">It is not a bank confirmation: an email is an observation with provenance.</string>
+    <string name="validation_status">Viewing these payments in the app arrives when the app is allowed to use the internet, in a separate phase. For now, forwarding is set up outside the app.</string>
 </resources>
