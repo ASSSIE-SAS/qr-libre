@@ -256,7 +256,13 @@ internal fun HistoryScreen(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        text = stringResource(R.string.history_headline),
+                        text = stringResource(
+                            if (tab == HistoryTab.ALL) {
+                                R.string.history_headline_history
+                            } else {
+                                R.string.history_headline
+                            },
+                        ),
                         style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -290,6 +296,24 @@ internal fun HistoryScreen(
                             text = label,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                if (tab == HistoryTab.ALL && !list.isNullOrEmpty()) {
+                    val clearLabel = stringResource(R.string.history_clear)
+                    IconButton(
+                        onClick = { confirmClear = true },
+                        modifier = Modifier
+                            .size(48.dp)
+                            .semantics {
+                                contentDescription = clearLabel
+                            },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_trash),
+                            contentDescription = null,
+                            tint = QrLibreColors.DangerText,
+                            modifier = Modifier.size(24.dp),
                         )
                     }
                 }
@@ -418,7 +442,6 @@ internal fun HistoryScreen(
                         modifier = Modifier.animateItem(),
                     )
                 }
-                item { ClearHistoryButton(onClick = { confirmClear = true }) }
             }
         } else {
             // "Hoy" is the hero alone: the day's total and the state of the
@@ -872,22 +895,6 @@ private fun TodayQuietLine() {
             .fillMaxWidth()
             .padding(top = 4.dp, bottom = 8.dp),
     )
-}
-
-/** Destructive action on "Historial"; it always clears the whole table. */
-@Composable
-private fun ClearHistoryButton(onClick: () -> Unit) {
-    TextButton(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 4.dp),
-        colors = ButtonDefaults.textButtonColors(
-            contentColor = QrLibreColors.DangerText,
-        ),
-    ) {
-        Text(stringResource(R.string.history_clear))
-    }
 }
 
 /**
