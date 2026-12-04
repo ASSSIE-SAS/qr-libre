@@ -213,4 +213,18 @@
     <string name="crash_report_body">上次应用因错误而关闭。你可以报告，以便我们排查。</string>
     <string name="crash_report_send">报告</string>
     <string name="crash_report_dismiss">忽略</string>
+    <string name="onboarding_skip">跳过</string>
+    <string name="onboarding_continue">继续</string>
+    <string name="onboarding_value_title">你的收款会说话</string>
+    <string name="onboarding_value_body">QR Libre 读取你选择的收款通知，并大声说出金额。</string>
+    <string name="onboarding_privacy">通知保存在手机上。应用没有联网权限。</string>
+    <string name="onboarding_access_title">读取通知的权限</string>
+    <string name="onboarding_access_body">Android 需要通知访问权限才能读取收款通知。你可以现在或稍后授权。</string>
+    <string name="onboarding_access_pending">尚未授权。</string>
+    <string name="onboarding_access_granted">已授权。</string>
+    <string name="onboarding_access_button">打开设置</string>
+    <string name="onboarding_pair_title">两部手机或一块屏幕</string>
+    <string name="onboarding_pair_body">你可以配对第二部手机或屏幕，让它在柜台播报。这是可选的。</string>
+    <string name="onboarding_pair_button">立即配对</string>
+    <string name="onboarding_pair_skip">稍后</string>
 </resources>

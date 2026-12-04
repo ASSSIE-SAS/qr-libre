@@ -219,4 +219,18 @@
     <string name="crash_report_body">The app closed unexpectedly last time. You can report it so we can look into it.</string>
     <string name="crash_report_send">Report</string>
     <string name="crash_report_dismiss">Dismiss</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_value_title">Your payment speaks</string>
+    <string name="onboarding_value_body">QR Libre reads the payment notices you choose and says the amount out loud.</string>
+    <string name="onboarding_privacy">Your notices stay on the phone. The app has no internet permission.</string>
+    <string name="onboarding_access_title">Permission to read notices</string>
+    <string name="onboarding_access_body">Android needs notification access to read payment notices. You can grant it now or later.</string>
+    <string name="onboarding_access_pending">Access not granted yet.</string>
+    <string name="onboarding_access_granted">Access granted.</string>
+    <string name="onboarding_access_button">Open settings</string>
+    <string name="onboarding_pair_title">Two phones or a display</string>
+    <string name="onboarding_pair_body">You can pair a second phone or the display so it speaks at the counter. It is optional.</string>
+    <string name="onboarding_pair_button">Pair now</string>
+    <string name="onboarding_pair_skip">Later</string>
 </resources>
