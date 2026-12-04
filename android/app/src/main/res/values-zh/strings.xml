@@ -225,9 +225,9 @@
     <string name="onboarding_skip">跳过</string>
     <string name="onboarding_continue">继续</string>
     <string name="onboarding_value_title">你的收款会说话</string>
-    <string name="onboarding_value_body">读取你选择的收款通知，大声说出金额，并把历史保存在手机上。无需账户、无广告、不联网。</string>
+    <string name="onboarding_value_body">读取你选择的应用的收款通知，大声说出金额，并把历史保存在手机上。无需账户，没有广告。邮件验证是唯一使用互联网的功能，而且是可选的。</string>
     <string name="onboarding_start">开始</string>
-    <string name="onboarding_privacy">通知保存在手机上。应用没有联网权限。</string>
+    <string name="onboarding_privacy">通知保存在手机上。只有开启邮件验证时，应用才会使用互联网。</string>
     <string name="onboarding_access_title">读取通知的权限</string>
     <string name="onboarding_access_body">Android 需要通知访问权限才能读取收款通知。你可以现在或稍后授权。</string>
     <string name="onboarding_access_pending">尚未授权。</string>

@@ -231,9 +231,9 @@
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_continue">Continue</string>
     <string name="onboarding_value_title">Your payment speaks</string>
-    <string name="onboarding_value_body">Reads payment notices from the apps you choose, says the amount out loud and keeps the history on the phone. No account, no ads, no internet.</string>
+    <string name="onboarding_value_body">Reads payment notices from the apps you choose, says the amount out loud and keeps the history on the phone. No account, no ads. Email validation is the only internet use, and it is optional.</string>
     <string name="onboarding_start">Start</string>
-    <string name="onboarding_privacy">Your notices stay on the phone. The app has no internet permission.</string>
+    <string name="onboarding_privacy">Your notices stay on the phone. The app uses the internet only if you turn on email validation.</string>
     <string name="onboarding_access_title">Permission to read notices</string>
     <string name="onboarding_access_body">Android needs notification access to read payment notices. You can grant it now or later.</string>
     <string name="onboarding_access_pending">Access not granted yet.</string>
