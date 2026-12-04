@@ -6,6 +6,8 @@ Una app de Android, gratuita y de código abierto, que avisa en voz alta cuando 
 
 Un proyecto de [ASSSIE SAS](https://www.asssie.co) · [asssie.co/qr-libre](https://www.asssie.co/qr-libre)
 
+![QR Libre: historial del día, ajustes, emparejamiento y privacidad](.github/assets/hero.png)
+
 ---
 
 ## Descarga
@@ -28,6 +30,16 @@ Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 
 Lo que sigue es lo que la versión 0.6.0 hace de verdad, y lo que deliberadamente no hace.
 
+## Lo que resuelve
+
+| Lo que pasa en el mostrador | Lo que hace QR Libre |
+| --- | --- |
+| No podés dejar de atender para mirar el celular | Anuncia en voz alta el monto, no el texto completo |
+| El aviso se pierde entre notificaciones | Lee solo las apps que marcás; las demás se ignoran |
+| Un envío no es un cobro | Distingue abono de débito y no anuncia envíos |
+| El segundo teléfono o la pantalla no deben ver el texto | Manda solo el monto y la app de origen, cifrados |
+| No querés depender de una cuenta ni de internet | Todo local: sin cuenta, sin red, sin servidores |
+
 ## Qué hace
 
 - **Lee los avisos que ya llegan al teléfono**, solo de las apps que tú marques. Los avisos de las demás se ignoran.
@@ -40,6 +52,12 @@ Lo que sigue es lo que la versión 0.6.0 hace de verdad, y lo que deliberadament
 - **Pantalla externa 2,8" (en preparación).** Producto oficial: ESP32-32E de 2,8" con batería, parlante y QR Bre-B. La C3 de 1,44" queda como kit de validación. La app ya empareja y aprovisiona; el firmware v2 se está cerrando en `qr-libre-firmware#49`.
 - **Español, inglés y chino**, con selector de idioma por app.
 
+## Capturas
+
+| Historial | Ajustes | Emparejar | Privacidad |
+| --- | --- | --- | --- |
+| ![Historial del día](.github/assets/history.png) | ![Ajustes](.github/assets/settings.png) | ![Emparejar](.github/assets/pairing.png) | ![Privacidad](.github/assets/privacy.png) |
+
 ## Qué no hace
 
 - **No confirma pagos.** Un aviso del banco es una observación, no un pago verificado. El comprobante y el saldo siguen siendo los del banco.
@@ -48,6 +66,16 @@ Lo que sigue es lo que la versión 0.6.0 hace de verdad, y lo que deliberadament
 - **No manda nada a ningún servidor.** Los avisos se leen, se guardan y se dicen dentro del teléfono.
 - **No pide cuenta, no muestra anuncios, no rastrea.**
 - **No reemplaza el comprobante del banco.**
+
+## Lo que prometemos
+
+- **Sin cuenta.** Abrís la app y ya.
+- **Sin anuncios, nunca.**
+- **Sin internet.** La app no declara `INTERNET`; la CI falla si alguien la agrega.
+- **Tu historial es tuyo.** Se guarda en el teléfono y no se envía a ningún servidor.
+- **Honestidad con el dato.** Un aviso es una observación, no un pago confirmado.
+- **Para todas las personas.** Voz, texto grande, alto contraste y etiquetas para TalkBack.
+- **Cuida tus datos móviles.** Nada se actualiza en segundo plano.
 
 ## Permisos
 
@@ -130,3 +158,7 @@ Lo más útil que puedes aportar, si conoces de cerca cómo llegan estos avisos 
 ## Licencia
 
 [MIT](LICENSE). Un proyecto de ASSSIE SAS.
+
+---
+
+**In English.** QR Libre is a free, open-source Android app that speaks payment notifications out loud for small merchants. It reads only the apps you choose, announces incoming amounts (never the full notification text), keeps a local history, and can send only the amount and source app over encrypted Bluetooth to a second phone or a 2.8" ESP32 display. No account, no ads, no internet permission, no data sent to servers. A project by ASSSIE SAS. MIT licensed.
