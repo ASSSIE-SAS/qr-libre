@@ -215,4 +215,8 @@
         <item quantity="one">%1$d notice captured</item>
         <item quantity="other">%1$d notices captured</item>
     </plurals>
+    <string name="crash_report_title">The app closed</string>
+    <string name="crash_report_body">The app closed unexpectedly last time. You can report it so we can look into it.</string>
+    <string name="crash_report_send">Report</string>
+    <string name="crash_report_dismiss">Dismiss</string>
 </resources>
