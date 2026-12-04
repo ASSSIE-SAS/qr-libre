@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.ui
 
+import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -8,23 +9,54 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import co.asssie.qrlibre.R
+import co.asssie.qrlibre.data.BackendClient
+import co.asssie.qrlibre.data.DeviceTokenStore
+import co.asssie.qrlibre.data.EmailObservation
+import co.asssie.qrlibre.data.EmailObservationsDb
+import co.asssie.qrlibre.data.ObservationsResult
+import co.asssie.qrlibre.data.PAIRING_CODE_LENGTH
+import co.asssie.qrlibre.data.PairResult
+import co.asssie.qrlibre.data.RevokeResult
+import co.asssie.qrlibre.data.StoredDevice
+import co.asssie.qrlibre.data.normalizePairingCode
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 internal data class ValidationStep(@StringRes val title: Int, @StringRes val body: Int)
 
@@ -46,12 +78,164 @@ internal val validationTokenPoints = listOf(
 )
 
 /**
- * Explains the email-confirmation phase without enabling it: the app still has
- * no internet permission and sends nothing. It separates the ingest address
- * (forwarding) from the merchant token (reading).
+ * Optional email validation hub. Pairing exchanges a one-use code for a device
+ * token; sync is manual and read-only. Nothing is uploaded: the app only reads
+ * the observations that already reached the backend by email.
  */
 @Composable
 internal fun ValidationScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val tokenStore = remember(context) { DeviceTokenStore(context) }
+    val observationsDb = remember(context) { EmailObservationsDb.get(context) }
+    val client = remember { BackendClient() }
+
+    var device by remember { mutableStateOf(tokenStore.load()) }
+    var observations by remember { mutableStateOf<List<EmailObservation>>(emptyList()) }
+    var code by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var feedback by remember { mutableStateOf<String?>(null) }
+    var showHelp by remember { mutableStateOf(false) }
+    var confirmLocalDelete by remember { mutableStateOf(false) }
+
+    LaunchedEffect(device) {
+        observations = withContext(Dispatchers.IO) { observationsDb.recent() }
+    }
+
+    fun refresh() {
+        scope.launch {
+            observations = withContext(Dispatchers.IO) { observationsDb.recent() }
+        }
+    }
+
+    fun sync() {
+        val stored = device ?: return
+        if (busy) return
+        busy = true
+        error = null
+        feedback = null
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                syncObservations(stored, client, tokenStore, observationsDb)
+            }
+            busy = false
+            when (result) {
+                is ObservationsResult.Success -> {
+                    refresh()
+                    feedback = context.getString(
+                        if (result.observations.isEmpty()) {
+                            R.string.validation_no_new
+                        } else {
+                            R.string.validation_synced
+                        },
+                    )
+                }
+
+                ObservationsResult.Unauthorized -> {
+                    tokenStore.clear()
+                    observationsDb.clear()
+                    observations = emptyList()
+                    device = null
+                    error = context.getString(R.string.validation_revoked)
+                }
+
+                ObservationsResult.Unavailable ->
+                    error = context.getString(R.string.validation_network)
+            }
+        }
+    }
+
+    fun connect() {
+        if (busy) return
+        val normalized = normalizePairingCode(code)
+        if (normalized.length != PAIRING_CODE_LENGTH) {
+            error = context.getString(R.string.validation_code_invalid)
+            return
+        }
+        busy = true
+        error = null
+        feedback = null
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                client.pair(normalized, Build.MODEL)
+            }
+            when (result) {
+                is PairResult.Success -> {
+                    val stored = StoredDevice(
+                        token = result.device.token,
+                        deviceId = result.device.deviceId,
+                        merchantId = result.device.merchantId,
+                        label = Build.MODEL,
+                    )
+                    val saved = withContext(Dispatchers.IO) { tokenStore.save(stored, 0) }
+                    if (!saved) {
+                        busy = false
+                        error = context.getString(R.string.validation_save_failed)
+                        return@launch
+                    }
+                    device = stored
+                    code = ""
+                    val synced = withContext(Dispatchers.IO) {
+                        syncObservations(stored, client, tokenStore, observationsDb)
+                    }
+                    busy = false
+                    if (synced is ObservationsResult.Success) {
+                        refresh()
+                        feedback = context.getString(R.string.validation_synced)
+                    } else {
+                        error = context.getString(R.string.validation_network)
+                    }
+                }
+
+                PairResult.InvalidCode -> {
+                    busy = false
+                    error = context.getString(R.string.validation_code_invalid)
+                }
+
+                PairResult.Unavailable -> {
+                    busy = false
+                    error = context.getString(R.string.validation_network)
+                }
+            }
+        }
+    }
+
+    fun disconnect() {
+        val stored = device ?: return
+        if (busy) return
+        busy = true
+        error = null
+        feedback = null
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                client.revoke(stored.token, stored.deviceId)
+            }
+            busy = false
+            when (result) {
+                RevokeResult.Revoked, RevokeResult.Unauthorized -> {
+                    tokenStore.clear()
+                    observationsDb.clear()
+                    observations = emptyList()
+                    device = null
+                    feedback = context.getString(R.string.validation_disconnected)
+                }
+
+                RevokeResult.Unavailable ->
+                    error = context.getString(R.string.validation_disconnect_failed)
+            }
+        }
+    }
+
+    fun clearLocal() {
+        tokenStore.clear()
+        observationsDb.clear()
+        observations = emptyList()
+        device = null
+        error = null
+        feedback = context.getString(R.string.validation_local_deleted)
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         BackHeader(
             onBack = onBack,
@@ -74,47 +258,307 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 6.dp, bottom = 18.dp),
             )
-            validationSteps.forEachIndexed { index, step ->
-                ValidationStepCard(number = index + 1, step = step)
-                if (index < validationSteps.lastIndex) {
-                    Spacer(Modifier.height(10.dp))
-                }
+
+            val stored = device
+            if (stored == null) {
+                PairingCard(
+                    code = code,
+                    busy = busy,
+                    onCodeChange = { value ->
+                        code = value
+                            .filter {
+                                it in '0'..'9' || it in 'A'..'Z' || it in 'a'..'z' || it == '-'
+                            }
+                            .uppercase()
+                            .take(12)
+                        error = null
+                    },
+                    onConnect = ::connect,
+                )
+            } else {
+                ConnectedCard(
+                    label = stored.label,
+                    busy = busy,
+                    onSync = ::sync,
+                    onDisconnect = ::disconnect,
+                    onDeleteLocal = { confirmLocalDelete = true },
+                )
+                Spacer(Modifier.height(18.dp))
+                ObservationsSection(observations)
             }
-            Spacer(Modifier.height(22.dp))
+
+            if (error != null) {
+                Text(
+                    text = error.orEmpty(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = QrLibreColors.DangerText,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+            }
+            if (feedback != null) {
+                Text(
+                    text = feedback.orEmpty(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = QrLibreColors.Green,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+            }
+
+            Spacer(Modifier.height(12.dp))
+            TextButton(onClick = { showHelp = !showHelp }) {
+                Text(
+                    stringResource(
+                        if (showHelp) R.string.validation_help_hide else R.string.validation_help_show,
+                    ),
+                )
+            }
+            if (showHelp) {
+                HelpSection()
+            }
+        }
+    }
+
+    if (confirmLocalDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmLocalDelete = false },
+            title = { Text(stringResource(R.string.validation_local_delete_title)) },
+            text = { Text(stringResource(R.string.validation_local_delete_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmLocalDelete = false
+                        clearLocal()
+                    },
+                ) {
+                    Text(stringResource(R.string.validation_local_delete_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmLocalDelete = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
+    }
+}
+
+private suspend fun syncObservations(
+    device: StoredDevice,
+    client: BackendClient,
+    tokenStore: DeviceTokenStore,
+    observationsDb: EmailObservationsDb,
+): ObservationsResult {
+    val result = client.observations(device.token, tokenStore.lastSeq())
+    if (result is ObservationsResult.Success) {
+        observationsDb.upsert(result.observations)
+        val newest = result.observations.maxOfOrNull { it.seq } ?: 0L
+        if (newest > 0) tokenStore.setLastSeq(newest)
+    }
+    return result
+}
+
+@Composable
+private fun PairingCard(
+    code: String,
+    busy: Boolean,
+    onCodeChange: (String) -> Unit,
+    onConnect: () -> Unit,
+) {
+    FlatCard {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             Text(
-                text = stringResource(R.string.validation_token_title),
+                text = stringResource(R.string.validation_pair_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(bottom = 8.dp),
             )
-            validationTokenPoints.forEach { point ->
+            Text(
+                text = stringResource(R.string.validation_pair_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedTextField(
+                value = code,
+                onValueChange = onCodeChange,
+                label = { Text(stringResource(R.string.validation_code_label)) },
+                singleLine = true,
+                enabled = !busy,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    fontFamily = FontFamily.Monospace,
+                ),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Characters,
+                    keyboardType = KeyboardType.Ascii,
+                    imeAction = ImeAction.Done,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Button(
+                onClick = onConnect,
+                enabled = !busy && normalizePairingCode(code).length == PAIRING_CODE_LENGTH,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+            ) {
+                Text(
+                    stringResource(
+                        if (busy) R.string.validation_connecting else R.string.validation_connect,
+                    ),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ConnectedCard(
+    label: String,
+    busy: Boolean,
+    onSync: () -> Unit,
+    onDisconnect: () -> Unit,
+    onDeleteLocal: () -> Unit,
+) {
+    FlatCard(containerColor = QrLibreColors.LimeSoft) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.validation_connected),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = QrLibreColors.OnLime,
+            )
+            if (label.isNotBlank()) {
+                Text(
+                    text = stringResource(R.string.validation_device_label, label),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = QrLibreColors.OnLime,
+                )
+            }
+            Text(
+                text = stringResource(R.string.validation_sync_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = QrLibreColors.OnLime,
+            )
+            Button(
+                onClick = onSync,
+                enabled = !busy,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = QrLibreColors.OnLime,
+                    contentColor = QrLibreColors.Card,
+                ),
+            ) {
+                Text(
+                    stringResource(
+                        if (busy) R.string.validation_syncing else R.string.validation_sync,
+                    ),
+                )
+            }
+            TextButton(onClick = onDisconnect, enabled = !busy) {
+                Text(
+                    text = stringResource(R.string.validation_disconnect),
+                    color = QrLibreColors.DangerText,
+                )
+            }
+            TextButton(
+                onClick = onDeleteLocal,
+                enabled = !busy,
+                colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                    contentColor = QrLibreColors.OnLime,
+                ),
+            ) {
+                Text(stringResource(R.string.validation_delete_local))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ObservationsSection(observations: List<EmailObservation>) {
+    if (observations.isEmpty()) {
+        Text(
+            text = stringResource(R.string.validation_empty),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        return
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        observations.forEach { observation ->
+            FlatCard {
                 Row(
-                    modifier = Modifier.padding(bottom = 8.dp),
-                    verticalAlignment = Alignment.Top,
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .padding(top = 7.dp)
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(QrLibreColors.Lime),
-                    )
-                    Spacer(Modifier.width(10.dp))
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = observation.provider,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = displayDate(observation.occurredAt),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
                     Text(
-                        text = stringResource(point),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = formatCop(observation.amountMinor),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }
-            Spacer(Modifier.height(14.dp))
-            FlatCard(containerColor = QrLibreColors.LimeSoft) {
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(R.string.validation_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun HelpSection() {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        validationSteps.forEachIndexed { index, step ->
+            ValidationStepCard(number = index + 1, step = step)
+        }
+        Text(
+            text = stringResource(R.string.validation_token_title),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        validationTokenPoints.forEach { point ->
+            Row(verticalAlignment = Alignment.Top) {
+                Box(
+                    modifier = Modifier
+                        .padding(top = 7.dp)
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(QrLibreColors.Lime),
+                )
+                Spacer(Modifier.width(10.dp))
                 Text(
-                    text = stringResource(R.string.validation_status),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.OnLime,
-                    modifier = Modifier.padding(16.dp),
+                    text = stringResource(point),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -158,4 +602,10 @@ private fun ValidationStepCard(number: Int, step: ValidationStep) {
             )
         }
     }
+}
+
+private fun displayDate(occurredAt: String?): String {
+    val date = occurredAt?.take(10) ?: return ""
+    val parts = date.split("-")
+    return if (parts.size == 3) "${parts[2]}/${parts[1]}/${parts[0]}" else date
 }

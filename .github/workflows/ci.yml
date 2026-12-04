@@ -39,11 +39,6 @@ jobs:
           perms=$("$aapt2" dump permissions app/build/outputs/apk/debug/app-debug.apk)
           echo "$perms"
 
-          if echo "$perms" | grep -q "android.permission.INTERNET"; then
-            echo "::error::INTERNET se agrega solo en la fase de validación por correo (#21); si es intencional, actualizá este guard en el mismo PR."
-            exit 1
-          fi
-
           for denied in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION \
                         ACCESS_BACKGROUND_LOCATION READ_CONTACTS READ_SMS \
                         RECORD_AUDIO READ_PHONE_STATE READ_CALL_LOG; do
