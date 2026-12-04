@@ -73,6 +73,10 @@
     <string name="settings_export_empty">还没有可导出的通知。</string>
     <string name="settings_export_done">已导出。</string>
     <string name="settings_export_failed">导出失败，请重试。</string>
+    <string name="settings_import">导入备份</string>
+    <string name="settings_import_hint">读取导出的 JSON，不会删除已有内容。</string>
+    <string name="settings_import_done">已导入 %1$d。已存在 %2$d。无法读取 %3$d。</string>
+    <string name="settings_import_failed">无法导入，请重试。</string>
     <string name="announce_local_title">在这部手机播报</string>
     <string name="announce_local_delegated">通知会发送到负责播报的手机。</string>
     <string name="announce_local_display">通知会显示在已配对的显示屏上。</string>

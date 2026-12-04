@@ -77,6 +77,10 @@
     <string name="settings_export_empty">There are no notices to export yet.</string>
     <string name="settings_export_done">Exported.</string>
     <string name="settings_export_failed">Export failed. Try again.</string>
+    <string name="settings_import">Import backup</string>
+    <string name="settings_import_hint">Reads an exported JSON. It does not delete what you already have.</string>
+    <string name="settings_import_done">Imported %1$d. Already present %2$d. Unreadable %3$d.</string>
+    <string name="settings_import_failed">Could not import. Try again.</string>
     <string name="announce_local_title">Announce on this phone</string>
     <string name="announce_local_delegated">Notices are sent to the phone that announces.</string>
     <string name="announce_local_display">Notices are shown on the paired display.</string>

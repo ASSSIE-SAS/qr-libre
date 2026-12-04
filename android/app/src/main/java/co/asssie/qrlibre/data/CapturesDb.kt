@@ -127,6 +127,49 @@ class CapturesDb private constructor(context: Context) :
         writableDatabase.update("captures", values, "id = ?", arrayOf(id.toString()))
     }
 
+    /** True when an identical capture is already stored, with no time window. */
+    fun hasExact(packageName: String, title: String, body: String, epochMs: Long): Boolean =
+        readableDatabase.rawQuery(
+            "SELECT 1 FROM captures WHERE `package` = ? AND title = ? AND body = ? AND epoch_ms = ? LIMIT 1",
+            arrayOf(packageName, title, body, epochMs.toString()),
+        ).use { cursor -> cursor.moveToFirst() }
+
+    /**
+     * Merges a parsed backup into the table. Identical rows already present are
+     * skipped, never overwritten; the verdict travels with the row.
+     */
+    fun importCaptures(captures: List<Capture>): ImportSummary {
+        var imported = 0
+        var skipped = 0
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            for (capture in captures) {
+                if (hasExact(capture.packageName, capture.title, capture.body, capture.epochMs)) {
+                    skipped++
+                    continue
+                }
+                val id = insertCapture(
+                    capture.packageName,
+                    capture.app,
+                    capture.title,
+                    capture.body,
+                    capture.epochMs,
+                )
+                if (id < 0) {
+                    skipped++
+                } else {
+                    imported++
+                    capture.verdict?.let { setVerdict(id, it) }
+                }
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return ImportSummary(imported, skipped, 0)
+    }
+
     fun clear() {
         writableDatabase.delete("captures", null, null)
     }
