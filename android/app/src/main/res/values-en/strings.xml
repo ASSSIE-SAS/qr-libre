@@ -234,4 +234,21 @@
     <string name="onboarding_pair_body">You can pair a second phone or the display so it speaks at the counter. It is optional.</string>
     <string name="onboarding_pair_button">Pair now</string>
     <string name="onboarding_pair_skip">Later</string>
+    <string name="history_search_hint">Search by app, amount or date</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_search_empty">No notices match.</string>
+    <string name="history_freshness_none">No notices today</string>
+    <string name="history_freshness_now">Last notice just now</string>
+    <plurals name="history_freshness_minutes">
+        <item quantity="one">Last notice %1$d min ago</item>
+        <item quantity="other">Last notice %1$d min ago</item>
+    </plurals>
+    <plurals name="history_freshness_hours">
+        <item quantity="one">Last notice %1$d h ago</item>
+        <item quantity="other">Last notice %1$d h ago</item>
+    </plurals>
+    <plurals name="history_freshness_days">
+        <item quantity="one">Last notice %1$d d ago</item>
+        <item quantity="other">Last notice %1$d d ago</item>
+    </plurals>
 </resources>

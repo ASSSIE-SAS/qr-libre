@@ -240,4 +240,21 @@
     <string name="onboarding_pair_body">Podés emparejar un segundo teléfono o la pantalla para que suene en el mostrador. Es opcional.</string>
     <string name="onboarding_pair_button">Emparejar ahora</string>
     <string name="onboarding_pair_skip">Después</string>
+    <string name="history_search_hint">Buscar por app, monto o fecha</string>
+    <string name="history_filter_all">Todas</string>
+    <string name="history_search_empty">No hay avisos que coincidan.</string>
+    <string name="history_freshness_none">Sin avisos hoy</string>
+    <string name="history_freshness_now">Último aviso hace un momento</string>
+    <plurals name="history_freshness_minutes">
+        <item quantity="one">Último aviso hace %1$d min</item>
+        <item quantity="other">Último aviso hace %1$d min</item>
+    </plurals>
+    <plurals name="history_freshness_hours">
+        <item quantity="one">Último aviso hace %1$d h</item>
+        <item quantity="other">Último aviso hace %1$d h</item>
+    </plurals>
+    <plurals name="history_freshness_days">
+        <item quantity="one">Último aviso hace %1$d d</item>
+        <item quantity="other">Último aviso hace %1$d d</item>
+    </plurals>
 </resources>
