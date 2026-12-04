@@ -24,9 +24,9 @@ import co.asssie.qrlibre.R
  * constructs its [Color] values from this single source.
  */
 internal object QrLibreColorValues {
-    const val Page = 0xFFF5F4F0L
+    const val Page = 0xFFF7F7F7L
     const val Card = 0xFFFFFFFFL
-    const val Elevated = 0xFFF0EFEAL
+    const val Elevated = 0xFFF0F0F0L
     const val Divider = 0xFFE7E7E7L
     const val Lime = 0xFFCFFF2EL
     const val OnLime = 0xFF121212L
@@ -36,7 +36,7 @@ internal object QrLibreColorValues {
     const val DangerText = 0xFFC62828L
     const val Text = 0xFF121212L
     const val Muted = 0xFF6B6B6BL
-    const val SwitchOff = 0xFFDEDEDAL
+    const val SwitchOff = 0xFFDEDEDEL
 
     /**
      * The active daily-total card is no longer lime: it is a white card with a
