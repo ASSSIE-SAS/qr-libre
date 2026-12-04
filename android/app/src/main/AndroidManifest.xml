@@ -3,9 +3,12 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-      Deliberately no android.permission.INTERNET. The app reads and stores
-      notifications on the device only, and the two phones talk over Bluetooth.
+      INTERNET exists only for the optional email validation (issue #21): the
+      app pairs a device and reads the merchant's email observations over
+      HTTPS. It never uploads notification text, and without pairing the app
+      works fully offline. Cleartext is disabled by the network security config.
     -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!--
       Both roles speak and listen over Bluetooth. Android 12+ splits Bluetooth
@@ -51,7 +54,6 @@
       runs as mediaPlayback because it is only text-to-speech. Both types are
       declared, and each start passes only the type it needs. The fixed
       notification is required by the platform and gains no network access.
-      There is still deliberately no INTERNET permission.
     -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
@@ -74,6 +76,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:localeConfig="@xml/locales_config"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.QrLibre">

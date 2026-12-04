@@ -44,6 +44,7 @@ import co.asssie.qrlibre.data.Capture
 import co.asssie.qrlibre.data.CaptureEvents
 import co.asssie.qrlibre.data.CapturesDb
 import co.asssie.qrlibre.data.DeviceRole
+import co.asssie.qrlibre.data.DeviceTokenStore
 import co.asssie.qrlibre.data.ImportSummary
 import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.exportCaptures
@@ -71,6 +72,8 @@ internal fun SettingsScreen(
     val version by CaptureEvents.version.collectAsStateWithLifecycle()
     // Read on entry, so returning from Emparejamiento shows the current role
     // and peer. Leaving Settings drops this state with the composition.
+    val validationStore = remember(context) { DeviceTokenStore(context) }
+    val validationConnected = remember(validationStore) { validationStore.hasToken() }
     val pairingStore = remember(context) { PairingStore(context) }
     val pairing = remember(pairingStore) {
         pairingSummary(pairingStore.role(), pairingStore.peer())
@@ -204,7 +207,13 @@ internal fun SettingsScreen(
             SettingsDivider()
             SettingsRow(
                 title = stringResource(R.string.validation_title),
-                detail = stringResource(R.string.validation_detail),
+                detail = stringResource(
+                    if (validationConnected) {
+                        R.string.validation_detail_connected
+                    } else {
+                        R.string.validation_detail
+                    },
+                ),
                 onClick = onOpenValidation,
             )
             SettingsDivider()
