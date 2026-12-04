@@ -80,6 +80,10 @@
     <string name="settings_export_empty">Todavía no hay avisos para exportar.</string>
     <string name="settings_export_done">Exportado.</string>
     <string name="settings_export_failed">No se pudo exportar. Intenta de nuevo.</string>
+    <string name="settings_import">Importar respaldo</string>
+    <string name="settings_import_hint">Se lee un JSON exportado. No borra lo que ya tenés.</string>
+    <string name="settings_import_done">Importados %1$d. Ya estaban %2$d. Sin leer %3$d.</string>
+    <string name="settings_import_failed">No se pudo importar. Intenta de nuevo.</string>
     <string name="announce_local_title">Anunciar en este teléfono</string>
     <string name="announce_local_delegated">Los avisos se envían al teléfono que suena.</string>
     <string name="announce_local_display">Los avisos se muestran en la pantalla emparejada.</string>

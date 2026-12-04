@@ -41,10 +41,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.Capture
 import co.asssie.qrlibre.data.CaptureEvents
+import co.asssie.qrlibre.data.CapturesDb
 import co.asssie.qrlibre.data.DeviceRole
+import co.asssie.qrlibre.data.ImportSummary
 import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.exportCaptures
 import co.asssie.qrlibre.data.exportFileName
+import co.asssie.qrlibre.data.parseImport
 import co.asssie.qrlibre.pairing.pairingSummary
 import co.asssie.qrlibre.speaker.SpeakerService
 import kotlinx.coroutines.Dispatchers
@@ -128,6 +131,36 @@ internal fun SettingsScreen(
     }
 
     val rows = captures
+
+    var importing by remember { mutableStateOf(false) }
+    var importFeedback by remember { mutableStateOf<ImportFeedback?>(null) }
+    val openDocument = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) {
+            importing = false
+            return@rememberLauncherForActivityResult
+        }
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                try {
+                    val text = context.contentResolver.openInputStream(uri)
+                        ?.bufferedReader(Charsets.UTF_8)
+                        ?.use { it.readText() }
+                        ?: return@withContext null
+                    val parsed = parseImport(text)
+                    CapturesDb.get(context)
+                        .importCaptures(parsed.captures)
+                        .copy(invalid = parsed.invalid)
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            importing = false
+            importFeedback = result?.let { ImportFeedback.Done(it) } ?: ImportFeedback.Failed
+            if (result != null) CaptureEvents.notifyChanged()
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         BackHeader(
@@ -256,11 +289,65 @@ internal fun SettingsScreen(
                     )
                 }
             }
+
+            Column(
+                modifier = Modifier.padding(top = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Button(
+                    onClick = {
+                        importFeedback = null
+                        importing = true
+                        try {
+                            openDocument.launch(arrayOf("*/*"))
+                        } catch (_: Exception) {
+                            importing = false
+                            importFeedback = ImportFeedback.Failed
+                        }
+                    },
+                    enabled = !importing,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_import),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+                when (val result = importFeedback) {
+                    is ImportFeedback.Done -> Text(
+                        text = stringResource(
+                            R.string.settings_import_done,
+                            result.summary.imported,
+                            result.summary.skipped,
+                            result.summary.invalid,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = QrLibreColors.Green,
+                    )
+
+                    ImportFeedback.Failed -> Text(
+                        text = stringResource(R.string.settings_import_failed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = QrLibreColors.DangerText,
+                    )
+
+                    null -> Text(
+                        text = stringResource(R.string.settings_import_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
     }
 }
 
 private enum class ExportFeedback { DONE, FAILED }
+
+private sealed interface ImportFeedback {
+    data class Done(val summary: ImportSummary) : ImportFeedback
+    data object Failed : ImportFeedback
+}
 
 @Composable
 private fun SettingsRow(
