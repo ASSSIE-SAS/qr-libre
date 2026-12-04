@@ -11,6 +11,7 @@
 
     <string name="history_label_today">HOY</string>
     <string name="history_headline">Tus avisos</string>
+    <string name="history_headline_history">Historial de pagos</string>
     <string name="history_note">Son notificaciones guardadas, no confirmaciones de pago.</string>
     <string name="hero_listening">Escuchando</string>
     <string name="hero_connecting">Conectando con el sistema…</string>
@@ -57,6 +58,7 @@
 
     <string name="breb_qr_headline">Tu QR para cobrar</string>
     <string name="breb_qr_empty">Guarda aquí el QR de Bre-B de tu banco para mostrarlo cuando te vayan a pagar.</string>
+    <string name="breb_qr_empty_privacy">Tu QR se queda en este teléfono; no se envía a ningún servidor.</string>
     <string name="breb_qr_scan">Escanear el QR de mi banco</string>
     <string name="breb_qr_scan_prompt">Escanea el QR de Bre-B de tu banco</string>
     <string name="breb_qr_paste">Pegar el código</string>
