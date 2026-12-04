@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.bluetooth.DisplayPairer
+import co.asssie.qrlibre.bluetooth.DisplayPairingError
 import co.asssie.qrlibre.bluetooth.DisplayPairingStep
 import co.asssie.qrlibre.bluetooth.FoundDisplay
 import co.asssie.qrlibre.bluetooth.bluetoothReceivePermissions
@@ -185,8 +186,13 @@ internal fun DisplayScreen(onBack: () -> Unit) {
                 }
 
                 DisplayPairingStep.FAILED -> {
+                    val errorText = when (state.error) {
+                        DisplayPairingError.PROVISIONING_TOO_LARGE ->
+                            R.string.display_error_too_large
+                        null -> R.string.display_error
+                    }
                     Text(
-                        text = stringResource(R.string.display_error),
+                        text = stringResource(errorText),
                         style = MaterialTheme.typography.titleSmall,
                         color = QrLibreColors.DangerText,
                     )
