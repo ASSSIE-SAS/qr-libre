@@ -43,6 +43,15 @@ class DestTest {
     }
 
     @Test
+    fun backFromValidationReturnsToSettings() {
+        assertEquals(
+            "validation is reached from Settings, so back returns there instead of jumping home",
+            Dest.SETTINGS,
+            backDestination(Dest.VALIDATION),
+        )
+    }
+
+    @Test
     fun gearFromHistoryOpensSettings() {
         assertEquals(
             "the gear in the history header opens Settings",

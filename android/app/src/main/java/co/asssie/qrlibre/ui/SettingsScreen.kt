@@ -61,6 +61,7 @@ internal fun SettingsScreen(
     onOpenApps: () -> Unit,
     onOpenPairing: () -> Unit,
     onOpenDisplay: () -> Unit,
+    onOpenValidation: () -> Unit,
     onOpenPrivacy: () -> Unit,
     onBack: () -> Unit,
     loadCaptures: suspend () -> List<Capture>,
@@ -199,6 +200,12 @@ internal fun SettingsScreen(
                     stringResource(R.string.display_settings_paired, displayId)
                 },
                 onClick = onOpenDisplay,
+            )
+            SettingsDivider()
+            SettingsRow(
+                title = stringResource(R.string.validation_title),
+                detail = stringResource(R.string.validation_detail),
+                onClick = onOpenValidation,
             )
             SettingsDivider()
             if (pairing.role == DeviceRole.CAPTURE) {

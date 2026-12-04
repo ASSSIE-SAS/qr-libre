@@ -263,4 +263,22 @@
         <item quantity="one">Último aviso hace %1$d d</item>
         <item quantity="other">Último aviso hace %1$d d</item>
     </plurals>
+
+    <!-- Validación reforzada: informativa, todavía sin conexión desde la app. -->
+    <string name="validation_title">Validación reforzada</string>
+    <string name="validation_detail">Cómo sumar el correo del banco</string>
+    <string name="validation_headline">Validación reforzada</string>
+    <string name="validation_intro">La app ya anuncia las notificaciones. Podés sumar el correo del banco como segunda fuente. La app no envía nada: el reenvío lo configurás en tu correo, y la conexión desde la app todavía no está habilitada.</string>
+    <string name="validation_step_email_title">Activá los avisos por correo de tu banco</string>
+    <string name="validation_step_email_body">El banco manda un correo por cada pago. Ahí están el monto y la fecha.</string>
+    <string name="validation_step_forward_title">Reenviá esos correos a tu dirección de ingesta</string>
+    <string name="validation_step_forward_body">Es la dirección que te entregó ASSSIE SAS en la configuración. No es tu token.</string>
+    <string name="validation_step_token_title">Cuando la app se conecte, vinculá tu token de comercio</string>
+    <string name="validation_step_token_body">Con el token vas a poder ver esos pagos desde la app. Todavía no está habilitado.</string>
+    <string name="validation_token_title">Por qué el token</string>
+    <string name="validation_token_forward">El reenvío no usa el token: usa tu dirección de ingesta.</string>
+    <string name="validation_token_scope">El token identifica tu comercio para consultar solo tus pagos.</string>
+    <string name="validation_token_server">Se genera en el servidor, es revocable y se guarda hasheado.</string>
+    <string name="validation_token_not_proof">No es una confirmación del banco: un correo es una observación con procedencia.</string>
+    <string name="validation_status">La conexión desde la app llega cuando se habilite internet, en una fase aparte. Por ahora, el reenvío se configura fuera de la app.</string>
 </resources>
