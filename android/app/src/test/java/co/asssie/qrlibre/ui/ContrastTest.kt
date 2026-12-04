@@ -56,6 +56,15 @@ class ContrastTest {
     }
 
     @Test
+    fun accentInkOnTheSoftAccentDoesMeetNormalTextContrast() {
+        assertContrast(
+            label = "onLime on limeSoft",
+            foreground = QrLibreColorValues.OnLime,
+            background = QrLibreColorValues.LimeSoft,
+        )
+    }
+
+    @Test
     fun errorTextOnFilledErrorSurfaceMeetsNormalTextContrast() {
         assertContrast(
             label = "onError on error",
