@@ -228,7 +228,8 @@
     <string name="onboarding_skip">Saltar</string>
     <string name="onboarding_continue">Continuar</string>
     <string name="onboarding_value_title">Tu pago suena</string>
-    <string name="onboarding_value_body">QR Libre lee los avisos de pago que elijas y dice el monto en voz alta.</string>
+    <string name="onboarding_value_body">Lee los avisos de pago de las apps que elijas, dice el monto en voz alta y guarda el historial en el teléfono. Sin cuenta, sin anuncios, sin internet.</string>
+    <string name="onboarding_start">Empezar</string>
     <string name="onboarding_privacy">Tus avisos se guardan en el teléfono. La app no tiene permiso de internet.</string>
     <string name="onboarding_access_title">Permiso para leer avisos</string>
     <string name="onboarding_access_body">Android necesita acceso a las notificaciones para leer los avisos de pago. Podés darlo ahora o después.</string>
