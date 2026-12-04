@@ -148,7 +148,7 @@ internal fun OnboardingScreen(
                         onClick = { step.next()?.let { stepIndex = it.ordinal } },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text(stringResource(R.string.onboarding_continue))
+                        Text(stringResource(R.string.onboarding_start))
                     }
 
                     OnboardingStep.ACCESS -> {
