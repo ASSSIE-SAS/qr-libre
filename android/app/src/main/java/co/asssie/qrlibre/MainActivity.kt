@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity() {
         // The app is light only, so both system bars keep dark icons. The scrim
         // matches the page so devices that respect it do not show a mismatched
         // band and the first frame never flashes white-on-white.
-        val pageScrim = 0xFFF5F4F0.toInt()
+        val pageScrim = 0xFFF7F7F7.toInt()
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(pageScrim, pageScrim),
             navigationBarStyle = SystemBarStyle.light(pageScrim, pageScrim),
