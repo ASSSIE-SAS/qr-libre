@@ -251,4 +251,22 @@
         <item quantity="one">最后一条通知在 %1$d 天前</item>
         <item quantity="other">最后一条通知在 %1$d 天前</item>
     </plurals>
+
+    <!-- 强化验证：仅说明，应用尚未联网。 -->
+    <string name="validation_title">强化验证</string>
+    <string name="validation_detail">如何加入银行邮件</string>
+    <string name="validation_headline">强化验证</string>
+    <string name="validation_intro">应用已经会播报通知。你可以把银行邮件作为第二个来源。应用不会发送任何内容：转发要在你的邮箱里设置，应用内的连接尚未启用。</string>
+    <string name="validation_step_email_title">开启银行的邮件提醒</string>
+    <string name="validation_step_email_body">银行每笔收款都会发一封邮件，里面有金额和日期。</string>
+    <string name="validation_step_forward_title">把这些邮件转发到你的接收地址</string>
+    <string name="validation_step_forward_body">这是 ASSSIE SAS 在配置时给你的地址，不是你的令牌。</string>
+    <string name="validation_step_token_title">应用联网后，绑定你的商户令牌</string>
+    <string name="validation_step_token_body">届时可以在应用里查看这些收款。现在还未启用。</string>
+    <string name="validation_token_title">为什么需要令牌</string>
+    <string name="validation_token_forward">转发不使用令牌，使用的是你的接收地址。</string>
+    <string name="validation_token_scope">令牌用来标识你的商户，只能查询你自己的收款。</string>
+    <string name="validation_token_server">令牌由服务器生成，可以撤销，并以哈希保存。</string>
+    <string name="validation_token_not_proof">它不是银行确认：邮件只是带来源的观察。</string>
+    <string name="validation_status">在应用内查看收款要等联网功能开放，属于另一个阶段。目前转发在应用外配置。</string>
 </resources>
