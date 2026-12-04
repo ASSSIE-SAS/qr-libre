@@ -6,7 +6,7 @@ Una app de Android, gratuita y de código abierto, que avisa en voz alta cuando 
 
 Un proyecto de [ASSSIE SAS](https://www.asssie.co) · [asssie.co/qr-libre](https://www.asssie.co/qr-libre)
 
-![El dinero de hoy, el QR y el historial de pagos](.github/assets/hero.png)
+![El dinero de hoy, el QR y el historial de pagos](.github/assets/hero-home-qr-history.png)
 
 ---
 
