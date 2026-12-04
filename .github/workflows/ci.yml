@@ -40,7 +40,7 @@ jobs:
           echo "$perms"
 
           if echo "$perms" | grep -q "android.permission.INTERNET"; then
-            echo "::error::La app declara android.permission.INTERNET, prohibido en este proyecto."
+            echo "::error::INTERNET se agrega solo en la fase de validación por correo (#21); si es intencional, actualizá este guard en el mismo PR."
             exit 1
           fi
 
