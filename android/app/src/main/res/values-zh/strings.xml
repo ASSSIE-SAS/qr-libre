@@ -228,4 +228,21 @@
     <string name="onboarding_pair_body">你可以配对第二部手机或屏幕，让它在柜台播报。这是可选的。</string>
     <string name="onboarding_pair_button">立即配对</string>
     <string name="onboarding_pair_skip">稍后</string>
+    <string name="history_search_hint">按应用、金额或日期搜索</string>
+    <string name="history_filter_all">全部</string>
+    <string name="history_search_empty">没有匹配的通知。</string>
+    <string name="history_freshness_none">今天没有通知</string>
+    <string name="history_freshness_now">最后一条通知刚刚到达</string>
+    <plurals name="history_freshness_minutes">
+        <item quantity="one">最后一条通知在 %1$d 分钟前</item>
+        <item quantity="other">最后一条通知在 %1$d 分钟前</item>
+    </plurals>
+    <plurals name="history_freshness_hours">
+        <item quantity="one">最后一条通知在 %1$d 小时前</item>
+        <item quantity="other">最后一条通知在 %1$d 小时前</item>
+    </plurals>
+    <plurals name="history_freshness_days">
+        <item quantity="one">最后一条通知在 %1$d 天前</item>
+        <item quantity="other">最后一条通知在 %1$d 天前</item>
+    </plurals>
 </resources>
