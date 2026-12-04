@@ -95,6 +95,7 @@
     <string name="display_code">请输入显示屏上显示的代码。</string>
     <string name="display_paired">显示屏已配对：%1$s。</string>
     <string name="display_error">无法配对显示屏，请重试。</string>
+    <string name="display_error_too_large">Bre-B 二维码对这块显示屏来说太大。请使用更短的二维码或更新固件。</string>
     <string name="display_permission_title">蓝牙权限</string>
     <string name="display_permission_body">为了查找并连接显示屏，QR Libre 需要扫描并通过蓝牙连接。没有此权限就无法配对显示屏。</string>
     <string name="display_permission_action">允许使用蓝牙</string>
