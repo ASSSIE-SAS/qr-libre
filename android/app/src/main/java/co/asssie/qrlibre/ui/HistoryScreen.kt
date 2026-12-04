@@ -20,16 +20,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -185,6 +189,14 @@ internal fun HistoryScreen(
     val scope = rememberCoroutineScope()
     var confirmClear by remember { mutableStateOf(false) }
     val list = captures
+    var query by rememberSaveable { mutableStateOf("") }
+    var appFilter by rememberSaveable { mutableStateOf("") }
+    val filtered = remember(list, query, appFilter) {
+        list?.let { rows -> filterCaptures(rows, HistoryFilter(query, appFilter.ifBlank { null })) }
+    }
+    val apps = remember(list) {
+        list?.map { capture -> capture.app }?.distinct()?.sorted().orEmpty()
+    }
     // The stored rows stay untouched; the selected tab only decides what this
     // screen paints. Export, the detail view and the clear action still use
     // the full stored table. Only the credit count matters on "Hoy": it tells
@@ -253,6 +265,33 @@ internal fun HistoryScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (tab == HistoryTab.TODAY) {
+                        val latest = todayCredits?.maxOfOrNull { it.epochMs }
+                        val label = when (val fresh = freshness(latest, System.currentTimeMillis())) {
+                            Freshness.None -> stringResource(R.string.history_freshness_none)
+                            Freshness.JustNow -> stringResource(R.string.history_freshness_now)
+                            is Freshness.Minutes -> pluralStringResource(
+                                R.plurals.history_freshness_minutes,
+                                fresh.value.toInt(),
+                                fresh.value,
+                            )
+                            is Freshness.Hours -> pluralStringResource(
+                                R.plurals.history_freshness_hours,
+                                fresh.value.toInt(),
+                                fresh.value,
+                            )
+                            is Freshness.Days -> pluralStringResource(
+                                R.plurals.history_freshness_days,
+                                fresh.value.toInt(),
+                                fresh.value,
+                            )
+                        }
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
                 IconButton(
                     onClick = onOpenSettings,
@@ -268,6 +307,36 @@ internal fun HistoryScreen(
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(24.dp),
                     )
+                }
+            }
+        }
+
+        if (tab == HistoryTab.ALL && !list.isNullOrEmpty()) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = { Text(stringResource(R.string.history_search_hint)) },
+                    )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        item {
+                            FilterChip(
+                                selected = appFilter.isBlank(),
+                                onClick = { appFilter = "" },
+                                label = { Text(stringResource(R.string.history_filter_all)) },
+                            )
+                        }
+                        items(apps, key = { it }) { app ->
+                            FilterChip(
+                                selected = appFilter == app,
+                                onClick = { appFilter = if (appFilter == app) "" else app },
+                                label = { Text(app) },
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -313,24 +382,36 @@ internal fun HistoryScreen(
             }
         } else if (showsPaymentCards(tab)) {
             // "Historial": the stored evidence list, newest first, detail on
-            // tap. Every kind of capture is listed here, untouched.
-            if (list.isEmpty()) {
-                item { TabEmpty(stringResource(R.string.history_all_empty)) }
+            // tap. The search and app filter only change what is painted; the
+            // stored rows, export and clear action are untouched.
+            val visible = filtered.orEmpty()
+            if (visible.isEmpty()) {
+                item {
+                    TabEmpty(
+                        stringResource(
+                            if (query.isBlank() && appFilter.isBlank()) {
+                                R.string.history_all_empty
+                            } else {
+                                R.string.history_search_empty
+                            },
+                        ),
+                    )
+                }
             } else {
                 item {
                     AccentBand {
                         Text(
                             text = pluralStringResource(
                                 R.plurals.history_all_count,
-                                list.size,
-                                list.size,
+                                visible.size,
+                                visible.size,
                             ),
                             style = MaterialTheme.typography.titleMedium,
                             color = QrLibreColors.HeroInk,
                         )
                     }
                 }
-                items(list, key = { capture -> capture.id }) { capture ->
+                items(visible, key = { capture -> capture.id }) { capture ->
                     CaptureListRow(
                         capture = capture,
                         onOpen = { openCapture = capture },
