@@ -221,4 +221,8 @@
         <item quantity="one">%1$d aviso capturado</item>
         <item quantity="other">%1$d avisos capturados</item>
     </plurals>
+    <string name="crash_report_title">La app se cerró</string>
+    <string name="crash_report_body">La última vez la app se cerró por un error. Podés reportarlo para que lo revisemos.</string>
+    <string name="crash_report_send">Reportar</string>
+    <string name="crash_report_dismiss">Descartar</string>
 </resources>
