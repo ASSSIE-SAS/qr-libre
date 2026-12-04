@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The only host the app talks to is the QR Libre API. Cleartext is disabled for
+  everything, and the system trust anchors are enough (the server uses Let's
+  Encrypt). Certificate pinning is intentionally not hardcoded yet: it would
+  block legitimate rotations and the app talks to a single HTTPS host.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">api.asssie.co</domain>
+    </domain-config>
+</network-security-config>

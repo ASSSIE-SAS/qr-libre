@@ -36,6 +36,7 @@ internal data class PrivacySection(
 /** Authored in display order; the privacy screen renders exactly these sections. */
 internal val privacySections = listOf(
     PrivacySection(R.drawable.ic_device, R.string.privacy_stays_title, R.string.privacy_stays_body),
+    PrivacySection(R.drawable.ic_eye, R.string.privacy_email_title, R.string.privacy_email_body),
     PrivacySection(R.drawable.ic_eye, R.string.privacy_reads_title, R.string.privacy_reads_body),
     PrivacySection(R.drawable.ic_warning, R.string.privacy_limit_title, R.string.privacy_limit_body),
     PrivacySection(R.drawable.ic_trash, R.string.privacy_delete_title, R.string.privacy_delete_body),

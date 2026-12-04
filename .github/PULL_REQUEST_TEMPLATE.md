@@ -18,6 +18,6 @@ Closes #
 
 - [ ] Enlacé la issue arriba con `Closes #N`.
 - [ ] Las pruebas pasan (`./gradlew testDebugUnitTest` en `android/`).
-- [ ] La app no agrega `android.permission.INTERNET` fuera de la fase de validación por correo (#21).
+- [ ] Si el cambio toca red, la app solo usa `INTERNET` para la validación por correo (#21), sin subir notificaciones.
 - [ ] Actualicé la documentación o el registro en `odd/tasks/` si el cambio lo pedía.
 - [ ] No incluí llaves, secretos ni el keystore.
