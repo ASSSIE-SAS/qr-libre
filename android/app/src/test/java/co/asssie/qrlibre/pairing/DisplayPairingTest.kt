@@ -2,6 +2,7 @@ package co.asssie.qrlibre.pairing
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DisplayPairingTest {
@@ -73,4 +74,14 @@ class DisplayPairingTest {
 
     private fun keysOf(json: String): List<String> =
         Regex("\"(\\w+)\":").findAll(json).map { it.groupValues[1] }.toList()
+
+    @Test
+    fun provisioningFitsTheDisplay512ByteWrite() {
+        assertTrue(displayProvisioningFits("a".repeat(MAX_DISPLAY_PROVISIONING_BYTES)))
+        assertFalse(displayProvisioningFits("a".repeat(MAX_DISPLAY_PROVISIONING_BYTES + 1)))
+        // UTF-8: ñ is two bytes, so 256 fit and 257 do not.
+        assertTrue(displayProvisioningFits("ñ".repeat(256)))
+        assertFalse(displayProvisioningFits("ñ".repeat(257)))
+    }
+
 }

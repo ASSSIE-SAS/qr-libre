@@ -102,6 +102,7 @@
     <string name="display_code">Escribe el código que muestra la pantalla.</string>
     <string name="display_paired">Pantalla emparejada: %1$s.</string>
     <string name="display_error">No se pudo emparejar la pantalla. Intenta de nuevo.</string>
+    <string name="display_error_too_large">El QR Bre-B es demasiado grande para esta pantalla. Usa un QR más corto o actualizá el firmware.</string>
     <string name="display_permission_title">Permiso de Bluetooth</string>
     <string name="display_permission_body">Para buscar y conectar la pantalla, QR Libre necesita escanear y conectarse por Bluetooth. Sin este permiso no se puede emparejar.</string>
     <string name="display_permission_action">Permitir Bluetooth</string>

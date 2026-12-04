@@ -99,6 +99,7 @@
     <string name="display_code">Type the code shown on the display.</string>
     <string name="display_paired">Display paired: %1$s.</string>
     <string name="display_error">Could not pair the display. Try again.</string>
+    <string name="display_error_too_large">The Bre-B QR is too large for this display. Use a shorter QR or update the firmware.</string>
     <string name="display_permission_title">Bluetooth permission</string>
     <string name="display_permission_body">To find and connect the display, QR Libre needs to scan and connect over Bluetooth. Without this permission the display cannot be paired.</string>
     <string name="display_permission_action">Allow Bluetooth</string>

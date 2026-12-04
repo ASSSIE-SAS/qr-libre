@@ -25,6 +25,7 @@ import android.util.Log
 import co.asssie.qrlibre.data.DeviceRole
 import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.pairing.encodeBase64Url
+import co.asssie.qrlibre.pairing.displayProvisioningFits
 import co.asssie.qrlibre.pairing.encodeDisplayPairing
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +45,11 @@ enum class DisplayPairingStep {
     FAILED,
 }
 
+/** Why pairing failed, when the UI can say something more useful than "try again". */
+enum class DisplayPairingError {
+    PROVISIONING_TOO_LARGE,
+}
+
 /** One display the scan reported, named as advertised or by its address. */
 data class FoundDisplay(
     val name: String,
@@ -56,6 +62,8 @@ data class DisplayPairingUiState(
     val found: List<FoundDisplay> = emptyList(),
     /** The selected device while connecting, or the paired device afterwards. */
     val name: String? = null,
+    /** A specific failure the screen can explain, or null for the generic one. */
+    val error: DisplayPairingError? = null,
 )
 
 /**
@@ -426,7 +434,15 @@ class DisplayPairer private constructor(context: Context) {
                     return@synchronized
                 }
                 val payload = provisioningPayload()
-                if (payload == null || !writeLocked(gatt, characteristic, payload)) {
+                if (payload == null) {
+                    failLocked()
+                    return@synchronized
+                }
+                if (!displayProvisioningFits(payload)) {
+                    failLocked(DisplayPairingError.PROVISIONING_TOO_LARGE)
+                    return@synchronized
+                }
+                if (!writeLocked(gatt, characteristic, payload)) {
                     failLocked()
                 }
             }
@@ -625,12 +641,12 @@ class DisplayPairer private constructor(context: Context) {
         cancelReconnectLocked()
     }
 
-    private fun failLocked() {
+    private fun failLocked(error: DisplayPairingError? = null) {
         stopScanLocked()
         closeGattLocked()
         resetLinkLocked()
         _state.update {
-            it.copy(step = DisplayPairingStep.FAILED, name = selectedName)
+            it.copy(step = DisplayPairingStep.FAILED, name = selectedName, error = error)
         }
     }
 

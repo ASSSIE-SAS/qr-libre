@@ -19,6 +19,18 @@ import co.asssie.qrlibre.data.jsonString
  * and the export document, so the three wire formats cannot drift. The
  * payload contains no raw line break.
  */
+/**
+ * The provisioning object must fit in one ATT write: the display accepts a
+ * single write of at most 512 bytes and rejects prepared writes (review #36).
+ * The app fails with a clear message instead of letting a long Bre-B QR fail
+ * silently on the firmware.
+ */
+const val MAX_DISPLAY_PROVISIONING_BYTES = 512
+
+/** Whether the encoded provisioning JSON fits the display's 512-byte write. */
+fun displayProvisioningFits(payload: String): Boolean =
+    payload.toByteArray(Charsets.UTF_8).size <= MAX_DISPLAY_PROVISIONING_BYTES
+
 fun encodeDisplayPairing(
     secretBase64Url: String,
     captureServiceUuid: String,
