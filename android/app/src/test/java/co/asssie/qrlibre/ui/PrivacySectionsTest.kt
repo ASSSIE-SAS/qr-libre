@@ -10,6 +10,7 @@ class PrivacySectionsTest {
     fun localReassuranceComesFirstAndNoSectionIsDropped() {
         val expectedTitles = listOf(
             R.string.privacy_stays_title,
+            R.string.privacy_email_title,
             R.string.privacy_reads_title,
             R.string.privacy_limit_title,
             R.string.privacy_delete_title,
@@ -17,7 +18,7 @@ class PrivacySectionsTest {
         )
 
         assertEquals(
-            "privacy must lead with where the data stays and keep all five disclosures",
+            "privacy must lead with where the data stays and keep all six disclosures",
             expectedTitles,
             privacySections.map { it.title },
         )
@@ -27,13 +28,14 @@ class PrivacySectionsTest {
     fun eachSectionKeepsItsOwnBody() {
         val expectedBodies = mapOf(
             R.string.privacy_stays_title to R.string.privacy_stays_body,
+            R.string.privacy_email_title to R.string.privacy_email_body,
             R.string.privacy_reads_title to R.string.privacy_reads_body,
             R.string.privacy_limit_title to R.string.privacy_limit_body,
             R.string.privacy_delete_title to R.string.privacy_delete_body,
             R.string.privacy_identity_title to R.string.privacy_identity_body,
         )
 
-        assertEquals("exactly five disclosures are rendered", 5, privacySections.size)
+        assertEquals("exactly six disclosures are rendered", 6, privacySections.size)
         privacySections.forEach { section ->
             assertEquals(
                 "section ${section.title} must keep its own body",
