@@ -6,7 +6,7 @@ Una app de Android, gratuita y de código abierto, que avisa en voz alta cuando 
 
 Un proyecto de [ASSSIE SAS](https://www.asssie.co) · [asssie.co/qr-libre](https://www.asssie.co/qr-libre)
 
-![QR Libre: historial del día, ajustes, emparejamiento y privacidad](.github/assets/hero.png)
+![QR Libre: inicio, QR, historial y ajustes](.github/assets/hero.png)
 
 ---
 
@@ -54,9 +54,15 @@ Lo que sigue es lo que la versión 0.6.0 hace de verdad, y lo que deliberadament
 
 ## Capturas
 
-| Historial | Ajustes | Emparejar | Privacidad |
-| --- | --- | --- | --- |
-| ![Historial del día](.github/assets/history.png) | ![Ajustes](.github/assets/settings.png) | ![Emparejar](.github/assets/pairing.png) | ![Privacidad](.github/assets/privacy.png) |
+Primer arranque: el resumen y **Empezar**.
+
+![Primer arranque: resumen y Empezar](.github/assets/onboarding.png)
+
+| Inicio | QR | Historial |
+| --- | --- | --- |
+| ![Inicio](.github/assets/home.png) | ![QR](.github/assets/qr.png) | ![Historial](.github/assets/history.png) |
+| **Ajustes** | **Emparejamiento** | **Privacidad** |
+| ![Ajustes](.github/assets/settings.png) | ![Emparejamiento](.github/assets/pairing.png) | ![Privacidad](.github/assets/privacy.png) |
 
 ## Qué no hace
 
