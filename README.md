@@ -54,15 +54,11 @@ Lo que sigue es lo que la versión 0.6.0 hace de verdad, y lo que deliberadament
 
 ## Capturas
 
-Primer arranque: el resumen y **Empezar**.
-
-![Primer arranque: resumen y Empezar](.github/assets/onboarding.png)
-
 | Inicio | QR | Historial |
 | --- | --- | --- |
 | ![Inicio](.github/assets/home.png) | ![QR](.github/assets/qr.png) | ![Historial](.github/assets/history.png) |
-| **Ajustes** | **Emparejamiento** | **Privacidad** |
-| ![Ajustes](.github/assets/settings.png) | ![Emparejamiento](.github/assets/pairing.png) | ![Privacidad](.github/assets/privacy.png) |
+| **Empezar** | **Ajustes** | **Emparejamiento** |
+| ![Empezar](.github/assets/onboarding.jpg) | ![Ajustes](.github/assets/settings.png) | ![Emparejamiento](.github/assets/pairing.png) |
 
 ## Qué no hace
 
@@ -154,6 +150,8 @@ El lado público del contrato, que es el que implementa la app, está descrito e
 La política completa está en [asssie.co/qr-libre/privacidad](https://www.asssie.co/qr-libre/privacidad).
 
 En corto: los avisos se leen y se guardan en el teléfono y no se envían a ningún servidor. La app no tiene permiso de internet. Si emparejas un segundo teléfono o una pantalla, solo el monto del pago y la app de origen salen por Bluetooth, cifrados con AES-128-GCM; el texto de la notificación nunca sale del teléfono. El código está aquí para que puedas comprobarlo.
+
+![Privacidad](.github/assets/privacy.png)
 
 ## Contribuir
 
