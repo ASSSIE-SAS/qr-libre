@@ -38,6 +38,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.CapturesDb
 import co.asssie.qrlibre.data.PairingStore
@@ -217,18 +218,26 @@ internal fun QrLibreApp(
                         when (tab) {
                             // "Inicio" is the day's answer: the hero alone,
                             // with the capture states and the quiet empty line.
-                            RootTab.INICIO -> HistoryScreen(
-                                status = listenerStatus,
-                                tab = HistoryTab.TODAY,
-                                role = role,
-                                speakerState = speakerState,
-                                peerName = peerName,
-                                announcingLocally = announcingLocally,
-                                selectedApps = selectedApps,
-                                onOpenNotificationSettings = onOpenNotificationSettings,
-                                onOpenApps = { dest = Dest.APPS },
-                                onOpenSettings = { dest = gearDestination(target) },
-                            )
+                            RootTab.INICIO -> if (BuildConfig.LITE) {
+                                ValidationScreen(
+                                    onBack = {},
+                                    showBack = false,
+                                    onOpenSettings = { dest = Dest.SETTINGS },
+                                )
+                            } else {
+                                HistoryScreen(
+                                    status = listenerStatus,
+                                    tab = HistoryTab.TODAY,
+                                    role = role,
+                                    speakerState = speakerState,
+                                    peerName = peerName,
+                                    announcingLocally = announcingLocally,
+                                    selectedApps = selectedApps,
+                                    onOpenNotificationSettings = onOpenNotificationSettings,
+                                    onOpenApps = { dest = Dest.APPS },
+                                    onOpenSettings = { dest = gearDestination(target) },
+                                )
+                            }
 
                             // "Historial" is the stored evidence list, every
                             // kind, with detail on tap.

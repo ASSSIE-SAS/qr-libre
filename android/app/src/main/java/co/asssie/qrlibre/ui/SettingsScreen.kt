@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.Capture
 import co.asssie.qrlibre.data.CaptureEvents
@@ -179,32 +180,34 @@ internal fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
         ) {
-            SettingsRow(
-                title = stringResource(R.string.apps_headline),
-                detail = pluralStringResource(
-                    R.plurals.apps_selected_summary,
-                    selectedApps,
-                    selectedApps,
-                ),
-                onClick = onOpenApps,
-            )
-            SettingsDivider()
-            SettingsRow(
-                title = stringResource(R.string.pairing_title),
-                detail = pairingSettingsDetail(pairing),
-                onClick = onOpenPairing,
-            )
-            SettingsDivider()
-            SettingsRow(
-                title = stringResource(R.string.display_title),
-                detail = if (displayId == null) {
-                    stringResource(R.string.display_settings_unpaired)
-                } else {
-                    stringResource(R.string.display_settings_paired, displayId)
-                },
-                onClick = onOpenDisplay,
-            )
-            SettingsDivider()
+            if (!BuildConfig.LITE) {
+                SettingsRow(
+                    title = stringResource(R.string.apps_headline),
+                    detail = pluralStringResource(
+                        R.plurals.apps_selected_summary,
+                        selectedApps,
+                        selectedApps,
+                    ),
+                    onClick = onOpenApps,
+                )
+                SettingsDivider()
+                SettingsRow(
+                    title = stringResource(R.string.pairing_title),
+                    detail = pairingSettingsDetail(pairing),
+                    onClick = onOpenPairing,
+                )
+                SettingsDivider()
+                SettingsRow(
+                    title = stringResource(R.string.display_title),
+                    detail = if (displayId == null) {
+                        stringResource(R.string.display_settings_unpaired)
+                    } else {
+                        stringResource(R.string.display_settings_paired, displayId)
+                    },
+                    onClick = onOpenDisplay,
+                )
+                SettingsDivider()
+            }
             SettingsRow(
                 title = stringResource(R.string.validation_title),
                 detail = stringResource(
@@ -217,7 +220,7 @@ internal fun SettingsScreen(
                 onClick = onOpenValidation,
             )
             SettingsDivider()
-            if (pairing.role == DeviceRole.CAPTURE) {
+            if (!BuildConfig.LITE && pairing.role == DeviceRole.CAPTURE) {
                 SettingsToggleRow(
                     title = stringResource(R.string.announce_local_title),
                     detail = when {

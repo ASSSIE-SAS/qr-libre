@@ -1,0 +1,29 @@
+# Email watch and the lite/full editions
+
+Objective: announce email payments by voice without reading notifications, and ship two editions — full (capture phone) and lite (email only, no sensitive access). Branch `feat/email-watch-editions`. Delivery: ask-on-risk. Test runner: `./gradlew test assembleDebug` in `android/`.
+
+## Specs
+
+- **S1** — When the backend already has a payment that arrived by email, the phone announces it out loud, like the local notification does today. Quote: «cuando se detecte el pago por correo se envia la notificacion a la app para que nos avise asi como esta ahora con la notificacion que avise el pago».
+- **S2** — Two variants: full and lite. Quote: «si las dos variantes».
+- **S3** — The lite edition does not declare `NotificationListenerService` nor any notification access, so the sensitive-access warning does not appear for it.
+- **S4** — The app never uploads notification text; an email is an observation, not a bank confirmation. The existing copy stays honest: the watch polls every 15 s.
+- **S5** — Issue-first and green CI; the published 0.7.0 is not overwritten until the 0.8.0 release.
+
+## Tasks
+
+- **T1** — `EmailWatchService` + `EmailWatchSetting` + toggle in Validation. Linked: S1. Route: inline. Commit `bdd00d9`. Done: the service polls `/v1/observations`, speaks new payments and mirrors Nequi into the local history.
+- **T2** — Flavors `full`/`lite`, lite manifest without the listener, lite UI (Inicio = Validación, gear to Settings, hidden Apps/Pairing/Display/Announce). Linked: S2, S3. Route: inline. Commit: this work unit.
+- **T3** — CI audits both editions, asserts the lite boundary, and the release audit checks the edition; README/CONTRIBUTING and the sync copy corrected. Linked: S2, S3, S4, S5. Commit: this work unit.
+- **T4** — Build the signed lite APK, install it on the Xiaomi, confirm Inicio=Validación, no listener, voice and history. Linked: S1, S2, S3. Pending.
+- **T5** — Privacy policy and site: OTP by email, watch, two editions. Linked: S4. Pending.
+- **T6** — Publish `v0.8.0-android` (full) and `v0.8.0-lite-android` (lite) with the audit, update the site downloads and the ASUS version variables. Linked: S5. Pending.
+
+## Log
+
+- **L1** — «quiero que probemos el flujo asi cuando se detecte el pago por correo se envia la notificacion a la app para que nos avise asi como esta ahora con la notificacion que avise el pago».
+- **L2** — «si escuche».
+- **L3** — «si las dos variantes».
+- **E1** — 0.8.0 full installed on the Xiaomi `ace242eb`, paired with an operator code; test payments $1.234 and $4.321 appeared and the user heard the announcement. The phone TTS engine was `null`; set to `com.google.android.tts` / `es-US`.
+- **E2** — `./gradlew test assembleDebug` green for both flavors; `aapt2` confirms the lite APK has no `QrLibreNotificationListener` and the full keeps it. Package names are `co.asssie.qrlibre` and `co.asssie.qrlibre.lite`.
+- **D1** — The 0.7.0 published release is untouched; the new editions ship as 0.8.0. The release audit now expects exactly one APK per release, so full and lite get separate tags.
