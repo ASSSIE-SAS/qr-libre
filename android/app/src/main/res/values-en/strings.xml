@@ -353,4 +353,9 @@
     <string name="validation_ingest_copy">Copy address</string>
     <string name="validation_ingest_copied">Copied</string>
     <string name="validation_ingest_pending">It loads once the phone is linked.</string>
+    <string name="validation_connected_hint">The phone is linked and reads only your payments.</string>
+    <string name="validation_email_returning">If you already linked this merchant, the code brings your payments back.</string>
+    <string name="validation_step_of">Step %1$d of %2$d</string>
+    <string name="lite_onboarding_step">Step %1$d of %2$d</string>
+    <string name="lite_onboarding_link_hint">After linking, the app shows the address you forward the bank emails to.</string>
 </resources>

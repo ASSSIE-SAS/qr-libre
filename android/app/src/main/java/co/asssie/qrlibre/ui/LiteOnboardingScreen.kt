@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
@@ -62,6 +64,7 @@ internal fun LiteOnboardingScreen(
 ) {
     var stepIndex by rememberSaveable { mutableStateOf(0) }
     val step = LiteOnboardingStep.entries[stepIndex.coerceIn(0, LiteOnboardingStep.entries.lastIndex)]
+    BackHandler(enabled = stepIndex > 0) { stepIndex -= 1 }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -71,13 +74,32 @@ internal fun LiteOnboardingScreen(
                 .padding(horizontal = 28.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (stepIndex > 0) {
+                    TextButton(onClick = { stepIndex -= 1 }) {
+                        Text(stringResource(R.string.nav_back))
+                    }
+                }
+                Spacer(modifier = Modifier.weight(1f))
                 TextButton(onClick = onSkip) {
                     Text(stringResource(R.string.onboarding_skip))
                 }
             }
 
             Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(
+                        R.string.lite_onboarding_step,
+                        stepIndex + 1,
+                        LiteOnboardingStep.entries.size,
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = when (step) {
                         LiteOnboardingStep.VALUE -> stringResource(R.string.lite_onboarding_value_title)
@@ -100,6 +122,14 @@ internal fun LiteOnboardingScreen(
                     Spacer(modifier = Modifier.height(20.dp))
                     Text(
                         text = stringResource(R.string.onboarding_privacy),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (step == LiteOnboardingStep.LINK) {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = stringResource(R.string.lite_onboarding_link_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

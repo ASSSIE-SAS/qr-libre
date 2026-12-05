@@ -359,4 +359,9 @@
     <string name="validation_ingest_copy">Copiar dirección</string>
     <string name="validation_ingest_copied">Copiada</string>
     <string name="validation_ingest_pending">Se carga cuando el teléfono está vinculado.</string>
+    <string name="validation_connected_hint">El teléfono está vinculado y lee solo tus pagos.</string>
+    <string name="validation_email_returning">Si ya vinculaste este comercio, el código te devuelve tus pagos.</string>
+    <string name="validation_step_of">Paso %1$d de %2$d</string>
+    <string name="lite_onboarding_step">Paso %1$d de %2$d</string>
+    <string name="lite_onboarding_link_hint">Después de vincular, la app te muestra la dirección a la que reenviás los correos del banco.</string>
 </resources>
