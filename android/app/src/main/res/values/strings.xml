@@ -353,4 +353,5 @@
     <string name="validation_intro_lite">Vinculá el correo del comercio para oír los pagos que llegan por correo. El detalle está en “Cómo funciona”.</string>
     <string name="validation_code_returning">Si este correo ya estaba vinculado, este código te devuelve tus pagos.</string>
     <string name="validation_code_spam_hint">¿No lo ves? Revisá Spam o Promociones.</string>
+    <string name="validation_otp_limit">Pediste 3 códigos. Esperá una hora antes de pedir otro, o vinculá con un código de operador.</string>
 </resources>

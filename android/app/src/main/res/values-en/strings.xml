@@ -347,4 +347,5 @@
     <string name="validation_intro_lite">Link the merchant email to hear the payments that arrive by email. The details are under “How it works”.</string>
     <string name="validation_code_returning">If this email was already linked, this code brings your payments back.</string>
     <string name="validation_code_spam_hint">Not seeing it? Check Spam or Promotions.</string>
+    <string name="validation_otp_limit">You asked for 3 codes. Wait an hour before requesting another, or link with an operator code.</string>
 </resources>
