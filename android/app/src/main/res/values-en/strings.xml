@@ -325,4 +325,11 @@
     <string name="validation_token_scope">The token identifies your merchant so you only read your own payments.</string>
     <string name="validation_token_server">It is issued by the server, revocable, and stored hashed.</string>
     <string name="validation_token_not_proof">It is not a bank confirmation: an email is an observation with provenance.</string>
+    <string name="email_watch_speech">Email payment: %1$s, %2$d pesos.</string>
+    <string name="email_watch_notification_title">QR Libre</string>
+    <string name="email_watch_notification_text">Listening for email payments</string>
+    <string name="email_watch_channel_name">Email payments</string>
+    <string name="email_watch_channel_description">Speaks the payments that arrive by email.</string>
+    <string name="email_watch_title">Announce email payments</string>
+    <string name="email_watch_detail">Checks every 15 s and speaks new payments out loud.</string>
 </resources>
