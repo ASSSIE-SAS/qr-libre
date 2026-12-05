@@ -12,14 +12,14 @@ Un proyecto de [ASSSIE SAS](https://www.asssie.co) · [asssie.co/qr-libre](https
 
 ## Descarga
 
-**Versión 0.8.0** · Android 8.0 o superior · no está en Play Store.
+**Versión 0.8.1** · Android 8.0 o superior · no está en Play Store.
 
 Hay dos ediciones y se instalan al lado, porque tienen paquetes distintos.
 
 - **Full** (`co.asssie.qrlibre`): la caja que escucha las notificaciones del teléfono y, si la activás, también anuncia los pagos que llegan por correo.
-  **[Descargar QR Libre 0.8.0](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.0-android/QR-Libre-0.8.0-signed.apk)**
+  **[Descargar QR Libre 0.8.1](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.1-android/QR-Libre-0.8.1-signed.apk)**
 - **Lite** (`co.asssie.qrlibre.lite`): solo pagos por correo. **No lee notificaciones** ni declara ese acceso, así que no muestra el aviso de acceso a datos sensibles.
-  **[Descargar QR Libre Lite 0.8.0](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.0-lite-android/QR-Libre-Lite-0.8.0-signed.apk)**
+  **[Descargar QR Libre Lite 0.8.1](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.1-lite-android/QR-Libre-Lite-0.8.1-signed.apk)**
 
 [Todas las versiones](https://github.com/ASSSIE-SAS/qr-libre/releases)
 
@@ -31,6 +31,8 @@ Si venías de una compilación de depuración, desinstala antes de instalar: la 
 
 Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 
+> **0.8.1:** la app avisa cuando hay una versión nueva, con el botón de descarga de su edición. Si la actualización es obligatoria, el aviso no se cierra.
+>
 > **0.8.0:** el anuncio de pagos por correo y la edición **lite**. La lite no lee
 > notificaciones; la full sigue leyéndolas y además puede anunciar lo que llega
 > por correo. La app avisa con la pantalla apagada y la app cerrada, y se
@@ -45,7 +47,7 @@ Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 > la notificación. Actualiza los dos teléfonos y vuelve a emparejar; una 0.5.1 no
 > puede hablar con una 0.6.0.
 
-Lo que sigue es lo que la versión 0.8.0 hace de verdad, y lo que deliberadamente no hace.
+Lo que sigue es lo que la versión 0.8.1 hace de verdad, y lo que deliberadamente no hace.
 
 ## Lo que resuelve
 
@@ -190,6 +192,21 @@ La política completa está en [asssie.co/qr-libre/privacidad](https://www.asssi
 En corto: los avisos se leen y se guardan en el teléfono y no se envían a ningún servidor. La app usa internet para la validación por correo (si la activás) y para consultar si hay una versión nueva, sin datos personales. En la validación lee las observaciones que ya llegaron por correo con un token de dispositivo revocable, guardado en el Keystore; nunca sube el texto de tus notificaciones. Si emparejas un segundo teléfono o una pantalla, solo el monto del pago y la app de origen salen por Bluetooth, cifrados con AES-128-GCM. El código está aquí para que puedas comprobarlo.
 
 ![Privacidad](.github/assets/privacy.png)
+
+## Publicar una versión
+
+1. Subí `versionCode` y `versionName` en `android/app/build.gradle.kts` (la lite agrega el sufijo `-lite` sola).
+2. Compilá las dos ediciones firmadas:
+   ```bash
+   cd android
+   QR_LIBRE_KEYSTORE_PROPERTIES=/ruta/keystore.properties \
+     ./gradlew test assembleFullRelease assembleLiteRelease
+   ```
+3. Publicá **dos releases**, una APK cada una: `v<versión>-android` (full) y `v<versión>-lite-android` (lite). La auditoría valida permisos, versión y firma.
+4. En el servidor, actualizá `LATEST_APP_VERSION=<versión>` en el `.env` y recreá la API (`docker compose up -d --no-deps api`). Las apps instaladas muestran el aviso de versión nueva. Si la versión vieja deja de ser segura, subí también `MIN_APP_VERSION` para que el aviso sea obligatorio.
+5. Actualizá los enlaces de Descarga de este README.
+
+El aviso de versión existe desde la 0.8.1: una 0.8.0 no puede avisar que hay una 0.8.1.
 
 ## Contribuir
 
