@@ -1,0 +1,55 @@
+package co.asssie.qrlibre.ui
+
+import co.asssie.qrlibre.data.AppVersionInfo
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class VersionCheckTest {
+
+    @Test
+    fun aNewerPatchIsDetected() {
+        assertTrue(isNewerVersion("0.8.1", "0.8.0"))
+        assertTrue(isNewerVersion("0.9.0", "0.8.9"))
+        assertTrue(isNewerVersion("1.0.0", "0.9.9"))
+    }
+
+    @Test
+    fun theEditionSuffixDoesNotChangeTheComparison() {
+        assertFalse(isNewerVersion("0.8.1", "0.8.1-lite"))
+        assertTrue(isNewerVersion("0.8.2", "0.8.1-lite"))
+    }
+
+    @Test
+    fun theSameVersionIsNotNewer() {
+        assertFalse(isNewerVersion("0.8.1", "0.8.1"))
+        assertFalse(isNewerVersion("0.8.0", "0.8.1"))
+    }
+
+    @Test
+    fun theDownloadLinkFollowsTheEdition() {
+        val info = AppVersionInfo(minimum = "0.0.0", latest = "0.8.2", updateUrl = "", message = "")
+
+        assertEquals(
+            "https://github.com/ASSSIE-SAS/qr-libre/releases/tag/v0.8.2-android",
+            updateUrl(info, lite = false),
+        )
+        assertEquals(
+            "https://github.com/ASSSIE-SAS/qr-libre/releases/tag/v0.8.2-lite-android",
+            updateUrl(info, lite = true),
+        )
+    }
+
+    @Test
+    fun anExplicitUpdateUrlWins() {
+        val info = AppVersionInfo(
+            minimum = "0.0.0",
+            latest = "0.8.2",
+            updateUrl = "https://example.com/qr",
+            message = "",
+        )
+
+        assertEquals("https://example.com/qr", updateUrl(info, lite = true))
+    }
+}

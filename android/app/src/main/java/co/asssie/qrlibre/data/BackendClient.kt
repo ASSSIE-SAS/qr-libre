@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.data
 
+import co.asssie.qrlibre.BuildConfig
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -28,6 +29,14 @@ internal data class EmailObservation(
     val currency: String,
     val occurredAt: String?,
     val status: String,
+)
+
+/** What the backend says about the current release. */
+internal data class AppVersionInfo(
+    val minimum: String,
+    val latest: String,
+    val updateUrl: String,
+    val message: String,
 )
 
 internal sealed interface PairResult {
@@ -172,6 +181,24 @@ internal class BackendClient(
         }
     }
 
+    /// The public release policy: minimum, latest, update URL and message.
+    /// A failed request returns null so an offline app simply keeps working.
+    fun appVersion(): AppVersionInfo? {
+        val response = request("GET", "/v1/app/version")
+        if (response.code != 200) return null
+        return try {
+            val item = JSONObject(response.body)
+            AppVersionInfo(
+                minimum = item.string("minimum_version"),
+                latest = item.string("latest_version"),
+                updateUrl = item.string("update_url"),
+                message = item.string("message"),
+            )
+        } catch (_: JSONException) {
+            null
+        }
+    }
+
     /// The merchant's own forwarding address, shown in the app. It is a
     /// credential, so it is only requested with a paired token.
     fun ingestAddress(token: String): String? {
@@ -209,6 +236,8 @@ internal class BackendClient(
             connection.instanceFollowRedirects = false
             connection.useCaches = false
             connection.setRequestProperty("Accept", "application/json")
+            // The backend can force an update by rejecting old versions.
+            connection.setRequestProperty("X-App-Version", BuildConfig.VERSION_NAME)
             if (token != null) {
                 connection.setRequestProperty("Authorization", "Bearer $token")
             }

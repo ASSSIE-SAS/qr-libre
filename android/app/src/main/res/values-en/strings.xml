@@ -358,4 +358,8 @@
     <string name="validation_step_of">Step %1$d of %2$d</string>
     <string name="lite_onboarding_step">Step %1$d of %2$d</string>
     <string name="lite_onboarding_link_hint">After linking, the app shows the address you forward the bank emails to.</string>
+    <string name="update_title">A new version is available</string>
+    <string name="update_body">QR Libre %1$s is available. Update to keep hearing your payments.</string>
+    <string name="update_download">Download</string>
+    <string name="update_later">Later</string>
 </resources>
