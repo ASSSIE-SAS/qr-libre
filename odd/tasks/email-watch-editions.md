@@ -13,6 +13,7 @@ Objective: announce email payments by voice without reading notifications, and s
 - **S7** — The email watch keeps working with the app closed: a foreground service survives the UI being closed, the watch restarts when the owner opens the app, and a boot receiver brings it back after a reboot when the preference is on. Quote: «si la app esta cerrada debe wseguir funcionado es la idea».
 - **S9** — The OTP screen tells a returning merchant that the code recovers their payments and reminds them to check Spam or Promotions; the resend button respects the 60 s cooldown. Quote: «me envio el OTP pero nunca llego ... seria como bienvenido de vuelta».
 - **S10** — The Validation screen shows the merchant's ingest address with a copy action, loaded from the backend with the paired token; the address is never served to anonymous or admin callers. Quote: «de donde saco la direccion de ingesta».
+- **S11** — The lite onboarding shows “Paso X de 3”, a back action and a hint about the ingest address; Validación separates status, watch, ingest address and danger actions, shows “Paso 1 de 2”/“2 de 2” while unpaired, and keeps the address in monospace with a copy action. Quote: «ACTULIZA EL ONBORDING MEJOA LA UX UI DE VALIDACION REFORZADA».
 - **S5** — Issue-first and green CI; the published 0.7.0 is not overwritten until the 0.8.0 release.
 
 ## Tasks
@@ -44,4 +45,6 @@ Objective: announce email payments by voice without reading notifications, and s
 - **E9** — Cause verified: the OTP email was text-only (no HTML) and the domain has no DMARC; Resend is verified and the probe reported `delivered`. Backend branch `fix/pairing-email-html` (PR #37) sends multipart text+HTML. App copy added: returning-merchant line and Spam hint on the code screen.
 - **L8** — «PROCEDE CON EL CAMIBO AUTOMATICO PARA EL REENVIO QUE NECESITAMOS Y DE DONDE SACO LA DIRECCION DE INGESTA».
 - **E10** — Backend #39 deployed: `/internal/ingest` relays Gmail's forwarding confirmation to the merchant email, and `GET /v1/me/ingest` returns the address to a device token. App shows the address with a copy button (verified on the Xiaomi).
+- **L9** — «ACTULIZA EL ONBORDING MEJOA LA UX UI DE VALIDACION REFORZADA».
+- **E11** — Verified on the Xiaomi after `pm clear`: onboarding with Paso 1/2/3, Volver, ingest hint; Validación with “Paso 1 de 2”, welcome-back line, then the split cards (status, watch, ingest address with copy, danger actions). Re-paired with an operator code and the watch left on.
 - **D1** — The 0.7.0 published release is untouched; the new editions ship as 0.8.0. The release audit now expects exactly one APK per release, so full and lite get separate tags.

@@ -347,4 +347,9 @@
     <string name="validation_ingest_copy">复制地址</string>
     <string name="validation_ingest_copied">已复制</string>
     <string name="validation_ingest_pending">手机关联后加载。</string>
+    <string name="validation_connected_hint">手机已绑定，只读取你的收款。</string>
+    <string name="validation_email_returning">如果该商户之前已绑定，此验证码可恢复你的收款。</string>
+    <string name="validation_step_of">第 %1$d 步，共 %2$d 步</string>
+    <string name="lite_onboarding_step">第 %1$d 步，共 %2$d 步</string>
+    <string name="lite_onboarding_link_hint">绑定后，应用会显示用于转发银行邮件的地址。</string>
 </resources>
