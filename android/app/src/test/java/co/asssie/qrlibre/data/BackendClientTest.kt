@@ -175,4 +175,95 @@ class BackendClientTest {
         assertEquals("ABCDEFGHJK", normalizePairingCode("abc de-fghjk"))
         assertEquals(10, normalizePairingCode("ABCDE-FGHJK").length)
     }
+
+    @Test
+    fun requestPairingCodeSendsTheNormalizedEmailAndMapsSent() {
+        server.enqueue(MockResponse().setResponseCode(202))
+
+        assertEquals(RequestCodeResult.Sent, client.requestPairingCode(" Dueno@Ejemplo.com "))
+
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/v1/pair/start", request.path)
+        assertNull(request.getHeader("Authorization"))
+        assertTrue(request.body.readUtf8().contains("\"email\":\"dueno@ejemplo.com\""))
+    }
+
+    @Test
+    fun requestPairingCodeMapsDisabledAndServerErrors() {
+        server.enqueue(MockResponse().setResponseCode(503))
+        assertEquals(RequestCodeResult.Disabled, client.requestPairingCode("dueno@ejemplo.com"))
+
+        server.enqueue(MockResponse().setResponseCode(500))
+        assertEquals(RequestCodeResult.Unavailable, client.requestPairingCode("dueno@ejemplo.com"))
+    }
+
+    @Test
+    fun verifyPairingCodeSendsTheCodeAndParsesTheDevice() {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(201)
+                .setBody(
+                    """{"device_id":"00000000-0000-0000-0000-000000000001","merchant_id":"merchant-1","token":"qrd_secret"}""",
+                ),
+        )
+
+        val result = client.verifyPairingCode("dueno@ejemplo.com", "123456", "Pixel 9")
+
+        assertTrue(result is PairResult.Success)
+        val device = (result as PairResult.Success).device
+        assertEquals("merchant-1", device.merchantId)
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/v1/pair/verify", request.path)
+        val body = request.body.readUtf8()
+        assertTrue(body.contains("\"email\":\"dueno@ejemplo.com\""))
+        assertTrue(body.contains("\"code\":\"123456\""))
+        assertTrue(body.contains("\"device_label\":\"Pixel 9\""))
+    }
+
+    @Test
+    fun verifyPairingCodeRejectsAShortCodeWithoutTouchingTheNetwork() {
+        assertEquals(
+            PairResult.InvalidCode,
+            client.verifyPairingCode("dueno@ejemplo.com", "12345", "phone"),
+        )
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun verifyPairingCodeMapsUnauthorizedAndServerErrors() {
+        server.enqueue(MockResponse().setResponseCode(401))
+        assertEquals(
+            PairResult.InvalidCode,
+            client.verifyPairingCode("dueno@ejemplo.com", "123456", "phone"),
+        )
+
+        server.enqueue(MockResponse().setResponseCode(500))
+        assertEquals(
+            PairResult.Unavailable,
+            client.verifyPairingCode("dueno@ejemplo.com", "123456", "phone"),
+        )
+    }
+
+    @Test
+    fun requestPairingCodeRejectsMalformedEmailsWithoutNetwork() {
+        for (email in listOf("a@", "a b@c.com", "sin-arroba", "@ejemplo.com", "a@b")) {
+            assertEquals(
+                email,
+                RequestCodeResult.InvalidEmail,
+                client.requestPairingCode(email),
+            )
+        }
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun verifyPairingCodeRejectsAMalformedEmailWithoutNetwork() {
+        assertEquals(
+            PairResult.InvalidCode,
+            client.verifyPairingCode("a@b", "123456", "phone"),
+        )
+        assertEquals(0, server.requestCount)
+    }
 }
