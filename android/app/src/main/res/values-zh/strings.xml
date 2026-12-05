@@ -339,4 +339,6 @@
     <string name="lite_onboarding_connect">连接我的邮箱</string>
     <string name="lite_onboarding_later">以后再说</string>
     <string name="validation_intro_lite">绑定商户邮箱即可听到邮件收款。详情见“如何运作”。</string>
+    <string name="validation_code_returning">如果该邮箱之前已绑定，此验证码可恢复你的收款。</string>
+    <string name="validation_code_spam_hint">没看到？请检查垃圾邮件或推广邮件。</string>
 </resources>
