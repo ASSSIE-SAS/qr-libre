@@ -352,4 +352,8 @@
     <string name="validation_step_of">第 %1$d 步，共 %2$d 步</string>
     <string name="lite_onboarding_step">第 %1$d 步，共 %2$d 步</string>
     <string name="lite_onboarding_link_hint">绑定后，应用会显示用于转发银行邮件的地址。</string>
+    <string name="update_title">有新版本可用</string>
+    <string name="update_body">QR Libre %1$s 已发布。请更新以继续接收播报。</string>
+    <string name="update_download">下载</string>
+    <string name="update_later">以后再说</string>
 </resources>

@@ -237,9 +237,9 @@
     <string name="onboarding_skip">Saltar</string>
     <string name="onboarding_continue">Continuar</string>
     <string name="onboarding_value_title">Tu pago suena</string>
-    <string name="onboarding_value_body">Lee los avisos de pago de las apps que elijas, dice el monto en voz alta y guarda el historial en el teléfono. Sin cuenta, sin anuncios. La validación por correo es lo único que usa internet, y es opcional.</string>
+    <string name="onboarding_value_body">Lee los avisos de pago de las apps que elijas, dice el monto en voz alta y guarda el historial en el teléfono. Sin cuenta, sin anuncios. La validación por correo y el aviso de versión nueva son lo único que usa internet; son opcionales.</string>
     <string name="onboarding_start">Empezar</string>
-    <string name="onboarding_privacy">Tus avisos se guardan en el teléfono. La app solo usa internet si activás la validación por correo.</string>
+    <string name="onboarding_privacy">Tus avisos se guardan en el teléfono. La app usa internet solo si activás la validación por correo o para avisarte de una versión nueva.</string>
     <string name="onboarding_access_title">Permiso para leer avisos</string>
     <string name="onboarding_access_body">Android necesita acceso a las notificaciones para leer los avisos de pago. Podés darlo ahora o después.</string>
     <string name="onboarding_access_pending">Todavía no diste el acceso.</string>
@@ -272,7 +272,7 @@
     <string name="validation_detail">Vincular este teléfono</string>
     <string name="validation_detail_connected">Conectado</string>
     <string name="validation_headline">Validación reforzada</string>
-    <string name="validation_intro">La app usa internet solo si activás esta validación. Escribí el correo del comercio que recibe los avisos del banco y te enviamos un código de 6 dígitos para vincular el teléfono. Nunca sube el texto de tus notificaciones; podés desconectar y revocar el token cuando quieras.</string>
+    <string name="validation_intro">La app usa internet para esta validación y para avisarte si hay una versión nueva. Escribí el correo del comercio que recibe los avisos del banco y te enviamos un código de 6 dígitos para vincular el teléfono. Nunca sube el texto de tus notificaciones; podés desconectar y revocar el token cuando quieras.</string>
     <string name="validation_pair_title">Código de operador</string>
     <string name="validation_pair_body">Pegá el código de un solo uso que te entregó ASSSIE SAS. Vence en 10 minutos. Se usa una sola vez.</string>
         <string name="validation_email_title">Conectar con tu correo</string>
@@ -364,4 +364,8 @@
     <string name="validation_step_of">Paso %1$d de %2$d</string>
     <string name="lite_onboarding_step">Paso %1$d de %2$d</string>
     <string name="lite_onboarding_link_hint">Después de vincular, la app te muestra la dirección a la que reenviás los correos del banco.</string>
+    <string name="update_title">Hay una nueva versión</string>
+    <string name="update_body">Ya está disponible QR Libre %1$s. Actualizá para seguir recibiendo avisos.</string>
+    <string name="update_download">Descargar</string>
+    <string name="update_later">Después</string>
 </resources>
