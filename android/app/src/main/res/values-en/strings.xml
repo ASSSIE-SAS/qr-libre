@@ -332,4 +332,7 @@
     <string name="email_watch_channel_description">Speaks the payments that arrive by email.</string>
     <string name="email_watch_title">Announce email payments</string>
     <string name="email_watch_detail">Checks every 15 s and speaks new payments out loud.</string>
+    <string name="hero_email_watch_on">Announcing email payments</string>
+    <string name="hero_email_watch_off">Email announcing is off</string>
+    <string name="hero_active_summary_email">%1$s. %2$s. %3$s.</string>
 </resources>

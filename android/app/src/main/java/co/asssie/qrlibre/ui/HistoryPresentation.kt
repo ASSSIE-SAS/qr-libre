@@ -34,8 +34,13 @@ fun resolveHistoryPresentation(
     status: ListenerUiState,
     hasCaptures: Boolean,
     hero: HistoryHero = HistoryHero.CAPTURE,
+    listenerRequired: Boolean = true,
 ): HistoryPresentation {
-    val captureActive = hero == HistoryHero.CAPTURE && status == ListenerUiState.ACTIVE
+    // The lite edition has no listener at all: its money arrives through the
+    // email watch, so the capture empty state must not wait for a permission
+    // it will never ask for.
+    val captureActive = hero == HistoryHero.CAPTURE &&
+        (!listenerRequired || status == ListenerUiState.ACTIVE)
     return HistoryPresentation(
         showCaptures = hasCaptures,
         showEmptyHistory = captureActive && !hasCaptures,

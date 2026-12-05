@@ -8,6 +8,7 @@ Objective: announce email payments by voice without reading notifications, and s
 - **S2** — Two variants: full and lite. Quote: «si las dos variantes».
 - **S3** — The lite edition does not declare `NotificationListenerService` nor any notification access, so the sensitive-access warning does not appear for it.
 - **S4** — The app never uploads notification text; an email is an observation, not a bank confirmation. The existing copy stays honest: the watch polls every 15 s.
+- **S6** — In the lite edition, Inicio is the money panel (today's total and the email watch state), not the history list. The payments list lives in Historial, and the sync, the connection and the watch toggle live in Ajustes. Quote: «mejorar el home asi como estaba en la otra version con el panel ... no el home aparece el historial y debe estar en la parte de historial y mas bien la sincronizacion y el conectado este en configuracion».
 - **S5** — Issue-first and green CI; the published 0.7.0 is not overwritten until the 0.8.0 release.
 
 ## Tasks
@@ -28,4 +29,6 @@ Objective: announce email payments by voice without reading notifications, and s
 - **E3** — Lite validated on the `qrlibre` emulator (Android 15): Settings hides Apps/Pairing/Display/Announce, the watch mirrored `Nequi $7.777` into History, `last_seq` advanced and Google TTS synthesized the line.
 - **E2** — `./gradlew test assembleDebug` green for both flavors; `aapt2` confirms the lite APK has no `QrLibreNotificationListener` and the full keeps it. Package names are `co.asssie.qrlibre` and `co.asssie.qrlibre.lite`.
 - **E4** — Independent verifier found two CI blockers (`| head -1` under `-o pipefail` exits 141) and flagged the fresh-install cursor flood. Fixed in `eba8449` (capture badging once; prime the cursor; `occurredAt` timestamps) and `fc92397` (drain every history page before priming ends, with `EmailWatchCursorTest`). Recheck: both blockers PASS under `bash --noprofile --norc -eo pipefail`.
+- **L4** — «si y mejoar el home asi como estaba en la otra version con el panel paneas se sincronice no el home aparece el historial y debe estar en la parte de historial y nas bien la sicronicacion y el conectado este en configuracion».
+- **E5** — Lite Home rebuilt as the panel: `HistoryScreen` with `emailOnly`, no listener setup cards, `ActiveSummary` shows "Anunciando pagos por correo" and today's total; `ValidationScreen` stays only behind Ajustes. Verified on the Xiaomi: Home panel `$ 5.555`/1 pago, Historial lists the row, Ajustes shows "Validación reforzada / Conectado".
 - **D1** — The 0.7.0 published release is untouched; the new editions ship as 0.8.0. The release audit now expects exactly one APK per release, so full and lite get separate tags.

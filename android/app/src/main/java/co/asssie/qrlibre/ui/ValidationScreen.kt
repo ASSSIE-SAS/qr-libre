@@ -24,9 +24,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.ui.res.painterResource
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -93,11 +90,7 @@ internal val validationTokenPoints = listOf(
  * the observations that already reached the backend by email.
  */
 @Composable
-internal fun ValidationScreen(
-    onBack: () -> Unit,
-    showBack: Boolean = true,
-    onOpenSettings: (() -> Unit)? = null,
-) {
+internal fun ValidationScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val tokenStore = remember(context) { DeviceTokenStore(context) }
@@ -365,37 +358,10 @@ internal fun ValidationScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        if (!showBack && onOpenSettings != null) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 20.dp, end = 8.dp, top = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f),
-                )
-                IconButton(
-                    onClick = onOpenSettings,
-                    modifier = Modifier.size(48.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_settings),
-                        contentDescription = stringResource(R.string.settings_open),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-            }
-        } else {
-            BackHeader(
-                onBack = onBack,
-                modifier = Modifier.padding(start = 8.dp, end = 20.dp, top = 8.dp),
-            )
-        }
+        BackHeader(
+            onBack = onBack,
+            modifier = Modifier.padding(start = 8.dp, end = 20.dp, top = 8.dp),
+        )
         Column(
             modifier = Modifier
                 .fillMaxSize()
