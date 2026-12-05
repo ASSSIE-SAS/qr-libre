@@ -76,8 +76,12 @@ jobs:
           full=$(ls app/build/outputs/apk/full/debug/*.apk)
           lite=$(ls app/build/outputs/apk/lite/debug/*.apk)
 
-          full_pkg=$("$aapt2" dump badging "$full" | head -1 | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
-          lite_pkg=$("$aapt2" dump badging "$lite" | head -1 | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          # Capture the whole badging output first: `| head -1` would close
+          # the pipe early and, under `-o pipefail`, fail the step with SIGPIPE.
+          full_badging=$("$aapt2" dump badging "$full")
+          lite_badging=$("$aapt2" dump badging "$lite")
+          full_pkg=$(sed -n "1s/^package: name='\([^']*\)'.*/\1/p" <<<"$full_badging")
+          lite_pkg=$(sed -n "1s/^package: name='\([^']*\)'.*/\1/p" <<<"$lite_badging")
           if [ "$full_pkg" != "co.asssie.qrlibre" ]; then
             echo "::error::La build full declara el paquete $full_pkg en vez de co.asssie.qrlibre."
             exit 1
