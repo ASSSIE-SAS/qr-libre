@@ -66,6 +66,9 @@ internal fun QrLibreApp(
     onOnboardingSeen: () -> Unit = {},
 ) {
     var dest by rememberSaveable { mutableStateOf(Dest.HISTORY) }
+    // Where back from Validación lands: Settings when it was opened there,
+    // Home when the lite onboarding sent the owner straight to pairing.
+    var validationParent by rememberSaveable { mutableStateOf(Dest.SETTINGS) }
     // The bottom bar's selection. Kept apart from [dest] so Settings and the
     // other pushed screens return to the root tab they were opened from.
     var rootTab by rememberSaveable { mutableStateOf(RootTab.INICIO) }
@@ -80,6 +83,7 @@ internal fun QrLibreApp(
                 onFinish = { openPairing ->
                     onOnboardingSeen()
                     if (openPairing) {
+                        validationParent = Dest.HISTORY
                         dest = Dest.VALIDATION
                     }
                     showOnboarding = false
@@ -189,7 +193,11 @@ internal fun QrLibreApp(
     // Back walks one level down to Historial and only then lets the activity
     // finish. HistoryScreen still owns back for an open capture detail.
     BackHandler(enabled = dest != Dest.HISTORY) {
-        backDestination(dest)?.let { dest = it }
+        if (dest == Dest.VALIDATION) {
+            dest = validationParent
+        } else {
+            backDestination(dest)?.let { dest = it }
+        }
     }
 
     Surface(
@@ -275,7 +283,10 @@ internal fun QrLibreApp(
                         onOpenApps = { dest = Dest.APPS },
                         onOpenPairing = { dest = Dest.PAIRING },
                         onOpenDisplay = { dest = Dest.DISPLAY },
-                        onOpenValidation = { dest = Dest.VALIDATION },
+                        onOpenValidation = {
+                            validationParent = Dest.SETTINGS
+                            dest = Dest.VALIDATION
+                        },
                         onOpenPrivacy = { dest = Dest.PRIVACY },
                         onBack = { backDestination(Dest.SETTINGS)?.let { dest = it } },
                         loadCaptures = {
@@ -303,7 +314,7 @@ internal fun QrLibreApp(
                     )
 
                     Dest.VALIDATION -> ValidationScreen(
-                        onBack = { backDestination(Dest.VALIDATION)?.let { dest = it } },
+                        onBack = { dest = validationParent },
                     )
                 }
             }
