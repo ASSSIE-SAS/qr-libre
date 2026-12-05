@@ -51,4 +51,14 @@ class HistoryPresentationTest {
             )
         }
     }
+    @Test
+    fun theEmailOnlyEditionOffersTheEmptyStateWithoutAListener() {
+        val presentation = resolveHistoryPresentation(
+            status = PERMISSION_MISSING,
+            hasCaptures = false,
+            listenerRequired = false,
+        )
+
+        assertEquals(true, presentation.showEmptyHistory)
+    }
 }

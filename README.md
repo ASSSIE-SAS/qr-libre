@@ -130,10 +130,12 @@ Requiere JDK 17 y el SDK de Android 35.
 
 ```bash
 cd android
-./gradlew testDebugUnitTest assembleDebug
+./gradlew test assembleDebug
 ```
 
-La APK de depuración queda en `android/app/build/outputs/apk/debug/`.
+La app tiene dos ediciones. La **full** (`co.asssie.qrlibre`) puede leer notificaciones y funciona como caja que las escucha. La **lite** (`co.asssie.qrlibre.lite`) no declara el `NotificationListenerService` ni su permiso: solo usa el correo y la voz, y por eso no muestra el aviso de acceso sensible al instalar. Ambas se compilan con el mismo comando.
+
+La APK de depuración de cada edición queda en `android/app/build/outputs/apk/full/debug/` y `android/app/build/outputs/apk/lite/debug/`.
 
 Para firmar una versión de release necesitas tu propio keystore, fuera del repositorio. El proyecto lo busca en `keystore.properties` o en la ruta que indique `QR_LIBRE_KEYSTORE_PROPERTIES`. Sin ese archivo, la compilación de release usa la llave de depuración y lo avisa en el log; nunca falla por eso.
 

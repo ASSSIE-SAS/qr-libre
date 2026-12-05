@@ -3,6 +3,7 @@ package co.asssie.qrlibre.ui
 import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,13 +17,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,18 +36,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.BackendClient
 import co.asssie.qrlibre.data.DeviceTokenStore
@@ -56,6 +66,7 @@ import co.asssie.qrlibre.data.RevokeResult
 import co.asssie.qrlibre.data.StoredDevice
 import co.asssie.qrlibre.data.isValidEmail
 import co.asssie.qrlibre.data.normalizePairingCode
+import co.asssie.qrlibre.email.EmailWatchSetting
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -85,6 +96,8 @@ internal val validationTokenPoints = listOf(
  * token; sync is manual and read-only. Nothing is uploaded: the app only reads
  * the observations that already reached the backend by email.
  */
+private const val OTP_SEND_LIMIT = 3
+
 @Composable
 internal fun ValidationScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -101,6 +114,11 @@ internal fun ValidationScreen(onBack: () -> Unit) {
     var codeSent by remember { mutableStateOf(false) }
     var operatorMode by remember { mutableStateOf(false) }
     var resendRemaining by remember { mutableStateOf(0) }
+    // The backend refuses a fourth code inside its window; this keeps the
+    // owner from tapping into a silent no-op and explains why.
+    var codeRequests by rememberSaveable { mutableStateOf(0) }
+    var emailWatch by remember { mutableStateOf(EmailWatchSetting.isEnabled(context)) }
+    var ingestAddress by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var feedback by remember { mutableStateOf<String?>(null) }
@@ -109,6 +127,9 @@ internal fun ValidationScreen(onBack: () -> Unit) {
 
     LaunchedEffect(device) {
         observations = withContext(Dispatchers.IO) { observationsDb.recent() }
+        ingestAddress = device?.let { stored ->
+            withContext(Dispatchers.IO) { client.ingestAddress(stored.token) }
+        }
     }
 
     LaunchedEffect(resendRemaining) {
@@ -163,6 +184,10 @@ internal fun ValidationScreen(onBack: () -> Unit) {
 
     fun sendCode() {
         if (busy) return
+        if (codeRequests >= OTP_SEND_LIMIT) {
+            error = context.getString(R.string.validation_otp_limit)
+            return
+        }
         val normalized = email.trim().lowercase()
         if (!normalized.contains('@') || normalized.length > 254) {
             error = context.getString(R.string.validation_email_invalid)
@@ -179,6 +204,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     codeSent = true
                     otp = ""
                     resendRemaining = 60
+                    codeRequests += 1
                 }
 
                 RequestCodeResult.InvalidEmail ->
@@ -326,6 +352,8 @@ internal fun ValidationScreen(onBack: () -> Unit) {
             busy = false
             when (result) {
                 RevokeResult.Revoked, RevokeResult.Unauthorized -> {
+                    EmailWatchSetting.stop(context)
+                    emailWatch = false
                     tokenStore.clear()
                     observationsDb.clear()
                     observations = emptyList()
@@ -340,6 +368,8 @@ internal fun ValidationScreen(onBack: () -> Unit) {
     }
 
     fun clearLocal() {
+        EmailWatchSetting.stop(context)
+        emailWatch = false
         tokenStore.clear()
         observationsDb.clear()
         observations = emptyList()
@@ -365,7 +395,9 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = stringResource(R.string.validation_intro),
+                text = stringResource(
+                    if (BuildConfig.LITE) R.string.validation_intro_lite else R.string.validation_intro,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 6.dp, bottom = 18.dp),
@@ -373,6 +405,18 @@ internal fun ValidationScreen(onBack: () -> Unit) {
 
             val stored = device
             if (stored == null) {
+                if (!operatorMode) {
+                    Text(
+                        text = stringResource(
+                            R.string.validation_step_of,
+                            if (codeSent) 2 else 1,
+                            2,
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                }
                 if (operatorMode) {
                     PairingCard(
                         code = code,
@@ -410,6 +454,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                         onVerify = ::verifyCode,
                         onResend = ::sendCode,
                         onChangeEmail = ::changeEmail,
+                        sendLimitReached = codeRequests >= OTP_SEND_LIMIT,
                     )
                 } else {
                     EmailCard(
@@ -432,15 +477,35 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     }
                 }
             } else {
-                ConnectedCard(
+                ConnectedSummaryCard(
                     label = stored.label,
                     busy = busy,
                     onSync = ::sync,
+                )
+                Spacer(Modifier.height(12.dp))
+                WatchCard(
+                    enabled = emailWatch,
+                    onToggle = { enabled ->
+                        if (enabled) {
+                            EmailWatchSetting.start(context)
+                        } else {
+                            EmailWatchSetting.stop(context)
+                        }
+                        emailWatch = enabled
+                    },
+                )
+                Spacer(Modifier.height(12.dp))
+                IngestAddressCard(address = ingestAddress)
+                Spacer(Modifier.height(8.dp))
+                DangerActions(
+                    busy = busy,
                     onDisconnect = ::disconnect,
                     onDeleteLocal = { confirmLocalDelete = true },
                 )
-                Spacer(Modifier.height(18.dp))
-                ObservationsSection(observations)
+                if (!BuildConfig.LITE) {
+                    Spacer(Modifier.height(18.dp))
+                    ObservationsSection(observations)
+                }
             }
 
             if (error != null) {
@@ -536,6 +601,11 @@ private fun EmailCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Text(
+                text = stringResource(R.string.validation_email_returning),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             OutlinedTextField(
                 value = email,
                 onValueChange = onEmailChange,
@@ -575,6 +645,7 @@ private fun CodeCard(
     onVerify: () -> Unit,
     onResend: () -> Unit,
     onChangeEmail: () -> Unit,
+    sendLimitReached: Boolean,
 ) {
     FlatCard {
         Column(
@@ -589,6 +660,16 @@ private fun CodeCard(
             )
             Text(
                 text = stringResource(R.string.validation_code_sent_to, email),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = stringResource(R.string.validation_code_returning),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = stringResource(R.string.validation_code_spam_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -624,7 +705,10 @@ private fun CodeCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                TextButton(onClick = onResend, enabled = !busy && resendRemaining == 0) {
+                TextButton(
+                    onClick = onResend,
+                    enabled = !busy && resendRemaining == 0 && !sendLimitReached,
+                ) {
                     Text(
                         if (resendRemaining > 0) {
                             stringResource(R.string.validation_resend_in, resendRemaining)
@@ -636,6 +720,13 @@ private fun CodeCard(
                 TextButton(onClick = onChangeEmail, enabled = !busy) {
                     Text(stringResource(R.string.validation_change_email))
                 }
+            }
+            if (sendLimitReached) {
+                Text(
+                    text = stringResource(R.string.validation_otp_limit),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = QrLibreColors.DangerText,
+                )
             }
         }
     }
@@ -698,24 +789,31 @@ private fun PairingCard(
 }
 
 @Composable
-private fun ConnectedCard(
+private fun ConnectedSummaryCard(
     label: String,
     busy: Boolean,
     onSync: () -> Unit,
-    onDisconnect: () -> Unit,
-    onDeleteLocal: () -> Unit,
 ) {
     FlatCard(containerColor = QrLibreColors.LimeSoft) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(
-                text = stringResource(R.string.validation_connected),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = QrLibreColors.OnLime,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(10.dp)
+                        .clip(CircleShape)
+                        .background(QrLibreColors.Green),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.validation_connected),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = QrLibreColors.OnLime,
+                )
+            }
             if (label.isNotBlank()) {
                 Text(
                     text = stringResource(R.string.validation_device_label, label),
@@ -724,19 +822,19 @@ private fun ConnectedCard(
                 )
             }
             Text(
-                text = stringResource(R.string.validation_sync_hint),
+                text = stringResource(R.string.validation_connected_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = QrLibreColors.OnLime,
             )
-            Button(
+            OutlinedButton(
                 onClick = onSync,
                 enabled = !busy,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
-                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                    containerColor = QrLibreColors.OnLime,
-                    contentColor = QrLibreColors.Card,
+                border = BorderStroke(1.dp, QrLibreColors.OnLime),
+                colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                    contentColor = QrLibreColors.OnLime,
                 ),
             ) {
                 Text(
@@ -745,21 +843,121 @@ private fun ConnectedCard(
                     ),
                 )
             }
-            TextButton(onClick = onDisconnect, enabled = !busy) {
+        }
+    }
+}
+
+@Composable
+private fun WatchCard(enabled: Boolean, onToggle: (Boolean) -> Unit) {
+    FlatCard {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 72.dp)
+                .toggleable(
+                    value = enabled,
+                    role = Role.Switch,
+                    onValueChange = onToggle,
+                )
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
                 Text(
-                    text = stringResource(R.string.validation_disconnect),
-                    color = QrLibreColors.DangerText,
+                    text = stringResource(R.string.email_watch_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.email_watch_detail),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            TextButton(
-                onClick = onDeleteLocal,
-                enabled = !busy,
-                colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
-                    contentColor = QrLibreColors.OnLime,
-                ),
-            ) {
-                Text(stringResource(R.string.validation_delete_local))
+            Spacer(Modifier.width(12.dp))
+            Switch(checked = enabled, onCheckedChange = null)
+        }
+    }
+}
+
+@Composable
+private fun IngestAddressCard(address: String?) {
+    val clipboard = LocalClipboardManager.current
+    var copied by remember { mutableStateOf(false) }
+    FlatCard {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.validation_ingest_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.validation_ingest_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            SelectionContainer {
+                Text(
+                    text = address ?: stringResource(R.string.validation_ingest_pending),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontFamily = GeistMonoFamily,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(QrLibreColors.Page)
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                )
             }
+            if (address != null) {
+                TextButton(
+                    onClick = {
+                        clipboard.setText(AnnotatedString(address))
+                        copied = true
+                    },
+                ) {
+                    Text(
+                        stringResource(
+                            if (copied) {
+                                R.string.validation_ingest_copied
+                            } else {
+                                R.string.validation_ingest_copy
+                            },
+                        ),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DangerActions(
+    busy: Boolean,
+    onDisconnect: () -> Unit,
+    onDeleteLocal: () -> Unit,
+) {
+    Column {
+        TextButton(onClick = onDisconnect, enabled = !busy) {
+            Text(
+                text = stringResource(R.string.validation_disconnect),
+                color = QrLibreColors.DangerText,
+            )
+        }
+        TextButton(onClick = onDeleteLocal, enabled = !busy) {
+            Text(
+                text = stringResource(R.string.validation_delete_local),
+                color = QrLibreColors.DangerText,
+            )
         }
     }
 }

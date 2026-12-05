@@ -48,7 +48,7 @@ never the size of the glyph.
 - `onError` on `error`, and `onErrorContainer` on `errorContainer`.
 
 Changing a color in `Theme.kt` without updating these pairs fails
-`./gradlew testDebugUnitTest`.
+`./gradlew test`.
 
 ## Color is never the only signal
 
@@ -68,4 +68,4 @@ overflowing. Strings ship in Spanish, English, and Chinese.
 2. Confirm each icon-only control announces a name and each toggle announces its
    state exactly once.
 3. Set the system font scale to 200% and confirm no action is clipped.
-4. Run `./gradlew testDebugUnitTest` (includes `ContrastTest`).
+4. Run `./gradlew test` (includes `ContrastTest` for both editions).

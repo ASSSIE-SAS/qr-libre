@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- The lite build never reads notifications: removing the listener service
+         is what keeps the sensitive-access warning out of the installer. -->
+    <application>
+        <service
+            android:name=".notifications.QrLibreNotificationListener"
+            tools:node="remove" />
+    </application>
+</manifest>
