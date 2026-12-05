@@ -78,7 +78,7 @@ class MainActivity : ComponentActivity() {
                         crashStore.clear()
                         crashReport = null
                     },
-                    onboardingSeen = onboardingStore.seen(),
+                    onboardingSeen = onboardingStore.seen() || BuildConfig.LITE,
                     onOnboardingSeen = onboardingStore::markSeen,
                 )
             }
@@ -109,16 +109,22 @@ class MainActivity : ComponentActivity() {
         // backgrounded app. Reconcile on launch so a speaker that was force-
         // stopped or restarted comes back listening; the capture role only
         // stops a leftover service.
-        SpeakerService.reconcile(this)
+        if (!BuildConfig.LITE) {
+            SpeakerService.reconcile(this)
+        }
     }
 
     override fun onResume() {
         super.onResume()
         // The user may have flipped the switch in system settings.
-        notificationAccess = NotificationAccess.isGranted(this)
-        // A force-stop or a reboot leaves the listener unbound even while the
-        // setting stays on. Asking the system to rebind fixes that on open.
-        NotificationAccess.requestRebind(this)
+        if (BuildConfig.LITE) {
+            notificationAccess = false
+        } else {
+            notificationAccess = NotificationAccess.isGranted(this)
+            // A force-stop or a reboot leaves the listener unbound even while
+            // the setting stays on. Asking the system to rebind fixes that.
+            NotificationAccess.requestRebind(this)
+        }
     }
 
     /**

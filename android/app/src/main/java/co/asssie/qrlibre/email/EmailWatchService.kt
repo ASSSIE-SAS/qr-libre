@@ -15,10 +15,13 @@ import androidx.core.app.ServiceCompat
 import co.asssie.qrlibre.MainActivity
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.BackendClient
+import co.asssie.qrlibre.data.CaptureEvents
+import co.asssie.qrlibre.data.CapturesDb
 import co.asssie.qrlibre.data.DeviceTokenStore
 import co.asssie.qrlibre.data.EmailObservation
 import co.asssie.qrlibre.data.EmailObservationsDb
 import co.asssie.qrlibre.data.ObservationsResult
+import co.asssie.qrlibre.ui.formatCop
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,9 +38,9 @@ import kotlinx.coroutines.launch
  * observations endpoint while it runs, so it needs no notification-listener
  * access: this is the engine for the email-only build.
  *
- * The service is started only from Settings when the phone is paired. It keeps
- * its own cursor, separate from the manual sync: a payment synced earlier is
- * still spoken once if the watch had not announced it. Nothing is uploaded.
+ * The service is started only from Settings when the phone is paired. On its
+ * first start it resumes after the last sequence already synced, so a payment
+ * read from the validation screen is not replayed. Nothing is uploaded.
  */
 class EmailWatchService : Service() {
 
@@ -96,6 +99,7 @@ class EmailWatchService : Service() {
                                 db.upsert(listOf(observation))
                                 lastSpoken = observation.seq
                                 EmailWatchSetting(this@EmailWatchService).lastSeq = lastSpoken
+                                recordInHistory(observation)
                                 speak(observation)
                             }
                         }
@@ -123,6 +127,25 @@ class EmailWatchService : Service() {
         tts = null
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         super.onDestroy()
+    }
+
+
+    /**
+     * Mirrors the Nequi payment into the local history so the Home and History
+     * tabs show the same credit the voice announces. Other providers stay in
+     * the validation list until their parser has the same shape.
+     */
+    private fun recordInHistory(observation: EmailObservation) {
+        if (!observation.provider.equals("Nequi", ignoreCase = true)) return
+        val pesos = formatCop(observation.amountMinor).removePrefix("$ ").trim()
+        CapturesDb.get(this).insertCapture(
+            packageName = "com.nequi.MobileApp",
+            app = "Nequi",
+            title = "Bre-B",
+            body = "Te enviaron \$$pesos.",
+            epochMs = System.currentTimeMillis(),
+        )
+        CaptureEvents.notifyChanged()
     }
 
     private fun speak(observation: EmailObservation) {
