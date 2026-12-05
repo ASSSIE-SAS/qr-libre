@@ -298,7 +298,7 @@
     <string name="validation_connecting">Conectando…</string>
     <string name="validation_connected">Conectado</string>
     <string name="validation_device_label">Dispositivo: %1$s</string>
-    <string name="validation_sync_hint">Solo consulta cuando tocás Sincronizar, o cada 15 s si activás el anuncio por correo. Nunca sube el texto de tus notificaciones.</string>
+    <string name="validation_sync_hint">Solo consulta cuando tocás Sincronizar, o seguido si activás el anuncio por correo. Nunca sube el texto de tus notificaciones.</string>
     <string name="validation_sync">Sincronizar</string>
     <string name="validation_syncing">Sincronizando…</string>
     <string name="validation_disconnect">Desconectar y revocar el token</string>
@@ -337,7 +337,7 @@
     <string name="email_watch_channel_name">Pagos por correo</string>
     <string name="email_watch_channel_description">Avisa en voz alta los pagos que llegan por correo.</string>
     <string name="email_watch_title">Anunciar pagos por correo</string>
-    <string name="email_watch_detail">Consulta cada 15 s y avisa en voz alta los pagos nuevos.</string>
+    <string name="email_watch_detail">Consulta cada 5 s enchufado (o cada 15 s con batería) y avisa en voz alta los pagos nuevos.</string>
     <string name="hero_email_watch_on">Anunciando pagos por correo</string>
     <string name="hero_email_watch_off">Anuncio por correo desactivado</string>
     <string name="hero_active_summary_email">%1$s. %2$s. %3$s.</string>

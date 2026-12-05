@@ -292,7 +292,7 @@
     <string name="validation_connecting">Connecting…</string>
     <string name="validation_connected">Connected</string>
     <string name="validation_device_label">Device: %1$s</string>
-    <string name="validation_sync_hint">It only fetches when you tap Sync, or every 15 s if you turn on email announcing. It never uploads your notification text.</string>
+    <string name="validation_sync_hint">It only fetches when you tap Sync, or continuously if you turn on email announcing. It never uploads your notification text.</string>
     <string name="validation_sync">Sync</string>
     <string name="validation_syncing">Syncing…</string>
     <string name="validation_disconnect">Disconnect and revoke the token</string>
@@ -331,7 +331,7 @@
     <string name="email_watch_channel_name">Email payments</string>
     <string name="email_watch_channel_description">Speaks the payments that arrive by email.</string>
     <string name="email_watch_title">Announce email payments</string>
-    <string name="email_watch_detail">Checks every 15 s and speaks new payments out loud.</string>
+    <string name="email_watch_detail">Checks every 5 s while plugged in (15 s on battery) and speaks new payments out loud.</string>
     <string name="hero_email_watch_on">Announcing email payments</string>
     <string name="hero_email_watch_off">Email announcing is off</string>
     <string name="hero_active_summary_email">%1$s. %2$s. %3$s.</string>
