@@ -338,4 +338,7 @@
     <string name="email_watch_channel_description">Avisa en voz alta los pagos que llegan por correo.</string>
     <string name="email_watch_title">Anunciar pagos por correo</string>
     <string name="email_watch_detail">Consulta cada 15 s y avisa en voz alta los pagos nuevos.</string>
+    <string name="hero_email_watch_on">Anunciando pagos por correo</string>
+    <string name="hero_email_watch_off">Anuncio por correo desactivado</string>
+    <string name="hero_active_summary_email">%1$s. %2$s. %3$s.</string>
 </resources>

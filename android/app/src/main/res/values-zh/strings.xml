@@ -326,4 +326,7 @@
     <string name="email_watch_channel_description">语音播报通过邮件到达的收款。</string>
     <string name="email_watch_title">播报邮件收款</string>
     <string name="email_watch_detail">每 15 秒检查一次，并语音播报新的收款。</string>
+    <string name="hero_email_watch_on">正在播报邮件收款</string>
+    <string name="hero_email_watch_off">邮件播报已关闭</string>
+    <string name="hero_active_summary_email">%1$s。%2$s。%3$s。</string>
 </resources>

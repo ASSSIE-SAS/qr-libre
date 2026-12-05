@@ -77,6 +77,7 @@ import co.asssie.qrlibre.data.classifyNotice
 import co.asssie.qrlibre.data.localDayRange
 import co.asssie.qrlibre.data.millisUntilNextLocalMidnight
 import co.asssie.qrlibre.data.parsePaymentNotice
+import co.asssie.qrlibre.email.EmailWatchSetting
 import co.asssie.qrlibre.notifications.ListenerUiState
 import co.asssie.qrlibre.pairing.SpeakerConnection
 import co.asssie.qrlibre.pairing.SpeakerUiState
@@ -97,6 +98,7 @@ internal fun HistoryScreen(
     peerName: String?,
     announcingLocally: Boolean,
     selectedApps: Int,
+    emailOnly: Boolean = false,
     onOpenNotificationSettings: () -> Unit,
     onOpenApps: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -115,6 +117,8 @@ internal fun HistoryScreen(
     var todayCount by remember { mutableStateOf<Long?>(null) }
     // Bumped by a local midnight, a resume and a system time/time-zone change.
     var dayTick by remember { mutableStateOf(0) }
+    // Read on resume so the panel reflects a toggle done in Settings.
+    var emailWatch by remember { mutableStateOf(EmailWatchSetting.isEnabled(context)) }
 
     LaunchedEffect(version, dayTick) {
         val loaded = withContext(Dispatchers.IO) {
@@ -160,6 +164,7 @@ internal fun HistoryScreen(
     // time-zone change while the app was backgrounded.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         dayTick++
+        emailWatch = EmailWatchSetting.isEnabled(context)
     }
 
     // System time and time-zone changes are protected broadcasts. The receiver
@@ -211,6 +216,7 @@ internal fun HistoryScreen(
             status = status,
             hasCaptures = !todayCredits.isNullOrEmpty(),
             hero = hero,
+            listenerRequired = !emailOnly,
         )
     }
     val listState = rememberLazyListState()
@@ -375,6 +381,8 @@ internal fun HistoryScreen(
 
                     HistoryHero.CAPTURE -> HeroCard(
                         status = status,
+                        emailOnly = emailOnly,
+                        emailWatch = emailWatch,
                         todayTotal = todayTotal,
                         todayCount = todayCount,
                         selectedApps = selectedApps,
@@ -566,6 +574,8 @@ private fun SpeakerLinkLine(connection: SpeakerConnection, peerName: String?) {
 @Composable
 private fun HeroCard(
     status: ListenerUiState,
+    emailOnly: Boolean,
+    emailWatch: Boolean,
     todayTotal: Long?,
     todayCount: Long?,
     selectedApps: Int,
@@ -576,6 +586,22 @@ private fun HeroCard(
     onOpenApps: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
 ) {
+    // The lite edition has no listener to set up: its money arrives through
+    // the email watch, so the panel is always the money summary.
+    if (emailOnly) {
+        ActiveSummary(
+            todayTotal = todayTotal,
+            todayCount = todayCount,
+            selectedApps = selectedApps,
+            announcingLocally = announcingLocally,
+            peerName = peerName,
+            hideBalance = hideBalance,
+            onToggleHideBalance = onToggleHideBalance,
+            emailOnly = true,
+            emailWatch = emailWatch,
+        )
+        return
+    }
     when (status) {
         ListenerUiState.PERMISSION_MISSING -> PermissionCard(
             onOpenNotificationSettings = onOpenNotificationSettings,
@@ -688,6 +714,8 @@ private fun ActiveSummary(
     peerName: String?,
     hideBalance: Boolean,
     onToggleHideBalance: () -> Unit,
+    emailOnly: Boolean = false,
+    emailWatch: Boolean = false,
 ) {
     // An em dash means "not known yet": neither the total nor the count is
     // reported as a confirmed zero before the SQL read. A known total goes
@@ -704,11 +732,17 @@ private fun ActiveSummary(
     // Where this phone's notices go: out loud here, to the paired speaker, or
     // nowhere yet while it is still unpaired.
     val statusText = when {
+        emailOnly && emailWatch -> stringResource(R.string.hero_email_watch_on)
+        emailOnly -> stringResource(R.string.hero_email_watch_off)
         announcingLocally -> stringResource(R.string.hero_announcing_local)
         !peerName.isNullOrBlank() -> stringResource(R.string.hero_sending_to_speaker)
         else -> stringResource(R.string.hero_listening)
     }
-    val statusLine = stringResource(R.string.hero_status_line, statusText, appsText)
+    val statusLine = if (emailOnly) {
+        statusText
+    } else {
+        stringResource(R.string.hero_status_line, statusText, appsText)
+    }
     // One merged accessibility node: TalkBack reads the status, the total, the
     // payment count and the app count in a single pass instead of disconnected
     // fragments. While the balance is hidden the counts lose their digits too,
@@ -727,13 +761,22 @@ private fun ActiveSummary(
     } else {
         appsText
     }
-    val spokenSummary = stringResource(
-        R.string.hero_active_summary,
-        statusText,
-        amountDescription,
-        spokenPayments,
-        spokenApps,
-    )
+    val spokenSummary = if (emailOnly) {
+        stringResource(
+            R.string.hero_active_summary_email,
+            statusText,
+            amountDescription,
+            spokenPayments,
+        )
+    } else {
+        stringResource(
+            R.string.hero_active_summary,
+            statusText,
+            amountDescription,
+            spokenPayments,
+            spokenApps,
+        )
+    }
     val ink = QrLibreColors.HeroInk
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Box(
