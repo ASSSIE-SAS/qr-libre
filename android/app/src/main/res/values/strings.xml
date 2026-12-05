@@ -298,7 +298,7 @@
     <string name="validation_connecting">Conectando…</string>
     <string name="validation_connected">Conectado</string>
     <string name="validation_device_label">Dispositivo: %1$s</string>
-    <string name="validation_sync_hint">Nada se sincroniza en segundo plano. Solo cuando tocás Sincronizar.</string>
+    <string name="validation_sync_hint">Solo consulta cuando tocás Sincronizar, o cada 15 s si activás el anuncio por correo. Nunca sube el texto de tus notificaciones.</string>
     <string name="validation_sync">Sincronizar</string>
     <string name="validation_syncing">Sincronizando…</string>
     <string name="validation_disconnect">Desconectar y revocar el token</string>

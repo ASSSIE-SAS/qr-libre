@@ -30,15 +30,14 @@ Seguimos Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, 
 
 La integración continua ejecuta dos jobs:
 
-- `android`: pruebas unitarias y compilación del APK de depuración con `./gradlew testDebugUnitTest assembleDebug`.
+- `android`: pruebas unitarias de ambas ediciones y compilación de las APK de depuración con `./gradlew test assembleDebug`. El job también comprueba que la lite no declare el listener de notificaciones.
 - `linked-issue`: verifica que el pull request enlace una issue.
 
-Además, al publicar una release corre una **auditoría del APK**: descarga el archivo adjunto y comprueba que sus permisos coincidan con `.github/release-permissions.txt`, que la versión coincida con la etiqueta y que la firma sea la del proyecto. Si cambias los permisos de la app, actualiza esa lista y el README en el mismo cambio: la auditoría falla si no coinciden.
+Además, al publicar una release corre una **auditoría del APK**: descarga el archivo adjunto y comprueba que sus permisos coincidan con `.github/release-permissions.txt`, que la versión coincida con la etiqueta, que la firma sea la del proyecto y que la edición declarada (full o lite) coincida con el listener de notificaciones. Si cambias los permisos de la app, actualiza esa lista y el README en el mismo cambio: la auditoría falla si no coinciden.
 
-Además, hay dos reglas de proyecto que no se negocian:
+Los permisos sensibles que la app nunca declara —ubicación, contactos, SMS, micrófono, estado del teléfono y registro de llamadas— están en la lista denegada de la integración continua: si una dependencia los agrega por merge, el job falla.
 
-- La app nunca declara `android.permission.INTERNET`.
-- No se agrega una dependencia nueva sin explicar el motivo en la issue o en el pull request.
+Además, no se agrega una dependencia nueva sin explicar el motivo en la issue o en el pull request.
 
 ## Lo que nunca se sube
 

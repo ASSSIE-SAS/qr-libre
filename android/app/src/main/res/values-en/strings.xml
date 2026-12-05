@@ -292,7 +292,7 @@
     <string name="validation_connecting">Connecting…</string>
     <string name="validation_connected">Connected</string>
     <string name="validation_device_label">Device: %1$s</string>
-    <string name="validation_sync_hint">Nothing syncs in the background. Only when you tap Sync.</string>
+    <string name="validation_sync_hint">It only fetches when you tap Sync, or every 15 s if you turn on email announcing. It never uploads your notification text.</string>
     <string name="validation_sync">Sync</string>
     <string name="validation_syncing">Syncing…</string>
     <string name="validation_disconnect">Disconnect and revoke the token</string>
