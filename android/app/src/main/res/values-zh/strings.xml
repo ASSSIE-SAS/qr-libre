@@ -286,7 +286,7 @@
     <string name="validation_connecting">正在连接…</string>
     <string name="validation_connected">已连接</string>
     <string name="validation_device_label">设备：%1$s</string>
-    <string name="validation_sync_hint">只在点击同步时获取；开启邮件播报后每 15 秒检查一次。从不上传通知内容。</string>
+    <string name="validation_sync_hint">只在点击同步时获取；开启邮件播报后会持续检查。从不上传通知内容。</string>
     <string name="validation_sync">同步</string>
     <string name="validation_syncing">正在同步…</string>
     <string name="validation_disconnect">断开并撤销令牌</string>
@@ -325,7 +325,7 @@
     <string name="email_watch_channel_name">邮件收款</string>
     <string name="email_watch_channel_description">语音播报通过邮件到达的收款。</string>
     <string name="email_watch_title">播报邮件收款</string>
-    <string name="email_watch_detail">每 15 秒检查一次，并语音播报新的收款。</string>
+    <string name="email_watch_detail">接通电源时每 5 秒检查一次（使用电池时每 15 秒），并语音播报新的收款。</string>
     <string name="hero_email_watch_on">正在播报邮件收款</string>
     <string name="hero_email_watch_off">邮件播报已关闭</string>
     <string name="hero_active_summary_email">%1$s。%2$s。%3$s。</string>

@@ -22,6 +22,8 @@ import co.asssie.qrlibre.data.OnboardingStore
 import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.decodeQrFromImage
 import co.asssie.qrlibre.notifications.ListenerConnection
+import co.asssie.qrlibre.data.DeviceTokenStore
+import co.asssie.qrlibre.email.EmailWatchSetting
 import co.asssie.qrlibre.notifications.NotificationAccess
 import co.asssie.qrlibre.speaker.SpeakerService
 import co.asssie.qrlibre.ui.BreBShare
@@ -111,6 +113,13 @@ class MainActivity : ComponentActivity() {
         // stops a leftover service.
         if (!BuildConfig.LITE) {
             SpeakerService.reconcile(this)
+        }
+        // The email watch is a foreground service, so closing the UI does not
+        // stop it. A reinstall, a reboot or an OEM kill can leave it stopped
+        // while the preference stays on; asking again on every foregrounding
+        // brings it back without a manual toggle.
+        if (EmailWatchSetting.isEnabled(this) && DeviceTokenStore(this).load() != null) {
+            EmailWatchSetting.start(this)
         }
     }
 

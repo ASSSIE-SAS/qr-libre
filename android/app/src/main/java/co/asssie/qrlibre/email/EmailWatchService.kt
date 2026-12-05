@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.os.BatteryManager
 import android.os.Build
 import android.os.IBinder
 import android.speech.tts.TextToSpeech
@@ -76,16 +77,25 @@ class EmailWatchService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        ServiceCompat.startForeground(
-            this,
-            NOTIFICATION_ID,
-            buildNotification(),
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-            } else {
-                0
-            },
-        )
+        try {
+            ServiceCompat.startForeground(
+                this,
+                NOTIFICATION_ID,
+                buildNotification(),
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+                } else {
+                    0
+                },
+            )
+        } catch (_: RuntimeException) {
+            // The platform can refuse a foreground start (background limits, or
+            // a boot restore on a release newer than the type allows). Stop
+            // quietly: the next time the owner opens the app the watch is
+            // asked again instead of crashing here.
+            stopSelf()
+            return START_NOT_STICKY
+        }
         lastSpoken = setting.lastSeq.takeIf { it > 0 } ?: store.lastSeq()
         // A fresh pairing has no cursor at all. The first page is backend
         // history, not something that just arrived, so it is neither spoken
@@ -134,7 +144,11 @@ class EmailWatchService : Service() {
 
                         ObservationsResult.Unavailable -> Unit
                     }
-                    delay(POLL_INTERVAL_MS)
+                    // A plugged counter phone polls fast; on battery it backs
+                    // off so the watch does not drain the phone.
+                    val charging = getSystemService(BatteryManager::class.java)
+                        ?.isCharging == true
+                    delay(pollIntervalMillis(charging))
                 }
             }
         }
@@ -227,6 +241,5 @@ class EmailWatchService : Service() {
     private companion object {
         const val CHANNEL_ID = "email_watch"
         const val NOTIFICATION_ID = 42
-        const val POLL_INTERVAL_MS = 15_000L
     }
 }
