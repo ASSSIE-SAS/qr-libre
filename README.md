@@ -12,18 +12,30 @@ Un proyecto de [ASSSIE SAS](https://www.asssie.co) · [asssie.co/qr-libre](https
 
 ## Descarga
 
-**Versión 0.7.0** · Android 8.0 o superior · no está en Play Store.
+**Versión 0.8.0** · Android 8.0 o superior · no está en Play Store.
 
-**[Descargar la APK firmada](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.7.0-android/QR-Libre-0.7.0-signed.apk)** · [Todas las versiones](https://github.com/ASSSIE-SAS/qr-libre/releases)
+Hay dos ediciones y se instalan al lado, porque tienen paquetes distintos.
 
-Se instala a mano. Al abrir el archivo, Android pide permiso para instalar apps de esta fuente, y Play Protect advierte que la app puede leer datos sensibles. La advertencia es correcta y es el punto: la app lee notificaciones, y no viene de Play Store. No es un análisis del código; es un aviso de procedencia.
+- **Full** (`co.asssie.qrlibre`): la caja que escucha las notificaciones del teléfono y, si la activás, también anuncia los pagos que llegan por correo.
+  **[Descargar QR Libre 0.8.0](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.0-android/QR-Libre-0.8.0-signed.apk)**
+- **Lite** (`co.asssie.qrlibre.lite`): solo pagos por correo. **No lee notificaciones** ni declara ese acceso, así que no muestra el aviso de acceso a datos sensibles.
+  **[Descargar QR Libre Lite 0.8.0](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.0-lite-android/QR-Libre-Lite-0.8.0-signed.apk)**
 
-Si venías de una compilación de depuración, desinstala antes de instalar esta: la firma cambia y Android no deja actualizar entre firmas distintas.
+[Todas las versiones](https://github.com/ASSSIE-SAS/qr-libre/releases)
+
+Se instalan a mano. Al abrir el archivo, Android pide permiso para instalar apps de esta fuente y Play Protect avisa que la app es desconocida. En la **full** además advierte que puede leer datos sensibles: es correcto, lee notificaciones. En la **lite** ese aviso no aparece porque no las lee.
+
+Si venías de una compilación de depuración, desinstala antes de instalar: la firma cambia y Android no deja actualizar entre firmas distintas.
 
 ## Estado
 
 Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 
+> **0.8.0:** el anuncio de pagos por correo y la edición **lite**. La lite no lee
+> notificaciones; la full sigue leyéndolas y además puede anunciar lo que llega
+> por correo. La app avisa con la pantalla apagada y la app cerrada, y se
+> reanuda después de reiniciar el teléfono.
+>
 > **0.7.0:** la validación por correo es opcional. Si la activás, la app usa
 > internet solo para leer los pagos que ya llegaron por correo; el token se
 > guarda cifrado en el Keystore y lo podés revocar. Sin activarla, todo sigue
@@ -33,7 +45,7 @@ Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 > la notificación. Actualiza los dos teléfonos y vuelve a emparejar; una 0.5.1 no
 > puede hablar con una 0.6.0.
 
-Lo que sigue es lo que la versión 0.7.0 hace de verdad, y lo que deliberadamente no hace.
+Lo que sigue es lo que la versión 0.8.0 hace de verdad, y lo que deliberadamente no hace.
 
 ## Lo que resuelve
 
