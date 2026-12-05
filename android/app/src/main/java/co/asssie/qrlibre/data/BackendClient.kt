@@ -172,6 +172,18 @@ internal class BackendClient(
         }
     }
 
+    /// The merchant's own forwarding address, shown in the app. It is a
+    /// credential, so it is only requested with a paired token.
+    fun ingestAddress(token: String): String? {
+        val response = request("GET", "/v1/me/ingest", token = token)
+        if (response.code != 200) return null
+        return try {
+            JSONObject(response.body).optString("address").takeIf { it.isNotBlank() }
+        } catch (_: JSONException) {
+            null
+        }
+    }
+
     fun revoke(token: String, deviceId: String): RevokeResult {
         if (!DEVICE_ID.matches(deviceId)) return RevokeResult.Unavailable
         val response = request("DELETE", "/v1/devices/$deviceId", token = token)
