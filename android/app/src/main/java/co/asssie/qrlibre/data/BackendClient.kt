@@ -36,6 +36,13 @@ internal sealed interface PairResult {
     object Unavailable : PairResult
 }
 
+internal sealed interface RequestCodeResult {
+    object Sent : RequestCodeResult
+    object InvalidEmail : RequestCodeResult
+    object Disabled : RequestCodeResult
+    object Unavailable : RequestCodeResult
+}
+
 internal sealed interface ObservationsResult {
     data class Success(val observations: List<EmailObservation>) : ObservationsResult
     object Unauthorized : ObservationsResult
@@ -46,6 +53,16 @@ internal sealed interface RevokeResult {
     object Revoked : RevokeResult
     object Unauthorized : RevokeResult
     object Unavailable : RevokeResult
+}
+
+internal fun isValidEmail(value: String): Boolean {
+    val normalized = value.trim()
+    if (normalized.isEmpty() || normalized.length > 254) return false
+    if (normalized.any(Char::isWhitespace)) return false
+    val at = normalized.lastIndexOf('@')
+    if (at <= 0 || at == normalized.lastIndex) return false
+    val domain = normalized.substring(at + 1)
+    return domain.contains('.') && !domain.startsWith('.') && !domain.endsWith('.')
 }
 
 internal fun normalizePairingCode(code: String): String = code
@@ -69,19 +86,55 @@ internal class BackendClient(
         val response = request("POST", "/v1/pair", body = body)
         if (response.code in setOf(400, 401, 422)) return PairResult.InvalidCode
         if (response.code != 201) return PairResult.Unavailable
-        return try {
-            val json = JSONObject(response.body)
-            val deviceId = json.string("device_id")
-            val merchantId = json.string("merchant_id")
-            val token = json.string("token")
-            if (!DEVICE_ID.matches(deviceId) || merchantId.isEmpty() || token.isEmpty()) {
-                PairResult.Unavailable
-            } else {
-                PairResult.Success(PairedDevice(deviceId, merchantId, token))
-            }
-        } catch (_: JSONException) {
-            PairResult.Unavailable
+        return parseDevice(response.body)
+    }
+
+    fun requestPairingCode(email: String): RequestCodeResult {
+        val normalized = email.trim().lowercase()
+        if (!isValidEmail(normalized)) {
+            return RequestCodeResult.InvalidEmail
         }
+        val body = JSONObject().put("email", normalized).toString()
+        val response = request("POST", "/v1/pair/start", body = body)
+        return when (response.code) {
+            202 -> RequestCodeResult.Sent
+            503 -> RequestCodeResult.Disabled
+            else -> RequestCodeResult.Unavailable
+        }
+    }
+
+    fun verifyPairingCode(email: String, code: String, deviceLabel: String): PairResult {
+        val normalizedEmail = email.trim().lowercase()
+        val normalizedCode = code.trim()
+        if (!isValidEmail(normalizedEmail) ||
+            normalizedCode.length != 6 ||
+            !normalizedCode.all { it in '0'..'9' }
+        ) {
+            return PairResult.InvalidCode
+        }
+        val body = JSONObject()
+            .put("email", normalizedEmail)
+            .put("code", normalizedCode)
+            .put("device_label", deviceLabel.take(80))
+            .toString()
+        val response = request("POST", "/v1/pair/verify", body = body)
+        if (response.code in setOf(400, 401, 422)) return PairResult.InvalidCode
+        if (response.code != 201) return PairResult.Unavailable
+        return parseDevice(response.body)
+    }
+
+    private fun parseDevice(body: String): PairResult = try {
+        val json = JSONObject(body)
+        val deviceId = json.string("device_id")
+        val merchantId = json.string("merchant_id")
+        val token = json.string("token")
+        if (!DEVICE_ID.matches(deviceId) || merchantId.isEmpty() || token.isEmpty()) {
+            PairResult.Unavailable
+        } else {
+            PairResult.Success(PairedDevice(deviceId, merchantId, token))
+        }
+    } catch (_: JSONException) {
+        PairResult.Unavailable
     }
 
     fun observations(token: String, since: Long, limit: Int = 100): ObservationsResult {

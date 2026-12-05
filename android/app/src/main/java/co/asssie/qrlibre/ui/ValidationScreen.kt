@@ -51,10 +51,13 @@ import co.asssie.qrlibre.data.EmailObservationsDb
 import co.asssie.qrlibre.data.ObservationsResult
 import co.asssie.qrlibre.data.PAIRING_CODE_LENGTH
 import co.asssie.qrlibre.data.PairResult
+import co.asssie.qrlibre.data.RequestCodeResult
 import co.asssie.qrlibre.data.RevokeResult
 import co.asssie.qrlibre.data.StoredDevice
+import co.asssie.qrlibre.data.isValidEmail
 import co.asssie.qrlibre.data.normalizePairingCode
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -93,6 +96,11 @@ internal fun ValidationScreen(onBack: () -> Unit) {
     var device by remember { mutableStateOf(tokenStore.load()) }
     var observations by remember { mutableStateOf<List<EmailObservation>>(emptyList()) }
     var code by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var otp by remember { mutableStateOf("") }
+    var codeSent by remember { mutableStateOf(false) }
+    var operatorMode by remember { mutableStateOf(false) }
+    var resendRemaining by remember { mutableStateOf(0) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var feedback by remember { mutableStateOf<String?>(null) }
@@ -101,6 +109,13 @@ internal fun ValidationScreen(onBack: () -> Unit) {
 
     LaunchedEffect(device) {
         observations = withContext(Dispatchers.IO) { observationsDb.recent() }
+    }
+
+    LaunchedEffect(resendRemaining) {
+        if (resendRemaining > 0) {
+            delay(1_000)
+            resendRemaining -= 1
+        }
     }
 
     fun refresh() {
@@ -146,6 +161,102 @@ internal fun ValidationScreen(onBack: () -> Unit) {
         }
     }
 
+    fun sendCode() {
+        if (busy) return
+        val normalized = email.trim().lowercase()
+        if (!normalized.contains('@') || normalized.length > 254) {
+            error = context.getString(R.string.validation_email_invalid)
+            return
+        }
+        busy = true
+        error = null
+        feedback = null
+        scope.launch {
+            val result = withContext(Dispatchers.IO) { client.requestPairingCode(normalized) }
+            busy = false
+            when (result) {
+                RequestCodeResult.Sent -> {
+                    codeSent = true
+                    otp = ""
+                    resendRemaining = 60
+                }
+
+                RequestCodeResult.InvalidEmail ->
+                    error = context.getString(R.string.validation_email_invalid)
+
+                RequestCodeResult.Disabled ->
+                    error = context.getString(R.string.validation_email_disabled)
+
+                RequestCodeResult.Unavailable ->
+                    error = context.getString(R.string.validation_email_unavailable)
+            }
+        }
+    }
+
+    fun verifyCode() {
+        if (busy) return
+        val normalizedEmail = email.trim().lowercase()
+        if (!normalizedEmail.contains('@') || otp.length != 6) {
+            error = context.getString(R.string.validation_code_invalid)
+            return
+        }
+        busy = true
+        error = null
+        feedback = null
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                client.verifyPairingCode(normalizedEmail, otp, Build.MODEL)
+            }
+            when (result) {
+                is PairResult.Success -> {
+                    val stored = StoredDevice(
+                        token = result.device.token,
+                        deviceId = result.device.deviceId,
+                        merchantId = result.device.merchantId,
+                        label = Build.MODEL,
+                    )
+                    val saved = withContext(Dispatchers.IO) { tokenStore.save(stored, 0) }
+                    if (!saved) {
+                        busy = false
+                        error = context.getString(R.string.validation_save_failed)
+                        return@launch
+                    }
+                    device = stored
+                    codeSent = false
+                    otp = ""
+                    val synced = withContext(Dispatchers.IO) {
+                        syncObservations(stored, client, tokenStore, observationsDb)
+                    }
+                    busy = false
+                    if (synced is ObservationsResult.Success) {
+                        refresh()
+                        feedback = context.getString(R.string.validation_synced)
+                    } else {
+                        error = context.getString(R.string.validation_network)
+                    }
+                }
+
+                PairResult.InvalidCode -> {
+                    busy = false
+                    error = context.getString(R.string.validation_code_invalid)
+                }
+
+                PairResult.Unavailable -> {
+                    busy = false
+                    error = context.getString(R.string.validation_network)
+                }
+            }
+        }
+    }
+
+    fun changeEmail() {
+        codeSent = false
+        otp = ""
+        resendRemaining = 0
+        error = null
+        feedback = null
+    }
+
     fun connect() {
         if (busy) return
         val normalized = normalizePairingCode(code)
@@ -176,6 +287,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     }
                     device = stored
                     code = ""
+                    operatorMode = false
                     val synced = withContext(Dispatchers.IO) {
                         syncObservations(stored, client, tokenStore, observationsDb)
                     }
@@ -261,20 +373,64 @@ internal fun ValidationScreen(onBack: () -> Unit) {
 
             val stored = device
             if (stored == null) {
-                PairingCard(
-                    code = code,
-                    busy = busy,
-                    onCodeChange = { value ->
-                        code = value
-                            .filter {
-                                it in '0'..'9' || it in 'A'..'Z' || it in 'a'..'z' || it == '-'
-                            }
-                            .uppercase()
-                            .take(12)
-                        error = null
-                    },
-                    onConnect = ::connect,
-                )
+                if (operatorMode) {
+                    PairingCard(
+                        code = code,
+                        busy = busy,
+                        onCodeChange = { value ->
+                            code = value
+                                .filter {
+                                    it in '0'..'9' || it in 'A'..'Z' || it in 'a'..'z' || it == '-'
+                                }
+                                .uppercase()
+                                .take(12)
+                            error = null
+                        },
+                        onConnect = ::connect,
+                    )
+                    TextButton(
+                        onClick = {
+                            operatorMode = false
+                            error = null
+                            feedback = null
+                        },
+                    ) {
+                        Text(stringResource(R.string.validation_email_toggle))
+                    }
+                } else if (codeSent) {
+                    CodeCard(
+                        email = email,
+                        code = otp,
+                        busy = busy,
+                        resendRemaining = resendRemaining,
+                        onCodeChange = { value ->
+                            otp = value.filter { it in '0'..'9' }.take(6)
+                            error = null
+                        },
+                        onVerify = ::verifyCode,
+                        onResend = ::sendCode,
+                        onChangeEmail = ::changeEmail,
+                    )
+                } else {
+                    EmailCard(
+                        email = email,
+                        busy = busy,
+                        onEmailChange = { value ->
+                            email = value
+                            error = null
+                        },
+                        onSend = ::sendCode,
+                    )
+                    TextButton(
+                        onClick = {
+                            operatorMode = true
+                            error = null
+                            feedback = null
+                        },
+                    ) {
+                        Text(stringResource(R.string.validation_operator_toggle))
+                    }
+                }
             } else {
                 ConnectedCard(
                     label = stored.label,
@@ -355,6 +511,134 @@ private suspend fun syncObservations(
         if (newest > 0) tokenStore.setLastSeq(newest)
     }
     return result
+}
+
+@Composable
+private fun EmailCard(
+    email: String,
+    busy: Boolean,
+    onEmailChange: (String) -> Unit,
+    onSend: () -> Unit,
+) {
+    FlatCard {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.validation_email_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.validation_email_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedTextField(
+                value = email,
+                onValueChange = onEmailChange,
+                label = { Text(stringResource(R.string.validation_email_label)) },
+                singleLine = true,
+                enabled = !busy,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Button(
+                onClick = onSend,
+                enabled = !busy && isValidEmail(email),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+            ) {
+                Text(
+                    stringResource(
+                        if (busy) R.string.validation_sending else R.string.validation_send_code,
+                    ),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CodeCard(
+    email: String,
+    code: String,
+    busy: Boolean,
+    resendRemaining: Int,
+    onCodeChange: (String) -> Unit,
+    onVerify: () -> Unit,
+    onResend: () -> Unit,
+    onChangeEmail: () -> Unit,
+) {
+    FlatCard {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.validation_code_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.validation_code_sent_to, email),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedTextField(
+                value = code,
+                onValueChange = onCodeChange,
+                label = { Text(stringResource(R.string.validation_otp_label)) },
+                singleLine = true,
+                enabled = !busy,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    fontFamily = FontFamily.Monospace,
+                ),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Done,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Button(
+                onClick = onVerify,
+                enabled = !busy && code.length == 6,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+            ) {
+                Text(
+                    stringResource(
+                        if (busy) R.string.validation_validating else R.string.validation_validate,
+                    ),
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                TextButton(onClick = onResend, enabled = !busy && resendRemaining == 0) {
+                    Text(
+                        if (resendRemaining > 0) {
+                            stringResource(R.string.validation_resend_in, resendRemaining)
+                        } else {
+                            stringResource(R.string.validation_resend)
+                        },
+                    )
+                }
+                TextButton(onClick = onChangeEmail, enabled = !busy) {
+                    Text(stringResource(R.string.validation_change_email))
+                }
+            }
+        }
+    }
 }
 
 @Composable
