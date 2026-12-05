@@ -22,6 +22,8 @@ import co.asssie.qrlibre.data.OnboardingStore
 import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.decodeQrFromImage
 import co.asssie.qrlibre.notifications.ListenerConnection
+import co.asssie.qrlibre.data.DeviceTokenStore
+import co.asssie.qrlibre.email.EmailWatchSetting
 import co.asssie.qrlibre.notifications.NotificationAccess
 import co.asssie.qrlibre.speaker.SpeakerService
 import co.asssie.qrlibre.ui.BreBShare
@@ -109,16 +111,29 @@ class MainActivity : ComponentActivity() {
         // backgrounded app. Reconcile on launch so a speaker that was force-
         // stopped or restarted comes back listening; the capture role only
         // stops a leftover service.
-        SpeakerService.reconcile(this)
+        if (!BuildConfig.LITE) {
+            SpeakerService.reconcile(this)
+        }
+        // The email watch is a foreground service, so closing the UI does not
+        // stop it. A reinstall, a reboot or an OEM kill can leave it stopped
+        // while the preference stays on; asking again on every foregrounding
+        // brings it back without a manual toggle.
+        if (EmailWatchSetting.isEnabled(this) && DeviceTokenStore(this).load() != null) {
+            EmailWatchSetting.start(this)
+        }
     }
 
     override fun onResume() {
         super.onResume()
         // The user may have flipped the switch in system settings.
-        notificationAccess = NotificationAccess.isGranted(this)
-        // A force-stop or a reboot leaves the listener unbound even while the
-        // setting stays on. Asking the system to rebind fixes that on open.
-        NotificationAccess.requestRebind(this)
+        if (BuildConfig.LITE) {
+            notificationAccess = false
+        } else {
+            notificationAccess = NotificationAccess.isGranted(this)
+            // A force-stop or a reboot leaves the listener unbound even while
+            // the setting stays on. Asking the system to rebind fixes that.
+            NotificationAccess.requestRebind(this)
+        }
     }
 
     /**

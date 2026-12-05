@@ -29,10 +29,10 @@ jobs:
           count=$(find "$RUNNER_TEMP/audit" -maxdepth 1 -name "*.apk" | wc -l)
           echo "APKs attached: $count"
           if [ "$count" -ne 1 ]; then
-            echo "::error::La release debe traer exactamente un APK; trae $count."
+            echo "::error::Cada release adjunta exactamente un APK: uno full o uno lite. Esta trae $count."
             exit 1
           fi
-          echo "APK=$(find "$RUNNER_TEMP/audit" -maxdepth 1 -name '*.apk' | head -1)" >> "$GITHUB_ENV"
+          echo "APK=$(find "$RUNNER_TEMP/audit" -maxdepth 1 -name '*.apk' -print -quit)" >> "$GITHUB_ENV"
 
       - name: Permissions match the documented set
         shell: bash
@@ -55,13 +55,43 @@ jobs:
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           aapt2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
-          version=$("$aapt2" dump badging "$APK" | head -1 | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+          # Capture the whole badging output first: `| head -1` would close
+          # the pipe early and, under `-o pipefail`, fail the step with SIGPIPE.
+          badging=$("$aapt2" dump badging "$APK")
+          version=$(sed -n "1s/.*versionName='\([^']*\)'.*/\1/p" <<<"$badging")
           expected=$(echo "$TAG" | sed -e 's/^v//' -e 's/-android$//')
           echo "APK $version, tag $expected"
           if [ "$version" != "$expected" ]; then
             echo "::error::El APK dice $version y la etiqueta dice $expected. Se publicó el archivo equivocado."
             exit 1
           fi
+
+      - name: Edition matches the listener
+        shell: bash
+        run: |
+          # The lite edition exists to avoid the sensitive-access warning, so a
+          # lite release that still declares the listener is the wrong file. The
+          # full edition needs it to work as a capture phone.
+          aapt2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          badging=$("$aapt2" dump badging "$APK")
+          version=$(sed -n "1s/.*versionName='\([^']*\)'.*/\1/p" <<<"$badging")
+          xml=$("$aapt2" dump xmltree --file AndroidManifest.xml "$APK")
+          case "$version" in
+            *-lite)
+              if echo "$xml" | grep -q "QrLibreNotificationListener"; then
+                echo "::error::La release lite declara el NotificationListenerService; no puede traer el aviso de acceso sensible."
+                exit 1
+              fi
+              echo "Lite sin listener, como se esperaba."
+              ;;
+            *)
+              if ! echo "$xml" | grep -q "QrLibreNotificationListener"; then
+                echo "::error::La release full perdió el NotificationListenerService."
+                exit 1
+              fi
+              echo "Full con listener, como se esperaba."
+              ;;
+          esac
 
       - name: Signature
         shell: bash
