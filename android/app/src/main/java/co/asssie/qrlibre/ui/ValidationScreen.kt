@@ -39,9 +39,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -113,6 +115,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
     // owner from tapping into a silent no-op and explains why.
     var codeRequests by rememberSaveable { mutableStateOf(0) }
     var emailWatch by remember { mutableStateOf(EmailWatchSetting.isEnabled(context)) }
+    var ingestAddress by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var feedback by remember { mutableStateOf<String?>(null) }
@@ -121,6 +124,9 @@ internal fun ValidationScreen(onBack: () -> Unit) {
 
     LaunchedEffect(device) {
         observations = withContext(Dispatchers.IO) { observationsDb.recent() }
+        ingestAddress = device?.let { stored ->
+            withContext(Dispatchers.IO) { client.ingestAddress(stored.token) }
+        }
     }
 
     LaunchedEffect(resendRemaining) {
@@ -460,6 +466,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     label = stored.label,
                     busy = busy,
                     emailWatch = emailWatch,
+                    ingestAddress = ingestAddress,
                     onSync = ::sync,
                     onToggleEmailWatch = { enabled ->
                         if (enabled) {
@@ -758,6 +765,7 @@ private fun ConnectedCard(
     label: String,
     busy: Boolean,
     emailWatch: Boolean,
+    ingestAddress: String?,
     onSync: () -> Unit,
     onToggleEmailWatch: (Boolean) -> Unit,
     onDisconnect: () -> Unit,
@@ -783,6 +791,40 @@ private fun ConnectedCard(
             }
             Text(
                 text = stringResource(R.string.validation_sync_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = QrLibreColors.OnLime,
+            )
+            Text(
+                text = stringResource(R.string.validation_ingest_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = QrLibreColors.OnLime,
+            )
+            Text(
+                text = ingestAddress ?: stringResource(R.string.validation_ingest_pending),
+                style = MaterialTheme.typography.bodySmall,
+                color = QrLibreColors.OnLime,
+            )
+            if (ingestAddress != null) {
+                val clipboard = LocalClipboardManager.current
+                var copied by remember { mutableStateOf(false) }
+                val label = if (copied) {
+                    stringResource(R.string.validation_ingest_copied)
+                } else {
+                    stringResource(R.string.validation_ingest_copy)
+                }
+                TextButton(
+                    onClick = {
+                        clipboard.setText(AnnotatedString(ingestAddress))
+                        copied = true
+                    },
+                    enabled = !busy,
+                ) {
+                    Text(label)
+                }
+            }
+            Text(
+                text = stringResource(R.string.validation_ingest_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = QrLibreColors.OnLime,
             )

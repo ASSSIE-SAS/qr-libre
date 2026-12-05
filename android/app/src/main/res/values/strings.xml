@@ -354,4 +354,9 @@
     <string name="validation_code_returning">Si este correo ya estaba vinculado, este código te devuelve tus pagos.</string>
     <string name="validation_code_spam_hint">¿No lo ves? Revisá Spam o Promociones.</string>
     <string name="validation_otp_limit">Pediste 3 códigos. Esperá una hora antes de pedir otro, o vinculá con un código de operador.</string>
+    <string name="validation_ingest_title">Tu dirección de ingesta</string>
+    <string name="validation_ingest_body">Reenviá los correos del banco a esta dirección. No es tu token.</string>
+    <string name="validation_ingest_copy">Copiar dirección</string>
+    <string name="validation_ingest_copied">Copiada</string>
+    <string name="validation_ingest_pending">Se carga cuando el teléfono está vinculado.</string>
 </resources>

@@ -342,4 +342,9 @@
     <string name="validation_code_returning">如果该邮箱之前已绑定，此验证码可恢复你的收款。</string>
     <string name="validation_code_spam_hint">没看到？请检查垃圾邮件或推广邮件。</string>
     <string name="validation_otp_limit">你已申请 3 个验证码。请等待一小时后再申请，或使用运营代码绑定。</string>
+    <string name="validation_ingest_title">你的收件地址</string>
+    <string name="validation_ingest_body">将银行邮件转发到此地址。这不是你的令牌。</string>
+    <string name="validation_ingest_copy">复制地址</string>
+    <string name="validation_ingest_copied">已复制</string>
+    <string name="validation_ingest_pending">手机关联后加载。</string>
 </resources>
