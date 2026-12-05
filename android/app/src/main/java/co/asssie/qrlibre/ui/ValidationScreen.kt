@@ -46,6 +46,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.BackendClient
 import co.asssie.qrlibre.data.DeviceTokenStore
@@ -374,7 +375,9 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = stringResource(R.string.validation_intro),
+                text = stringResource(
+                    if (BuildConfig.LITE) R.string.validation_intro_lite else R.string.validation_intro,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 6.dp, bottom = 18.dp),
@@ -457,8 +460,10 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     onDisconnect = ::disconnect,
                     onDeleteLocal = { confirmLocalDelete = true },
                 )
-                Spacer(Modifier.height(18.dp))
-                ObservationsSection(observations)
+                if (!BuildConfig.LITE) {
+                    Spacer(Modifier.height(18.dp))
+                    ObservationsSection(observations)
+                }
             }
 
             if (error != null) {
