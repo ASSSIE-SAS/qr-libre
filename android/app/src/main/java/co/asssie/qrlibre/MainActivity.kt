@@ -80,7 +80,7 @@ class MainActivity : ComponentActivity() {
                         crashStore.clear()
                         crashReport = null
                     },
-                    onboardingSeen = onboardingStore.seen() || BuildConfig.LITE,
+                    onboardingSeen = onboardingStore.seen(),
                     onOnboardingSeen = onboardingStore::markSeen,
                 )
             }

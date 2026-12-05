@@ -71,21 +71,37 @@ internal fun QrLibreApp(
     var rootTab by rememberSaveable { mutableStateOf(RootTab.INICIO) }
     var showOnboarding by rememberSaveable { mutableStateOf(!onboardingSeen) }
     if (showOnboarding) {
-        OnboardingScreen(
-            notificationAccess = notificationAccess,
-            onOpenNotificationSettings = onOpenNotificationSettings,
-            onSkip = {
-                onOnboardingSeen()
-                showOnboarding = false
-            },
-            onFinish = { openPairing ->
-                onOnboardingSeen()
-                if (openPairing) {
-                    dest = Dest.PAIRING
-                }
-                showOnboarding = false
-            },
-        )
+        if (BuildConfig.LITE) {
+            LiteOnboardingScreen(
+                onSkip = {
+                    onOnboardingSeen()
+                    showOnboarding = false
+                },
+                onFinish = { openPairing ->
+                    onOnboardingSeen()
+                    if (openPairing) {
+                        dest = Dest.VALIDATION
+                    }
+                    showOnboarding = false
+                },
+            )
+        } else {
+            OnboardingScreen(
+                notificationAccess = notificationAccess,
+                onOpenNotificationSettings = onOpenNotificationSettings,
+                onSkip = {
+                    onOnboardingSeen()
+                    showOnboarding = false
+                },
+                onFinish = { openPairing ->
+                    onOnboardingSeen()
+                    if (openPairing) {
+                        dest = Dest.PAIRING
+                    }
+                    showOnboarding = false
+                },
+            )
+        }
         return
     }
     val context = LocalContext.current

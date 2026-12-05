@@ -329,4 +329,14 @@
     <string name="hero_email_watch_on">正在播报邮件收款</string>
     <string name="hero_email_watch_off">邮件播报已关闭</string>
     <string name="hero_active_summary_email">%1$s。%2$s。%3$s。</string>
+    <string name="lite_onboarding_value_title">邮件收款，语音播报</string>
+    <string name="lite_onboarding_value_body">Nequi 和 Bancolombia 每笔收款都会发一封邮件。QR Libre 读取这些邮件并在柜台上播报。</string>
+    <string name="lite_onboarding_link_title">将手机与邮箱绑定</string>
+    <string name="lite_onboarding_link_body">输入商户邮箱，收到 6 位验证码并粘贴。只需操作一次。</string>
+    <string name="lite_onboarding_ready_title">开启播报即可</string>
+    <string name="lite_onboarding_ready_body">绑定后开启“播报邮件收款”。应用关闭时也会继续播报。</string>
+    <string name="lite_onboarding_next">下一步</string>
+    <string name="lite_onboarding_connect">连接我的邮箱</string>
+    <string name="lite_onboarding_later">以后再说</string>
+    <string name="validation_intro_lite">绑定商户邮箱即可听到邮件收款。详情见“如何运作”。</string>
 </resources>

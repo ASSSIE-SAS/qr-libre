@@ -335,4 +335,14 @@
     <string name="hero_email_watch_on">Announcing email payments</string>
     <string name="hero_email_watch_off">Email announcing is off</string>
     <string name="hero_active_summary_email">%1$s. %2$s. %3$s.</string>
+    <string name="lite_onboarding_value_title">Email payments, out loud</string>
+    <string name="lite_onboarding_value_body">Nequi and Bancolombia send an email for every payment. QR Libre reads those emails and says them at the counter.</string>
+    <string name="lite_onboarding_link_title">Link the phone to your email</string>
+    <string name="lite_onboarding_link_body">You enter the merchant email, a 6-digit code arrives and you paste it. It is done once.</string>
+    <string name="lite_onboarding_ready_title">Turn on announcing and you are set</string>
+    <string name="lite_onboarding_ready_body">After linking, turn on “Announce email payments”. It keeps working with the app closed.</string>
+    <string name="lite_onboarding_next">Next</string>
+    <string name="lite_onboarding_connect">Connect with my email</string>
+    <string name="lite_onboarding_later">Not now</string>
+    <string name="validation_intro_lite">Link the merchant email to hear the payments that arrive by email. The details are under “How it works”.</string>
 </resources>

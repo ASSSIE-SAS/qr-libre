@@ -341,4 +341,14 @@
     <string name="hero_email_watch_on">Anunciando pagos por correo</string>
     <string name="hero_email_watch_off">Anuncio por correo desactivado</string>
     <string name="hero_active_summary_email">%1$s. %2$s. %3$s.</string>
+    <string name="lite_onboarding_value_title">Los pagos por correo, en voz alta</string>
+    <string name="lite_onboarding_value_body">Nequi y Bancolombia mandan un correo por cada pago. QR Libre consulta esos correos y los dice en el mostrador.</string>
+    <string name="lite_onboarding_link_title">Vinculá el teléfono con tu correo</string>
+    <string name="lite_onboarding_link_body">Escribís el correo del comercio, te llega un código de 6 dígitos y lo pegás. Se hace una sola vez.</string>
+    <string name="lite_onboarding_ready_title">Activá el anuncio y listo</string>
+    <string name="lite_onboarding_ready_body">Después de vincular, prendé “Anunciar pagos por correo”. La app avisa aunque esté cerrada.</string>
+    <string name="lite_onboarding_next">Siguiente</string>
+    <string name="lite_onboarding_connect">Conectar con mi correo</string>
+    <string name="lite_onboarding_later">Ahora no</string>
+    <string name="validation_intro_lite">Vinculá el correo del comercio para oír los pagos que llegan por correo. El detalle está en “Cómo funciona”.</string>
 </resources>
