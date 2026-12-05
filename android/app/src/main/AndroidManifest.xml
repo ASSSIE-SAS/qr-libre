@@ -115,6 +115,11 @@
             android:foregroundServiceType="connectedDevice|mediaPlayback" />
 
         <service
+            android:name=".email.EmailWatchService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <service
             android:name=".notifications.QrLibreNotificationListener"
             android:exported="false"
             android:label="@string/listener_label"

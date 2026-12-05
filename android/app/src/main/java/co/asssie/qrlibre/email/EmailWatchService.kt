@@ -1,0 +1,173 @@
+package co.asssie.qrlibre.email
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import android.speech.tts.TextToSpeech
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import co.asssie.qrlibre.MainActivity
+import co.asssie.qrlibre.R
+import co.asssie.qrlibre.data.BackendClient
+import co.asssie.qrlibre.data.DeviceTokenStore
+import co.asssie.qrlibre.data.EmailObservation
+import co.asssie.qrlibre.data.EmailObservationsDb
+import co.asssie.qrlibre.data.ObservationsResult
+import java.util.Locale
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+/**
+ * Announces the payments that already reached the backend by email, with the
+ * same voice the app uses for local notifications. It polls the read-only
+ * observations endpoint while it runs, so it needs no notification-listener
+ * access: this is the engine for the email-only build.
+ *
+ * The service is started only from Settings when the phone is paired. It keeps
+ * its own cursor, separate from the manual sync: a payment synced earlier is
+ * still spoken once if the watch had not announced it. Nothing is uploaded.
+ */
+class EmailWatchService : Service() {
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var job: Job? = null
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+    private var lastSpoken = 0L
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        createChannel()
+        tts = TextToSpeech(this) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                val result = tts?.setLanguage(Locale.getDefault())
+                ttsReady = result != TextToSpeech.LANG_MISSING_DATA &&
+                    result != TextToSpeech.LANG_NOT_SUPPORTED
+            }
+        }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val setting = EmailWatchSetting(this)
+        val store = DeviceTokenStore(this)
+        if (!setting.enabled || store.load() == null) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        ServiceCompat.startForeground(
+            this,
+            NOTIFICATION_ID,
+            buildNotification(),
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+            } else {
+                0
+            },
+        )
+        lastSpoken = setting.lastSeq.takeIf { it > 0 } ?: store.lastSeq()
+        if (job == null) {
+            job = scope.launch {
+                val client = BackendClient()
+                val db = EmailObservationsDb.get(this@EmailWatchService)
+                while (isActive) {
+                    val current = store.load()
+                    if (current == null || !EmailWatchSetting(this@EmailWatchService).enabled) {
+                        stopSelf()
+                        break
+                    }
+                    when (val result = client.observations(current.token, lastSpoken)) {
+                        is ObservationsResult.Success -> {
+                            result.observations.forEach { observation ->
+                                if (observation.seq <= lastSpoken) return@forEach
+                                db.upsert(listOf(observation))
+                                lastSpoken = observation.seq
+                                EmailWatchSetting(this@EmailWatchService).lastSeq = lastSpoken
+                                speak(observation)
+                            }
+                        }
+
+                        ObservationsResult.Unauthorized -> {
+                            stopSelf()
+                            break
+                        }
+
+                        ObservationsResult.Unavailable -> Unit
+                    }
+                    delay(POLL_INTERVAL_MS)
+                }
+            }
+        }
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        job?.cancel()
+        job = null
+        scope.cancel()
+        tts?.stop()
+        tts?.shutdown()
+        tts = null
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        super.onDestroy()
+    }
+
+    private fun speak(observation: EmailObservation) {
+        if (!ttsReady) return
+        val pesos = observation.amountMinor / 100
+        val text = getString(R.string.email_watch_speech, observation.provider, pesos)
+        tts?.speak(text, TextToSpeech.QUEUE_ADD, null, "email-${observation.seq}")
+    }
+
+    private fun createChannel() {
+        val manager = getSystemService(NotificationManager::class.java) ?: return
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            getString(R.string.email_watch_channel_name),
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            description = getString(R.string.email_watch_channel_description)
+            setShowBadge(false)
+        }
+        manager.createNotificationChannel(channel)
+    }
+
+    private fun buildNotification(): Notification {
+        val open = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        return NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_bell)
+            .setContentTitle(getString(R.string.email_watch_notification_title))
+            .setContentText(getString(R.string.email_watch_notification_text))
+            .setContentIntent(open)
+            .setCategory(Notification.CATEGORY_SERVICE)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setShowWhen(false)
+            .build()
+    }
+
+    private companion object {
+        const val CHANNEL_ID = "email_watch"
+        const val NOTIFICATION_ID = 42
+        const val POLL_INTERVAL_MS = 15_000L
+    }
+}

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -23,6 +24,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -56,6 +59,7 @@ import co.asssie.qrlibre.data.RevokeResult
 import co.asssie.qrlibre.data.StoredDevice
 import co.asssie.qrlibre.data.isValidEmail
 import co.asssie.qrlibre.data.normalizePairingCode
+import co.asssie.qrlibre.email.EmailWatchSetting
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -101,6 +105,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
     var codeSent by remember { mutableStateOf(false) }
     var operatorMode by remember { mutableStateOf(false) }
     var resendRemaining by remember { mutableStateOf(0) }
+    var emailWatch by remember { mutableStateOf(EmailWatchSetting.isEnabled(context)) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var feedback by remember { mutableStateOf<String?>(null) }
@@ -326,6 +331,8 @@ internal fun ValidationScreen(onBack: () -> Unit) {
             busy = false
             when (result) {
                 RevokeResult.Revoked, RevokeResult.Unauthorized -> {
+                    EmailWatchSetting.stop(context)
+                    emailWatch = false
                     tokenStore.clear()
                     observationsDb.clear()
                     observations = emptyList()
@@ -340,6 +347,8 @@ internal fun ValidationScreen(onBack: () -> Unit) {
     }
 
     fun clearLocal() {
+        EmailWatchSetting.stop(context)
+        emailWatch = false
         tokenStore.clear()
         observationsDb.clear()
         observations = emptyList()
@@ -435,7 +444,16 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                 ConnectedCard(
                     label = stored.label,
                     busy = busy,
+                    emailWatch = emailWatch,
                     onSync = ::sync,
+                    onToggleEmailWatch = { enabled ->
+                        if (enabled) {
+                            EmailWatchSetting.start(context)
+                        } else {
+                            EmailWatchSetting.stop(context)
+                        }
+                        emailWatch = enabled
+                    },
                     onDisconnect = ::disconnect,
                     onDeleteLocal = { confirmLocalDelete = true },
                 )
@@ -701,7 +719,9 @@ private fun PairingCard(
 private fun ConnectedCard(
     label: String,
     busy: Boolean,
+    emailWatch: Boolean,
     onSync: () -> Unit,
+    onToggleEmailWatch: (Boolean) -> Unit,
     onDisconnect: () -> Unit,
     onDeleteLocal: () -> Unit,
 ) {
@@ -744,6 +764,37 @@ private fun ConnectedCard(
                         if (busy) R.string.validation_syncing else R.string.validation_sync,
                     ),
                 )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .toggleable(
+                        value = emailWatch,
+                        role = Role.Switch,
+                        onValueChange = onToggleEmailWatch,
+                    )
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.email_watch_title),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = QrLibreColors.OnLime,
+                    )
+                    Text(
+                        text = stringResource(R.string.email_watch_detail),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = QrLibreColors.OnLime,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Switch(checked = emailWatch, onCheckedChange = null)
             }
             TextButton(onClick = onDisconnect, enabled = !busy) {
                 Text(
