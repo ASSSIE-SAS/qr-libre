@@ -286,7 +286,7 @@
     <string name="validation_connecting">正在连接…</string>
     <string name="validation_connected">已连接</string>
     <string name="validation_device_label">设备：%1$s</string>
-    <string name="validation_sync_hint">不会在后台同步，只有点击同步时才会。</string>
+    <string name="validation_sync_hint">只在点击同步时获取；开启邮件播报后每 15 秒检查一次。从不上传通知内容。</string>
     <string name="validation_sync">同步</string>
     <string name="validation_syncing">正在同步…</string>
     <string name="validation_disconnect">断开并撤销令牌</string>
