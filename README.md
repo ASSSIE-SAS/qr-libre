@@ -83,7 +83,7 @@ Lo que sigue es lo que la versión 0.8.0 hace de verdad, y lo que deliberadament
 
 - **No confirma pagos.** Un aviso del banco es una observación, no un pago verificado. El comprobante y el saldo siguen siendo los del banco.
 - **No se conecta a tu cuenta bancaria** ni consulta saldos ni movimientos.
-- **No usa internet salvo la validación por correo opcional.** Sin esa opción, todo queda en el teléfono. La app nunca sube el texto de tus notificaciones; la validación solo lee las observaciones que ya llegaron por correo.
+- **No usa internet salvo la validación por correo opcional y una consulta de versión.** La consulta de versión es una sola petición sin datos personales; si falla, la app sigue igual. La app nunca sube el texto de tus notificaciones.
 - **No manda el contenido de tus avisos a ningún servidor.** Los avisos se leen, se guardan y se dicen dentro del teléfono.
 - **No pide cuenta, no muestra anuncios, no rastrea.**
 - **No reemplaza el comprobante del banco.**
@@ -92,7 +92,7 @@ Lo que sigue es lo que la versión 0.8.0 hace de verdad, y lo que deliberadament
 
 - **Sin cuenta.** Abrís la app y ya.
 - **Sin anuncios, nunca.**
-- **Sin internet salvo la validación por correo opcional.** Se activa a mano y se puede desconectar y revocar cuando quieras.
+- **Sin internet salvo la validación por correo opcional y la consulta de versión.** La validación se activa a mano y se puede desconectar y revocar cuando quieras.
 - **Tu historial es tuyo.** Se guarda en el teléfono y no se envía a ningún servidor. La validación por correo lee observaciones del backend, no tu historial local.
 - **Honestidad con el dato.** Un aviso es una observación, no un pago confirmado.
 - **Para todas las personas.** Voz, texto grande, alto contraste y etiquetas para TalkBack.
@@ -112,7 +112,7 @@ Lo que sigue es lo que la versión 0.8.0 hace de verdad, y lo que deliberadament
 | `CAMERA` | Escanear un código QR: la llave Bre-B y el QR que empareja los dos teléfonos. Solo se abre cuando tú pulsas escanear; también puedes cargar el código como imagen compartida, sin usar la cámara. |
 | `INTERNET` | Solo para la validación por correo opcional: emparejar el teléfono y leer las observaciones por HTTPS. Nunca sube el texto de las notificaciones. |
 
-La app no usa internet para nada más. El tráfico va por HTTPS, sin cleartext, y el token se guarda en el Keystore de Android.
+La app no usa internet para nada más: la consulta de versión no lleva identificadores. El tráfico va por HTTPS, sin cleartext, y el token se guarda en el Keystore de Android.
 
 La ubicación no está declarada: el escaneo Bluetooth se declara `neverForLocation` para que no pueda implicar acceso a la ubicación.
 
@@ -187,7 +187,7 @@ Un correo no es una confirmación bancaria: es una observación con procedencia.
 
 La política completa está en [asssie.co/qr-libre/privacidad](https://www.asssie.co/qr-libre/privacidad).
 
-En corto: los avisos se leen y se guardan en el teléfono y no se envían a ningún servidor. La app usa internet solo si activás la validación por correo: en ese caso lee las observaciones que ya llegaron por correo con un token de dispositivo revocable, guardado en el Keystore; nunca sube el texto de tus notificaciones. Si emparejas un segundo teléfono o una pantalla, solo el monto del pago y la app de origen salen por Bluetooth, cifrados con AES-128-GCM. El código está aquí para que puedas comprobarlo.
+En corto: los avisos se leen y se guardan en el teléfono y no se envían a ningún servidor. La app usa internet para la validación por correo (si la activás) y para consultar si hay una versión nueva, sin datos personales. En la validación lee las observaciones que ya llegaron por correo con un token de dispositivo revocable, guardado en el Keystore; nunca sube el texto de tus notificaciones. Si emparejas un segundo teléfono o una pantalla, solo el monto del pago y la app de origen salen por Bluetooth, cifrados con AES-128-GCM. El código está aquí para que puedas comprobarlo.
 
 ![Privacidad](.github/assets/privacy.png)
 
@@ -203,4 +203,4 @@ Lo más útil que puedes aportar, si conoces de cerca cómo llegan estos avisos 
 
 ---
 
-**In English.** QR Libre is a free, open-source Android app that speaks payment notifications out loud for small merchants. It reads only the apps you choose, announces incoming amounts (never the full notification text), keeps a local history, and can send only the amount and source app over encrypted Bluetooth to a second phone or a 2.8" ESP32 display. No account, no ads, no data sent to servers. The app uses the internet only for the optional email validation: the merchant forwards bank emails to their ingest address, and the app only reads those observations with a revocable device token kept in the Android Keystore; notification text never leaves the phone. A project by ASSSIE SAS. MIT licensed.
+**In English.** QR Libre is a free, open-source Android app that speaks payment notifications out loud for small merchants. It reads only the apps you choose, announces incoming amounts (never the full notification text), keeps a local history, and can send only the amount and source app over encrypted Bluetooth to a second phone or a 2.8" ESP32 display. No account, no ads, no data sent to servers. The app uses the internet for the optional email validation and for a version check without personal data. With validation, the merchant forwards bank emails to their ingest address, and the app only reads those observations with a revocable device token kept in the Android Keystore; notification text never leaves the phone. A project by ASSSIE SAS. MIT licensed.

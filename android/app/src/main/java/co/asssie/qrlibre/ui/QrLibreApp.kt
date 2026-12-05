@@ -1,5 +1,8 @@
 package co.asssie.qrlibre.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -40,10 +43,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
+import co.asssie.qrlibre.data.AppVersionInfo
+import co.asssie.qrlibre.data.BackendClient
 import co.asssie.qrlibre.data.CapturesDb
 import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.SelectedApps
 import co.asssie.qrlibre.data.SelectionEvents
+import co.asssie.qrlibre.data.UpdatePromptStore
 import co.asssie.qrlibre.notifications.ListenerUiState
 import co.asssie.qrlibre.notifications.resolveListenerUiState
 import co.asssie.qrlibre.notifications.shouldOpenAccessSettings
@@ -109,6 +115,21 @@ internal fun QrLibreApp(
         return
     }
     val context = LocalContext.current
+    // A new release is a public fact: one request on launch, no identifiers.
+    // Offline or failed checks leave the app exactly as it is.
+    var updateInfo by remember { mutableStateOf<AppVersionInfo?>(null) }
+    var showUpdate by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        val info = withContext(Dispatchers.IO) { BackendClient().appVersion() }
+            ?: return@LaunchedEffect
+        if (!isNewerVersion(info.latest, BuildConfig.VERSION_NAME)) return@LaunchedEffect
+        val forced = isNewerVersion(info.minimum, BuildConfig.VERSION_NAME)
+        if (!forced && UpdatePromptStore(context).dismissedVersion() == info.latest) {
+            return@LaunchedEffect
+        }
+        updateInfo = info
+        showUpdate = true
+    }
     val motionEnabled = rememberMotionEnabled()
     val density = LocalDensity.current
     // The keyboard is measured in pixels. The apps list keeps collapsing its
@@ -346,6 +367,55 @@ internal fun QrLibreApp(
                 }
             },
         )
+    }
+
+    val pendingUpdate = updateInfo
+    if (showUpdate && pendingUpdate != null) {
+        val forced = isNewerVersion(pendingUpdate.minimum, BuildConfig.VERSION_NAME)
+        val dismiss = {
+            UpdatePromptStore(context).dismiss(pendingUpdate.latest)
+            showUpdate = false
+        }
+        val laterButton: (@Composable () -> Unit)? = if (forced) {
+            null
+        } else {
+            {
+                TextButton(onClick = dismiss) {
+                    Text(stringResource(R.string.update_later))
+                }
+            }
+        }
+        AlertDialog(
+            onDismissRequest = { if (!forced) dismiss() },
+            title = { Text(stringResource(R.string.update_title)) },
+            text = {
+                Text(
+                    pendingUpdate.message.ifBlank {
+                        stringResource(R.string.update_body, pendingUpdate.latest)
+                    },
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        openUpdate(context, updateUrl(pendingUpdate, BuildConfig.LITE))
+                        if (!forced) dismiss()
+                    },
+                ) {
+                    Text(stringResource(R.string.update_download))
+                }
+            },
+            dismissButton = laterButton,
+        )
+    }
+}
+
+private fun openUpdate(context: android.content.Context, url: String) {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    try {
+        context.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
     }
 }
 
