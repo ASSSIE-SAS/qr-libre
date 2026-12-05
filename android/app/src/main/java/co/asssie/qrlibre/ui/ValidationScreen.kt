@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -90,6 +91,8 @@ internal val validationTokenPoints = listOf(
  * token; sync is manual and read-only. Nothing is uploaded: the app only reads
  * the observations that already reached the backend by email.
  */
+private const val OTP_SEND_LIMIT = 3
+
 @Composable
 internal fun ValidationScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -106,6 +109,9 @@ internal fun ValidationScreen(onBack: () -> Unit) {
     var codeSent by remember { mutableStateOf(false) }
     var operatorMode by remember { mutableStateOf(false) }
     var resendRemaining by remember { mutableStateOf(0) }
+    // The backend refuses a fourth code inside its window; this keeps the
+    // owner from tapping into a silent no-op and explains why.
+    var codeRequests by rememberSaveable { mutableStateOf(0) }
     var emailWatch by remember { mutableStateOf(EmailWatchSetting.isEnabled(context)) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -169,6 +175,10 @@ internal fun ValidationScreen(onBack: () -> Unit) {
 
     fun sendCode() {
         if (busy) return
+        if (codeRequests >= OTP_SEND_LIMIT) {
+            error = context.getString(R.string.validation_otp_limit)
+            return
+        }
         val normalized = email.trim().lowercase()
         if (!normalized.contains('@') || normalized.length > 254) {
             error = context.getString(R.string.validation_email_invalid)
@@ -185,6 +195,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     codeSent = true
                     otp = ""
                     resendRemaining = 60
+                    codeRequests += 1
                 }
 
                 RequestCodeResult.InvalidEmail ->
@@ -422,6 +433,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                         onVerify = ::verifyCode,
                         onResend = ::sendCode,
                         onChangeEmail = ::changeEmail,
+                        sendLimitReached = codeRequests >= OTP_SEND_LIMIT,
                     )
                 } else {
                     EmailCard(
@@ -598,6 +610,7 @@ private fun CodeCard(
     onVerify: () -> Unit,
     onResend: () -> Unit,
     onChangeEmail: () -> Unit,
+    sendLimitReached: Boolean,
 ) {
     FlatCard {
         Column(
@@ -657,7 +670,10 @@ private fun CodeCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                TextButton(onClick = onResend, enabled = !busy && resendRemaining == 0) {
+                TextButton(
+                    onClick = onResend,
+                    enabled = !busy && resendRemaining == 0 && !sendLimitReached,
+                ) {
                     Text(
                         if (resendRemaining > 0) {
                             stringResource(R.string.validation_resend_in, resendRemaining)
@@ -669,6 +685,13 @@ private fun CodeCard(
                 TextButton(onClick = onChangeEmail, enabled = !busy) {
                     Text(stringResource(R.string.validation_change_email))
                 }
+            }
+            if (sendLimitReached) {
+                Text(
+                    text = stringResource(R.string.validation_otp_limit),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = QrLibreColors.DangerText,
+                )
             }
         }
     }
