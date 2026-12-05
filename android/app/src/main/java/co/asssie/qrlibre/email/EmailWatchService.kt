@@ -105,12 +105,16 @@ class EmailWatchService : Service() {
                         is ObservationsResult.Success -> {
                             val observations = result.observations.sortedBy { it.seq }
                             if (priming) {
-                                val newest = observations.maxOfOrNull { it.seq } ?: lastSpoken
-                                if (newest > lastSpoken) {
+                                // Drain every old page before announcing: an
+                                // empty page ends priming, a non-empty one only
+                                // moves the cursor forward.
+                                val newest = primedCursor(lastSpoken, observations.map { it.seq })
+                                if (newest != null) {
                                     lastSpoken = newest
                                     EmailWatchSetting(this@EmailWatchService).lastSeq = newest
+                                } else {
+                                    priming = false
                                 }
-                                priming = false
                             } else {
                                 observations.forEach { observation ->
                                     if (observation.seq <= lastSpoken) return@forEach
