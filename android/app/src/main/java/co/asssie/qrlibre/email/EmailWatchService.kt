@@ -22,6 +22,8 @@ import co.asssie.qrlibre.data.EmailObservation
 import co.asssie.qrlibre.data.EmailObservationsDb
 import co.asssie.qrlibre.data.ObservationsResult
 import co.asssie.qrlibre.ui.formatCop
+import java.time.Instant
+import java.time.OffsetDateTime
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +51,9 @@ class EmailWatchService : Service() {
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private var lastSpoken = 0L
+
+    /** True until the first page after a fresh pairing is drained without speaking. */
+    private var priming = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -82,6 +87,10 @@ class EmailWatchService : Service() {
             },
         )
         lastSpoken = setting.lastSeq.takeIf { it > 0 } ?: store.lastSeq()
+        // A fresh pairing has no cursor at all. The first page is backend
+        // history, not something that just arrived, so it is neither spoken
+        // nor written as today's credit.
+        priming = setting.lastSeq == 0L && store.lastSeq() == 0L
         if (job == null) {
             job = scope.launch {
                 val client = BackendClient()
@@ -94,13 +103,23 @@ class EmailWatchService : Service() {
                     }
                     when (val result = client.observations(current.token, lastSpoken)) {
                         is ObservationsResult.Success -> {
-                            result.observations.forEach { observation ->
-                                if (observation.seq <= lastSpoken) return@forEach
-                                db.upsert(listOf(observation))
-                                lastSpoken = observation.seq
-                                EmailWatchSetting(this@EmailWatchService).lastSeq = lastSpoken
-                                recordInHistory(observation)
-                                speak(observation)
+                            val observations = result.observations.sortedBy { it.seq }
+                            if (priming) {
+                                val newest = observations.maxOfOrNull { it.seq } ?: lastSpoken
+                                if (newest > lastSpoken) {
+                                    lastSpoken = newest
+                                    EmailWatchSetting(this@EmailWatchService).lastSeq = newest
+                                }
+                                priming = false
+                            } else {
+                                observations.forEach { observation ->
+                                    if (observation.seq <= lastSpoken) return@forEach
+                                    db.upsert(listOf(observation))
+                                    lastSpoken = observation.seq
+                                    EmailWatchSetting(this@EmailWatchService).lastSeq = lastSpoken
+                                    recordInHistory(observation)
+                                    speak(observation)
+                                }
                             }
                         }
 
@@ -143,9 +162,22 @@ class EmailWatchService : Service() {
             app = "Nequi",
             title = "Bre-B",
             body = "Te enviaron \$$pesos.",
-            epochMs = System.currentTimeMillis(),
+            epochMs = occurredAtMillis(observation),
         )
         CaptureEvents.notifyChanged()
+    }
+
+    /**
+     * The payment's own time when the backend sent one, so a mirrored row
+     * keeps the day it happened instead of pretending it is today.
+     */
+    private fun occurredAtMillis(observation: EmailObservation): Long {
+        val raw = observation.occurredAt ?: return System.currentTimeMillis()
+        return runCatching { Instant.parse(raw).toEpochMilli() }
+            .getOrElse {
+                runCatching { OffsetDateTime.parse(raw).toInstant().toEpochMilli() }
+                    .getOrDefault(System.currentTimeMillis())
+            }
     }
 
     private fun speak(observation: EmailObservation) {
