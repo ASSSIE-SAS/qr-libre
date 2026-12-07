@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <title>QR Libre</title>
+  <rect width="320" height="320" rx="92" fill="#C8FF00"/>
+  <g transform="translate(47.0588235294 47.0588235294) scale(.7058823529)">
+    <g fill="none" stroke="#000000" stroke-width="32" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M116 30H66Q30 30 30 66V116"/>
+      <path d="M204 30H254Q290 30 290 66V116"/>
+      <path d="M30 204V254Q30 290 66 290H116"/>
+      <path d="M204 290H254Q290 290 290 254V204"/>
+    </g>
+    <rect x="70" y="70" width="96" height="96" rx="27" fill="#000000"/>
+    <rect x="84" y="84" width="68" height="68" rx="18" fill="#C8FF00"/>
+    <rect x="98" y="98" width="40" height="40" rx="8" fill="#000000"/>
+    <rect x="192" y="70" width="64" height="64" rx="17" fill="#000000"/>
+    <rect x="70" y="192" width="64" height="64" rx="17" fill="#000000"/>
+  </g>
+</svg>
