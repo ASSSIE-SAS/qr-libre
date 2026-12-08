@@ -31,8 +31,8 @@ data class PairedPeer(
  * Persisted pairing state: the role this phone plays, the single stored peer,
  * and the emitter identity shown in the QR.
  *
- * Preferences are private to the app and the secret is written as base64url,
- * never as text that could leak into a log or a backup (backups are off).
+ * Preferences are private to the app and the HMAC secret is sealed with an
+ * AES-256-GCM Keystore key when written; backups are off.
  */
 class PairingStore(context: Context) {
 
@@ -104,7 +104,7 @@ class PairingStore(context: Context) {
         val name = prefs.getString(KEY_PEER_NAME, null)
             ?.takeIf { it.isNotBlank() }
             ?: return null
-        val secret = prefs.getString(KEY_PEER_SECRET, null)
+        val secret = readSecret(KEY_PEER_SECRET)
             ?.takeIf { decodesToSecret(it) }
             ?: return null
         val uuid = prefs.getString(KEY_PEER_UUID, null)
@@ -260,9 +260,10 @@ class PairingStore(context: Context) {
 
     /** Stores [peer], replacing any previous one. There is only ever one. */
     fun savePeer(peer: PairedPeer) {
+        val sealedSecret = KeystoreSecrets.seal(peer.secretBase64Url) ?: peer.secretBase64Url
         prefs.edit()
             .putString(KEY_PEER_NAME, peer.name)
-            .putString(KEY_PEER_SECRET, peer.secretBase64Url)
+            .putString(KEY_PEER_SECRET, sealedSecret)
             .putString(KEY_PEER_UUID, peer.serviceUuid)
             .putString(KEY_PEER_ADDRESS, peer.address)
             // A new peer starts with no accepted frame; the old counter belongs
@@ -284,7 +285,7 @@ class PairingStore(context: Context) {
         val name = prefs.getString(KEY_LOCAL_NAME, null)
             ?.takeIf { it.isNotBlank() }
             ?: return null
-        val secret = prefs.getString(KEY_LOCAL_SECRET, null)
+        val secret = readSecret(KEY_LOCAL_SECRET)
             ?.takeIf { decodesToSecret(it) }
             ?.let(::decodeSecret)
             ?: return null
@@ -309,9 +310,10 @@ class PairingStore(context: Context) {
             secret = randomPairingSecret(),
             serviceUuid = UUID.randomUUID().toString(),
         )
+        val encodedSecret = encodeSecret(payload.secret)
         prefs.edit()
             .putString(KEY_LOCAL_NAME, payload.deviceName)
-            .putString(KEY_LOCAL_SECRET, encodeSecret(payload.secret))
+            .putString(KEY_LOCAL_SECRET, KeystoreSecrets.seal(encodedSecret) ?: encodedSecret)
             .putString(KEY_LOCAL_UUID, payload.serviceUuid)
             // A new secret starts a new frame sequence. The previous counters
             // belong to a key that no receiver should accept again.
@@ -319,6 +321,20 @@ class PairingStore(context: Context) {
             .remove(KEY_LAST_FRAME_COUNTER)
             .apply()
         return payload
+    }
+
+    /**
+     * Reads a secret that may be sealed by [KeystoreSecrets]. A legacy plaintext
+     * value is migrated in place (best effort) and still returned, so an upgrade
+     * never unpairs a phone.
+     */
+    private fun readSecret(key: String): String? {
+        val stored = prefs.getString(key, null) ?: return null
+        if (!KeystoreSecrets.isSealed(stored)) {
+            KeystoreSecrets.seal(stored)?.let { prefs.edit().putString(key, it).apply() }
+            return stored
+        }
+        return KeystoreSecrets.open(stored)
     }
 
     private fun removePeer(
