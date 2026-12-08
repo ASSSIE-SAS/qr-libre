@@ -14,7 +14,11 @@ import co.asssie.qrlibre.data.spokenAmount
  * A null [text] means stay silent. The cue belongs to the same decision, so a
  * notice that is not announced makes neither the tone nor the voice.
  */
-data class LocalAnnouncement(val text: String?, val cue: Boolean)
+data class LocalAnnouncement(
+    val text: String?,
+    val cue: Boolean,
+    val amountMinor: Long? = null,
+)
 
 /**
  * The announcement the local announce path makes for a capture stored on this
@@ -37,7 +41,11 @@ fun localAnnouncement(
     }
     val notice = parsePaymentNotice(packageName, message.title, message.body)
         ?: return LocalAnnouncement(text = null, cue = false)
-    return LocalAnnouncement(spokenAmount(notice, strings.paymentReceived), cue = true)
+    return LocalAnnouncement(
+        spokenAmount(notice, strings.paymentReceived),
+        cue = true,
+        amountMinor = notice.amountMinor,
+    )
 }
 
 /**
@@ -62,5 +70,9 @@ fun speakerAnnouncement(
         amountMinor = amountMinor,
         rawAmount = "",
     )
-    return LocalAnnouncement(spokenAmount(notice, strings.paymentReceived), cue = false)
+    return LocalAnnouncement(
+        spokenAmount(notice, strings.paymentReceived),
+        cue = false,
+        amountMinor = amountMinor,
+    )
 }
