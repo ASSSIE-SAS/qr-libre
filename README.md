@@ -12,14 +12,14 @@ Un proyecto de [ASSSIE SAS](https://www.asssie.co) · [asssie.co/qr-libre](https
 
 ## Descarga
 
-**Versión 0.8.1** · Android 8.0 o superior · no está en Play Store.
+**Versión 0.8.2** · Android 8.0 o superior · no está en Play Store.
 
 Hay dos ediciones y se instalan al lado, porque tienen paquetes distintos.
 
 - **Full** (`co.asssie.qrlibre`): la caja que escucha las notificaciones del teléfono y, si la activás, también anuncia los pagos que llegan por correo.
-  **[Descargar QR Libre 0.8.1](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.1-android/QR-Libre-0.8.1-signed.apk)**
+  **[Descargar QR Libre 0.8.2](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.2-android/QR-Libre-0.8.2-signed.apk)**
 - **Lite** (`co.asssie.qrlibre.lite`): solo pagos por correo. **No lee notificaciones** ni declara ese acceso, así que no muestra el aviso de acceso a datos sensibles.
-  **[Descargar QR Libre Lite 0.8.1](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.1-lite-android/QR-Libre-Lite-0.8.1-signed.apk)**
+  **[Descargar QR Libre Lite 0.8.2](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.2-lite-android/QR-Libre-Lite-0.8.2-signed.apk)**
 
 [Todas las versiones](https://github.com/ASSSIE-SAS/qr-libre/releases)
 
@@ -31,6 +31,8 @@ Si venías de una compilación de depuración, desinstala antes de instalar: la 
 
 Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 
+> **0.8.2:** nuevo ícono QR redondeado en las dos ediciones, conservando el verde lima, el negro y la tipografía aprobada. Sin cambios en los permisos ni en la detección de pagos.
+>
 > **0.8.1:** la app avisa cuando hay una versión nueva, con el botón de descarga de su edición. Si la actualización es obligatoria, el aviso no se cierra.
 >
 > **0.8.0:** el anuncio de pagos por correo y la edición **lite**. La lite no lee
@@ -47,7 +49,7 @@ Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 > la notificación. Actualiza los dos teléfonos y vuelve a emparejar; una 0.5.1 no
 > puede hablar con una 0.6.0.
 
-Lo que sigue es lo que la versión 0.8.1 hace de verdad, y lo que deliberadamente no hace.
+Lo que sigue es lo que la versión 0.8.2 hace de verdad, y lo que deliberadamente no hace.
 
 ## Lo que resuelve
 
@@ -202,9 +204,14 @@ En corto: los avisos se leen y se guardan en el teléfono y no se envían a ning
    QR_LIBRE_KEYSTORE_PROPERTIES=/ruta/keystore.properties \
      ./gradlew test assembleFullRelease assembleLiteRelease
    ```
-3. Publicá **dos releases**, una APK cada una: `v<versión>-android` (full) y `v<versión>-lite-android` (lite). La auditoría valida permisos, versión y firma.
-4. En el servidor, actualizá `LATEST_APP_VERSION=<versión>` en el `.env` y recreá la API (`docker compose up -d --no-deps api`). Las apps instaladas muestran el aviso de versión nueva. Si la versión vieja deja de ser segura, subí también `MIN_APP_VERSION` para que el aviso sea obligatorio.
-5. Actualizá los enlaces de Descarga de este README.
+3. Antes de publicar, comprueba que cada APK conserve la firma de su edición anterior. Desde la raíz del repositorio, ejecuta para cada edición:
+   ```bash
+   python3 .github/scripts/check-upgrade-signing.py /ruta/apksigner /ruta/anterior.apk /ruta/candidata.apk
+   ```
+   Debe terminar con código 0 y `Signing certificate continuity passed`. Si la firma cambia, no publiques: las instalaciones existentes no podrían actualizarse normalmente.
+4. Publicá **dos releases**, una APK cada una: `v<versión>-android` (full) y `v<versión>-lite-android` (lite). La auditoría valida permisos, versión y firma.
+5. En el servidor, actualizá `LATEST_APP_VERSION=<versión>` en el `.env` y recreá la API (`docker compose up -d --no-deps api`). Las apps instaladas muestran el aviso de versión nueva. Si la versión vieja deja de ser segura, subí también `MIN_APP_VERSION` para que el aviso sea obligatorio.
+6. Actualizá los enlaces de Descarga de este README.
 
 El aviso de versión existe desde la 0.8.1: una 0.8.0 no puede avisar que hay una 0.8.1.
 
