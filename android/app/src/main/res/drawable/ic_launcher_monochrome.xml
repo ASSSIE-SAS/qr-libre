@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  QR Libre themed-icon layer (Android 13+). Same grille silhouette as the
-  launcher foreground in a single colour; the system tint supplies the final
-  colour, so the slots stay as holes in the tile.
--->
+<!-- Same geometry as the foreground. Android supplies the themed-icon tint. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M43.00,28.00 H65.00 A15.00,15.00 0 0 1 80.00,43.00 V65.00 A15.00,15.00 0 0 1 65.00,80.00 H43.00 A15.00,15.00 0 0 1 28.00,65.00 V43.00 A15.00,15.00 0 0 1 43.00,28.00 Z M40.00,41.00 A4.00,4.00 0 0 1 44.00,45.00 V63.00 A4.00,4.00 0 0 1 40.00,67.00 A4.00,4.00 0 0 1 36.00,63.00 V45.00 A4.00,4.00 0 0 1 40.00,41.00 Z M54.00,36.00 A4.00,4.00 0 0 1 58.00,40.00 V68.00 A4.00,4.00 0 0 1 54.00,72.00 A4.00,4.00 0 0 1 50.00,68.00 V40.00 A4.00,4.00 0 0 1 54.00,36.00 Z M68.00,39.00 A4.00,4.00 0 0 1 72.00,43.00 V65.00 A4.00,4.00 0 0 1 68.00,69.00 A4.00,4.00 0 0 1 64.00,65.00 V43.00 A4.00,4.00 0 0 1 68.00,39.00 Z" />
+    <group android:scaleX="0.16" android:scaleY="0.16"
+        android:translateX="28.4" android:translateY="28.4">
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFFF"
+            android:strokeWidth="32" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M116,30 H66 Q30,30 30,66 V116 M204,30 H254 Q290,30 290,66 V116 M30,204 V254 Q30,290 66,290 H116 M204,290 H254 Q290,290 290,254 V204" />
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+            android:pathData="M97,70 H139 A27,27 0,0 1,166 97 V139 A27,27 0,0 1,139 166 H97 A27,27 0,0 1,70 139 V97 A27,27 0,0 1,97 70 Z M102,84 H134 A18,18 0,0 1,152 102 V134 A18,18 0,0 1,134 152 H102 A18,18 0,0 1,84 134 V102 A18,18 0,0 1,102 84 Z" />
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M106,98 H130 A8,8 0,0 1,138 106 V130 A8,8 0,0 1,130 138 H106 A8,8 0,0 1,98 130 V106 A8,8 0,0 1,106 98 Z M209,70 H239 A17,17 0,0 1,256 87 V117 A17,17 0,0 1,239 134 H209 A17,17 0,0 1,192 117 V87 A17,17 0,0 1,209 70 Z M87,192 H117 A17,17 0,0 1,134 209 V239 A17,17 0,0 1,117 256 H87 A17,17 0,0 1,70 239 V209 A17,17 0,0 1,87 192 Z" />
+    </group>
 </vector>
