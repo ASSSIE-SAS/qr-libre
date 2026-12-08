@@ -38,6 +38,7 @@ import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.pairing.SpeakerConnection
 import co.asssie.qrlibre.pairing.SpeakerUiState
 import co.asssie.qrlibre.pairing.localAnnouncement
+import co.asssie.qrlibre.speaker.AnnouncementGate.Source
 import co.asssie.qrlibre.pairing.speakerAnnouncement
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
@@ -82,6 +83,9 @@ class SpeakerService : Service() {
 
     private val store by lazy { PairingStore(this) }
     private val receiver by lazy { CaptureReceiver.get(this) }
+    private val gate by lazy {
+        AnnouncementGate(PrefsAnnouncementMemory(this))
+    }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private var tts: TextToSpeech? = null
@@ -475,6 +479,13 @@ class SpeakerService : Service() {
         val announcement = localAnnouncement(notice.packageName, notice.message, speechStrings())
         stopCue()
         val text = announcement.text ?: return
+        val amount = announcement.amountMinor
+        if (amount != null &&
+            !gate.shouldAnnounce(amount, Source.NOTIFICATION, System.currentTimeMillis())
+        ) {
+            // The same payment already reached the phone by email.
+            return
+        }
         if (!announcement.cue) {
             speak(notice.message.id, text)
             return
