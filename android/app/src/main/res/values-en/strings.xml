@@ -190,6 +190,9 @@
     <string name="history_clear_confirm">Clear</string>
     <string name="history_cancel">Cancel</string>
     <string name="history_open_detail">Open the full notice</string>
+    <string name="history_label_unverified">Unverified</string>
+    <string name="history_label_email">Via email</string>
+    <string name="history_label_imported">Imported</string>
     <string name="capture_detail_back">Back</string>
     <string name="capture_detail_copy">Copy text</string>
     <string name="capture_detail_copy_hint">When you copy, the text goes to the clipboard and you can paste it into another app. On modern Android, other apps in the background generally do not read it.</string>

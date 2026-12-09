@@ -32,6 +32,14 @@ class CapturesDb private constructor(context: Context) :
         if (oldVersion < 2) {
             db.execSQL("ALTER TABLE captures ADD COLUMN verdict TEXT")
         }
+        // Version 3 records where each capture came from and whether its
+        // provider was verified. Existing rows become unverified notifications.
+        if (oldVersion < 3) {
+            db.execSQL(
+                "ALTER TABLE captures ADD COLUMN source TEXT NOT NULL DEFAULT 'notification'",
+            )
+            db.execSQL("ALTER TABLE captures ADD COLUMN verified INTEGER NOT NULL DEFAULT 0")
+        }
     }
 
     /** Returns the new row id, or -1 when the insert failed. */
@@ -41,6 +49,8 @@ class CapturesDb private constructor(context: Context) :
         title: String,
         body: String,
         epochMs: Long,
+        source: CaptureSource = CaptureSource.NOTIFICATION,
+        verified: Boolean = false,
     ): Long {
         val values = ContentValues().apply {
             put("`package`", packageName)
@@ -48,6 +58,8 @@ class CapturesDb private constructor(context: Context) :
             put("title", title)
             put("body", body)
             put("epoch_ms", epochMs)
+            put("source", source.wire)
+            put("verified", if (verified) 1 else 0)
         }
         return writableDatabase.insert("captures", null, values)
     }
@@ -155,6 +167,8 @@ class CapturesDb private constructor(context: Context) :
                     capture.title,
                     capture.body,
                     capture.epochMs,
+                    source = capture.source,
+                    verified = capture.verified,
                 )
                 if (id < 0) {
                     skipped++
@@ -176,7 +190,7 @@ class CapturesDb private constructor(context: Context) :
 
     companion object {
         private const val DB_NAME = "qr_libre.db"
-        private const val DB_VERSION = 2
+        private const val DB_VERSION = 3
         private const val DEFAULT_LIMIT = 500
 
         private val CAPTURE_COLUMNS = arrayOf(
@@ -187,6 +201,8 @@ class CapturesDb private constructor(context: Context) :
             "body",
             "epoch_ms",
             "verdict",
+            "source",
+            "verified",
         )
 
         @Volatile
@@ -208,4 +224,6 @@ private fun Cursor.toCapture(): Capture = Capture(
     body = getString(4),
     epochMs = getLong(5),
     verdict = if (isNull(6)) null else Verdict.fromWire(getString(6)),
+    source = CaptureSource.fromWire(if (isNull(7)) null else getString(7)),
+    verified = getInt(8) != 0,
 )
