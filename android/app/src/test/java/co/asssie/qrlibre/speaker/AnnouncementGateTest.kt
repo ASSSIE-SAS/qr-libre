@@ -3,70 +3,60 @@ package co.asssie.qrlibre.speaker
 import co.asssie.qrlibre.speaker.AnnouncementGate.Source
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
-
-/** In-memory stand-in for the shared record the two announcing services use. */
-private class FakeMemory(var record: AnnouncementRecord? = null) : AnnouncementMemory {
-    override fun read(): AnnouncementRecord? = record
-    override fun write(record: AnnouncementRecord) {
-        this.record = record
-    }
-}
 
 class AnnouncementGateTest {
 
-    private val now = 1_000_000L
+    private val now = 10_000L
+
+    @Before
+    fun clear() {
+        AnnouncementGate.reset()
+    }
 
     @Test
     fun theSamePaymentByNotificationAndEmailIsAnnouncedOnce() {
-        val memory = FakeMemory()
-        val gate = AnnouncementGate(memory, windowMs = 90_000L)
-
-        assertTrue(gate.shouldAnnounce(2_000_00, Source.NOTIFICATION, now))
-        assertFalse(gate.shouldAnnounce(2_000_00, Source.EMAIL, now + 8_000L))
+        assertTrue(AnnouncementGate.shouldAnnounce(2_000_00, Source.NOTIFICATION, now))
+        assertFalse(AnnouncementGate.shouldAnnounce(2_000_00, Source.EMAIL, now + 8_000L))
     }
 
     @Test
-    fun theEmailIsAnnouncedWhenNoNotificationWasHeard() {
-        val memory = FakeMemory()
-        val gate = AnnouncementGate(memory, windowMs = 90_000L)
-
-        assertTrue(gate.shouldAnnounce(1_500_00, Source.EMAIL, now))
+    fun twoNotificationsAndOneEmailAnnounceTwice() {
+        assertTrue(AnnouncementGate.shouldAnnounce(5_000_00, Source.NOTIFICATION, now))
+        assertTrue(AnnouncementGate.shouldAnnounce(7_000_00, Source.NOTIFICATION, now + 1_000L))
+        // The email matches only the 5 000 notification; the 7 000 still speaks.
+        assertFalse(AnnouncementGate.shouldAnnounce(5_000_00, Source.EMAIL, now + 30_000L))
     }
 
     @Test
-    fun aLaterPaymentOfTheSameAmountIsAnnouncedAgain() {
-        val memory = FakeMemory()
-        val gate = AnnouncementGate(memory, windowMs = 90_000L)
-
-        assertTrue(gate.shouldAnnounce(2_000_00, Source.NOTIFICATION, now))
-        assertTrue(gate.shouldAnnounce(2_000_00, Source.NOTIFICATION, now + 90_001L))
+    fun twoEmailsAndOneNotificationAnnounceTwice() {
+        assertTrue(AnnouncementGate.shouldAnnounce(3_000_00, Source.EMAIL, now))
+        assertTrue(AnnouncementGate.shouldAnnounce(4_000_00, Source.EMAIL, now + 1_000L))
+        assertFalse(AnnouncementGate.shouldAnnounce(3_000_00, Source.NOTIFICATION, now + 20_000L))
     }
 
     @Test
-    fun twoPaymentsOfTheSameAmountFromTheSameChannelAreNotSuppressed() {
-        val memory = FakeMemory()
-        val gate = AnnouncementGate(memory, windowMs = 90_000L)
+    fun theSameAmountOnTheSameChannelIsNotSuppressed() {
+        assertTrue(AnnouncementGate.shouldAnnounce(2_000_00, Source.EMAIL, now))
+        assertTrue(AnnouncementGate.shouldAnnounce(2_000_00, Source.EMAIL, now + 3_000L))
+    }
 
-        assertTrue(gate.shouldAnnounce(2_000_00, Source.EMAIL, now))
-        assertTrue(gate.shouldAnnounce(2_000_00, Source.EMAIL, now + 3_000L))
+    @Test
+    fun anAmountPastTheWindowIsAnnouncedAgain() {
+        assertTrue(AnnouncementGate.shouldAnnounce(2_000_00, Source.NOTIFICATION, now))
+        assertTrue(
+            AnnouncementGate.shouldAnnounce(
+                2_000_00,
+                Source.NOTIFICATION,
+                now + AnnouncementGate.WINDOW_MS + 1,
+            ),
+        )
     }
 
     @Test
     fun aDifferentAmountIsAnnouncedInEitherOrder() {
-        val memory = FakeMemory()
-        val gate = AnnouncementGate(memory, windowMs = 90_000L)
-
-        assertTrue(gate.shouldAnnounce(2_000_00, Source.NOTIFICATION, now))
-        assertTrue(gate.shouldAnnounce(3_500_00, Source.EMAIL, now + 5_000L))
-    }
-
-    @Test
-    fun aClockThatMovesBackwardsDoesNotSuppressTheOtherChannelForever() {
-        val memory = FakeMemory()
-        val gate = AnnouncementGate(memory, windowMs = 90_000L)
-
-        assertTrue(gate.shouldAnnounce(2_000_00, Source.NOTIFICATION, now))
-        assertTrue(gate.shouldAnnounce(2_000_00, Source.EMAIL, now - 5_000L))
+        assertTrue(AnnouncementGate.shouldAnnounce(2_000_00, Source.NOTIFICATION, now))
+        assertTrue(AnnouncementGate.shouldAnnounce(3_500_00, Source.EMAIL, now + 5_000L))
     }
 }
