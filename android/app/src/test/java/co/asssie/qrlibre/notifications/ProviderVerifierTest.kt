@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.notifications
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -7,53 +8,24 @@ import org.junit.Test
 class ProviderVerifierTest {
 
     @Test
-    fun aPlayInstalledNonDebuggableAppIsTrusted() {
-        assertTrue(
-            ProviderVerifier.isTrustedInstallSource(
-                installer = "com.android.vending",
-                isSystem = false,
-                isDebuggable = false,
+    fun theExpectedNequiDigestMatches() {
+        assertTrue(ProviderVerifier.matchesExpectedSigner(ProviderVerifier.NEQUI_SIGNING_SHA256))
+    }
+
+    @Test
+    fun anyOtherDigestIsRejected() {
+        assertFalse(
+            ProviderVerifier.matchesExpectedSigner(
+                "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
             ),
         )
     }
 
     @Test
-    fun aPreinstalledSystemAppIsTrustedWhenItHasNoInstaller() {
-        assertTrue(
-            ProviderVerifier.isTrustedInstallSource(
-                installer = null,
-                isSystem = true,
-                isDebuggable = false,
-            ),
-        )
-    }
-
-    @Test
-    fun aSideloadedAppIsRejected() {
-        assertFalse(
-            ProviderVerifier.isTrustedInstallSource(
-                installer = null,
-                isSystem = false,
-                isDebuggable = false,
-            ),
-        )
-        assertFalse(
-            ProviderVerifier.isTrustedInstallSource(
-                installer = "com.example.sideload",
-                isSystem = false,
-                isDebuggable = false,
-            ),
-        )
-    }
-
-    @Test
-    fun aDebuggableBuildIsRejectedEvenFromPlay() {
-        assertFalse(
-            ProviderVerifier.isTrustedInstallSource(
-                installer = "com.android.vending",
-                isSystem = false,
-                isDebuggable = true,
-            ),
+    fun sha256IsLowercaseHex() {
+        assertEquals(
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+            ProviderVerifier.sha256Hex("abc".toByteArray(Charsets.UTF_8)),
         )
     }
 }
