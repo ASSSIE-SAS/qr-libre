@@ -263,19 +263,25 @@ internal fun QrLibreApp(
                         when (tab) {
                             // "Inicio" is the day's answer: the hero alone,
                             // with the capture states and the quiet empty line.
-                            RootTab.INICIO -> HistoryScreen(
-                                status = listenerStatus,
-                                tab = HistoryTab.TODAY,
-                                role = role,
-                                speakerState = speakerState,
-                                peerName = peerName,
-                                announcingLocally = announcingLocally,
-                                selectedApps = selectedApps,
-                                emailOnly = BuildConfig.LITE,
-                                onOpenNotificationSettings = onOpenNotificationSettings,
-                                onOpenApps = { dest = Dest.APPS },
-                                onOpenSettings = { dest = gearDestination(target) },
-                            )
+                            // The development banner belongs to Inicio only.
+                            RootTab.INICIO -> Column(modifier = Modifier.fillMaxSize()) {
+                                if (devBannerVisible(BuildConfig.DEV_BUILD)) {
+                                    DevBanner()
+                                }
+                                HistoryScreen(
+                                    status = listenerStatus,
+                                    tab = HistoryTab.TODAY,
+                                    role = role,
+                                    speakerState = speakerState,
+                                    peerName = peerName,
+                                    announcingLocally = announcingLocally,
+                                    selectedApps = selectedApps,
+                                    emailOnly = BuildConfig.LITE,
+                                    onOpenNotificationSettings = onOpenNotificationSettings,
+                                    onOpenApps = { dest = Dest.APPS },
+                                    onOpenSettings = { dest = gearDestination(target) },
+                                )
+                            }
 
                             // "Historial" is the stored evidence list, every
                             // kind, with detail on tap.
