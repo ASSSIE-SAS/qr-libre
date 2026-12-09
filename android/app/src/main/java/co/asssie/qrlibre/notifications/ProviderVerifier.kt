@@ -1,64 +1,62 @@
 package co.asssie.qrlibre.notifications
 
 import android.content.Context
-import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
+import java.security.MessageDigest
 
 /**
- * Decides whether a notification comes from the real payment app and not from
- * a sideloaded lookalike.
+ * Decides whether a notification comes from the real Nequi app and not from a
+ * sideloaded lookalike.
  *
- * Package names are not proof by themselves: a fake APK can use the same
- * package when the real app is not installed. The app is accepted only when it
- * is not debuggable and came from Google Play, or when it is a preinstalled
- * system app. That is the trust boundary the wire marks as
- * `provider_verified`; the firmware requires it for a credit when present.
+ * Package names and the installer string are not proof: both can be forged
+ * (`adb install -i com.android.vending`). The app is accepted only when the
+ * signing certificate of the installed package matches the fixed SHA-256 of
+ * Nequi's release certificate. The installer is no longer part of the
+ * decision; it is only ever read for display elsewhere.
  */
 object ProviderVerifier {
 
     const val NEQUI_PACKAGE = "com.nequi.MobileApp"
-    private const val PLAY_STORE = "com.android.vending"
+
+    /** SHA-256 of the certificate that signs Nequi's release build. */
+    internal const val NEQUI_SIGNING_SHA256 =
+        "55e0dddef5f5c90d949cf88f79d39023a97f19ab884142929ce169af70f93db4"
 
     fun isTrusted(context: Context, packageName: String): Boolean {
         if (packageName != NEQUI_PACKAGE) return false
         val pm = context.packageManager
         return try {
-            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                pm.getApplicationInfo(packageName, PackageManager.ApplicationInfoFlags.of(0))
-            } else {
-                @Suppress("DEPRECATION")
-                pm.getApplicationInfo(packageName, 0)
-            }
-            val installSource = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                pm.getInstallSourceInfo(packageName).installingPackageName
-            } else {
-                @Suppress("DEPRECATION")
-                pm.getInstallerPackageName(packageName)
-            }
-            isTrustedInstallSource(
-                installer = installSource,
-                isSystem = (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0,
-                isDebuggable = (info.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0,
-            )
+            signingDigests(pm, packageName).any { matchesExpectedSigner(it) }
         } catch (_: PackageManager.NameNotFoundException) {
             false
         }
     }
 
-    /**
-     * Pure policy, kept outside the Android lookup for the host test.
-     *
-     * A Play-installed, non-debuggable app is trusted; a system app with no
-     * installer is also trusted. A sideloaded app with no installer, or any
-     * debuggable build, is not.
-     */
-    internal fun isTrustedInstallSource(
-        installer: String?,
-        isSystem: Boolean,
-        isDebuggable: Boolean,
-    ): Boolean {
-        if (isDebuggable) return false
-        return installer == PLAY_STORE || (installer == null && isSystem)
+    /** True when [sha256Hex] equals the fixed Nequi certificate digest. */
+    internal fun matchesExpectedSigner(sha256Hex: String): Boolean =
+        sha256Hex.equals(NEQUI_SIGNING_SHA256, ignoreCase = true)
+
+    /** Lowercase hexadecimal SHA-256 of [bytes], for a signature or certificate. */
+    internal fun sha256Hex(bytes: ByteArray): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
+        return digest.joinToString("") { byte ->
+            "%02x".format(byte.toInt() and 0xFF)
+        }
+    }
+
+    private fun signingDigests(pm: PackageManager, packageName: String): List<String> {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val info = pm.getPackageInfo(
+                packageName,
+                PackageManager.GET_SIGNING_CERTIFICATES,
+            )
+            val signers = info.signingInfo?.apkContentsSigners ?: return emptyList()
+            return signers.map { sha256Hex(it.toByteArray()) }
+        }
+        @Suppress("DEPRECATION")
+        val info = pm.getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
+        @Suppress("DEPRECATION")
+        return info.signatures.orEmpty().map { sha256Hex(it.toByteArray()) }
     }
 }
