@@ -92,11 +92,11 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
-            // Sign with the upload key when available; otherwise keep the
-            // release build installable by falling back to the debug key.
+            isMinifyEnabled = true
+            // A release build must be signed. The upload key is read from the
+            // properties file; when it is missing, the task graph fails below
+            // instead of silently shipping a debug-signed or unsigned APK.
             signingConfig = signingConfigs.findByName("release")
-                ?: signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -127,6 +127,21 @@ android {
 
 kotlin {
     jvmToolchain(17)
+}
+
+// Fail fast when a release build is requested without the upload key, instead
+// of producing an unsigned or debug-signed release APK.
+gradle.taskGraph.whenReady {
+    val requested = gradle.startParameter.taskNames
+    val wantsRelease = requested.any { task ->
+        (task.startsWith("assemble") || task.startsWith("bundle")) &&
+            task.contains("Release")
+    }
+    if (wantsRelease && android.signingConfigs.findByName("release") == null) {
+        throw GradleException(
+            "Release build requires keystore.properties (set QR_LIBRE_KEYSTORE_PROPERTIES)",
+        )
+    }
 }
 
 dependencies {
