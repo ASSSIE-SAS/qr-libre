@@ -45,8 +45,8 @@ Objetivo: pedir aceptación **solo** antes de las funciones que envían datos, y
 
 ## Decisiones abiertas (no bloquean el diseño)
 
-- Confirmar **retención 90 días** de observaciones.
-- Confirmar **dígito de verificación del NIT** y **ciudad** del responsable. El correo de contacto es hola@asssie.co.
+- Retención confirmada: **90 días** de observaciones.
+- NIT **901.007.152-1**, ciudad **Bogotá**; correo de contacto hola@asssie.co.
 - Fecha de vigencia de los textos.
 
 ## Riesgos
