@@ -12,6 +12,6 @@ Este aviso se muestra al momento de recolectar tus datos. Existe una Política d
 
 • Autorización. Al aceptar, autorizás el tratamiento descrito. Guardamos la fecha y la versión de este aviso como prueba. El silencio no se entiende como autorización.
 
-• Retención (propuesta). Observaciones de pago: 90 días. Correo y token: mientras la validación esté activa, y hasta 30 días después de revocarla. Correo completo: no se almacena.
+• Retención. Observaciones de pago: 90 días. Correo y token: mientras la validación esté activa, y hasta 30 días después de revocarla. Correo completo: no se almacena.
 
 La versión en español de este aviso y de la política prevalece sobre cualquier traducción.
