@@ -39,4 +39,5 @@ internal fun breBShareOutcome(decoded: String?, hadImage: Boolean): BreBShareOut
 internal data class BreBShare(
     val id: Long,
     val outcome: BreBShareOutcome,
+    val payload: String? = null,
 )

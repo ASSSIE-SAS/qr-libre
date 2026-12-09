@@ -39,6 +39,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.decodeQrFromImage
+import co.asssie.qrlibre.data.breBMerchant
 import co.asssie.qrlibre.data.isBreBPayload
 import co.asssie.qrlibre.pairing.pairingQrMatrix
 import com.journeyapps.barcodescanner.ScanContract
@@ -64,6 +66,7 @@ import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.fragment.app.FragmentActivity
 
 /** One rasterisation per payload; 1024px keeps the modules sharp. */
 private const val BREB_QR_PIXELS = 1024
@@ -102,10 +105,13 @@ internal fun QrScreen(
         )
     }
 
+    var pendingCandidate by remember { mutableStateOf<String?>(null) }
+    var confirmOpen by remember { mutableStateOf(false) }
+
     // Imported payloads are held to the Bre-B shape. The code that was scanned
     // or pasted keeps the existing, looser contract.
-    val saveImported: (String?) -> Unit = { candidate ->
-        if (candidate != null && isBreBPayload(candidate) && store.saveBreBCode(candidate)) {
+    fun completeSave(candidate: String) {
+        if (store.saveBreBCode(candidate)) {
             code = store.breBCode()
             pasteOpen = false
             pasteText = ""
@@ -114,6 +120,23 @@ internal fun QrScreen(
         } else {
             importError = ImportError.IMAGE
         }
+    }
+
+    fun requestSave(candidate: String) {
+        if (!isBreBPayload(candidate)) {
+            importError = ImportError.IMAGE
+            return
+        }
+        if (store.breBCode() == null) {
+            completeSave(candidate)
+            return
+        }
+        pendingCandidate = candidate
+        confirmOpen = true
+    }
+
+    val saveImported: (String?) -> Unit = { candidate ->
+        if (candidate != null) requestSave(candidate) else importError = ImportError.IMAGE
     }
     // The photo picker hands out a readable content URI, so the image is read
     // through the content resolver with no storage permission at all.
@@ -150,14 +173,7 @@ internal fun QrScreen(
     }
     val scan = rememberLauncherForActivityResult(ScanContract()) { result ->
         val contents = result.contents ?: return@rememberLauncherForActivityResult
-        if (store.saveBreBCode(contents)) {
-            code = store.breBCode()
-            pasteOpen = false
-            pasteText = ""
-            invalid = false
-        } else {
-            invalid = true
-        }
+        if (isBreBPayload(contents)) requestSave(contents) else invalid = true
     }
     val launchScan: () -> Unit = {
         invalid = false
@@ -170,14 +186,13 @@ internal fun QrScreen(
         }
     }
     val savePasted: () -> Unit = {
-        if (store.saveBreBCode(pasteText)) {
-            code = store.breBCode()
-            pasteOpen = false
-            pasteText = ""
-            invalid = false
-            importError = ImportError.NONE
-        } else {
-            invalid = true
+        if (isBreBPayload(pasteText)) requestSave(pasteText) else invalid = true
+    }
+
+    LaunchedEffect(share?.id) {
+        val candidate = share?.payload
+        if (share?.outcome == BreBShareOutcome.IMPORTED && candidate != null) {
+            requestSave(candidate)
         }
     }
 
@@ -408,6 +423,26 @@ internal fun QrScreen(
             }
             if (importError != ImportError.NONE) {
                 ImportErrorLine(importError)
+            }
+            if (confirmOpen && pendingCandidate != null) {
+                ConfirmBrebDialog(
+                    current = breBMerchant(store.breBCode() ?: ""),
+                    candidate = breBMerchant(pendingCandidate!!),
+                    onDismiss = {
+                        confirmOpen = false
+                        pendingCandidate = null
+                    },
+                    onConfirm = {
+                        val activity = context as? FragmentActivity
+                        if (activity != null) {
+                            confirmWithBiometric(activity) {
+                                completeSave(pendingCandidate!!)
+                                confirmOpen = false
+                                pendingCandidate = null
+                            }
+                        }
+                    },
+                )
             }
         }
     }
