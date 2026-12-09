@@ -65,6 +65,10 @@
     <string name="breb_qr_content_description">用于收款的 Bre-B 二维码</string>
     <string name="breb_qr_change">更换</string>
     <string name="breb_qr_delete">删除</string>
+    <string name="breb_confirm_title">更改收款二维码</string>
+    <string name="breb_confirm_current">当前：%1$s</string>
+    <string name="breb_confirm_next">新：%1$s</string>
+    <string name="breb_confirm_save">保存</string>
     <string name="breb_qr_invalid">该代码不是有效的 Bre-B 二维码，未保存任何内容。</string>
     <string name="breb_qr_render_failed">无法显示此代码，请删除后重新保存。</string>
 

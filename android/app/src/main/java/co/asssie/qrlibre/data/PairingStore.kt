@@ -174,9 +174,17 @@ class PairingStore(context: Context) {
      */
     fun saveBreBCode(raw: String?): Boolean {
         val code = encodeBreBCode(raw) ?: return false
-        prefs.edit().putString(KEY_BREB_CODE, code).apply()
+        val editor = prefs.edit().putString(KEY_BREB_CODE, code)
+        if (prefs.getString(KEY_BREB_CODE, null) != code) {
+            editor.putLong(KEY_BREB_CHANGED_AT, System.currentTimeMillis())
+        }
+        editor.apply()
         return true
     }
+
+    /** When the stored Bre-B payload last changed, or null when never stored. */
+    fun breBCodeChangedAt(): Long? =
+        prefs.getLong(KEY_BREB_CHANGED_AT, 0L).takeIf { it > 0 }
 
     /** Forgets the stored Bre-B payload without touching pairing or settings. */
     fun clearBreBCode() {
@@ -362,6 +370,7 @@ class PairingStore(context: Context) {
         const val KEY_SHOW_ALL_NOTICES = "show_all_notices"
         const val KEY_HIDE_BALANCE = "hide_balance"
         const val KEY_BREB_CODE = "breb_code"
+        const val KEY_BREB_CHANGED_AT = "breb_changed_at"
         const val KEY_FRAME_COUNTER = "frame_counter"
         const val KEY_LAST_FRAME_COUNTER = "last_frame_counter"
 
