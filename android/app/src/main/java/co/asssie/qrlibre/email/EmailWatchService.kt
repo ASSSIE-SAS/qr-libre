@@ -17,6 +17,7 @@ import co.asssie.qrlibre.MainActivity
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.BackendClient
 import co.asssie.qrlibre.data.CaptureEvents
+import co.asssie.qrlibre.data.CaptureSource
 import co.asssie.qrlibre.data.CapturesDb
 import co.asssie.qrlibre.data.DeviceTokenStore
 import co.asssie.qrlibre.data.EmailObservation
@@ -188,6 +189,8 @@ class EmailWatchService : Service() {
             title = "Bre-B",
             body = "Te enviaron \$$pesos.",
             epochMs = occurredAtMillis(observation),
+            source = CaptureSource.EMAIL,
+            verified = true,
         )
         CaptureEvents.notifyChanged()
     }

@@ -8,4 +8,6 @@ data class Capture(
     val body: String,
     val epochMs: Long,
     val verdict: Verdict? = null,
+    val source: CaptureSource = CaptureSource.NOTIFICATION,
+    val verified: Boolean = false,
 )
