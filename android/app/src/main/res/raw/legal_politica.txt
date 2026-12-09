@@ -1,7 +1,6 @@
 Política de Tratamiento de Datos Personales — QR Libre
 
-Versión del documento: 1.0 (borrador)
-Fecha de entrada en vigencia: [fecha de publicación]
+Versión 1.0. Vigente desde la publicación de esta versión.
 
 1. Responsable del tratamiento
 
@@ -95,8 +94,6 @@ Estos proveedores tratan datos por cuenta de ASSSIE SAS. La transmisión interna
 El aviso que el comercio reenvía puede contener datos del pagador. El comercio declara que cuenta con una base legal para reenviarlo. ASSSIE SAS trata esos datos solo para extraer el monto y la referencia del pago, no los usa para fines propios y no los cede a terceros distintos de los subencargados necesarios para operar el servicio.
 
 11. Retención y supresión
-
-Plazos propuesta, sujetos a confirmación.
 
 • Correo completo: no se almacena; se procesa y se descarta al terminar la petición.
 
