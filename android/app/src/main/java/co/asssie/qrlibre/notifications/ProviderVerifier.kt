@@ -6,28 +6,41 @@ import android.os.Build
 import java.security.MessageDigest
 
 /**
- * Decides whether a notification comes from the real Nequi app and not from a
+ * Decides whether a notification comes from a real payment app and not from a
  * sideloaded lookalike.
  *
  * Package names and the installer string are not proof: both can be forged
- * (`adb install -i com.android.vending`). The app is accepted only when the
- * signing certificate of the installed package matches the fixed SHA-256 of
- * Nequi's release certificate. The installer is no longer part of the
- * decision; it is only ever read for display elsewhere.
+ * (`adb install -i com.android.vending`). An app is accepted only when the
+ * signing certificate of the installed package matches one of the fixed
+ * SHA-256 digests for that package.
  */
 object ProviderVerifier {
-
-    const val NEQUI_PACKAGE = "com.nequi.MobileApp"
 
     /** SHA-256 of the certificate that signs Nequi's release build. */
     internal const val NEQUI_SIGNING_SHA256 =
         "55e0dddef5f5c90d949cf88f79d39023a97f19ab884142929ce169af70f93db4"
 
+    // Daviplata is distributed with Play App Signing, which rotates keys: the
+    // upload certificate signs devices below API 33 and the Play signing key
+    // signs API 33 and up. Both are fixed, so a fake with either is impossible.
+    internal const val DAVIPLATA_UPLOAD_SHA256 =
+        "88c36e43f6e16fa4f508dac7cd431db3ea82c02de2877599f74cad684a63d5f7"
+    internal const val DAVIPLATA_PLAY_SHA256 =
+        "43c227ca7705a076234062f3e005468a06b69829ca467746215ee47ebedaa96a"
+
+    /** The allowed certificate digests for each verified payment package. */
+    private val PROVIDERS: Map<String, Set<String>> = mapOf(
+        "com.nequi.MobileApp" to setOf(NEQUI_SIGNING_SHA256),
+        "com.davivienda.daviplataapp" to setOf(DAVIPLATA_UPLOAD_SHA256, DAVIPLATA_PLAY_SHA256),
+    )
+
     fun isTrusted(context: Context, packageName: String): Boolean {
-        if (packageName != NEQUI_PACKAGE) return false
+        val allowed = PROVIDERS[packageName] ?: return false
         val pm = context.packageManager
         return try {
-            signingDigests(pm, packageName).any { matchesExpectedSigner(it) }
+            signingDigests(pm, packageName).any { digest ->
+                allowed.any { expected -> digest.equals(expected, ignoreCase = true) }
+            }
         } catch (_: PackageManager.NameNotFoundException) {
             false
         }
@@ -36,6 +49,9 @@ object ProviderVerifier {
     /** True when [sha256Hex] equals the fixed Nequi certificate digest. */
     internal fun matchesExpectedSigner(sha256Hex: String): Boolean =
         sha256Hex.equals(NEQUI_SIGNING_SHA256, ignoreCase = true)
+
+    /** The allowed certificate digests for a verified package, or null. */
+    internal fun allowedDigestsFor(packageName: String): Set<String>? = PROVIDERS[packageName]
 
     /** Lowercase hexadecimal SHA-256 of [bytes], for a signature or certificate. */
     internal fun sha256Hex(bytes: ByteArray): String {
