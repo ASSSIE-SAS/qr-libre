@@ -11,8 +11,8 @@ import org.junit.Test
 class BreBShareTest {
 
     /** Synthetic shape only; the owner's real payload never appears here. */
-    private val synthetic = "00020101021126370012CO.COM.RBM0112345678901234567890" +
-        "5204599953039865802BR5910TIENDA DEMO6007BOGOTA63041A2B"
+    private val synthetic =
+        "00020101021126360012CO.COM.RBM01123456789012345678905204599953039865802BR5911TIENDA DEMO6006BOGOTA6304AAD0"
 
     @Test
     fun aDecodedBreBPayloadIsImported() {
