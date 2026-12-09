@@ -28,4 +28,20 @@ class ProviderVerifierTest {
             ProviderVerifier.sha256Hex("abc".toByteArray(Charsets.UTF_8)),
         )
     }
+
+    @Test
+    fun daviplataAcceptsBothRotatedKeys() {
+        assertEquals(
+            setOf(
+                ProviderVerifier.DAVIPLATA_UPLOAD_SHA256,
+                ProviderVerifier.DAVIPLATA_PLAY_SHA256,
+            ),
+            ProviderVerifier.allowedDigestsFor("com.davivienda.daviplataapp"),
+        )
+    }
+
+    @Test
+    fun anUnlistedPackageHasNoAllowedDigest() {
+        assertEquals(null, ProviderVerifier.allowedDigestsFor("com.example.otro"))
+    }
 }
