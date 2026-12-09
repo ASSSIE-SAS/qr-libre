@@ -375,4 +375,5 @@
     <string name="update_body">Ya está disponible QR Libre %1$s. Actualizá para seguir recibiendo avisos.</string>
     <string name="update_download">Descargar</string>
     <string name="update_later">Después</string>
+    <string name="dev_build_banner">Versión en desarrollo: puede fallar. Verificá cada pago en tu banco.</string>
 </resources>
