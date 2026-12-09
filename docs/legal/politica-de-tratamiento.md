@@ -1,6 +1,6 @@
 # Política de Tratamiento de Datos Personales — QR Libre
 
-> **BORRADOR.** Este documento debe ser revisado por un abogado colombiano antes de publicarse. Los datos marcados con «confirmar» y los plazos marcados como «propuesta» requieren decisión del responsable.
+> **BORRADOR.** Este documento debe ser revisado por un abogado colombiano antes de publicarse. Pendiente la revisión de un abogado colombiano antes de publicarse.
 
 **Versión del documento:** 1.0 (borrador)
 **Fecha de entrada en vigencia:** [fecha de publicación]
@@ -8,8 +8,8 @@
 ## 1. Responsable del tratamiento
 
 - **Razón social:** ASSSIE SAS
-- **NIT:** 901.007.152 (confirmar dígito de verificación)
-- **Domicilio:** KR 90C # 6A 67, Casa 199 (confirmar ciudad)
+- **NIT:** 901.007.152-1
+- **Domicilio:** KR 90C # 6A 67, Casa 199, Bogotá
 - **Correo electrónico:** hola@asssie.co
 - **Teléfono:** 318 693 3354
 - **Persona responsable de atender consultas y reclamos:** Erik Rojas
@@ -84,7 +84,6 @@ El aviso que el comercio reenvía puede contener datos del pagador. El comercio 
 
 ## 11. Retención y supresión
 
-> Plazos **propuesta**, sujetos a confirmación.
 
 - **Correo completo:** no se almacena; se procesa y se descarta al terminar la petición.
 - **Observaciones de pago** (monto, banco, referencia, fecha, estado): **90 días** desde su registro.
@@ -104,4 +103,4 @@ Esta política rige desde su publicación. El período de vigencia de las bases 
 
 ## 14. Contacto
 
-ASSSIE SAS — KR 90C # 6A 67, Casa 199 — hola@asssie.co — 318 693 3354 — Erik Rojas.
+ASSSIE SAS — KR 90C # 6A 67, Casa 199, Bogotá — hola@asssie.co — 318 693 3354 — Erik Rojas.
