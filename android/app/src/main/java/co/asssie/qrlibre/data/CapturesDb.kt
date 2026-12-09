@@ -10,19 +10,7 @@ class CapturesDb private constructor(context: Context) :
     SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
 
     override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL(
-            """
-            CREATE TABLE captures(
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                `package` TEXT NOT NULL,
-                app TEXT NOT NULL,
-                title TEXT NOT NULL,
-                body TEXT NOT NULL,
-                epoch_ms INTEGER NOT NULL,
-                verdict TEXT
-            )
-            """.trimIndent(),
-        )
+        db.execSQL(CREATE_CAPTURES_TABLE_SQL)
         db.execSQL("CREATE INDEX idx_captures_epoch_ms ON captures(epoch_ms DESC)")
     }
 
@@ -193,7 +181,21 @@ class CapturesDb private constructor(context: Context) :
         private const val DB_VERSION = 3
         private const val DEFAULT_LIMIT = 500
 
-        private val CAPTURE_COLUMNS = arrayOf(
+        internal val CREATE_CAPTURES_TABLE_SQL = """
+            CREATE TABLE captures(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                `package` TEXT NOT NULL,
+                app TEXT NOT NULL,
+                title TEXT NOT NULL,
+                body TEXT NOT NULL,
+                epoch_ms INTEGER NOT NULL,
+                verdict TEXT,
+                source TEXT NOT NULL DEFAULT 'notification',
+                verified INTEGER NOT NULL DEFAULT 0
+            )
+            """.trimIndent()
+
+        internal val CAPTURE_COLUMNS = arrayOf(
             "id",
             "`package`",
             "app",
