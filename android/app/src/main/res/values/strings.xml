@@ -72,6 +72,10 @@
     <string name="breb_qr_content_description">Código QR de Bre-B para cobrar</string>
     <string name="breb_qr_change">Cambiar</string>
     <string name="breb_qr_delete">Borrar</string>
+    <string name="breb_confirm_title">Cambiar el QR de cobro</string>
+    <string name="breb_confirm_current">Actual: %1$s</string>
+    <string name="breb_confirm_next">Nuevo: %1$s</string>
+    <string name="breb_confirm_save">Guardar</string>
     <string name="breb_qr_invalid">Ese código no sirve como QR de Bre-B. No se guardó nada.</string>
     <string name="breb_qr_render_failed">No se pudo mostrar este código. Bórralo y guarda otro.</string>
 

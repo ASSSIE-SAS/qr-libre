@@ -69,6 +69,10 @@
     <string name="breb_qr_content_description">Bre-B QR code to get paid</string>
     <string name="breb_qr_change">Change</string>
     <string name="breb_qr_delete">Delete</string>
+    <string name="breb_confirm_title">Change the payment QR</string>
+    <string name="breb_confirm_current">Current: %1$s</string>
+    <string name="breb_confirm_next">New: %1$s</string>
+    <string name="breb_confirm_save">Save</string>
     <string name="breb_qr_invalid">That code is not a valid Bre-B QR. Nothing was saved.</string>
     <string name="breb_qr_render_failed">This code could not be displayed. Delete it and save another.</string>
 
