@@ -24,8 +24,6 @@ import co.asssie.qrlibre.data.EmailObservation
 import co.asssie.qrlibre.data.EmailObservationsDb
 import co.asssie.qrlibre.data.ObservationsResult
 import co.asssie.qrlibre.speaker.AnnouncementGate
-import co.asssie.qrlibre.speaker.AnnouncementGate.Source
-import co.asssie.qrlibre.speaker.PrefsAnnouncementMemory
 import co.asssie.qrlibre.ui.formatCop
 import java.time.Instant
 import java.time.OffsetDateTime
@@ -60,9 +58,6 @@ class EmailWatchService : Service() {
     /** True until the first page after a fresh pairing is drained without speaking. */
     private var priming = false
 
-    private val gate by lazy {
-        AnnouncementGate(PrefsAnnouncementMemory(this))
-    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -210,7 +205,7 @@ class EmailWatchService : Service() {
 
     private fun speak(observation: EmailObservation) {
         if (!ttsReady) return
-        if (!gate.shouldAnnounce(observation.amountMinor, Source.EMAIL, System.currentTimeMillis())) {
+        if (!AnnouncementGate.shouldAnnounce(observation.amountMinor, AnnouncementGate.Source.EMAIL, System.currentTimeMillis())) {
             // The same payment was already announced from its notification.
             return
         }
