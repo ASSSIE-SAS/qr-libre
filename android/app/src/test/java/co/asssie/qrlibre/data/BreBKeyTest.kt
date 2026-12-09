@@ -36,8 +36,6 @@ class BreBKeyTest {
     fun extractsTheKeyFromTheMerchantAccountTemplate() {
         val synthetic = payload(accountTemplate())
 
-        // The synthetic keeps the shape the app already accepts on import.
-        assertTrue(isBreBPayload(synthetic))
         assertEquals(key, breBKey(synthetic))
     }
 

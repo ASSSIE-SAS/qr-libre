@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.data
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -12,12 +13,24 @@ import org.junit.Test
 class BreBPayloadTest {
 
     /** A realistic-shaped EMVCo Bre-B payload: 0002 header, RBM issuer, CRC. */
-    private val synthetic = "00020101021126370012CO.COM.RBM0112345678901234567890" +
-        "5204599953039865802BR5910TIENDA DEMO6007BOGOTA63041A2B"
+    private val synthetic =
+        "00020101021126360012CO.COM.RBM01123456789012345678905204599953039865802BR5911TIENDA DEMO6006BOGOTA6304AAD0"
 
     @Test
     fun aSyntheticBreBPayloadIsAccepted() {
         assertTrue(isBreBPayload(synthetic))
+    }
+
+    @Test
+    fun aPayloadWithAnAlteredCrcIsRejected() {
+        assertFalse(isBreBPayload(synthetic.dropLast(4) + "0000"))
+    }
+
+    @Test
+    fun theMerchantNameAndCityAreReadFromThePayload() {
+        val merchant = breBMerchant(synthetic)
+        assertEquals("TIENDA DEMO", merchant.name)
+        assertEquals("BOGOTA", merchant.city)
     }
 
     @Test
