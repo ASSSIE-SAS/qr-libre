@@ -196,6 +196,9 @@
     <string name="history_clear_confirm">Vaciar</string>
     <string name="history_cancel">Cancelar</string>
     <string name="history_open_detail">Abrir el aviso completo</string>
+    <string name="history_label_unverified">Sin verificar</string>
+    <string name="history_label_email">Por correo</string>
+    <string name="history_label_imported">Importado</string>
     <string name="capture_detail_back">Volver</string>
     <string name="capture_detail_copy">Copiar texto</string>
     <string name="capture_detail_copy_hint">Al copiar, el texto queda en el portapapeles y puedes pegarlo en otra app. En Android moderno, otras apps en segundo plano por lo general no lo leen.</string>

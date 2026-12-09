@@ -131,15 +131,11 @@ internal fun HistoryScreen(
                 null
             }
             val credits = today?.let { day -> creditNotices(day, ::classifyCapture) }
-            val total = credits?.let { creditRows ->
-                // A credit whose amount cannot be parsed contributes nothing;
-                // it is never replaced by a guessed value.
-                todayTotalMinor(
-                    creditRows.mapNotNull { capture ->
-                        parsePaymentNotice(capture.packageName, capture.title, capture.body)
-                            ?.amountMinor
-                    },
-                )
+            val total = today?.let { day ->
+                verifiedCreditMinor(day, ::classifyCapture) { capture ->
+                    parsePaymentNotice(capture.packageName, capture.title, capture.body)
+                        ?.amountMinor
+                }.let(::todayTotalMinor)
             }
             LoadedHistory(rows, total, credits?.size?.toLong())
         }
@@ -985,7 +981,24 @@ private fun CaptureListRow(
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
         )
+        val label = captureLabel(capture)
+        if (label != CaptureLabel.NONE) {
+            Text(
+                text = stringResource(captureLabelText(label)),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
+}
+
+@androidx.compose.runtime.Composable
+private fun captureLabelText(label: CaptureLabel): Int = when (label) {
+    CaptureLabel.UNVERIFIED -> R.string.history_label_unverified
+    CaptureLabel.EMAIL -> R.string.history_label_email
+    CaptureLabel.IMPORTED -> R.string.history_label_imported
+    CaptureLabel.NONE -> error("no label")
 }
 
 /** One completed read of the table for the screen; null fields are unknown. */

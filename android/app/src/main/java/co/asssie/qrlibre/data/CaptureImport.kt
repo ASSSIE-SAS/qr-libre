@@ -43,7 +43,17 @@ fun parseImport(json: String): ParsedImport {
             is String -> Verdict.fromWire(rawVerdict)
             else -> null
         }
-        captures += Capture(0, packageName, app, title, body, epochMs, verdict)
+        captures += Capture(
+            id = 0,
+            packageName = packageName,
+            app = app,
+            title = title,
+            body = body,
+            epochMs = epochMs,
+            verdict = verdict,
+            source = CaptureSource.IMPORTED,
+            verified = false,
+        )
     }
     return ParsedImport(captures, invalid)
 }
