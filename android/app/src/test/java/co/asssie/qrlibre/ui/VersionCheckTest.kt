@@ -42,14 +42,39 @@ class VersionCheckTest {
     }
 
     @Test
-    fun anExplicitUpdateUrlWins() {
+    fun aTrustedReleaseUrlWins() {
         val info = AppVersionInfo(
             minimum = "0.0.0",
             latest = "0.8.2",
-            updateUrl = "https://example.com/qr",
+            updateUrl = "https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.2-android/QR-Libre-0.8.2-signed.apk",
             message = "",
         )
 
-        assertEquals("https://example.com/qr", updateUrl(info, lite = true))
+        assertEquals(
+            "https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.2-android/QR-Libre-0.8.2-signed.apk",
+            updateUrl(info, lite = true),
+        )
+    }
+
+    @Test
+    fun anUntrustedUpdateUrlFallsBackToTheEditionLink() {
+        val urls = listOf(
+            "https://example.com/qr",
+            "http://github.com/ASSSIE-SAS/qr-libre/releases/tag/v0.8.2-android",
+            "intent://github.com/ASSSIE-SAS/qr-libre/releases/tag/v0.8.2-android#Intent;end",
+            "https://github.com/OTHER/qr-libre/releases/tag/v0.8.2-android",
+        )
+        for (url in urls) {
+            val info = AppVersionInfo(
+                minimum = "0.0.0",
+                latest = "0.8.2",
+                updateUrl = url,
+                message = "",
+            )
+            assertEquals(
+                "https://github.com/ASSSIE-SAS/qr-libre/releases/tag/v0.8.2-android",
+                updateUrl(info, lite = false),
+            )
+        }
     }
 }
