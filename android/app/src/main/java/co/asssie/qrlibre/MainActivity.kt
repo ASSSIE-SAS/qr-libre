@@ -5,7 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -19,7 +18,6 @@ import co.asssie.qrlibre.crash.CrashReport
 import co.asssie.qrlibre.crash.CrashStore
 import co.asssie.qrlibre.crash.crashFile
 import co.asssie.qrlibre.data.OnboardingStore
-import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.decodeQrFromImage
 import co.asssie.qrlibre.notifications.ListenerConnection
 import co.asssie.qrlibre.data.DeviceTokenStore
@@ -35,7 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class MainActivity : ComponentActivity() {
+class MainActivity : androidx.fragment.app.FragmentActivity() {
 
     private var notificationAccess by mutableStateOf(false)
     private var crashReport by mutableStateOf<String?>(null)
@@ -167,17 +165,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun publishShare(decoded: String?, hadImage: Boolean) {
-        val store = PairingStore(this)
-        val outcome = when (val classified = breBShareOutcome(decoded, hadImage)) {
-            BreBShareOutcome.IMPORTED ->
-                if (decoded != null && store.saveBreBCode(decoded)) {
-                    classified
-                } else {
-                    BreBShareOutcome.NOT_BREB
-                }
-            BreBShareOutcome.NOT_BREB, BreBShareOutcome.IMAGE_UNREADABLE -> classified
-        }
-        breBShare = BreBShare(id = ++shareSequence, outcome = outcome)
+        // The payload is never stored here: the QR tab shows the confirmation
+        // (old code vs new code, then biometrics) before anything is saved.
+        val outcome = breBShareOutcome(decoded, hadImage)
+        breBShare = BreBShare(
+            id = ++shareSequence,
+            outcome = outcome,
+            payload = decoded.takeIf { outcome == BreBShareOutcome.IMPORTED },
+        )
     }
 
     private fun openNotificationSettings() {
