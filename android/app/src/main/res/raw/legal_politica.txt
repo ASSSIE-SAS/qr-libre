@@ -1,0 +1,123 @@
+Política de Tratamiento de Datos Personales — QR Libre
+
+Versión del documento: 1.0 (borrador)
+Fecha de entrada en vigencia: [fecha de publicación]
+
+1. Responsable del tratamiento
+
+• Razón social: ASSSIE SAS
+
+• NIT: 901.007.152
+
+• Domicilio: KR 90C # 6A 67, Casa 199
+
+• Correo electrónico: hola@asssie.co
+
+• Teléfono: 318 693 3354
+
+• Persona responsable de atender consultas y reclamos: Erik Rojas
+
+Esta política se expide en cumplimiento de la Ley 1581 de 2012 y del Decreto 1377 de 2013, y aplica a los datos personales tratados por ASSSIE SAS en la aplicación QR Libre y en los servicios que la respaldan.
+
+2. Alcance y definiciones
+
+Se aplican las definiciones de la Ley 1581 de 2012: dato personal, tratamiento, titular, responsable y encargado. En esta política:
+
+• El comercio es el titular de sus propios datos (por ejemplo, su correo electrónico) y el responsable de los avisos que decide reenviar.
+
+• ASSSIE SAS es responsable del tratamiento de los datos del comercio y encargado de los datos de terceros que aparecen en los avisos del banco que el comercio reenvía.
+
+• El pagador es el tercero cuyos datos (nombre, monto, referencia) aparecen en el aviso del banco.
+
+3. Principios
+
+ASSSIE SAS aplica los principios de legalidad, finalidad, libertad, veracidad, transparencia, acceso y circulación restringida, seguridad y confidencialidad (artículo 4 de la Ley 1581 de 2012). En particular: solo trata los datos necesarios para la finalidad informada y los suprime cuando deja de ser necesaria.
+
+4. Datos que tratamos y finalidades
+
+• Uso local de la app. Datos: título y texto de las notificaciones de las apps que el comercio elige; historial de pagos. Finalidad: mostrar el monto, avisar y guardar el historial en el teléfono. ¿Sale del teléfono? No.
+
+• Validación por correo (opcional). Datos: correo del comercio, token revocable, observaciones de pago. Finalidad: enviar un código, vincular el dispositivo y leer las observaciones del comercio. ¿Sale del teléfono? Sí, al backend de ASSSIE SAS.
+
+• Ingesta de avisos reenviados. Datos: remitente, asunto, cuerpo del aviso y datos del pagador (nombre, monto, referencia). Finalidad: extraer el monto y la referencia del pago. ¿Sale del teléfono? Sí, al backend de ASSSIE SAS.
+
+• Diagnóstico de fallos. Datos: dominio del remitente, hash del asunto y motivo. Finalidad: detectar correos que no se pueden leer, sin guardar el contenido. ¿Sale del teléfono? Sí, al backend de ASSSIE SAS.
+
+El texto completo de las notificaciones no se envía a ningún servidor. La validación por correo y el aviso de versión nueva son lo único que usa internet, y ambos son opcionales.
+
+5. Autorización
+
+El tratamiento requiere autorización previa, expresa e informada del titular, salvo las excepciones legales (artículos 9 y 10 de la Ley 1581 de 2012). ASSSIE SAS solicita la autorización al momento de la recolección, informa la finalidad y conserva prueba de ella (Decreto 1377 de 2013, artículos 5, 7 y 8). La app registra la fecha y la versión del texto aceptado. El silencio no se entiende como autorización.
+
+Cuando la validación por correo está desactivada, la app funciona sin enviar datos a ASSSIE SAS.
+
+6. Derechos del titular
+
+El titular puede (artículo 8 de la Ley 1581 de 2012):
+
+1. Conocer, actualizar y rectificar sus datos.
+2. Solicitar prueba de la autorización otorgada.
+3. Ser informado sobre el uso dado a sus datos.
+4. Presentar queja ante la Superintendencia de Industria y Comercio (SIC).
+5. Revocar la autorización y/o solicitar la supresión del dato.
+6. Acceder gratuitamente a sus datos.
+
+7. Consultas y reclamos
+
+• Canal: hola@asssie.co, asunto «Consulta» o «Reclamo de datos personales».
+
+• Responsable: Erik Rojas, teléfono 318 693 3354.
+
+• Consultas: se atienden en un máximo de 10 días hábiles, prorrogables por 5 días hábiles más, informando el motivo (artículo 14 de la Ley 1581 de 2012).
+
+• Reclamos: se atienden en un máximo de 15 días hábiles, prorrogables por 8 días hábiles más (artículo 15 de la Ley 1581 de 2012). El reclamo debe identificar al titular, describir los hechos y adjuntar los documentos que se quieran hacer valer.
+
+• Agotado el trámite de consulta o reclamo, el titular puede acudir a la SIC (artículo 16 de la Ley 1581 de 2012).
+
+8. Seguridad y confidencialidad
+
+ASSSIE SAS adopta medidas técnicas y administrativas para evitar el acceso, uso o divulgación no autorizados (artículo 4, literales g y h, y artículo 17 de la Ley 1581 de 2012). Entre otras: los tokens de administración se guardan solo como hash, los tokens de dispositivo son revocables y el correo completo no se almacena.
+
+9. Subencargados y transmisión internacional
+
+Para prestar el servicio, ASSSIE SAS se apoya en:
+
+• Cloudflare, Inc. (enrutamiento de correo y túneles), Estados Unidos.
+
+• Resend (envío de correos), Estados Unidos.
+
+• Hosting propio operado por ASSSIE SAS.
+
+Estos proveedores tratan datos por cuenta de ASSSIE SAS. La transmisión internacional se ampara en un contrato con el encargado conforme al artículo 25 del Decreto 1377 de 2013, y en las reglas del artículo 26 de la Ley 1581 de 2012. La lista de subencargados se actualizará si cambia.
+
+10. Datos de terceros (el pagador)
+
+El aviso que el comercio reenvía puede contener datos del pagador. El comercio declara que cuenta con una base legal para reenviarlo. ASSSIE SAS trata esos datos solo para extraer el monto y la referencia del pago, no los usa para fines propios y no los cede a terceros distintos de los subencargados necesarios para operar el servicio.
+
+11. Retención y supresión
+
+Plazos propuesta, sujetos a confirmación.
+
+• Correo completo: no se almacena; se procesa y se descarta al terminar la petición.
+
+• Observaciones de pago (monto, banco, referencia, fecha, estado): 90 días desde su registro.
+
+• Correo del comercio y token: mientras la validación esté activa; al revocar, se eliminan en un máximo de 30 días.
+
+• Registros de fallo (dominio, hash del asunto, motivo): 90 días, sin contenido.
+
+• Historial local: permanece en el teléfono hasta que el comercio use «Vaciar historial» o desinstale la app.
+
+Cumplido el plazo, los datos se suprimen, salvo obligación legal o contractual de conservarlos (artículo 11 del Decreto 1377 de 2013).
+
+12. Registro Nacional de Bases de Datos
+
+ASSSIE SAS evaluará e inscribirá en el Registro Nacional de Bases de Datos (RNBD) de la SIC las bases que correspondan, conforme al artículo 25 de la Ley 1581 de 2012 y al Decreto 886 de 2014.
+
+13. Vigencia y cambios
+
+Esta política rige desde su publicación. El período de vigencia de las bases corresponde a los plazos de la sección 11. Los cambios sustanciales se comunicarán antes de implementarse; si cambia la finalidad, se pedirá una nueva autorización (Decreto 1377 de 2013, artículo 5).
+
+14. Contacto
+
+ASSSIE SAS — KR 90C # 6A 67, Casa 199 — hola@asssie.co — 318 693 3354 — Erik Rojas.
