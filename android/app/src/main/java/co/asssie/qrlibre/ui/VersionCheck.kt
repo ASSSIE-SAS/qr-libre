@@ -25,13 +25,20 @@ internal fun isNewerVersion(latest: String, current: String): Boolean {
 }
 
 /**
- * Where to send the owner to download the new build. The backend can name an
- * explicit URL; otherwise the release tag follows the project convention for
- * the edition that is running.
+ * Where to send the owner to download the new build.
+ *
+ * The backend may name a URL, but it is only trusted when it points at this
+ * project's releases on GitHub; anything else is ignored in favour of the
+ * conventional tag link for the running edition. This keeps a compromised
+ * version response from sending the owner to another domain, a non-HTTPS
+ * scheme or an intent handler.
  */
 internal fun updateUrl(info: AppVersionInfo, lite: Boolean): String {
-    if (info.updateUrl.isNotBlank()) return info.updateUrl
+    if (info.updateUrl.startsWith(TRUSTED_RELEASE_PREFIX)) return info.updateUrl
     val version = versionNumbers(info.latest).joinToString(".")
     val suffix = if (lite) "-lite-android" else "-android"
     return "https://github.com/ASSSIE-SAS/qr-libre/releases/tag/v$version$suffix"
 }
+
+private const val TRUSTED_RELEASE_PREFIX =
+    "https://github.com/ASSSIE-SAS/qr-libre/releases/"
