@@ -1,58 +1,51 @@
 package co.asssie.qrlibre.speaker
 
-/** The last announcement either voice service made, persisted for both. */
-data class AnnouncementRecord(
-    val amountMinor: Long,
-    val source: String,
-    val atMillis: Long,
-)
-
-/** Storage behind [AnnouncementGate]; the app uses shared preferences. */
-interface AnnouncementMemory {
-    fun read(): AnnouncementRecord?
-    fun write(record: AnnouncementRecord)
-}
-
 /**
- * Decides whether a payment is worth announcing when more than one channel can
- * see it.
+ * Pairs a payment that arrives twice (a push notification and a bank email)
+ * into a single announcement, without hiding two distinct payments.
  *
- * The same payment can reach the phone twice: a push notification and a bank
- * email. Each service announces on its own, so without a shared record the
- * merchant hears the amount twice. This gate suppresses only the second channel
- * for the same amount inside a short window; two payments from the same channel
- * keep their own deduplication.
+ * Each announcement is remembered by amount and channel. A new announcement of
+ * the same amount from the *other* channel is paired with the remembered one
+ * and stays silent; a same-channel repeat is not the gate's business because
+ * the notification id and the email cursor already dedupe those. Entries older
+ * than [WINDOW_MS] are dropped, so the same amount an hour later is money
+ * again.
+ *
+ * The list lives in memory: both announcing services run in the same process,
+ * and neither replays a payment after the process restarts.
  */
-class AnnouncementGate(
-    private val memory: AnnouncementMemory,
-    private val windowMs: Long = DEFAULT_WINDOW_MS,
-) {
+object AnnouncementGate {
 
-    enum class Source {
-        NOTIFICATION,
-        EMAIL,
-    }
+    enum class Source { NOTIFICATION, EMAIL }
+
+    /** Long enough for a bank email to land, short enough not to hide a sale. */
+    const val WINDOW_MS = 120_000L
+
+    private data class Entry(
+        val amountMinor: Long,
+        val source: String,
+        val atMillis: Long,
+    )
+
+    private val entries = mutableListOf<Entry>()
 
     @Synchronized
     fun shouldAnnounce(amountMinor: Long, source: Source, nowMillis: Long): Boolean {
-        val last = memory.read()
-        val repeats = last != null &&
-            last.amountMinor == amountMinor &&
-            last.source != source.name &&
-            nowMillis >= last.atMillis &&
-            nowMillis - last.atMillis <= windowMs
-        memory.write(
-            AnnouncementRecord(
-                amountMinor = amountMinor,
-                source = source.name,
-                atMillis = nowMillis,
-            ),
-        )
-        return !repeats
+        entries.removeAll { nowMillis - it.atMillis > WINDOW_MS }
+        val pairIndex = entries.indexOfFirst {
+            it.amountMinor == amountMinor && it.source != source.name
+        }
+        if (pairIndex >= 0) {
+            entries.removeAt(pairIndex)
+            return false
+        }
+        entries.add(Entry(amountMinor, source.name, nowMillis))
+        return true
     }
 
-    companion object {
-        /** Long enough to cover a bank email, short enough not to hide a sale. */
-        const val DEFAULT_WINDOW_MS = 90_000L
+    /** Clears the pairing state; exposed for tests and process-level resets. */
+    @Synchronized
+    fun reset() {
+        entries.clear()
     }
 }
