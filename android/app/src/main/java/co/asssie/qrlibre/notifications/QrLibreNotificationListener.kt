@@ -9,6 +9,7 @@ import android.service.notification.StatusBarNotification
 import android.util.Log
 import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
 import co.asssie.qrlibre.data.CaptureEvents
+import co.asssie.qrlibre.data.CaptureSource
 import co.asssie.qrlibre.data.CapturesDb
 import co.asssie.qrlibre.data.DeviceRole
 import co.asssie.qrlibre.data.PairingStore
@@ -72,19 +73,20 @@ class QrLibreNotificationListener : NotificationListenerService() {
                 Log.d(TAG, "Duplicate notification skipped for $sourcePackage")
                 return
             }
+            // Only the real provider can mark a credit. A sideloaded lookalike
+            // with the same package is stored but never announced or summed.
+            val providerVerified = ProviderVerifier.isTrusted(this, sourcePackage)
             val rowId = db.insertCapture(
                 packageName = sourcePackage,
                 app = app,
                 title = title,
                 body = body,
                 epochMs = epochMs,
+                source = CaptureSource.NOTIFICATION,
+                verified = providerVerified,
             )
             if (rowId > 0) {
                 CaptureEvents.notifyChanged()
-                // Only the real provider can mark a credit. A sideloaded
-                // lookalike with the same package is stored in the local
-                // history but never announced or sent over Bluetooth.
-                val providerVerified = ProviderVerifier.isTrusted(this, sourcePackage)
                 val amountMinor = if (providerVerified) {
                     parsePaymentNotice(sourcePackage, title, body)?.amountMinor
                 } else {

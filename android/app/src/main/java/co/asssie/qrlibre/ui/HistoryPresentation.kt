@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.ui
 
 import co.asssie.qrlibre.data.Capture
+import co.asssie.qrlibre.data.CaptureSource
 import co.asssie.qrlibre.data.DeviceRole
 import co.asssie.qrlibre.data.NoticeKind
 import co.asssie.qrlibre.notifications.ListenerUiState
@@ -61,6 +62,36 @@ fun creditNotices(
     captures: List<Capture>,
     classify: (Capture) -> NoticeKind,
 ): List<Capture> = captures.filter { classify(it) == NoticeKind.CREDIT }
+
+/**
+ * The minor-unit amounts of verified credits, in the same order as
+ * [creditNotices]. An unverified capture (a sideloaded lookalike, an imported
+ * row or anything without provider verification) never contributes to the
+ * daily total, because the merchant uses that number to balance the cash box.
+ */
+fun verifiedCreditMinor(
+    captures: List<Capture>,
+    classify: (Capture) -> NoticeKind,
+    amountOf: (Capture) -> Long?,
+): List<Long> = captures
+    .filter { it.verified && classify(it) == NoticeKind.CREDIT }
+    .mapNotNull(amountOf)
+
+/**
+ * Which extra label a stored capture carries in the history list. A verified
+ * notification is the normal case and carries none; everything else names
+ * where it came from or that it was not verified, so the evidence list never
+ * pretends an unverified row is money.
+ */
+enum class CaptureLabel { NONE, UNVERIFIED, EMAIL, IMPORTED }
+
+fun captureLabel(capture: Capture): CaptureLabel = when {
+    capture.source == CaptureSource.IMPORTED -> CaptureLabel.IMPORTED
+    capture.source == CaptureSource.EMAIL -> CaptureLabel.EMAIL
+    !capture.verified -> CaptureLabel.UNVERIFIED
+    else -> CaptureLabel.NONE
+}
+
 
 /**
  * The two root tabs that share the history screen. The bottom bar picks one;
