@@ -51,6 +51,9 @@ android {
         targetSdk = 35
         versionCode = 12
         versionName = "0.8.3"
+        // The development banner must disappear on a stable release; flip this
+        // to "false" (or drive it from the build type) when the release ships.
+        buildConfigField("boolean", "DEV_BUILD", "true")
     }
 
     signingConfigs {

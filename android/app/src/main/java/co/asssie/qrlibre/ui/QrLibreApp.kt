@@ -46,6 +46,8 @@ import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.AppVersionInfo
 import co.asssie.qrlibre.data.BackendClient
 import co.asssie.qrlibre.data.CapturesDb
+import co.asssie.qrlibre.data.LegalGate
+import co.asssie.qrlibre.data.LegalStore
 import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.SelectedApps
 import co.asssie.qrlibre.data.SelectionEvents
@@ -75,6 +77,25 @@ internal fun QrLibreApp(
     // Where back from Validación lands: Settings when it was opened there,
     // Home when the lite onboarding sent the owner straight to pairing.
     var validationParent by rememberSaveable { mutableStateOf(Dest.SETTINGS) }
+    val context = LocalContext.current
+    // Acceptance of the legal version is persisted, and the store is cheap:
+    // one instance reads it on every gate check instead of caching a stale
+    // answer in composition state.
+    val legalStore = remember(context) { LegalStore(context) }
+    // True only while Legal was opened because a data feature asked for it, so
+    // «Acepto» can continue to that feature and «Ahora no» can step back.
+    var pendingValidation by rememberSaveable { mutableStateOf(false) }
+    // The single gate in front of email validation. Everything else (Inicio,
+    // Historial, QR) is local and never asks; this only decides where the
+    // Validación entry points actually go.
+    val requestValidation: () -> Unit = {
+        if (LegalGate.canUseDataFeatures(legalStore.acceptedVersion())) {
+            dest = Dest.VALIDATION
+        } else {
+            pendingValidation = true
+            dest = Dest.LEGAL
+        }
+    }
     // The bottom bar's selection. Kept apart from [dest] so Settings and the
     // other pushed screens return to the root tab they were opened from.
     var rootTab by rememberSaveable { mutableStateOf(RootTab.INICIO) }
@@ -90,7 +111,7 @@ internal fun QrLibreApp(
                     onOnboardingSeen()
                     if (openPairing) {
                         validationParent = Dest.HISTORY
-                        dest = Dest.VALIDATION
+                        requestValidation()
                     }
                     showOnboarding = false
                 },
@@ -114,7 +135,6 @@ internal fun QrLibreApp(
         }
         return
     }
-    val context = LocalContext.current
     // A new release is a public fact: one request on launch, no identifiers.
     // Offline or failed checks leave the app exactly as it is.
     var updateInfo by remember { mutableStateOf<AppVersionInfo?>(null) }
@@ -214,7 +234,12 @@ internal fun QrLibreApp(
     // Back walks one level down to Historial and only then lets the activity
     // finish. HistoryScreen still owns back for an open capture detail.
     BackHandler(enabled = dest != Dest.HISTORY) {
-        if (dest == Dest.VALIDATION) {
+        if (dest == Dest.LEGAL && pendingValidation) {
+            // Back inside the gate matches «Ahora no»: drop the pending
+            // request and return to whoever asked for validation.
+            pendingValidation = false
+            dest = validationParent
+        } else if (dest == Dest.VALIDATION) {
             dest = validationParent
         } else {
             backDestination(dest)?.let { dest = it }
@@ -263,19 +288,25 @@ internal fun QrLibreApp(
                         when (tab) {
                             // "Inicio" is the day's answer: the hero alone,
                             // with the capture states and the quiet empty line.
-                            RootTab.INICIO -> HistoryScreen(
-                                status = listenerStatus,
-                                tab = HistoryTab.TODAY,
-                                role = role,
-                                speakerState = speakerState,
-                                peerName = peerName,
-                                announcingLocally = announcingLocally,
-                                selectedApps = selectedApps,
-                                emailOnly = BuildConfig.LITE,
-                                onOpenNotificationSettings = onOpenNotificationSettings,
-                                onOpenApps = { dest = Dest.APPS },
-                                onOpenSettings = { dest = gearDestination(target) },
-                            )
+                            // The development banner belongs to Inicio only.
+                            RootTab.INICIO -> Column(modifier = Modifier.fillMaxSize()) {
+                                if (devBannerVisible(BuildConfig.DEV_BUILD)) {
+                                    DevBanner()
+                                }
+                                HistoryScreen(
+                                    status = listenerStatus,
+                                    tab = HistoryTab.TODAY,
+                                    role = role,
+                                    speakerState = speakerState,
+                                    peerName = peerName,
+                                    announcingLocally = announcingLocally,
+                                    selectedApps = selectedApps,
+                                    emailOnly = BuildConfig.LITE,
+                                    onOpenNotificationSettings = onOpenNotificationSettings,
+                                    onOpenApps = { dest = Dest.APPS },
+                                    onOpenSettings = { dest = gearDestination(target) },
+                                )
+                            }
 
                             // "Historial" is the stored evidence list, every
                             // kind, with detail on tap.
@@ -306,9 +337,15 @@ internal fun QrLibreApp(
                         onOpenDisplay = { dest = Dest.DISPLAY },
                         onOpenValidation = {
                             validationParent = Dest.SETTINGS
-                            dest = Dest.VALIDATION
+                            requestValidation()
                         },
                         onOpenPrivacy = { dest = Dest.PRIVACY },
+                        onOpenLegal = {
+                            // Reached from Settings, so this is never a gate:
+                            // accept here just returns to Settings.
+                            pendingValidation = false
+                            dest = Dest.LEGAL
+                        },
                         onBack = { backDestination(Dest.SETTINGS)?.let { dest = it } },
                         loadCaptures = {
                             withContext(Dispatchers.IO) {
@@ -332,6 +369,30 @@ internal fun QrLibreApp(
 
                     Dest.PRIVACY -> PrivacyScreen(
                         onBack = { backDestination(Dest.PRIVACY)?.let { dest = it } },
+                    )
+
+                    Dest.LEGAL -> LegalScreen(
+                        acceptedVersion = legalStore.acceptedVersion(),
+                        acceptedAt = legalStore.acceptedAt(),
+                        gate = pendingValidation,
+                        onAccept = {
+                            legalStore.markAccepted(LegalGate.LEGAL_VERSION)
+                            if (pendingValidation) {
+                                pendingValidation = false
+                                dest = Dest.VALIDATION
+                            } else {
+                                dest = Dest.SETTINGS
+                            }
+                        },
+                        onDecline = {
+                            pendingValidation = false
+                            dest = validationParent
+                        },
+                        onBack = {
+                            val wasGate = pendingValidation
+                            pendingValidation = false
+                            dest = if (wasGate) validationParent else Dest.SETTINGS
+                        },
                     )
 
                     Dest.VALIDATION -> ValidationScreen(
