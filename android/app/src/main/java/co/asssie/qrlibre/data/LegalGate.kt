@@ -2,7 +2,7 @@ package co.asssie.qrlibre.data
 
 /** Pure decision point: which data features need an accepted legal version. */
 internal object LegalGate {
-    const val LEGAL_VERSION = 1
+    const val LEGAL_VERSION = 2
 
     fun canUseDataFeatures(acceptedVersion: Int): Boolean = acceptedVersion >= LEGAL_VERSION
 
