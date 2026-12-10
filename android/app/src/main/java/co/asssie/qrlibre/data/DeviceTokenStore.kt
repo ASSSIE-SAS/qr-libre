@@ -25,6 +25,7 @@ internal data class StoredDevice(
  */
 internal class DeviceTokenStore(context: Context) {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
 
     fun hasToken(): Boolean = prefs.contains(KEY_TOKEN)
 
@@ -43,6 +44,9 @@ internal class DeviceTokenStore(context: Context) {
 
     fun save(device: StoredDevice, lastSeq: Long): Boolean {
         val encrypted = encrypt(device.token) ?: return false
+        // A new pairing may belong to another merchant: the observations kept
+        // for the previous one must never be mirrored into this history.
+        forgetObservations()
         prefs.edit()
             .putString(KEY_TOKEN, encrypted)
             .putString(KEY_DEVICE_ID, device.deviceId)
@@ -61,10 +65,19 @@ internal class DeviceTokenStore(context: Context) {
 
     fun clear() {
         prefs.edit().clear().apply()
+        forgetObservations()
         runCatching {
             val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
             if (keyStore.containsAlias(KEY_ALIAS)) keyStore.deleteEntry(KEY_ALIAS)
         }
+    }
+
+    /**
+     * The local copy of the observations belongs to the pairing that fetched
+     * it, so it goes whenever that pairing is replaced or forgotten.
+     */
+    private fun forgetObservations() {
+        EmailObservationsDb.get(appContext).clear()
     }
 
     private fun encrypt(token: String): String? = runCatching {
