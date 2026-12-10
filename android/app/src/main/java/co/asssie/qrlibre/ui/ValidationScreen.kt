@@ -69,7 +69,9 @@ import co.asssie.qrlibre.data.RevokeResult
 import co.asssie.qrlibre.data.StoredDevice
 import co.asssie.qrlibre.data.isValidEmail
 import co.asssie.qrlibre.data.normalizePairingCode
+import co.asssie.qrlibre.data.CaptureEvents
 import co.asssie.qrlibre.email.EmailWatchSetting
+import co.asssie.qrlibre.email.correctEmailHistory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -156,7 +158,13 @@ internal fun ValidationScreen(onBack: () -> Unit) {
         feedback = null
         scope.launch {
             val result = withContext(Dispatchers.IO) {
-                syncObservations(stored, client, tokenStore, observationsDb)
+                syncObservations(stored, client, tokenStore, observationsDb).also {
+                    // History rows an older version mirrored as verified
+                    // follow the server's status once it is synced.
+                    if (it is ObservationsResult.Success && correctEmailHistory(context) > 0) {
+                        CaptureEvents.notifyChanged()
+                    }
+                }
             }
             busy = false
             when (result) {
@@ -363,6 +371,9 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     device = null
                     feedback = context.getString(R.string.validation_disconnected)
                 }
+
+                RevokeResult.UpgradeRequired ->
+                    error = context.getString(R.string.validation_disconnect_upgrade_required)
 
                 RevokeResult.Unavailable ->
                     error = context.getString(R.string.validation_disconnect_failed)
@@ -1028,6 +1039,7 @@ private fun ObservationsSection(observations: List<EmailObservation>) {
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        ObservationStatusTag(observation.status)
                     }
                     Spacer(Modifier.width(12.dp))
                     Text(

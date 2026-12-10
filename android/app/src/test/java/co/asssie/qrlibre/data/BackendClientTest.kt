@@ -206,6 +206,34 @@ class BackendClientTest {
     }
 
     @Test
+    fun revokeOnAnOutdatedAppAsksForTheUpdateInsteadOfFailing() {
+        val deviceId = "00000000-0000-0000-0000-000000000000"
+        server.enqueue(MockResponse().setResponseCode(426))
+        assertEquals(RevokeResult.UpgradeRequired, client.revoke("qrd_secret", deviceId))
+
+        server.enqueue(MockResponse().setResponseCode(503))
+        assertEquals(RevokeResult.Unavailable, client.revoke("qrd_secret", deviceId))
+    }
+
+    @Test
+    fun aStaleObservationIsKeptAsStaleAndNeverAsVerified() {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody(
+                    """[{"seq":9,"provider":"Nequi","amount_minor":100,"currency":"COP","status":"stale"}]""",
+                ),
+        )
+
+        val result = client.observations("qrd_secret", 0)
+
+        assertTrue(result is ObservationsResult.Success)
+        val status = (result as ObservationsResult.Success).observations.single().status
+        assertEquals(ObservationStatus.STALE, status)
+        assertEquals(ObservationStatus.STALE, ObservationStatus.parse(status.wire))
+    }
+
+    @Test
     fun normalizePairingCodeStripsSeparatorsAndFoldsCase() {
         assertEquals("ABCDEFGHJK", normalizePairingCode("abc de-fghjk"))
         assertEquals(10, normalizePairingCode("ABCDE-FGHJK").length)

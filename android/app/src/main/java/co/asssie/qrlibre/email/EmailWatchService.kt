@@ -231,6 +231,9 @@ class EmailWatchService : Service() {
             )
             changed = true
         }
+        // Rows an older version mirrored as verified follow the server's
+        // status from now on.
+        if (correctEmailHistory(this) > 0) changed = true
         if (changed) CaptureEvents.notifyChanged()
     }
 
