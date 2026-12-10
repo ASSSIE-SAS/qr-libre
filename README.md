@@ -31,7 +31,7 @@ Si venías de una compilación de depuración, desinstala antes de instalar: la 
 
 Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 
-> **0.8.4:** mensajes y totales del historial solo con avisos verificados; confirmación del QR de cobro con biometría y CRC; Nequi y Daviplata verificadas por certificado; avisos de voz encolados sin pérdidas; release sin respaldo de firma de debug. UI de la dirección de ingesta más clara.
+> **0.8.4:** mensajes y totales del historial solo con avisos verificados; el cambio del QR de cobro protegido con huella y CRC; Nequi y Daviplata verificadas por certificado; avisos de voz encolados sin pérdidas; release sin respaldo de firma de debug. UI de la dirección de ingesta más clara.
 >
 > **0.8.3:** un solo aviso por pago aunque estén activos el correo y las notificaciones. Sin cambios de permisos ni de detección.
 >
