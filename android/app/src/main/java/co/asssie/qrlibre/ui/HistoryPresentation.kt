@@ -87,8 +87,8 @@ enum class CaptureLabel { NONE, UNVERIFIED, EMAIL, IMPORTED }
 
 fun captureLabel(capture: Capture): CaptureLabel = when {
     capture.source == CaptureSource.IMPORTED -> CaptureLabel.IMPORTED
-    capture.source == CaptureSource.EMAIL -> CaptureLabel.EMAIL
     !capture.verified -> CaptureLabel.UNVERIFIED
+    capture.source == CaptureSource.EMAIL -> CaptureLabel.EMAIL
     else -> CaptureLabel.NONE
 }
 

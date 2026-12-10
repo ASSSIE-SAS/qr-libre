@@ -137,8 +137,9 @@ class EmailWatchService : Service() {
                                     db.upsert(listOf(observation))
                                     lastSpoken = observation.seq
                                     EmailWatchSetting(this@EmailWatchService).lastSeq = lastSpoken
-                                    recordInHistory(observation)
-                                    speak(observation)
+                                    val handling = emailObservationHandling(observation)
+                                    recordInHistory(observation, handling.recordAsVerified)
+                                    if (handling.announce) speak(observation)
                                 }
                             }
                         }
@@ -178,8 +179,10 @@ class EmailWatchService : Service() {
      * show the same credit the voice announces. Every bank goes through
      * [emailHistoryRow]; Nequi keeps its push shape and the rest use the
      * synthetic mirror package, so the row is classified as a credit either way.
+     * An unverified observation is stored as unverified, so it is labelled for
+     * manual checking and never counts toward the verified daily total.
      */
-    private fun recordInHistory(observation: EmailObservation) {
+    private fun recordInHistory(observation: EmailObservation, verified: Boolean) {
         val row = emailHistoryRow(observation)
         val epochMs = occurredAtMillis(observation)
         val db = CapturesDb.get(this)
@@ -194,7 +197,7 @@ class EmailWatchService : Service() {
             body = row.body,
             epochMs = epochMs,
             source = CaptureSource.EMAIL,
-            verified = true,
+            verified = verified,
             observationSeq = observation.seq,
         )
         CaptureEvents.notifyChanged()
@@ -204,7 +207,8 @@ class EmailWatchService : Service() {
      * Mirrors the observations the backend already stored but the history
      * never received. Before this version only Nequi reached the list, so a
      * phone that heard other banks has payments in the validation list and
-     * nothing in Home or History. [CapturesDb.hasExact] keeps it idempotent.
+     * nothing in Home or History. [CapturesDb.hasObservation] keeps it idempotent.
+     * An unverified observation is mirrored as unverified, never as money.
      */
     private fun backfillHistory() {
         val observations = EmailObservationsDb.get(this).recent(BACKFILL_LIMIT)
@@ -221,7 +225,8 @@ class EmailWatchService : Service() {
                 body = row.body,
                 epochMs = epochMs,
                 source = CaptureSource.EMAIL,
-                verified = true,
+                // Same rule as a live observation: only a verified one counts.
+                verified = emailObservationHandling(observation).recordAsVerified,
                 observationSeq = observation.seq,
             )
             changed = true
