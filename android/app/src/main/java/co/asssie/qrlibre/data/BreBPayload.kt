@@ -34,33 +34,55 @@ fun isBreBPayload(text: String): Boolean {
  *
  * Bre-B closes the payload with `6304` and the four hexadecimal digits of
  * CRC-16/CCITT-FALSE (poly `0x1021`, init `0xFFFF`) computed over every byte
- * before those four digits. A payload whose CRC does not match was altered in
- * transit or retyped, and must not be stored.
+ * before those four digits. The payload is UTF-8, so accented letters and `ñ`
+ * count as their real encoded bytes, not as a lossy ASCII fallback, and the
+ * edges are trimmed first so a shared newline is not part of the body.
+ *
+ * A payload whose CRC does not match was altered in transit or retyped, and
+ * must not be stored.
  */
 fun breBCrcValid(payload: String): Boolean {
-    if (payload.length < 8) return false
-    val hex = payload.takeLast(4)
+    val trimmed = payload.trim()
+    if (trimmed.length < 8) return false
+    val hex = trimmed.takeLast(4)
     if (hex.length != 4 || hex.any { it !in "0123456789ABCDEFabcdef" }) return false
-    val body = payload.dropLast(4)
+    val body = trimmed.dropLast(4)
     if (!body.endsWith("6304")) return false
     val computed = crc16CcittFalse(body)
     return computed == hex.uppercase().toInt(16)
 }
 
-/** The merchant name (tag 59) and city (tag 60), when the payload carries them. */
-data class BreBMerchant(val name: String?, val city: String?)
+/**
+ * The merchant identity carried by the payload: name (tag 59), city (tag 60)
+ * and the destination key or account read from the merchant-account templates
+ * (tags 26..51), when each one is present.
+ */
+data class BreBMerchant(
+    val name: String?,
+    val city: String?,
+    val key: String? = null,
+)
 
+/**
+ * Reads the merchant identity from [payload], trimming the edges first.
+ *
+ * The payload a share or a screenshot carries often arrives with leading or
+ * trailing whitespace; it is removed before the TLV walk so the fields and the
+ * key still parse and the confirmation dialog shows the real destination.
+ */
 fun breBMerchant(payload: String): BreBMerchant {
-    val top = readBreBTlv(payload) ?: return BreBMerchant(null, null)
+    val trimmed = payload.trim()
+    val top = readBreBTlv(trimmed)
     return BreBMerchant(
-        name = top["59"]?.trim()?.takeIf { it.isNotEmpty() },
-        city = top["60"]?.trim()?.takeIf { it.isNotEmpty() },
+        name = top?.get("59")?.trim()?.takeIf { it.isNotEmpty() },
+        city = top?.get("60")?.trim()?.takeIf { it.isNotEmpty() },
+        key = breBKey(trimmed),
     )
 }
 
 private fun crc16CcittFalse(text: String): Int {
     var crc = 0xFFFF
-    for (byte in text.toByteArray(Charsets.US_ASCII)) {
+    for (byte in text.toByteArray(Charsets.UTF_8)) {
         crc = crc xor (byte.toInt() and 0xFF shl 8)
         repeat(8) {
             crc = if (crc and 0x8000 != 0) {
