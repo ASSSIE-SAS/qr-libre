@@ -12,6 +12,7 @@ class CapturesDb private constructor(context: Context) :
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(CREATE_CAPTURES_TABLE_SQL)
         db.execSQL("CREATE INDEX idx_captures_epoch_ms ON captures(epoch_ms DESC)")
+        db.execSQL(CREATE_OBSERVATION_SEQ_INDEX_SQL)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -39,6 +40,7 @@ class CapturesDb private constructor(context: Context) :
         epochMs: Long,
         source: CaptureSource = CaptureSource.NOTIFICATION,
         verified: Boolean = false,
+        observationSeq: Long? = null,
     ): Long {
         val values = ContentValues().apply {
             put("`package`", packageName)
@@ -48,6 +50,7 @@ class CapturesDb private constructor(context: Context) :
             put("epoch_ms", epochMs)
             put("source", source.wire)
             put("verified", if (verified) 1 else 0)
+            if (observationSeq != null) put("observation_seq", observationSeq)
         }
         return writableDatabase.insert("captures", null, values)
     }
@@ -127,6 +130,16 @@ class CapturesDb private constructor(context: Context) :
         writableDatabase.update("captures", values, "id = ?", arrayOf(id.toString()))
     }
 
+    /**
+     * True when the email observation with this merchant sequence is already in
+     * the list. Its time is not a key: an observation without its own timestamp
+     * falls back to "now", so two runs would otherwise look different.
+     */
+    fun hasObservation(sequence: Long): Boolean = readableDatabase.rawQuery(
+        "SELECT 1 FROM captures WHERE observation_seq = ? LIMIT 1",
+        arrayOf(sequence.toString()),
+    ).use { cursor -> cursor.moveToFirst() }
+
     /** True when an identical capture is already stored, with no time window. */
     fun hasExact(packageName: String, title: String, body: String, epochMs: Long): Boolean =
         readableDatabase.rawQuery(
@@ -178,7 +191,7 @@ class CapturesDb private constructor(context: Context) :
 
     companion object {
         private const val DB_NAME = "qr_libre.db"
-        private const val DB_VERSION = 3
+        private const val DB_VERSION = 4
         private const val DEFAULT_LIMIT = 500
 
         internal val CREATE_CAPTURES_TABLE_SQL = """
@@ -191,9 +204,14 @@ class CapturesDb private constructor(context: Context) :
                 epoch_ms INTEGER NOT NULL,
                 verdict TEXT,
                 source TEXT NOT NULL DEFAULT 'notification',
-                verified INTEGER NOT NULL DEFAULT 0
+                verified INTEGER NOT NULL DEFAULT 0,
+                observation_seq INTEGER
             )
             """.trimIndent()
+
+        internal const val CREATE_OBSERVATION_SEQ_INDEX_SQL =
+            "CREATE UNIQUE INDEX idx_captures_observation_seq ON captures(observation_seq) " +
+                "WHERE observation_seq IS NOT NULL"
 
         internal val CAPTURE_COLUMNS = arrayOf(
             "id",
