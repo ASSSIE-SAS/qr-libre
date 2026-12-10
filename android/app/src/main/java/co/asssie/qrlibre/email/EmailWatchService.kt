@@ -230,14 +230,8 @@ class EmailWatchService : Service() {
      * The payment's own time when the backend sent one, so a mirrored row
      * keeps the day it happened instead of pretending it is today.
      */
-    private fun occurredAtMillis(observation: EmailObservation): Long {
-        val raw = observation.occurredAt ?: return System.currentTimeMillis()
-        return runCatching { Instant.parse(raw).toEpochMilli() }
-            .getOrElse {
-                runCatching { OffsetDateTime.parse(raw).toInstant().toEpochMilli() }
-                    .getOrDefault(System.currentTimeMillis())
-            }
-    }
+    private fun occurredAtMillis(observation: EmailObservation): Long =
+        observationEpochMillis(observation.occurredAt, System.currentTimeMillis())
 
     private fun speak(observation: EmailObservation) {
         if (!ttsReady) return
