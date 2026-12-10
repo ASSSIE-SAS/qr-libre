@@ -28,8 +28,24 @@ internal data class EmailObservation(
     val amountMinor: Long,
     val currency: String,
     val occurredAt: String?,
-    val status: String,
+    val status: ObservationStatus,
 )
+
+/**
+ * What the backend says about one observation. Only [VERIFIED] may be spoken
+ * or counted as money; anything else waits for the owner to check it by hand.
+ */
+internal enum class ObservationStatus(val wire: String) {
+    VERIFIED("verified"),
+    UNVERIFIED("unverified"),
+    ;
+
+    companion object {
+        /** An unknown, blank or missing status is never trusted as verified. */
+        fun parse(raw: String?): ObservationStatus =
+            if (raw == VERIFIED.wire) VERIFIED else UNVERIFIED
+    }
+}
 
 /** What the backend says about the current release. */
 internal data class AppVersionInfo(
@@ -170,7 +186,9 @@ internal class BackendClient(
                             } else {
                                 item.optString("occurred_at").takeIf { it.isNotBlank() }
                             },
-                            status = item.optString("status"),
+                            status = ObservationStatus.parse(
+                                if (item.isNull("status")) null else item.optString("status"),
+                            ),
                         ),
                     )
                 }
