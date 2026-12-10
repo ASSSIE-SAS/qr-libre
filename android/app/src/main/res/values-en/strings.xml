@@ -358,6 +358,7 @@
     <string name="validation_ingest_title">Your ingest address</string>
     <string name="validation_ingest_body">Forward the bank emails to this address. It is not your token.</string>
     <string name="validation_ingest_copy">Copy address</string>
+    <string name="validation_ingest_copy_short">Copy</string>
     <string name="validation_ingest_copied">Copied</string>
     <string name="validation_ingest_pending">It loads once the phone is linked.</string>
     <string name="validation_connected_hint">The phone is linked and reads only your payments.</string>

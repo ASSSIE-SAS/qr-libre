@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,6 +25,8 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
@@ -891,7 +894,7 @@ private fun IngestAddressCard(address: String?) {
     FlatCard {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
                 text = stringResource(R.string.validation_ingest_title),
@@ -904,36 +907,53 @@ private fun IngestAddressCard(address: String?) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            SelectionContainer {
+            if (address == null) {
                 Text(
-                    text = address ?: stringResource(R.string.validation_ingest_pending),
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontFamily = GeistMonoFamily,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    text = stringResource(R.string.validation_ingest_pending),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(MaterialTheme.shapes.medium)
                         .background(QrLibreColors.Page)
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                 )
-            }
-            if (address != null) {
-                TextButton(
-                    onClick = {
-                        clipboard.setText(AnnotatedString(address))
-                        copied = true
-                    },
+            } else {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(
-                        stringResource(
-                            if (copied) {
-                                R.string.validation_ingest_copied
-                            } else {
-                                R.string.validation_ingest_copy
-                            },
-                        ),
-                    )
+                    SelectionContainer(Modifier.weight(1f)) {
+                        Text(
+                            text = address,
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontFamily = GeistMonoFamily,
+                            ),
+                            color = QrLibreColors.CodeText,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(MaterialTheme.shapes.medium)
+                                .background(QrLibreColors.Page)
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            clipboard.setText(AnnotatedString(address))
+                            copied = true
+                        },
+                        contentPadding = PaddingValues(horizontal = 14.dp),
+                    ) {
+                        Text(
+                            stringResource(
+                                if (copied) {
+                                    R.string.validation_ingest_copied
+                                } else {
+                                    R.string.validation_ingest_copy_short
+                                },
+                            ),
+                        )
+                    }
                 }
             }
         }
@@ -946,17 +966,31 @@ private fun DangerActions(
     onDisconnect: () -> Unit,
     onDeleteLocal: () -> Unit,
 ) {
-    Column {
-        TextButton(onClick = onDisconnect, enabled = !busy) {
-            Text(
-                text = stringResource(R.string.validation_disconnect),
-                color = QrLibreColors.DangerText,
-            )
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        HorizontalDivider(
+            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+            color = QrLibreColors.Divider,
+        )
+        OutlinedButton(
+            onClick = onDisconnect,
+            enabled = !busy,
+            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, QrLibreColors.Danger.copy(alpha = 0.45f)),
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = QrLibreColors.DangerText,
+            ),
+        ) {
+            Text(stringResource(R.string.validation_disconnect))
         }
-        TextButton(onClick = onDeleteLocal, enabled = !busy) {
+        TextButton(
+            onClick = onDeleteLocal,
+            enabled = !busy,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             Text(
                 text = stringResource(R.string.validation_delete_local),
                 color = QrLibreColors.DangerText,
+                style = MaterialTheme.typography.labelLarge,
             )
         }
     }
