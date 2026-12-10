@@ -184,8 +184,9 @@ class EmailWatchService : Service() {
         val epochMs = occurredAtMillis(observation)
         val db = CapturesDb.get(this)
         // Re-running this path — a restarted service, a reset cursor — must not
-        // leave the same payment in the list twice.
-        if (db.hasExact(row.packageName, row.title, row.body, epochMs)) return
+        // leave the same payment in the list twice. The observation sequence,
+        // not the time, is what identifies it.
+        if (db.hasObservation(observation.seq)) return
         db.insertCapture(
             packageName = row.packageName,
             app = row.app,
@@ -194,6 +195,7 @@ class EmailWatchService : Service() {
             epochMs = epochMs,
             source = CaptureSource.EMAIL,
             verified = true,
+            observationSeq = observation.seq,
         )
         CaptureEvents.notifyChanged()
     }
@@ -211,7 +213,7 @@ class EmailWatchService : Service() {
             val row = emailHistoryRow(observation)
             val epochMs = occurredAtMillis(observation)
             val db = CapturesDb.get(this)
-            if (db.hasExact(row.packageName, row.title, row.body, epochMs)) return@forEach
+            if (db.hasObservation(observation.seq)) return@forEach
             db.insertCapture(
                 packageName = row.packageName,
                 app = row.app,
@@ -220,6 +222,7 @@ class EmailWatchService : Service() {
                 epochMs = epochMs,
                 source = CaptureSource.EMAIL,
                 verified = true,
+                observationSeq = observation.seq,
             )
             changed = true
         }
