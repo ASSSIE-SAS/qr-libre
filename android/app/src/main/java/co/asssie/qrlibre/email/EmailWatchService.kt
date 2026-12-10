@@ -11,6 +11,7 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.IBinder
 import android.speech.tts.TextToSpeech
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import co.asssie.qrlibre.MainActivity
@@ -24,6 +25,7 @@ import co.asssie.qrlibre.data.EmailObservation
 import co.asssie.qrlibre.data.EmailObservationsDb
 import co.asssie.qrlibre.data.ObservationsResult
 import co.asssie.qrlibre.speaker.AnnouncementGate
+import co.asssie.qrlibre.speaker.hasNotificationPermission
 import co.asssie.qrlibre.ui.formatCop
 import java.time.Instant
 import java.time.OffsetDateTime
@@ -141,6 +143,20 @@ class EmailWatchService : Service() {
                         }
 
                         ObservationsResult.Unauthorized -> {
+                            // The device was revoked: retrying can never work,
+                            // so forget the token and turn the watch off instead
+                            // of dying again on every boot.
+                            unpair(db)
+                            break
+                        }
+
+                        ObservationsResult.UpgradeRequired -> {
+                            // The preference stays on: once the app is updated
+                            // and opened, the watch resumes by itself.
+                            notifyProblem(
+                                R.string.update_title,
+                                R.string.email_watch_upgrade_text,
+                            )
                             stopSelf()
                             break
                         }
@@ -214,8 +230,54 @@ class EmailWatchService : Service() {
         tts?.speak(text, TextToSpeech.QUEUE_ADD, null, "email-${observation.seq}")
     }
 
+    private fun unpair(db: EmailObservationsDb) {
+        DeviceTokenStore(this).clear()
+        db.clear()
+        notifyProblem(
+            R.string.email_watch_unpaired_title,
+            R.string.email_watch_unpaired_text,
+        )
+        // Turns the preference off and stops this service.
+        EmailWatchSetting.stop(this)
+    }
+
+    /**
+     * A one-off alert on its own channel: the ongoing notification is silent
+     * and disappears with the service, so it cannot carry this message.
+     */
+    private fun notifyProblem(@StringRes title: Int, @StringRes text: Int) {
+        if (!hasNotificationPermission(this)) return
+        val manager = getSystemService(NotificationManager::class.java) ?: return
+        val open = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val body = getString(text)
+        val notification = NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_bell)
+            .setContentTitle(getString(title))
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setCategory(Notification.CATEGORY_STATUS)
+            .build()
+        manager.notify(ALERT_NOTIFICATION_ID, notification)
+    }
+
     private fun createChannel() {
         val manager = getSystemService(NotificationManager::class.java) ?: return
+        manager.createNotificationChannel(
+            NotificationChannel(
+                ALERT_CHANNEL_ID,
+                getString(R.string.email_watch_alert_channel_name),
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply {
+                description = getString(R.string.email_watch_alert_channel_description)
+            },
+        )
         val channel = NotificationChannel(
             CHANNEL_ID,
             getString(R.string.email_watch_channel_name),
@@ -250,5 +312,7 @@ class EmailWatchService : Service() {
     private companion object {
         const val CHANNEL_ID = "email_watch"
         const val NOTIFICATION_ID = 42
+        const val ALERT_CHANNEL_ID = "email_watch_alerts"
+        const val ALERT_NOTIFICATION_ID = 43
     }
 }
