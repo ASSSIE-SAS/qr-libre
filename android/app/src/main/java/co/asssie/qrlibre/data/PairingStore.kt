@@ -186,9 +186,20 @@ class PairingStore(context: Context) {
     fun breBCodeChangedAt(): Long? =
         prefs.getLong(KEY_BREB_CHANGED_AT, 0L).takeIf { it > 0 }
 
-    /** Forgets the stored Bre-B payload without touching pairing or settings. */
+    /**
+     * Forgets the stored Bre-B payload without touching pairing or settings.
+     *
+     * Deleting also records the change date. Without it, deleting and then
+     * scanning a new code would look like a first save and skip the device
+     * check; the date is only written when a code was actually removed, so a
+     * merchant that never had a QR can still save the first one freely.
+     */
     fun clearBreBCode() {
-        prefs.edit().remove(KEY_BREB_CODE).apply()
+        val editor = prefs.edit().remove(KEY_BREB_CODE)
+        if (prefs.getString(KEY_BREB_CODE, null) != null) {
+            editor.putLong(KEY_BREB_CHANGED_AT, System.currentTimeMillis())
+        }
+        editor.apply()
     }
 
     /**
