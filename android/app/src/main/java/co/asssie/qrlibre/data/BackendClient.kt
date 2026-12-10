@@ -39,9 +39,20 @@ internal data class AppVersionInfo(
     val message: String,
 )
 
+/*
+ * Two server answers are not network failures and must never be retried
+ * silently:
+ * - `UpgradeRequired` (HTTP 426): this build is below the minimum version the
+ *   backend accepts. Every route except the version check answers it.
+ * - `RateLimited` (HTTP 429): too many pairing attempts. `retryAfterSeconds`
+ *   is the server's `Retry-After` when it sent a number of seconds.
+ */
+
 internal sealed interface PairResult {
     data class Success(val device: PairedDevice) : PairResult
     object InvalidCode : PairResult
+    object UpgradeRequired : PairResult
+    data class RateLimited(val retryAfterSeconds: Long?) : PairResult
     object Unavailable : PairResult
 }
 
@@ -49,12 +60,15 @@ internal sealed interface RequestCodeResult {
     object Sent : RequestCodeResult
     object InvalidEmail : RequestCodeResult
     object Disabled : RequestCodeResult
+    object UpgradeRequired : RequestCodeResult
+    data class RateLimited(val retryAfterSeconds: Long?) : RequestCodeResult
     object Unavailable : RequestCodeResult
 }
 
 internal sealed interface ObservationsResult {
     data class Success(val observations: List<EmailObservation>) : ObservationsResult
     object Unauthorized : ObservationsResult
+    object UpgradeRequired : ObservationsResult
     object Unavailable : ObservationsResult
 }
 
@@ -93,9 +107,7 @@ internal class BackendClient(
             .put("device_label", deviceLabel.take(80))
             .toString()
         val response = request("POST", "/v1/pair", body = body)
-        if (response.code in setOf(400, 401, 422)) return PairResult.InvalidCode
-        if (response.code != 201) return PairResult.Unavailable
-        return parseDevice(response.body)
+        return pairResponse(response)
     }
 
     fun requestPairingCode(email: String): RequestCodeResult {
@@ -108,6 +120,8 @@ internal class BackendClient(
         return when (response.code) {
             202 -> RequestCodeResult.Sent
             503 -> RequestCodeResult.Disabled
+            HTTP_UPGRADE_REQUIRED -> RequestCodeResult.UpgradeRequired
+            HTTP_TOO_MANY_REQUESTS -> RequestCodeResult.RateLimited(response.retryAfterSeconds())
             else -> RequestCodeResult.Unavailable
         }
     }
@@ -127,9 +141,15 @@ internal class BackendClient(
             .put("device_label", deviceLabel.take(80))
             .toString()
         val response = request("POST", "/v1/pair/verify", body = body)
-        if (response.code in setOf(400, 401, 422)) return PairResult.InvalidCode
-        if (response.code != 201) return PairResult.Unavailable
-        return parseDevice(response.body)
+        return pairResponse(response)
+    }
+
+    private fun pairResponse(response: Response): PairResult = when (response.code) {
+        201 -> parseDevice(response.body)
+        400, 401, 422 -> PairResult.InvalidCode
+        HTTP_UPGRADE_REQUIRED -> PairResult.UpgradeRequired
+        HTTP_TOO_MANY_REQUESTS -> PairResult.RateLimited(response.retryAfterSeconds())
+        else -> PairResult.Unavailable
     }
 
     private fun parseDevice(body: String): PairResult = try {
@@ -150,6 +170,7 @@ internal class BackendClient(
         val path = "/v1/observations?since=${since.coerceAtLeast(0)}&limit=${limit.coerceIn(1, 500)}"
         val response = request("GET", path, token = token)
         if (response.code == 401) return ObservationsResult.Unauthorized
+        if (response.code == HTTP_UPGRADE_REQUIRED) return ObservationsResult.UpgradeRequired
         if (response.code != 200) return ObservationsResult.Unavailable
         return try {
             val array = JSONArray(response.body)
@@ -252,7 +273,7 @@ internal class BackendClient(
             val code = connection.responseCode
             val stream = if (code in 200..299) connection.inputStream else connection.errorStream
             val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
-            Response(code, text)
+            Response(code, text, connection.getHeaderField("Retry-After"))
         } catch (_: IOException) {
             Response(-1, "")
         } catch (_: IllegalArgumentException) {
@@ -262,12 +283,25 @@ internal class BackendClient(
         }
     }
 
-    private data class Response(val code: Int, val body: String)
+    private data class Response(val code: Int, val body: String, val retryAfter: String? = null)
+
+    private fun Response.retryAfterSeconds(): Long? = parseRetryAfterSeconds(retryAfter)
 
     private fun JSONObject.string(name: String): String =
         if (isNull(name)) "" else optString(name)
 
     private companion object {
         val DEVICE_ID = Regex("""[0-9a-fA-F-]{36}""")
+        const val HTTP_UPGRADE_REQUIRED = 426
+        const val HTTP_TOO_MANY_REQUESTS = 429
     }
 }
+
+/**
+ * The delay-seconds form of `Retry-After`. The HTTP-date form, a negative or
+ * an absurd value yields null, and the caller shows a message without a number.
+ */
+internal fun parseRetryAfterSeconds(value: String?): Long? =
+    value?.trim()?.toLongOrNull()?.takeIf { it in 0..MAX_RETRY_AFTER_SECONDS }
+
+private const val MAX_RETRY_AFTER_SECONDS = 24L * 60 * 60
