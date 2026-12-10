@@ -12,14 +12,14 @@ Un proyecto de [ASSSIE SAS](https://www.asssie.co) · [asssie.co/qr-libre](https
 
 ## Descarga
 
-**Versión 0.8.4** · Android 8.0 o superior · no está en Play Store.
+**Versión 0.8.5** · Android 8.0 o superior · no está en Play Store.
 
 Hay dos ediciones y se instalan al lado, porque tienen paquetes distintos.
 
 - **Full** (`co.asssie.qrlibre`): la caja que escucha las notificaciones del teléfono y, si la activás, también anuncia los pagos que llegan por correo.
-  **[Descargar QR Libre 0.8.4](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.4-android/QR-Libre-0.8.4-signed.apk)**
+  **[Descargar QR Libre 0.8.5](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.5-android/QR-Libre-0.8.5-signed.apk)**
 - **Lite** (`co.asssie.qrlibre.lite`): solo pagos por correo. **No lee notificaciones** ni declara ese acceso, así que no muestra el aviso de acceso a datos sensibles.
-  **[Descargar QR Libre Lite 0.8.4](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.4-lite-android/QR-Libre-Lite-0.8.4-signed.apk)**
+  **[Descargar QR Libre Lite 0.8.5](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.5-lite-android/QR-Libre-Lite-0.8.5-signed.apk)**
 
 [Todas las versiones](https://github.com/ASSSIE-SAS/qr-libre/releases)
 
@@ -31,6 +31,8 @@ Si venías de una compilación de depuración, desinstala antes de instalar: la 
 
 Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 
+> **0.8.5:** los pagos que llegan por correo aparecen en el historial con cualquier banco, una sola vez y con la hora correcta; el relleno de arranque recupera los pagos ya anunciados.
+>
 > **0.8.4:** mensajes y totales del historial solo con avisos verificados; el cambio del QR de cobro protegido con huella y CRC; Nequi y Daviplata verificadas por certificado; avisos de voz encolados sin pérdidas; release sin respaldo de firma de debug. UI de la dirección de ingesta más clara.
 >
 > **0.8.3:** un solo aviso por pago aunque estén activos el correo y las notificaciones. Sin cambios de permisos ni de detección.
