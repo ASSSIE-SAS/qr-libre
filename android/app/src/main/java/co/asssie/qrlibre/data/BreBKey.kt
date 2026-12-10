@@ -20,7 +20,7 @@ private const val MAX_KEY_DIGITS = 20
  * wrong value. Malformed tags or lengths fail the whole payload closed.
  */
 fun breBKey(payload: String): String? {
-    val top = readTlv(payload) ?: return null
+    val top = readTlv(payload.trim()) ?: return null
     for ((tag, value) in top) {
         val number = tag.toIntOrNull() ?: continue
         if (number !in MERCHANT_ACCOUNT_TAGS) continue
