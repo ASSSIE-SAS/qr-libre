@@ -18,10 +18,10 @@ están en `qr-libre-firmware#49`.
    verificó el proveedor y reconoció un abono. Débitos, promociones y avisos
    desconocidos se quedan en el teléfono.
 3. **Proveedor verificado.** `pkg` es el package de origen y
-   `provider_verified` solo es `true` si la app comprobó que es Nequi desde
-   Play (no debuggable) — o system app preinstalada. El firmware lo exige
-   cuando está presente; un frame 0.6.0 sin esos campos se acepta por
-   compatibilidad usando `amount_minor`.
+   `provider_verified` solo es `true` si la app comprobó la firma del APK
+   contra las huellas SHA-256 fijadas del proveedor en `ProviderVerifier`. El
+   firmware exige `provider_verified` cuando está presente; un frame 0.6.0 sin
+   esos campos se acepta por compatibilidad usando `amount_minor`.
 4. **QR completo en el provisioning.** La app envía
    `{"v":2,"secret":"…","svc":"…","key":"…","qr":"<payload Bre-B>"}`. `key` y
    `qr` son opcionales; la 2,8" dibuja el QR, la C3 solo la llave. La app
@@ -38,8 +38,10 @@ están en `qr-libre-firmware#49`.
 7. **Firmware en la app, no en un servidor.** La app lleva las imágenes
    firmadas y el manifiesto por modelo/protocolo; la placa verifica firma y
    versión. Solo se actualiza hacia adelante; nunca se baja de versión. La
-   vuelta atrás A/B solo aplica si la versión nueva no arranca. Sin `INTERNET`
-   en la app base.
+   vuelta atrás A/B solo aplica si la versión nueva no arranca. En 0.8+ el
+   permiso `INTERNET` existe únicamente para la sincronización opcional de
+   observaciones por correo (`api.asssie.co`); las notificaciones locales y el
+   enlace BLE siguen funcionando sin red.
 
 ## Provisionamiento (lo implementa el firmware)
 
@@ -72,4 +74,4 @@ están en `qr-libre-firmware#49`.
 - La C3 valida protocolo, pairing, replay y allowlist con un pago real.
 - La 2,8" valida QR escaneable, voz/volumen, batería y OTA antes de entregar.
 - Un suscriptor no emparejado no recibe frames; replay y re-pair se prueban.
-- La app sigue sin `INTERNET` y el firmware no habilita Wi-Fi en la base.
+- La app mantiene la red opcional solo para el backend propio y el firmware no habilita Wi-Fi en la base.

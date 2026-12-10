@@ -1,0 +1,43 @@
+# Instrucciones para agentes de código (Codex, Claude Code y otros)
+
+Cada regla vive en un solo documento:
+
+- **Flujo de trabajo** (issues, ramas, pull requests, aprobación, commits, qué nunca se sube): [`CONTRIBUTING.md`](CONTRIBUTING.md). Es para personas y agentes por igual, y este archivo no lo repite: **léelo antes de empezar**.
+- **Instrucciones técnicas para agentes** (arquitectura, frontera full/lite, permisos, secretos, privacidad): este archivo. Codex lo lee directamente; Claude Code lo carga desde `CLAUDE.md`.
+
+Si una regla técnica cambia, cámbiala aquí. Si cambia el flujo, cámbialo en `CONTRIBUTING.md`.
+
+> **Este repositorio es público.** Nunca publiques aquí detalles internos del protocolo BLE privado de `qr-libre-firmware`, vulnerabilidades explotables sin parchear ni datos reales de comercios (llaves Bre-B reales, capturas, correos o seriales de teléfonos de prueba).
+
+## Mapa del código
+
+| Ruta | Qué hay |
+|---|---|
+| `android/app/src/main/java/co/asssie/qrlibre/data/` | Almacenamiento (`CapturesDb`, `EmailObservationsDb`, `PairingStore`, `DeviceTokenStore`, `KeystoreSecrets`), parser (`PaymentNotice`, `BreBPayload`), cliente HTTPS (`BackendClient`) |
+| `android/app/src/main/java/co/asssie/qrlibre/notifications/` | `QrLibreNotificationListener` (solo `full`), `ProviderVerifier` (pinning SHA-256) |
+| `android/app/src/main/java/co/asssie/qrlibre/bluetooth/` | `CaptureBroadcaster`, `CaptureReceiver`, `DisplayPairer` |
+| `android/app/src/main/java/co/asssie/qrlibre/pairing/` | Formato de tramas `v2:` (`FrameCrypto`, `CapturePayloadParser`, `DisplayPairing`) |
+| `android/app/src/main/java/co/asssie/qrlibre/email/` | `EmailWatchService`, `EmailWatchBootReceiver`, cursor y polling |
+| `android/app/src/main/java/co/asssie/qrlibre/speaker/` | `SpeakerService`, `LocalAnnouncer`, `AnnouncementGate` |
+| `android/app/src/main/java/co/asssie/qrlibre/ui/` | Pantallas Compose (`Home`, `History`, `QrScreen`, `Settings`, `Validation`) |
+| `android/app/src/lite/` | Overrides de la edición `lite` (sin `NotificationListenerService`) |
+| `.github/release-permissions.txt` | Lista exacta de permisos auditada en cada release (`release-audit.yml`) |
+| `odd/tasks/` | Especificaciones de tareas y contrato público `esp32-display.md` |
+
+## Reglas técnicas
+
+### Frontera `full` vs `lite` y permisos
+- La edición `lite` **nunca** declara `QrLibreNotificationListener` ni su intent-filter en el manifiesto compilado; el job `android` de CI lo valida en cada PR.
+- No agregues permisos nuevos ni dependencias que los inyecten sin justificarlo en la issue y actualizar `.github/release-permissions.txt` y `README.md` en el mismo PR.
+- La app habla únicamente con `https://api.asssie.co` (`network_security_config.xml` prohíbe cleartext y `BackendClient` desactiva redirecciones).
+- Un aviso es siempre una **observación del celular o del correo, nunca un pago confirmado por el banco**.
+
+### Secretos, firma y privacidad
+- **Nunca leas, imprimas ni subas:** `keystore.properties`, `*.jks`, `*.apk`, `*.aab`, secretos de emparejamiento reales ni llaves Bre-B reales.
+- Nunca registres en `Log.*` montos, textos de notificaciones, llaves Bre-B, tokens Bearer ni direcciones MAC/secretos.
+- Los reportes de seguridad sobre el enlace BLE o el protocolo con la pantalla se abren en el repositorio privado `ASSSIE-SAS/qr-libre-firmware`, no en las issues públicas de este repositorio.
+
+### Verificación antes de abrir un PR
+1. Desde `android/`: `./gradlew test assembleDebug` en verde para `full` y `lite` (si no hay JDK/Android SDK en el entorno local, indícalo en el PR y verifica el check de CI).
+2. Si cambiaste el contrato público con la pantalla, actualiza `odd/tasks/esp32-display.md` en el mismo cambio.
+3. No dejes archivos temporales (`.kotlin/`, `build/`, `.gradle/`) rastreados en Git.
