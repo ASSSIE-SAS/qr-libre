@@ -42,3 +42,25 @@ internal fun emailHistoryRow(observation: EmailObservation): EmailHistoryRow {
         )
     }
 }
+
+/**
+ * The instant an observation happened, in millis.
+ *
+ * The backend sends the bank's own timestamp when the email carried one, and
+ * Postgres' text form (`2026-12-10 14:42:54.878138+00`) otherwise. Both shapes
+ * are read here; [fallbackNow] is used only when the value is missing or
+ * unreadable, and that fallback is why the caller must dedupe by the resulting
+ * time instead of trusting the string.
+ */
+internal fun observationEpochMillis(occurredAt: String?, fallbackNow: Long): Long {
+    val raw = occurredAt?.trim().orEmpty()
+    if (raw.isEmpty()) return fallbackNow
+    val normalized = raw
+        .replace(' ', 'T')
+        .replace(Regex("""([+-]\d{2})$"""), "$1:00")
+    return runCatching { java.time.OffsetDateTime.parse(normalized).toInstant().toEpochMilli() }
+        .getOrElse {
+            runCatching { java.time.Instant.parse(raw).toEpochMilli() }
+                .getOrDefault(fallbackNow)
+        }
+}

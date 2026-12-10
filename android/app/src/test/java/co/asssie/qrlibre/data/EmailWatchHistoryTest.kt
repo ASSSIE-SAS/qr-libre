@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.data
 
 import co.asssie.qrlibre.email.emailHistoryRow
+import co.asssie.qrlibre.email.observationEpochMillis
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -53,6 +54,21 @@ class EmailWatchHistoryTest {
         val body = "Te enviaron $12.500. Pagaste con Bre-B."
         assertEquals(NoticeKind.DEBIT, classifyNotice(EMAIL_MIRROR_PACKAGE, "Bancolombia", body))
         assertNull(parsePaymentNotice(EMAIL_MIRROR_PACKAGE, "Bancolombia", body))
+    }
+
+    @Test
+    fun observationTimeReadsTheBankIsoAndThePostgresText() {
+        val iso = observationEpochMillis("2026-12-10T06:51:00-05:00", 0)
+        val postgres = observationEpochMillis("2026-12-10 11:51:00+00", 0)
+        assertEquals(iso, postgres)
+        assertEquals(1_796_903_460_000, iso)
+    }
+
+    @Test
+    fun observationTimeFallsBackOnlyWhenTheValueIsUnusable() {
+        assertEquals(7L, observationEpochMillis(null, 7))
+        assertEquals(7L, observationEpochMillis("  ", 7))
+        assertEquals(7L, observationEpochMillis("no es una fecha", 7))
     }
 
     @Test
