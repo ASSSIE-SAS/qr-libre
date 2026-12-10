@@ -381,4 +381,13 @@
     <string name="legal_back">Back</string>
     <string name="legal_accepted">Accepted on %1$s (version %2$d)</string>
     <string name="legal_unavailable">Text not available</string>
+    <string name="validation_upgrade_required">This version of QR Libre is no longer supported. Update the app to continue.</string>
+    <string name="validation_rate_limited">Too many attempts. Wait %1$d s and try again.</string>
+    <string name="validation_rate_limited_later">Too many attempts. Wait a moment and try again.</string>
+    <string name="validation_code_not_arrived">Still nothing? Check Spam or try again in a few minutes.</string>
+    <string name="email_watch_alert_channel_name">Email announcement status</string>
+    <string name="email_watch_alert_channel_description">Tells you when announcing email payments stops.</string>
+    <string name="email_watch_upgrade_text">Announcing email payments stopped because this version is no longer supported. Open QR Libre and update the app.</string>
+    <string name="email_watch_unpaired_title">This phone was unlinked</string>
+    <string name="email_watch_unpaired_text">Announcing email payments was turned off. Open QR Libre and link the phone again.</string>
 </resources>
