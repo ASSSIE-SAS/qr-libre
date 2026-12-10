@@ -149,6 +149,30 @@ class CapturesDb private constructor(context: Context) :
         arrayOf(sequence.toString()),
     ).use { cursor -> cursor.moveToFirst() }
 
+    /**
+     * Gives the observation identity to an email row written before the column
+     * existed (0.8.4 mirrored Nequi). Exact on purpose — same package, title,
+     * body and instant — so a different payment with the same amount is never
+     * adopted, and the backfill cannot duplicate what 0.8.4 already showed.
+     */
+    fun adoptExactObservation(
+        packageName: String,
+        title: String,
+        body: String,
+        epochMs: Long,
+        sequence: Long,
+    ): Boolean {
+        val values = ContentValues().apply { put("observation_seq", sequence) }
+        val rows = writableDatabase.update(
+            "captures",
+            values,
+            "observation_seq IS NULL AND source = ? AND `package` = ? AND title = ? " +
+                "AND body = ? AND epoch_ms = ?",
+            arrayOf(CaptureSource.EMAIL.wire, packageName, title, body, epochMs.toString()),
+        )
+        return rows > 0
+    }
+
     /** True when an identical capture is already stored, with no time window. */
     fun hasExact(packageName: String, title: String, body: String, epochMs: Long): Boolean =
         readableDatabase.rawQuery(
