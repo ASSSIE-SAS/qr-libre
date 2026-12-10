@@ -1,6 +1,8 @@
 package co.asssie.qrlibre.ui
 
 import co.asssie.qrlibre.data.AppVersionInfo
+import co.asssie.qrlibre.data.LegalGate
+import java.net.URI
 
 /**
  * The numeric parts of a version, ignoring the edition suffix. `0.8.1-lite`
@@ -25,20 +27,61 @@ internal fun isNewerVersion(latest: String, current: String): Boolean {
 }
 
 /**
+ * Whether this launch may ask the backend for a newer release.
+ *
+ * The check sends one request to ASSSIE SAS, so it only runs after the owner
+ * accepted the legal version that discloses internet use. A phone in local
+ * mode (no acceptance) keeps the network completely silent, as the data
+ * policy promises.
+ */
+internal fun shouldCheckForUpdates(acceptedLegalVersion: Int): Boolean =
+    LegalGate.canUseDataFeatures(acceptedLegalVersion)
+
+/**
  * Where to send the owner to download the new build.
  *
- * The backend may name a URL, but it is only trusted when it points at this
- * project's releases on GitHub; anything else is ignored in favour of the
- * conventional tag link for the running edition. This keeps a compromised
- * version response from sending the owner to another domain, a non-HTTPS
- * scheme or an intent handler.
+ * The backend may name a URL, but it is only trusted when it is an HTTPS link
+ * on this project's GitHub releases with a `tag/` or `download/` segment and
+ * no `.`, `..` or percent-encoded path segment. Anything else falls back to
+ * the conventional tag link for the running edition. This keeps a compromised
+ * version response from redirecting the owner to another host, a non-HTTPS
+ * scheme, an intent handler or a path that escapes the releases directory.
  */
-internal fun updateUrl(info: AppVersionInfo, lite: Boolean): String {
-    if (info.updateUrl.startsWith(TRUSTED_RELEASE_PREFIX)) return info.updateUrl
-    val version = versionNumbers(info.latest).joinToString(".")
+internal fun updateUrl(info: AppVersionInfo, lite: Boolean): String =
+    trustedReleaseUrl(info.updateUrl) ?: editionReleaseUrl(info.latest, lite)
+
+/**
+ * The validated release URL, or null when [raw] is not exactly one of this
+ * project's release paths.
+ */
+internal fun trustedReleaseUrl(raw: String): String? {
+    val candidate = raw.trim()
+    val uri = try {
+        URI(candidate)
+    } catch (_: Exception) {
+        return null
+    }
+    if (!uri.scheme.equals("https", ignoreCase = true)) return null
+    if (uri.host != "github.com") return null
+    if (uri.userInfo != null || uri.port != -1) return null
+    if (uri.rawQuery != null || uri.rawFragment != null) return null
+    val path = uri.rawPath ?: return null
+    // A percent-encoded octet could hide a dot segment (`%2e%2e`) or a path
+    // separator (`%2f`), so no encoding is accepted inside the path.
+    if (path.contains('%') || path.contains('\\')) return null
+    if (!path.startsWith(RELEASES_PATH)) return null
+    val segments = path.removePrefix(RELEASES_PATH).split('/')
+    if (segments.size < 2) return null
+    if (segments.first() != "tag" && segments.first() != "download") return null
+    if (segments.any { it.isEmpty() || it == "." || it == ".." }) return null
+    return candidate
+}
+
+/** The fixed release tag for [latest] on the running edition. */
+private fun editionReleaseUrl(latest: String, lite: Boolean): String {
+    val version = versionNumbers(latest).joinToString(".")
     val suffix = if (lite) "-lite-android" else "-android"
     return "https://github.com/ASSSIE-SAS/qr-libre/releases/tag/v$version$suffix"
 }
 
-private const val TRUSTED_RELEASE_PREFIX =
-    "https://github.com/ASSSIE-SAS/qr-libre/releases/"
+private const val RELEASES_PATH = "/ASSSIE-SAS/qr-libre/releases/"

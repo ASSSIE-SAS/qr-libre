@@ -10,10 +10,12 @@ import java.util.Locale
  * The order is the order given: [CapturesDb.recentCaptures] already returns the
  * newest capture first. Each object keeps the same key order so two exports of
  * the same data are byte-identical. The verdict follows `epoch_ms` and is the
- * wire value (`payment`, `not_payment`) or a JSON null when unset. Strings are
- * escaped as JSON requires while every other character, accents and emoji
- * included, is written verbatim. The body is data: its line breaks and blank
- * lines survive as escaped characters, never as separators.
+ * wire value (`payment`, `not_payment`) or a JSON null when unset; `verified`
+ * follows the verdict and records whether the provider's signature was checked,
+ * so a backup of this phone keeps its verified credits after a reinstall.
+ * Strings are escaped as JSON requires while every other character, accents and
+ * emoji included, is written verbatim. The body is data: its line breaks and
+ * blank lines survive as escaped characters, never as separators.
  */
 fun exportCaptures(captures: List<Capture>): String {
     if (captures.isEmpty()) return "[]"
@@ -28,7 +30,8 @@ fun exportCaptures(captures: List<Capture>): String {
             "\"title\":${jsonString(capture.title)}," +
             "\"body\":${jsonString(capture.body)}," +
             "\"epoch_ms\":${capture.epochMs}," +
-            "\"verdict\":${jsonVerdict(capture.verdict)}" +
+            "\"verdict\":${jsonVerdict(capture.verdict)}," +
+            "\"verified\":${capture.verified}" +
             "}"
     }
 }

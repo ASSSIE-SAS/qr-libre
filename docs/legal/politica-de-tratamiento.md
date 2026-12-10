@@ -1,9 +1,7 @@
 # Política de Tratamiento de Datos Personales — QR Libre
 
-> **BORRADOR.** Este documento debe ser revisado por un abogado colombiano antes de publicarse. Pendiente la revisión de un abogado colombiano antes de publicarse.
-
-**Versión del documento:** 1.0 (borrador)
-**Fecha de entrada en vigencia:** [fecha de publicación]
+**Versión del documento:** 1.0
+**Vigente desde:** la publicación de esta versión
 
 ## 1. Responsable del tratamiento
 
@@ -11,8 +9,8 @@
 - **NIT:** 901.007.152-1
 - **Domicilio:** KR 90C # 6A 67, Casa 199, Bogotá
 - **Correo electrónico:** hola@asssie.co
-- **Teléfono:** 318 693 3354
-- **Persona responsable de atender consultas y reclamos:** Erik Rojas
+- **Teléfono:** 300 520 4177
+- **Persona responsable de atender consultas y reclamos:** ASSSIE SAS
 
 Esta política se expide en cumplimiento de la Ley 1581 de 2012 y del Decreto 1377 de 2013, y aplica a los datos personales tratados por ASSSIE SAS en la aplicación QR Libre y en los servicios que la respaldan.
 
@@ -59,7 +57,7 @@ El titular puede (artículo 8 de la Ley 1581 de 2012):
 ## 7. Consultas y reclamos
 
 - **Canal:** hola@asssie.co, asunto «Consulta» o «Reclamo de datos personales».
-- **Responsable:** Erik Rojas, teléfono 318 693 3354.
+- **Responsable:** ASSSIE SAS, teléfono 300 520 4177.
 - **Consultas:** se atienden en un máximo de **10 días hábiles**, prorrogables por 5 días hábiles más, informando el motivo (artículo 14 de la Ley 1581 de 2012).
 - **Reclamos:** se atienden en un máximo de **15 días hábiles**, prorrogables por 8 días hábiles más (artículo 15 de la Ley 1581 de 2012). El reclamo debe identificar al titular, describir los hechos y adjuntar los documentos que se quieran hacer valer.
 - Agotado el trámite de consulta o reclamo, el titular puede acudir a la SIC (artículo 16 de la Ley 1581 de 2012).
@@ -103,4 +101,4 @@ Esta política rige desde su publicación. El período de vigencia de las bases 
 
 ## 14. Contacto
 
-ASSSIE SAS — KR 90C # 6A 67, Casa 199, Bogotá — hola@asssie.co — 318 693 3354 — Erik Rojas.
+ASSSIE SAS — KR 90C # 6A 67, Casa 199, Bogotá — hola@asssie.co — 300 520 4177.
