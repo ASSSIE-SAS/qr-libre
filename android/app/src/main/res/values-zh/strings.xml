@@ -352,6 +352,7 @@
     <string name="validation_ingest_title">你的收件地址</string>
     <string name="validation_ingest_body">将银行邮件转发到此地址。这不是你的令牌。</string>
     <string name="validation_ingest_copy">复制地址</string>
+    <string name="validation_ingest_copy_short">复制</string>
     <string name="validation_ingest_copied">已复制</string>
     <string name="validation_ingest_pending">手机关联后加载。</string>
     <string name="validation_connected_hint">手机已绑定，只读取你的收款。</string>
