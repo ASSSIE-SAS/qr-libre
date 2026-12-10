@@ -375,4 +375,17 @@
     <string name="update_body">Ya está disponible QR Libre %1$s. Actualizá para seguir recibiendo avisos.</string>
     <string name="update_download">Descargar</string>
     <string name="update_later">Después</string>
+    <string name="dev_build_banner">Versión en desarrollo: puede fallar. Verificá cada pago en tu banco.</string>
+
+    <!-- Textos legales. El cuerpo en español vive en res/raw; estas cadenas son
+         solo los rótulos de la pantalla y se traducen como el resto de la UI. -->
+    <string name="legal_title">Legal</string>
+    <string name="legal_aviso">Aviso de privacidad</string>
+    <string name="legal_terminos">Términos y condiciones</string>
+    <string name="legal_politica">Política de tratamiento</string>
+    <string name="legal_accept">Acepto</string>
+    <string name="legal_decline">Ahora no</string>
+    <string name="legal_back">Volver</string>
+    <string name="legal_accepted">Aceptado el %1$s (versión %2$d)</string>
+    <string name="legal_unavailable">Texto no disponible</string>
 </resources>

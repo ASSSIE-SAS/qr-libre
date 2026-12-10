@@ -65,6 +65,7 @@ internal fun SettingsScreen(
     onOpenDisplay: () -> Unit,
     onOpenValidation: () -> Unit,
     onOpenPrivacy: () -> Unit,
+    onOpenLegal: () -> Unit,
     onBack: () -> Unit,
     loadCaptures: suspend () -> List<Capture>,
 ) {
@@ -247,6 +248,11 @@ internal fun SettingsScreen(
             SettingsRow(
                 title = stringResource(R.string.privacy_headline),
                 onClick = onOpenPrivacy,
+            )
+            SettingsDivider()
+            SettingsRow(
+                title = stringResource(R.string.legal_title),
+                onClick = onOpenLegal,
             )
             SettingsDivider()
             // The document is built from the rows loaded on entry. The system
