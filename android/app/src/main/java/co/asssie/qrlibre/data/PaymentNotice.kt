@@ -22,8 +22,11 @@ enum class NoticeKind { CREDIT, DEBIT, UNKNOWN }
 // The only push recognised today. A new provider gets its own exact package,
 // marker and prefix rather than a looser text match, so a lookalike message
 // from another app can never be read as this payment.
-private const val NEQUI_PACKAGE = "com.nequi.MobileApp"
+internal const val NEQUI_PACKAGE = "com.nequi.MobileApp"
 private const val NEQUI_PROVIDER = "Nequi"
+
+/** Synthetic package for a bank payment mirrored from an email observation. */
+internal const val EMAIL_MIRROR_PACKAGE = "co.asssie.qrlibre.email"
 private const val BRE_B_MARKER = "Bre-B"
 private const val NEQUI_INCOMING_PREFIX = "Te enviaron $"
 
@@ -64,9 +67,15 @@ fun classifyNotice(packageName: String, title: String, body: String): NoticeKind
     if (DEBIT_MARKERS.any(folded::contains)) return NoticeKind.DEBIT
     if (DECIMAL_COMMA.containsMatchIn(body)) return NoticeKind.DEBIT
 
-    val credit = packageName == NEQUI_PACKAGE &&
+    val nequiPush = packageName == NEQUI_PACKAGE &&
         title.contains(BRE_B_MARKER) &&
         body.trim().startsWith(NEQUI_INCOMING_PREFIX)
+    // A payment mirrored from an email observation carries the same sentence,
+    // because the backend already read the bank's own wording and the app must
+    // show it where the owner looks, whatever the bank is.
+    val mirroredEmail = packageName == EMAIL_MIRROR_PACKAGE &&
+        body.trim().startsWith(NEQUI_INCOMING_PREFIX)
+    val credit = nequiPush || mirroredEmail
     return if (credit) NoticeKind.CREDIT else NoticeKind.UNKNOWN
 }
 
@@ -92,7 +101,12 @@ fun parsePaymentNotice(packageName: String, title: String, body: String): Paymen
     if (pesos <= 0 || pesos > Long.MAX_VALUE / 100) return null
 
     return PaymentNotice(
-        provider = NEQUI_PROVIDER,
+        provider = if (packageName == EMAIL_MIRROR_PACKAGE) {
+            // The mirror row keeps the bank name in its title.
+            title.trim().ifBlank { "Banco" }
+        } else {
+            NEQUI_PROVIDER
+        },
         amountMinor = pesos * 100,
         rawAmount = rawAmount,
     )

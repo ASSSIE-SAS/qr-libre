@@ -49,8 +49,8 @@ android {
         applicationId = "co.asssie.qrlibre"
         minSdk = 26
         targetSdk = 35
-        versionCode = 13
-        versionName = "0.8.4"
+        versionCode = 14
+        versionName = "0.8.5"
         // The development banner must disappear on a stable release; flip this
         // to "false" (or drive it from the build type) when the release ships.
         buildConfigField("boolean", "DEV_BUILD", "true")
