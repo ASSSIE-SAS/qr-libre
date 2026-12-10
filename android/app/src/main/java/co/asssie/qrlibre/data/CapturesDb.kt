@@ -12,6 +12,7 @@ class CapturesDb private constructor(context: Context) :
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(CREATE_CAPTURES_TABLE_SQL)
         db.execSQL("CREATE INDEX idx_captures_epoch_ms ON captures(epoch_ms DESC)")
+        db.execSQL(CREATE_OBSERVATION_SEQ_INDEX_SQL)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -28,6 +29,15 @@ class CapturesDb private constructor(context: Context) :
             )
             db.execSQL("ALTER TABLE captures ADD COLUMN verified INTEGER NOT NULL DEFAULT 0")
         }
+        // Version 5 adds the email observation sequence and its unique index.
+        // Version 4 declared them only for fresh installs, so a phone may be at
+        // 4 without the column; the step checks the live schema instead of
+        // trusting the version number, and is safe to run on either state.
+        if (oldVersion < 5) {
+            for (sql in observationSeqUpgradeStatements(captureColumnNames(db))) {
+                db.execSQL(sql)
+            }
+        }
     }
 
     /** Returns the new row id, or -1 when the insert failed. */
@@ -39,6 +49,7 @@ class CapturesDb private constructor(context: Context) :
         epochMs: Long,
         source: CaptureSource = CaptureSource.NOTIFICATION,
         verified: Boolean = false,
+        observationSeq: Long? = null,
     ): Long {
         val values = ContentValues().apply {
             put("`package`", packageName)
@@ -48,6 +59,7 @@ class CapturesDb private constructor(context: Context) :
             put("epoch_ms", epochMs)
             put("source", source.wire)
             put("verified", if (verified) 1 else 0)
+            if (observationSeq != null) put("observation_seq", observationSeq)
         }
         return writableDatabase.insert("captures", null, values)
     }
@@ -127,6 +139,40 @@ class CapturesDb private constructor(context: Context) :
         writableDatabase.update("captures", values, "id = ?", arrayOf(id.toString()))
     }
 
+    /**
+     * True when the email observation with this merchant sequence is already in
+     * the list. Its time is not a key: an observation without its own timestamp
+     * falls back to "now", so two runs would otherwise look different.
+     */
+    fun hasObservation(sequence: Long): Boolean = readableDatabase.rawQuery(
+        "SELECT 1 FROM captures WHERE observation_seq = ? LIMIT 1",
+        arrayOf(sequence.toString()),
+    ).use { cursor -> cursor.moveToFirst() }
+
+    /**
+     * Gives the observation identity to an email row written before the column
+     * existed (0.8.4 mirrored Nequi). Exact on purpose — same package, title,
+     * body and instant — so a different payment with the same amount is never
+     * adopted, and the backfill cannot duplicate what 0.8.4 already showed.
+     */
+    fun adoptExactObservation(
+        packageName: String,
+        title: String,
+        body: String,
+        epochMs: Long,
+        sequence: Long,
+    ): Boolean {
+        val values = ContentValues().apply { put("observation_seq", sequence) }
+        val rows = writableDatabase.update(
+            "captures",
+            values,
+            "observation_seq IS NULL AND source = ? AND `package` = ? AND title = ? " +
+                "AND body = ? AND epoch_ms = ?",
+            arrayOf(CaptureSource.EMAIL.wire, packageName, title, body, epochMs.toString()),
+        )
+        return rows > 0
+    }
+
     /** True when an identical capture is already stored, with no time window. */
     fun hasExact(packageName: String, title: String, body: String, epochMs: Long): Boolean =
         readableDatabase.rawQuery(
@@ -178,7 +224,7 @@ class CapturesDb private constructor(context: Context) :
 
     companion object {
         private const val DB_NAME = "qr_libre.db"
-        private const val DB_VERSION = 3
+        private const val DB_VERSION = 5
         private const val DEFAULT_LIMIT = 500
 
         internal val CREATE_CAPTURES_TABLE_SQL = """
@@ -191,9 +237,38 @@ class CapturesDb private constructor(context: Context) :
                 epoch_ms INTEGER NOT NULL,
                 verdict TEXT,
                 source TEXT NOT NULL DEFAULT 'notification',
-                verified INTEGER NOT NULL DEFAULT 0
+                verified INTEGER NOT NULL DEFAULT 0,
+                observation_seq INTEGER
             )
             """.trimIndent()
+
+        internal const val CREATE_OBSERVATION_SEQ_INDEX_SQL =
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_captures_observation_seq " +
+                "ON captures(observation_seq) WHERE observation_seq IS NOT NULL"
+
+        internal const val ADD_OBSERVATION_SEQ_COLUMN_SQL =
+            "ALTER TABLE captures ADD COLUMN observation_seq INTEGER"
+
+        /**
+         * Statements that bring an upgraded table to the version 5 schema,
+         * given the column names it has now. The column is added only when
+         * missing (a version 4 table may already have it); the index statement
+         * is idempotent, so it always runs.
+         */
+        internal fun observationSeqUpgradeStatements(existingColumns: Set<String>): List<String> =
+            buildList {
+                if ("observation_seq" !in existingColumns) add(ADD_OBSERVATION_SEQ_COLUMN_SQL)
+                add(CREATE_OBSERVATION_SEQ_INDEX_SQL)
+            }
+
+        /** Column names of the captures table as SQLite reports them. */
+        private fun captureColumnNames(db: SQLiteDatabase): Set<String> =
+            db.rawQuery("PRAGMA table_info(captures)", null).use { cursor ->
+                val nameIndex = cursor.getColumnIndexOrThrow("name")
+                buildSet {
+                    while (cursor.moveToNext()) add(cursor.getString(nameIndex))
+                }
+            }
 
         internal val CAPTURE_COLUMNS = arrayOf(
             "id",

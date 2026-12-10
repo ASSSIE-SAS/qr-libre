@@ -49,6 +49,8 @@ import kotlinx.coroutines.launch
  * first start it resumes after the last sequence already synced, so a payment
  * read from the validation screen is not replayed. Nothing is uploaded.
  */
+private const val BACKFILL_LIMIT = 200
+
 class EmailWatchService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -78,7 +80,8 @@ class EmailWatchService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val setting = EmailWatchSetting(this)
         val store = DeviceTokenStore(this)
-        if (!setting.enabled || store.load() == null) {
+        val device = store.load()
+        if (!setting.enabled || device == null) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -101,11 +104,17 @@ class EmailWatchService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        lastSpoken = setting.lastSeq.takeIf { it > 0 } ?: store.lastSeq()
-        // A fresh pairing has no cursor at all. The first page is backend
-        // history, not something that just arrived, so it is neither spoken
-        // nor written as today's credit.
-        priming = setting.lastSeq == 0L && store.lastSeq() == 0L
+        backfillHistory()
+        // The watch cursor only counts for the pairing it was written with; a
+        // new device token starts from zero. A fresh pairing has no cursor at
+        // all: the first page is backend history, not something that just
+        // arrived, so it is neither spoken nor written as today's credit.
+        val resume = watchResume(
+            watchSeq = setting.bindCursor(cursorOwner(device.deviceId, device.merchantId)),
+            syncSeq = store.lastSeq(),
+        )
+        lastSpoken = resume.cursor
+        priming = resume.priming
         if (job == null) {
             job = scope.launch {
                 val client = BackendClient()
@@ -187,37 +196,75 @@ class EmailWatchService : Service() {
 
 
     /**
-     * Mirrors the Nequi payment into the local history so the Home and History
-     * tabs show the same credit the voice announces. Other providers stay in
-     * the validation list until their parser has the same shape.
+     * Mirrors the payment into the local history so the Home and History tabs
+     * show the same credit the voice announces. Every bank goes through
+     * [emailHistoryRow]; Nequi keeps its push shape and the rest use the
+     * synthetic mirror package, so the row is classified as a credit either way.
      */
     private fun recordInHistory(observation: EmailObservation) {
-        if (!observation.provider.equals("Nequi", ignoreCase = true)) return
-        val pesos = formatCop(observation.amountMinor).removePrefix("$ ").trim()
-        CapturesDb.get(this).insertCapture(
-            packageName = "com.nequi.MobileApp",
-            app = "Nequi",
-            title = "Bre-B",
-            body = "Te enviaron \$$pesos.",
-            epochMs = occurredAtMillis(observation),
+        val row = emailHistoryRow(observation)
+        val epochMs = occurredAtMillis(observation)
+        val db = CapturesDb.get(this)
+        // Re-running this path — a restarted service, a reset cursor — must not
+        // leave the same payment in the list twice. The observation sequence,
+        // not the time, is what identifies it.
+        if (db.hasObservation(observation.seq)) return
+        // A row written by 0.8.4 has no identity; adopt it instead of adding a
+        // second copy of the same payment.
+        if (db.adoptExactObservation(row.packageName, row.title, row.body, epochMs, observation.seq)) {
+            return
+        }
+        db.insertCapture(
+            packageName = row.packageName,
+            app = row.app,
+            title = row.title,
+            body = row.body,
+            epochMs = epochMs,
             source = CaptureSource.EMAIL,
             verified = true,
+            observationSeq = observation.seq,
         )
         CaptureEvents.notifyChanged()
+    }
+
+    /**
+     * Mirrors the observations the backend already stored but the history
+     * never received. Before this version only Nequi reached the list, so a
+     * phone that heard other banks has payments in the validation list and
+     * nothing in Home or History. [CapturesDb.hasExact] keeps it idempotent.
+     */
+    private fun backfillHistory() {
+        val observations = EmailObservationsDb.get(this).recent(BACKFILL_LIMIT)
+        var changed = false
+        observations.forEach { observation ->
+            val row = emailHistoryRow(observation)
+            val epochMs = occurredAtMillis(observation)
+            val db = CapturesDb.get(this)
+            if (db.hasObservation(observation.seq)) return@forEach
+            if (db.adoptExactObservation(row.packageName, row.title, row.body, epochMs, observation.seq)) {
+                return@forEach
+            }
+            db.insertCapture(
+                packageName = row.packageName,
+                app = row.app,
+                title = row.title,
+                body = row.body,
+                epochMs = epochMs,
+                source = CaptureSource.EMAIL,
+                verified = true,
+                observationSeq = observation.seq,
+            )
+            changed = true
+        }
+        if (changed) CaptureEvents.notifyChanged()
     }
 
     /**
      * The payment's own time when the backend sent one, so a mirrored row
      * keeps the day it happened instead of pretending it is today.
      */
-    private fun occurredAtMillis(observation: EmailObservation): Long {
-        val raw = observation.occurredAt ?: return System.currentTimeMillis()
-        return runCatching { Instant.parse(raw).toEpochMilli() }
-            .getOrElse {
-                runCatching { OffsetDateTime.parse(raw).toInstant().toEpochMilli() }
-                    .getOrDefault(System.currentTimeMillis())
-            }
-    }
+    private fun occurredAtMillis(observation: EmailObservation): Long =
+        observationEpochMillis(observation.occurredAt, System.currentTimeMillis())
 
     private fun speak(observation: EmailObservation) {
         if (!ttsReady) return
