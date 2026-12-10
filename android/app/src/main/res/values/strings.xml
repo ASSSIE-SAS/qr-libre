@@ -76,6 +76,12 @@
     <string name="breb_confirm_current">Actual: %1$s</string>
     <string name="breb_confirm_next">Nuevo: %1$s</string>
     <string name="breb_confirm_save">Guardar</string>
+    <string name="breb_confirm_key">Llave %1$s</string>
+    <string name="breb_confirm_delete_title">Borrar el QR de cobro</string>
+    <string name="breb_confirm_delete_text">Se va a borrar este QR de cobro:\n%1$s</string>
+    <string name="breb_auth_no_screen_lock">Configurá un bloqueo de pantalla (PIN, patrón o contraseña) para cambiar o borrar el QR de cobro. No se cambió nada.</string>
+    <string name="breb_auth_locked_out">Demasiados intentos. Esperá unos minutos y volvé a intentarlo. No se cambió nada.</string>
+    <string name="breb_auth_unavailable">La verificación no está disponible en este dispositivo. No se cambió nada.</string>
     <string name="breb_qr_invalid">Ese código no sirve como QR de Bre-B. No se guardó nada.</string>
     <string name="breb_qr_render_failed">No se pudo mostrar este código. Bórralo y guarda otro.</string>
 

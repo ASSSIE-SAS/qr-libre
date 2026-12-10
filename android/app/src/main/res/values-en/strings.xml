@@ -73,6 +73,12 @@
     <string name="breb_confirm_current">Current: %1$s</string>
     <string name="breb_confirm_next">New: %1$s</string>
     <string name="breb_confirm_save">Save</string>
+    <string name="breb_confirm_key">Key %1$s</string>
+    <string name="breb_confirm_delete_title">Delete the payment QR</string>
+    <string name="breb_confirm_delete_text">This payment QR will be deleted:\n%1$s</string>
+    <string name="breb_auth_no_screen_lock">Set a screen lock (PIN, pattern or password) to change or delete the payment QR. Nothing was changed.</string>
+    <string name="breb_auth_locked_out">Too many attempts. Wait a few minutes and try again. Nothing was changed.</string>
+    <string name="breb_auth_unavailable">Verification is not available on this device. Nothing was changed.</string>
     <string name="breb_qr_invalid">That code is not a valid Bre-B QR. Nothing was saved.</string>
     <string name="breb_qr_render_failed">This code could not be displayed. Delete it and save another.</string>
 

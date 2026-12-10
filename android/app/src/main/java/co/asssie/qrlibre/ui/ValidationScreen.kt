@@ -174,6 +174,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
 
                 ObservationsResult.Unauthorized -> {
                     tokenStore.clear()
+                    EmailWatchSetting.resetCursor(context)
                     observationsDb.clear()
                     observations = emptyList()
                     device = null
@@ -254,7 +255,13 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                         merchantId = result.device.merchantId,
                         label = Build.MODEL,
                     )
-                    val saved = withContext(Dispatchers.IO) { tokenStore.save(stored, 0) }
+                    val saved = withContext(Dispatchers.IO) {
+                        // A new token never inherits the previous pairing's
+                        // watch cursor: the backend numbers each merchant's
+                        // payments from 1, so it must start (and prime) again.
+                        EmailWatchSetting.resetCursor(context)
+                        tokenStore.save(stored, 0)
+                    }
                     if (!saved) {
                         busy = false
                         error = context.getString(R.string.validation_save_failed)
@@ -265,6 +272,11 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     otp = ""
                     val synced = withContext(Dispatchers.IO) {
                         syncObservations(stored, client, tokenStore, observationsDb)
+                    }
+                    // A watch left enabled re-reads its cursor for the new
+                    // pairing instead of polling on with the old one.
+                    if (EmailWatchSetting.isEnabled(context)) {
+                        runCatching { EmailWatchSetting.start(context) }
                     }
                     busy = false
                     if (synced is ObservationsResult.Success) {
@@ -328,7 +340,13 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                         merchantId = result.device.merchantId,
                         label = Build.MODEL,
                     )
-                    val saved = withContext(Dispatchers.IO) { tokenStore.save(stored, 0) }
+                    val saved = withContext(Dispatchers.IO) {
+                        // A new token never inherits the previous pairing's
+                        // watch cursor: the backend numbers each merchant's
+                        // payments from 1, so it must start (and prime) again.
+                        EmailWatchSetting.resetCursor(context)
+                        tokenStore.save(stored, 0)
+                    }
                     if (!saved) {
                         busy = false
                         error = context.getString(R.string.validation_save_failed)
@@ -339,6 +357,11 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     operatorMode = false
                     val synced = withContext(Dispatchers.IO) {
                         syncObservations(stored, client, tokenStore, observationsDb)
+                    }
+                    // A watch left enabled re-reads its cursor for the new
+                    // pairing instead of polling on with the old one.
+                    if (EmailWatchSetting.isEnabled(context)) {
+                        runCatching { EmailWatchSetting.start(context) }
                     }
                     busy = false
                     if (synced is ObservationsResult.Success) {
@@ -388,6 +411,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     EmailWatchSetting.stop(context)
                     emailWatch = false
                     tokenStore.clear()
+                    EmailWatchSetting.resetCursor(context)
                     observationsDb.clear()
                     observations = emptyList()
                     device = null
@@ -404,6 +428,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
         EmailWatchSetting.stop(context)
         emailWatch = false
         tokenStore.clear()
+        EmailWatchSetting.resetCursor(context)
         observationsDb.clear()
         observations = emptyList()
         device = null

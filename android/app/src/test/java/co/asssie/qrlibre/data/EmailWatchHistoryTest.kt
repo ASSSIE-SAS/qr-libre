@@ -1,21 +1,78 @@
 package co.asssie.qrlibre.data
 
+import co.asssie.qrlibre.email.emailHistoryRow
+import co.asssie.qrlibre.email.observationEpochMillis
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * The row the email watch mirrors into the local history must keep the exact
- * Nequi Bre-B shape the app already classifies and reads, or Home and History
- * would show a credit the rest of the app cannot recognise.
+ * The row the email watch mirrors into the local history must keep a shape the
+ * app already classifies and reads, or Home and History would show a credit the
+ * rest of the app cannot recognise. Nequi keeps its exact push shape; every
+ * other bank goes through the synthetic mirror package.
  */
 class EmailWatchHistoryTest {
 
+    private fun observation(provider: String, amountMinor: Long) = EmailObservation(
+        seq = 1,
+        provider = provider,
+        amountMinor = amountMinor,
+        currency = "COP",
+        occurredAt = null,
+        status = "unverified",
+    )
+
     @Test
-    fun mirroredEmailRowStaysAnIncomingNequiCredit() {
-        val body = "Te enviaron $7.777."
-        assertEquals(NoticeKind.CREDIT, classifyNotice("com.nequi.MobileApp", "Bre-B", body))
-        val notice = parsePaymentNotice("com.nequi.MobileApp", "Bre-B", body)
+    fun mirroredNequiRowStaysAnIncomingNequiCredit() {
+        val row = emailHistoryRow(observation("Nequi", 777_700))
+        assertEquals("com.nequi.MobileApp", row.packageName)
+        assertEquals("Bre-B", row.title)
+        assertEquals("Te enviaron $7.777.", row.body)
+
+        assertEquals(NoticeKind.CREDIT, classifyNotice(row.packageName, row.title, row.body))
+        val notice = parsePaymentNotice(row.packageName, row.title, row.body)
         assertEquals(777_700L, notice?.amountMinor)
         assertEquals("Nequi", notice?.provider)
+    }
+
+    @Test
+    fun mirroredBancolombiaRowIsAnIncomingCreditOfThatBank() {
+        val row = emailHistoryRow(observation("Bancolombia", 1_250_000))
+        assertEquals(EMAIL_MIRROR_PACKAGE, row.packageName)
+        assertEquals("Bancolombia", row.app)
+        assertEquals("Te enviaron $12.500.", row.body)
+
+        assertEquals(NoticeKind.CREDIT, classifyNotice(row.packageName, row.title, row.body))
+        val notice = parsePaymentNotice(row.packageName, row.title, row.body)
+        assertEquals(1_250_000L, notice?.amountMinor)
+        assertEquals("Bancolombia", notice?.provider)
+    }
+
+    @Test
+    fun aMirroredRowNeverTurnsOutgoingWordingIntoACredit() {
+        val body = "Te enviaron $12.500. Pagaste con Bre-B."
+        assertEquals(NoticeKind.DEBIT, classifyNotice(EMAIL_MIRROR_PACKAGE, "Bancolombia", body))
+        assertNull(parsePaymentNotice(EMAIL_MIRROR_PACKAGE, "Bancolombia", body))
+    }
+
+    @Test
+    fun observationTimeReadsTheBankIsoAndThePostgresText() {
+        val iso = observationEpochMillis("2026-12-10T06:51:00-05:00", 0)
+        val postgres = observationEpochMillis("2026-12-10 11:51:00+00", 0)
+        assertEquals(iso, postgres)
+        assertEquals(1_796_903_460_000, iso)
+    }
+
+    @Test
+    fun observationTimeFallsBackOnlyWhenTheValueIsUnusable() {
+        assertEquals(7L, observationEpochMillis(null, 7))
+        assertEquals(7L, observationEpochMillis("  ", 7))
+        assertEquals(7L, observationEpochMillis("no es una fecha", 7))
+    }
+
+    @Test
+    fun anUnknownPackageStillIsNotACredit() {
+        assertEquals(NoticeKind.UNKNOWN, classifyNotice("com.otro.banco", "Bre-B", "Te enviaron $9.000."))
     }
 }

@@ -69,8 +69,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.Capture
 import co.asssie.qrlibre.data.CaptureEvents
+import co.asssie.qrlibre.data.CaptureSource
 import co.asssie.qrlibre.data.CapturesDb
 import co.asssie.qrlibre.data.DeviceRole
+import co.asssie.qrlibre.data.NEQUI_PACKAGE
 import co.asssie.qrlibre.data.NoticeKind
 import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.classifyNotice
@@ -130,14 +132,16 @@ internal fun HistoryScreen(
                 // A failed read is unknown, not an empty day.
                 null
             }
-            val credits = today?.let { day -> creditNotices(day, ::classifyCapture) }
-            val total = today?.let { day ->
-                verifiedCreditMinor(day, ::classifyCapture) { capture ->
+            // The total and the counter both come from the same verified
+            // credit list, so a lookalike or an unverified import can never
+            // inflate one figure without the other.
+            val totals = today?.let { day ->
+                todayVerifiedTotals(day, ::classifyCapture) { capture ->
                     parsePaymentNotice(capture.packageName, capture.title, capture.body)
                         ?.amountMinor
-                }.let(::todayTotalMinor)
+                }
             }
-            LoadedHistory(rows, total, credits?.size?.toLong())
+            LoadedHistory(rows, totals?.totalMinor, totals?.count)
         }
         captures = loaded.recent
         todayTotal = loaded.total
@@ -190,6 +194,9 @@ internal fun HistoryScreen(
     val scope = rememberCoroutineScope()
     var confirmClear by remember { mutableStateOf(false) }
     val list = captures
+    // A notice that copies Nequi's wording but comes from another package is
+    // an impostor; the credit rule already keeps it out of the day's total.
+    val lookalike = remember(list) { list?.let(::hasNequiLookalike) == true }
     var query by rememberSaveable { mutableStateOf("") }
     var appFilter by rememberSaveable { mutableStateOf("") }
     val filtered = remember(list, query, appFilter) {
@@ -335,6 +342,10 @@ internal fun HistoryScreen(
                     )
                 }
             }
+        }
+
+        if (lookalike) {
+            item { NequiLookalikeWarning() }
         }
 
         if (tab == HistoryTab.ALL && !list.isNullOrEmpty()) {
@@ -937,6 +948,35 @@ private fun TodayQuietLine() {
 }
 
 /**
+ * The warning shown when a notice copies Nequi's incoming-transfer wording but
+ * comes from another package. It is plain text, not a stored row, and never
+ * changes a count: the credit rule already keeps the impostor out of "Hoy".
+ */
+@Composable
+private fun NequiLookalikeWarning() {
+    FlatCard {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = NEQUI_LOOKALIKE_WARNING,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = QrLibreColors.DangerText,
+            )
+            Text(
+                text = NEQUI_LOOKALIKE_BODY,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/**
  * One stored capture inside the "Historial" tab: app, date and time, and a
  * three-line preview. This tab lists credits, debits and marketing alike; only
  * "Hoy" reads through the credit rule.
@@ -1007,6 +1047,55 @@ private data class LoadedHistory(
     val total: Long?,
     val count: Long?,
 )
+
+/**
+ * Both "Hoy" figures for this day: the amount in centavos and how many
+ * verified credits produced it. They are built from one list so the counter
+ * and the pesos can never disagree about which rows count.
+ */
+internal data class TodayVerifiedTotals(
+    val totalMinor: Long,
+    val count: Long,
+)
+
+/**
+ * The verified credits and the figures "Hoy" paints for them. The counter is
+ * simply the number of verified credits and the amount is their parsed sum, so
+ * both come from the same [verified] filter and a lookalike or an unverified
+ * import can never move one without the other.
+ */
+internal fun todayVerifiedTotals(
+    captures: List<Capture>,
+    classify: (Capture) -> NoticeKind,
+    amountOf: (Capture) -> Long?,
+): TodayVerifiedTotals {
+    val credits = creditNotices(captures, classify).filter { it.verified }
+    return TodayVerifiedTotals(
+        totalMinor = todayTotalMinor(credits.mapNotNull(amountOf)),
+        count = credits.size.toLong(),
+    )
+}
+
+/**
+ * The message shown when a notice copies Nequi's wording but comes from a
+ * different package. Kept as a constant so the exact wording is testable.
+ */
+internal const val NEQUI_LOOKALIKE_WARNING = "Hay una app que se hace pasar por Nequi"
+
+internal const val NEQUI_LOOKALIKE_BODY =
+    "Un aviso con el texto de Nequi llegó desde otra app. No lo cuentes como pago."
+
+/**
+ * True when a live notification copies Nequi's incoming-transfer wording but
+ * its provider signature was not verified. This covers both a different
+ * package and a sideloaded lookalike that shares Nequi's package. Imported
+ * rows are exempt: they came from a chosen file, not from a running app.
+ */
+internal fun hasNequiLookalike(captures: List<Capture>): Boolean = captures.any { capture ->
+    capture.source == CaptureSource.NOTIFICATION &&
+        !capture.verified &&
+        classifyNotice(NEQUI_PACKAGE, capture.title, capture.body) == NoticeKind.CREDIT
+}
 
 /** The production classification rule shared by the list and its counter. */
 private fun classifyCapture(capture: Capture): NoticeKind =

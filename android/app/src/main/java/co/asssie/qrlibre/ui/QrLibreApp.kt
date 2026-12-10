@@ -137,10 +137,16 @@ internal fun QrLibreApp(
         return
     }
     // A new release is a public fact: one request on launch, no identifiers.
-    // Offline or failed checks leave the app exactly as it is.
+    // Offline or failed checks leave the app exactly as it is. The check is
+    // gated on the accepted legal version, re-read when the destination
+    // changes so accepting it enables the check without restarting the app.
+    val acceptedLegalVersion = remember(dest) { legalStore.acceptedVersion() }
     var updateInfo by remember { mutableStateOf<AppVersionInfo?>(null) }
     var showUpdate by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(acceptedLegalVersion) {
+        // Local mode (no accepted legal version) keeps the network silent: no
+        // request is made until the owner opts in to internet use.
+        if (!shouldCheckForUpdates(acceptedLegalVersion)) return@LaunchedEffect
         val info = withContext(Dispatchers.IO) { BackendClient().appVersion() }
             ?: return@LaunchedEffect
         if (!isNewerVersion(info.latest, BuildConfig.VERSION_NAME)) return@LaunchedEffect
