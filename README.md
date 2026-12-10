@@ -12,14 +12,14 @@ Un proyecto de [ASSSIE SAS](https://www.asssie.co) · [asssie.co/qr-libre](https
 
 ## Descarga
 
-**Versión 0.8.3** · Android 8.0 o superior · no está en Play Store.
+**Versión 0.8.4** · Android 8.0 o superior · no está en Play Store.
 
 Hay dos ediciones y se instalan al lado, porque tienen paquetes distintos.
 
 - **Full** (`co.asssie.qrlibre`): la caja que escucha las notificaciones del teléfono y, si la activás, también anuncia los pagos que llegan por correo.
-  **[Descargar QR Libre 0.8.3](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.3-android/QR-Libre-0.8.3-signed.apk)**
+  **[Descargar QR Libre 0.8.3](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.4-android/QR-Libre-0.8.4-signed.apk)**
 - **Lite** (`co.asssie.qrlibre.lite`): solo pagos por correo. **No lee notificaciones** ni declara ese acceso, así que no muestra el aviso de acceso a datos sensibles.
-  **[Descargar QR Libre Lite 0.8.3](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.3-lite-android/QR-Libre-Lite-0.8.3-signed.apk)**
+  **[Descargar QR Libre Lite 0.8.3](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.4-lite-android/QR-Libre-Lite-0.8.4-signed.apk)**
 
 [Todas las versiones](https://github.com/ASSSIE-SAS/qr-libre/releases)
 
@@ -31,6 +31,8 @@ Si venías de una compilación de depuración, desinstala antes de instalar: la 
 
 Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 
+> **0.8.4:** mensajes y totales del historial solo con avisos verificados; confirmación del QR de cobro con biometría y CRC; Nequi y Daviplata verificadas por certificado; avisos de voz encolados sin pérdidas; release sin respaldo de firma de debug. UI de la dirección de ingesta más clara.
+>
 > **0.8.3:** un solo aviso por pago aunque estén activos el correo y las notificaciones. Sin cambios de permisos ni de detección.
 >
 > **0.8.2:** nuevo ícono QR redondeado en las dos ediciones, conservando el verde lima, el negro y la tipografía aprobada. Sin cambios en los permisos ni en la detección de pagos.
@@ -51,7 +53,7 @@ Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 > la notificación. Actualiza los dos teléfonos y vuelve a emparejar; una 0.5.1 no
 > puede hablar con una 0.6.0.
 
-Lo que sigue es lo que la versión 0.8.3 hace de verdad, y lo que deliberadamente no hace.
+Lo que sigue es lo que la versión 0.8.4 hace de verdad, y lo que deliberadamente no hace.
 
 ## Lo que resuelve
 
