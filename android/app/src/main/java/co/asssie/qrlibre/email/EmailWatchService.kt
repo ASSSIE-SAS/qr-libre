@@ -47,6 +47,8 @@ import kotlinx.coroutines.launch
  * first start it resumes after the last sequence already synced, so a payment
  * read from the validation screen is not replayed. Nothing is uploaded.
  */
+private const val BACKFILL_LIMIT = 200
+
 class EmailWatchService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -99,6 +101,7 @@ class EmailWatchService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        backfillHistory()
         lastSpoken = setting.lastSeq.takeIf { it > 0 } ?: store.lastSeq()
         // A fresh pairing has no cursor at all. The first page is backend
         // history, not something that just arrived, so it is neither spoken
@@ -171,23 +174,56 @@ class EmailWatchService : Service() {
 
 
     /**
-     * Mirrors the Nequi payment into the local history so the Home and History
-     * tabs show the same credit the voice announces. Other providers stay in
-     * the validation list until their parser has the same shape.
+     * Mirrors the payment into the local history so the Home and History tabs
+     * show the same credit the voice announces. Every bank goes through
+     * [emailHistoryRow]; Nequi keeps its push shape and the rest use the
+     * synthetic mirror package, so the row is classified as a credit either way.
      */
     private fun recordInHistory(observation: EmailObservation) {
-        if (!observation.provider.equals("Nequi", ignoreCase = true)) return
-        val pesos = formatCop(observation.amountMinor).removePrefix("$ ").trim()
-        CapturesDb.get(this).insertCapture(
-            packageName = "com.nequi.MobileApp",
-            app = "Nequi",
-            title = "Bre-B",
-            body = "Te enviaron \$$pesos.",
-            epochMs = occurredAtMillis(observation),
+        val row = emailHistoryRow(observation)
+        val epochMs = occurredAtMillis(observation)
+        val db = CapturesDb.get(this)
+        // Re-running this path — a restarted service, a reset cursor — must not
+        // leave the same payment in the list twice.
+        if (db.hasExact(row.packageName, row.title, row.body, epochMs)) return
+        db.insertCapture(
+            packageName = row.packageName,
+            app = row.app,
+            title = row.title,
+            body = row.body,
+            epochMs = epochMs,
             source = CaptureSource.EMAIL,
             verified = true,
         )
         CaptureEvents.notifyChanged()
+    }
+
+    /**
+     * Mirrors the observations the backend already stored but the history
+     * never received. Before this version only Nequi reached the list, so a
+     * phone that heard other banks has payments in the validation list and
+     * nothing in Home or History. [CapturesDb.hasExact] keeps it idempotent.
+     */
+    private fun backfillHistory() {
+        val observations = EmailObservationsDb.get(this).recent(BACKFILL_LIMIT)
+        var changed = false
+        observations.forEach { observation ->
+            val row = emailHistoryRow(observation)
+            val epochMs = occurredAtMillis(observation)
+            val db = CapturesDb.get(this)
+            if (db.hasExact(row.packageName, row.title, row.body, epochMs)) return@forEach
+            db.insertCapture(
+                packageName = row.packageName,
+                app = row.app,
+                title = row.title,
+                body = row.body,
+                epochMs = epochMs,
+                source = CaptureSource.EMAIL,
+                verified = true,
+            )
+            changed = true
+        }
+        if (changed) CaptureEvents.notifyChanged()
     }
 
     /**
