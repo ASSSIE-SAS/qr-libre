@@ -190,6 +190,11 @@ class EmailWatchService : Service() {
         // leave the same payment in the list twice. The observation sequence,
         // not the time, is what identifies it.
         if (db.hasObservation(observation.seq)) return
+        // A row written by 0.8.4 has no identity; adopt it instead of adding a
+        // second copy of the same payment.
+        if (db.adoptExactObservation(row.packageName, row.title, row.body, epochMs, observation.seq)) {
+            return
+        }
         db.insertCapture(
             packageName = row.packageName,
             app = row.app,
@@ -218,6 +223,9 @@ class EmailWatchService : Service() {
             val epochMs = occurredAtMillis(observation)
             val db = CapturesDb.get(this)
             if (db.hasObservation(observation.seq)) return@forEach
+            if (db.adoptExactObservation(row.packageName, row.title, row.body, epochMs, observation.seq)) {
+                return@forEach
+            }
             db.insertCapture(
                 packageName = row.packageName,
                 app = row.app,
