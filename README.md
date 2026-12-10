@@ -17,9 +17,9 @@ Un proyecto de [ASSSIE SAS](https://www.asssie.co) · [asssie.co/qr-libre](https
 Hay dos ediciones y se instalan al lado, porque tienen paquetes distintos.
 
 - **Full** (`co.asssie.qrlibre`): la caja que escucha las notificaciones del teléfono y, si la activás, también anuncia los pagos que llegan por correo.
-  **[Descargar QR Libre 0.8.3](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.4-android/QR-Libre-0.8.4-signed.apk)**
+  **[Descargar QR Libre 0.8.4](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.4-android/QR-Libre-0.8.4-signed.apk)**
 - **Lite** (`co.asssie.qrlibre.lite`): solo pagos por correo. **No lee notificaciones** ni declara ese acceso, así que no muestra el aviso de acceso a datos sensibles.
-  **[Descargar QR Libre Lite 0.8.3](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.4-lite-android/QR-Libre-Lite-0.8.4-signed.apk)**
+  **[Descargar QR Libre Lite 0.8.4](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.4-lite-android/QR-Libre-Lite-0.8.4-signed.apk)**
 
 [Todas las versiones](https://github.com/ASSSIE-SAS/qr-libre/releases)
 
@@ -116,6 +116,7 @@ Lo que sigue es lo que la versión 0.8.4 hace de verdad, y lo que deliberadament
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Seguir anunciando con la pantalla apagada y la app cerrada. |
 | `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE` | Buscar y hablar con el otro teléfono o con la pantalla. |
 | `BLUETOOTH`, `BLUETOOTH_ADMIN` | Lo mismo en Android 11 y anteriores, donde el permiso no está separado. |
+| `USE_BIOMETRIC`, `USE_FINGERPRINT` | Pedir tu huella antes de mostrar el QR de cobro. No se usa para nada más y no desbloquea ningún dato. |
 | `VIBRATE` | La vibración que precede al aviso. |
 | `CAMERA` | Escanear un código QR: la llave Bre-B y el QR que empareja los dos teléfonos. Solo se abre cuando tú pulsas escanear; también puedes cargar el código como imagen compartida, sin usar la cámara. |
 | `INTERNET` | Solo para la validación por correo opcional: emparejar el teléfono y leer las observaciones por HTTPS. Nunca sube el texto de las notificaciones. |
