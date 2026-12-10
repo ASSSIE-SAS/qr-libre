@@ -1,8 +1,10 @@
 package co.asssie.qrlibre.ui
 
 import co.asssie.qrlibre.data.AppVersionInfo
+import co.asssie.qrlibre.data.LegalGate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -76,5 +78,54 @@ class VersionCheckTest {
                 updateUrl(info, lite = false),
             )
         }
+    }
+
+    @Test
+    fun aPathTraversalUpdateUrlIsRejected() {
+        val urls = listOf(
+            "https://github.com/ASSSIE-SAS/qr-libre/releases/tag/../v0.8.2-android",
+            "https://github.com/ASSSIE-SAS/qr-libre/releases/tag/%2e%2e/v0.8.2-android",
+            "https://github.com/ASSSIE-SAS/qr-libre/releases/download/%2e%2e/QR-Libre.apk",
+            "https://github.com/ASSSIE-SAS/qr-libre/releases/tag/./v0.8.2-android",
+        )
+        for (url in urls) {
+            val info = AppVersionInfo(
+                minimum = "0.0.0",
+                latest = "0.8.2",
+                updateUrl = url,
+                message = "",
+            )
+            assertEquals(
+                "https://github.com/ASSSIE-SAS/qr-libre/releases/tag/v0.8.2-android",
+                updateUrl(info, lite = false),
+            )
+        }
+    }
+
+    @Test
+    fun aReleaseUrlNeedsATagOrDownloadSegment() {
+        val url = "https://github.com/ASSSIE-SAS/qr-libre/releases/evil/v0.8.2-android"
+
+        assertNull(trustedReleaseUrl(url))
+    }
+
+    @Test
+    fun aValidReleaseUrlIsAccepted() {
+        val tag = "https://github.com/ASSSIE-SAS/qr-libre/releases/tag/v0.8.2-android"
+        val download =
+            "https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.2-android/QR-Libre-0.8.2-signed.apk"
+
+        assertEquals(tag, trustedReleaseUrl(tag))
+        assertEquals(download, trustedReleaseUrl(download))
+    }
+
+    @Test
+    fun localModeDoesNotCheckForUpdates() {
+        assertFalse(shouldCheckForUpdates(0))
+    }
+
+    @Test
+    fun acceptingTheLegalVersionEnablesTheUpdateCheck() {
+        assertTrue(shouldCheckForUpdates(LegalGate.LEGAL_VERSION))
     }
 }

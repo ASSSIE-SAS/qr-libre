@@ -40,6 +40,11 @@ class BreBKeyTest {
     }
 
     @Test
+    fun trimsTheEdgesBeforeReadingTheKey() {
+        assertEquals(key, breBKey("\r\n  ${payload(accountTemplate())} \n"))
+    }
+
+    @Test
     fun acceptsAnyMerchantAccountTemplateTagFrom26To51() {
         assertEquals(key, breBKey(payload(accountTemplate(tag = "27"))))
         assertEquals(key, breBKey(payload(accountTemplate(tag = "51"))))
