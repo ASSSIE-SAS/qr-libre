@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -255,19 +256,31 @@ internal fun QrLibreApp(
                 .fillMaxSize()
                 .statusBarsPadding()
                 // Landscape three-button navigation and display cutouts live on
-                // the left or right edge. Apply only the horizontal safe-drawing
-                // insets here: the top is already handled above and imePadding
-                // owns the keyboard.
+                // the left or right edge: the top is already handled above and
+                // the bottom belongs to the content, which adds it below. The
+                // navigation bar is opaque here, so content that ignores its
+                // inset (a fixed action row, for example) ends up hidden.
                 .windowInsetsPadding(
                     WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
-                )
-                .imePadding(),
+                ),
         ) {
             AnimatedContent(
                 targetState = dest,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .weight(1f)
+                    // The page background is opaque under the navigation bar and
+                    // the activity draws edge to edge, so a pushed screen must
+                    // keep its last row (an action button, a note) above that
+                    // bar instead of behind it. The three roots already sit
+                    // above the floating bar, which pads itself.
+                    .then(
+                        if (dest == Dest.HISTORY) {
+                            Modifier
+                        } else {
+                            Modifier.windowInsetsPadding(WindowInsets.navigationBars)
+                        },
+                    ),
                 transitionSpec = {
                     val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
                     sectionTransition(direction, motionEnabled)
