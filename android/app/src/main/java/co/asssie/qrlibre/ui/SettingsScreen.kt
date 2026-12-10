@@ -51,6 +51,7 @@ import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.exportCaptures
 import co.asssie.qrlibre.data.exportFileName
 import co.asssie.qrlibre.data.parseImport
+import co.asssie.qrlibre.data.readImportText
 import co.asssie.qrlibre.pairing.pairingSummary
 import co.asssie.qrlibre.speaker.SpeakerService
 import kotlinx.coroutines.Dispatchers
@@ -151,11 +152,12 @@ internal fun SettingsScreen(
         scope.launch {
             val result = withContext(Dispatchers.IO) {
                 try {
-                    val text = context.contentResolver.openInputStream(uri)
-                        ?.bufferedReader(Charsets.UTF_8)
-                        ?.use { it.readText() }
-                        ?: return@withContext null
-                    val parsed = parseImport(text)
+                    // The stream is read through the bounded reader: an
+                    // oversized file fails with the friendly message instead
+                    // of building an unbounded string in memory.
+                    val parsed = context.contentResolver.openInputStream(uri)?.use { input ->
+                        readImportText(input)?.let(::parseImport)
+                    } ?: return@withContext null
                     CapturesDb.get(context)
                         .importCaptures(parsed.captures)
                         .copy(invalid = parsed.invalid)

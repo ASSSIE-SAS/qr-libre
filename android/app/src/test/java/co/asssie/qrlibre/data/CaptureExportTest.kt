@@ -15,6 +15,7 @@ class CaptureExportTest {
         body: String = "Cuerpo",
         epochMs: Long = 1_700_000_000_000L,
         verdict: Verdict? = null,
+        verified: Boolean = false,
     ) = Capture(
         id = 1L,
         packageName = packageName,
@@ -23,6 +24,7 @@ class CaptureExportTest {
         body = body,
         epochMs = epochMs,
         verdict = verdict,
+        verified = verified,
     )
 
     @Test
@@ -49,7 +51,8 @@ class CaptureExportTest {
             "\"title\":\"Dijo \\\"hola\\\" \\\\ fin\"," +
             "\"body\":\"Línea 1\\nLínea 2\\ttab\"," +
             "\"epoch_ms\":1700000000000," +
-            "\"verdict\":null}\n" +
+            "\"verdict\":null," +
+            "\"verified\":false}\n" +
             "]"
         assertEquals(expected, json)
 
@@ -60,6 +63,7 @@ class CaptureExportTest {
             "\"body\"",
             "\"epoch_ms\"",
             "\"verdict\"",
+            "\"verified\"",
         )
         val positions = keys.map { json.indexOf(it) }
         assertTrue("every key must be present", positions.all { it >= 0 })
@@ -91,6 +95,17 @@ class CaptureExportTest {
 
         assertTrue(json.contains("\"verdict\":null"))
         assertFalse(json.contains("\"verdict\":\""))
+    }
+
+    @Test
+    fun theVerifiedFlagIsSerialisedAfterTheVerdict() {
+        val json = exportCaptures(listOf(capture(verified = true)))
+
+        assertTrue(json.contains("\"verified\":true"))
+        assertTrue(
+            "verified follows the verdict",
+            json.indexOf("\"verdict\"") < json.indexOf("\"verified\""),
+        )
     }
 
     @Test

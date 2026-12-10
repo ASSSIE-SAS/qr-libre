@@ -107,6 +107,8 @@ internal fun QrScreen(
 
     var pendingCandidate by remember { mutableStateOf<String?>(null) }
     var confirmOpen by remember { mutableStateOf(false) }
+    var deleteOpen by remember { mutableStateOf(false) }
+    var authError by remember { mutableStateOf<BreBAuthError?>(null) }
 
     // Imported payloads are held to the Bre-B shape. The code that was scanned
     // or pasted keeps the existing, looser contract.
@@ -117,9 +119,27 @@ internal fun QrScreen(
             pasteText = ""
             invalid = false
             importError = ImportError.NONE
+            authError = null
         } else {
             importError = ImportError.IMAGE
         }
+    }
+
+    // The QR is not rewritten between the dialog and the device check, so a
+    // cancelled prompt leaves the stored code untouched.
+    fun authenticate(titleRes: Int, onSuccess: () -> Unit) {
+        authError = null
+        val activity = context as? FragmentActivity
+        if (activity == null) {
+            authError = BreBAuthError.UNAVAILABLE
+            return
+        }
+        authenticateToChangeBreb(
+            activity = activity,
+            titleRes = titleRes,
+            onSuccess = onSuccess,
+            onError = { authError = it },
+        )
     }
 
     fun requestSave(candidate: String) {
@@ -127,10 +147,14 @@ internal fun QrScreen(
             importError = ImportError.IMAGE
             return
         }
-        if (store.breBCode() == null) {
+        // A share that lands while a confirmation is up must not swap the
+        // payload under the open prompt; the owner finishes this one first.
+        if (confirmOpen || deleteOpen) return
+        if (!breBSaveNeedsConfirmation(store.breBCode(), store.breBCodeChangedAt())) {
             completeSave(candidate)
             return
         }
+        authError = null
         pendingCandidate = candidate
         confirmOpen = true
     }
@@ -403,12 +427,8 @@ internal fun QrScreen(
                         .background(QrLibreColors.Card)
                         .border(1.dp, QrLibreColors.Divider, CircleShape),
                     onClick = {
-                        store.clearBreBCode()
-                        code = null
-                        pasteOpen = false
-                        pasteText = ""
-                        invalid = false
-                        importError = ImportError.NONE
+                        authError = null
+                        deleteOpen = true
                     },
                 ) {
                     Icon(
@@ -431,17 +451,43 @@ internal fun QrScreen(
                     onDismiss = {
                         confirmOpen = false
                         pendingCandidate = null
+                        authError = null
                     },
                     onConfirm = {
-                        val activity = context as? FragmentActivity
-                        if (activity != null) {
-                            confirmWithBiometric(activity) {
-                                completeSave(pendingCandidate!!)
+                        // Pin the exact payload before the prompt is shown: a
+                        // share arriving while it is up cannot change what the
+                        // successful check saves.
+                        val target = pendingCandidate
+                        if (target != null) {
+                            authenticate(R.string.breb_confirm_title) {
+                                completeSave(target)
                                 confirmOpen = false
                                 pendingCandidate = null
                             }
                         }
                     },
+                    error = authError,
+                )
+            }
+            if (deleteOpen) {
+                ConfirmBrebDeleteDialog(
+                    current = breBMerchant(storedCode),
+                    onDismiss = {
+                        deleteOpen = false
+                        authError = null
+                    },
+                    onConfirm = {
+                        authenticate(R.string.breb_confirm_delete_title) {
+                            store.clearBreBCode()
+                            code = null
+                            pasteOpen = false
+                            pasteText = ""
+                            invalid = false
+                            importError = ImportError.NONE
+                            deleteOpen = false
+                        }
+                    },
+                    error = authError,
                 )
             }
         }
