@@ -78,7 +78,8 @@ class EmailWatchService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val setting = EmailWatchSetting(this)
         val store = DeviceTokenStore(this)
-        if (!setting.enabled || store.load() == null) {
+        val device = store.load()
+        if (!setting.enabled || device == null) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -102,11 +103,16 @@ class EmailWatchService : Service() {
             return START_NOT_STICKY
         }
         backfillHistory()
-        lastSpoken = setting.lastSeq.takeIf { it > 0 } ?: store.lastSeq()
-        // A fresh pairing has no cursor at all. The first page is backend
-        // history, not something that just arrived, so it is neither spoken
-        // nor written as today's credit.
-        priming = setting.lastSeq == 0L && store.lastSeq() == 0L
+        // The watch cursor only counts for the pairing it was written with; a
+        // new device token starts from zero. A fresh pairing has no cursor at
+        // all: the first page is backend history, not something that just
+        // arrived, so it is neither spoken nor written as today's credit.
+        val resume = watchResume(
+            watchSeq = setting.bindCursor(cursorOwner(device.deviceId, device.merchantId)),
+            syncSeq = store.lastSeq(),
+        )
+        lastSpoken = resume.cursor
+        priming = resume.priming
         if (job == null) {
             job = scope.launch {
                 val client = BackendClient()
