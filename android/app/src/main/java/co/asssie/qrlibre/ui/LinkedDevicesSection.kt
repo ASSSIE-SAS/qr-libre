@@ -77,6 +77,9 @@ internal fun LinkedDevicesSection(
             when (res) {
                 RevokeResult.Revoked -> reloadTick += 1
                 RevokeResult.Unauthorized -> onUnauthorized()
+                RevokeResult.UpgradeRequired -> {
+                    actionError = context.getString(R.string.validation_upgrade_required)
+                }
                 RevokeResult.Unavailable -> {
                     actionError = context.getString(R.string.validation_devices_revoke_failed)
                 }

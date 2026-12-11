@@ -480,6 +480,10 @@ internal fun QrLibreApp(
                                             pendingValidation = false
                                             dest = Dest.SETTINGS
                                         }
+                                        RevokeResult.UpgradeRequired -> {
+                                            revokeLegalError =
+                                                context.getString(R.string.validation_upgrade_required)
+                                        }
                                         RevokeResult.Unavailable -> {
                                             revokeLegalError =
                                                 context.getString(R.string.legal_withdraw_failed)
