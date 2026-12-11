@@ -329,4 +329,85 @@ class BackendClientTest {
         )
         assertEquals(0, server.requestCount)
     }
+
+    @Test
+    fun anOutdatedAppIsToldToUpgradeOnEveryRoute() {
+        server.enqueue(MockResponse().setResponseCode(426).setBody(VERSION_BODY))
+        assertEquals(PairResult.UpgradeRequired, client.pair("ABCDE-FGHJK", "phone"))
+
+        server.enqueue(MockResponse().setResponseCode(426).setBody(VERSION_BODY))
+        assertEquals(
+            RequestCodeResult.UpgradeRequired,
+            client.requestPairingCode("dueno@ejemplo.com"),
+        )
+
+        server.enqueue(MockResponse().setResponseCode(426).setBody(VERSION_BODY))
+        assertEquals(
+            PairResult.UpgradeRequired,
+            client.verifyPairingCode("dueno@ejemplo.com", "123456", "phone"),
+        )
+
+        server.enqueue(MockResponse().setResponseCode(426).setBody(VERSION_BODY))
+        assertEquals(ObservationsResult.UpgradeRequired, client.observations("qrd_secret", 0))
+    }
+
+    @Test
+    fun pairingRateLimitsCarryTheRetryAfterSeconds() {
+        server.enqueue(MockResponse().setResponseCode(429).setHeader("Retry-After", "60"))
+        assertEquals(PairResult.RateLimited(60), client.pair("ABCDE-FGHJK", "phone"))
+
+        server.enqueue(MockResponse().setResponseCode(429).setHeader("Retry-After", "30"))
+        assertEquals(
+            RequestCodeResult.RateLimited(30),
+            client.requestPairingCode("dueno@ejemplo.com"),
+        )
+
+        server.enqueue(MockResponse().setResponseCode(429).setHeader("Retry-After", "45"))
+        assertEquals(
+            PairResult.RateLimited(45),
+            client.verifyPairingCode("dueno@ejemplo.com", "123456", "phone"),
+        )
+    }
+
+    @Test
+    fun aRateLimitWithoutUsableRetryAfterHasNoWait() {
+        server.enqueue(MockResponse().setResponseCode(429))
+        assertEquals(PairResult.RateLimited(null), client.pair("ABCDE-FGHJK", "phone"))
+
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(429)
+                .setHeader("Retry-After", "Wed, 21 Oct 2026 07:28:00 GMT"),
+        )
+        assertEquals(
+            RequestCodeResult.RateLimited(null),
+            client.requestPairingCode("dueno@ejemplo.com"),
+        )
+    }
+
+    @Test
+    fun observationsTreatOtherErrorsAsTransient() {
+        server.enqueue(MockResponse().setResponseCode(429).setHeader("Retry-After", "60"))
+        assertEquals(ObservationsResult.Unavailable, client.observations("qrd_secret", 0))
+
+        server.enqueue(MockResponse().setResponseCode(503))
+        assertEquals(ObservationsResult.Unavailable, client.observations("qrd_secret", 0))
+    }
+
+    @Test
+    fun retryAfterOnlyAcceptsASaneNumberOfSeconds() {
+        assertEquals(60L, parseRetryAfterSeconds("60"))
+        assertEquals(5L, parseRetryAfterSeconds(" 5 "))
+        assertEquals(0L, parseRetryAfterSeconds("0"))
+        assertNull(parseRetryAfterSeconds(null))
+        assertNull(parseRetryAfterSeconds(""))
+        assertNull(parseRetryAfterSeconds("-1"))
+        assertNull(parseRetryAfterSeconds("Wed, 21 Oct 2026 07:28:00 GMT"))
+        assertNull(parseRetryAfterSeconds("999999999"))
+    }
+
+    private companion object {
+        const val VERSION_BODY =
+            """{"minimum_version":"9.0.0","latest_version":"9.0.0","update_url":"","message":"Actualizá"}"""
+    }
 }

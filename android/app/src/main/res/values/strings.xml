@@ -76,6 +76,12 @@
     <string name="breb_confirm_current">Actual: %1$s</string>
     <string name="breb_confirm_next">Nuevo: %1$s</string>
     <string name="breb_confirm_save">Guardar</string>
+    <string name="breb_confirm_key">Llave %1$s</string>
+    <string name="breb_confirm_delete_title">Borrar el QR de cobro</string>
+    <string name="breb_confirm_delete_text">Se va a borrar este QR de cobro:\n%1$s</string>
+    <string name="breb_auth_no_screen_lock">Configurá un bloqueo de pantalla (PIN, patrón o contraseña) para cambiar o borrar el QR de cobro. No se cambió nada.</string>
+    <string name="breb_auth_locked_out">Demasiados intentos. Esperá unos minutos y volvé a intentarlo. No se cambió nada.</string>
+    <string name="breb_auth_unavailable">La verificación no está disponible en este dispositivo. No se cambió nada.</string>
     <string name="breb_qr_invalid">Ese código no sirve como QR de Bre-B. No se guardó nada.</string>
     <string name="breb_qr_render_failed">No se pudo mostrar este código. Bórralo y guarda otro.</string>
 
@@ -391,4 +397,13 @@
     <string name="legal_back">Volver</string>
     <string name="legal_accepted">Aceptado el %1$s (versión %2$d)</string>
     <string name="legal_unavailable">Texto no disponible</string>
+    <string name="validation_upgrade_required">Esta versión de QR Libre ya no es compatible. Actualizá la app para seguir.</string>
+    <string name="validation_rate_limited">Demasiados intentos. Esperá %1$d s e intentá de nuevo.</string>
+    <string name="validation_rate_limited_later">Demasiados intentos. Esperá un momento e intentá de nuevo.</string>
+    <string name="validation_code_not_arrived">¿Sigue sin llegar? Revisá Spam o intentá de nuevo en unos minutos.</string>
+    <string name="email_watch_alert_channel_name">Estado del anuncio por correo</string>
+    <string name="email_watch_alert_channel_description">Avisa cuando el anuncio de pagos por correo se detiene.</string>
+    <string name="email_watch_upgrade_text">El anuncio de pagos por correo se detuvo porque esta versión ya no es compatible. Abrí QR Libre y actualizá la app.</string>
+    <string name="email_watch_unpaired_title">El teléfono se desvinculó</string>
+    <string name="email_watch_unpaired_text">El anuncio de pagos por correo se apagó. Abrí QR Libre y vinculá el teléfono de nuevo.</string>
 </resources>

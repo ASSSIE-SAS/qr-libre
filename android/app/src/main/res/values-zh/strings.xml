@@ -69,6 +69,12 @@
     <string name="breb_confirm_current">当前：%1$s</string>
     <string name="breb_confirm_next">新：%1$s</string>
     <string name="breb_confirm_save">保存</string>
+    <string name="breb_confirm_key">密钥 %1$s</string>
+    <string name="breb_confirm_delete_title">删除收款二维码</string>
+    <string name="breb_confirm_delete_text">将删除此收款二维码：\n%1$s</string>
+    <string name="breb_auth_no_screen_lock">请设置屏幕锁定（PIN、图案或密码）以更改或删除收款二维码。未更改任何内容。</string>
+    <string name="breb_auth_locked_out">尝试次数过多。请等待几分钟后重试。未更改任何内容。</string>
+    <string name="breb_auth_unavailable">此设备无法使用验证。未更改任何内容。</string>
     <string name="breb_qr_invalid">该代码不是有效的 Bre-B 二维码，未保存任何内容。</string>
     <string name="breb_qr_render_failed">无法显示此代码，请删除后重新保存。</string>
 
@@ -377,4 +383,13 @@
     <string name="legal_back">返回</string>
     <string name="legal_accepted">已于 %1$s 接受（版本 %2$d）</string>
     <string name="legal_unavailable">文本不可用</string>
+    <string name="validation_upgrade_required">此版本的 QR Libre 已不再受支持。请更新应用后继续。</string>
+    <string name="validation_rate_limited">尝试次数过多。请等待 %1$d 秒后重试。</string>
+    <string name="validation_rate_limited_later">尝试次数过多。请稍后重试。</string>
+    <string name="validation_code_not_arrived">仍未收到？请检查垃圾邮件，或几分钟后重试。</string>
+    <string name="email_watch_alert_channel_name">邮件播报状态</string>
+    <string name="email_watch_alert_channel_description">邮件收款播报停止时提醒你。</string>
+    <string name="email_watch_upgrade_text">此版本已不再受支持，邮件收款播报已停止。请打开 QR Libre 并更新应用。</string>
+    <string name="email_watch_unpaired_title">此手机已解除绑定</string>
+    <string name="email_watch_unpaired_text">邮件收款播报已关闭。请打开 QR Libre 并重新绑定手机。</string>
 </resources>
