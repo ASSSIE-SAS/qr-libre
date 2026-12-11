@@ -200,14 +200,16 @@ internal fun SettingsScreen(
                     onClick = onOpenPairing,
                 )
                 SettingsDivider()
+                val displayAvailable = BuildConfig.DISPLAY_ENABLED || displayId != null
                 SettingsRow(
                     title = stringResource(R.string.display_title),
-                    detail = if (displayId == null) {
-                        stringResource(R.string.display_settings_unpaired)
-                    } else {
-                        stringResource(R.string.display_settings_paired, displayId)
+                    detail = when {
+                        displayId != null -> stringResource(R.string.display_settings_paired, displayId)
+                        BuildConfig.DISPLAY_ENABLED -> stringResource(R.string.display_settings_unpaired)
+                        else -> stringResource(R.string.display_settings_coming_soon)
                     },
-                    onClick = onOpenDisplay,
+                    enabled = displayAvailable,
+                    onClick = { if (displayAvailable) onOpenDisplay() },
                 )
                 SettingsDivider()
             }
@@ -382,12 +384,14 @@ private fun SettingsRow(
     title: String,
     onClick: () -> Unit,
     detail: String? = null,
+    enabled: Boolean = true,
 ) {
+    val contentAlpha = if (enabled) 1f else 0.38f
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -399,13 +403,13 @@ private fun SettingsRow(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha),
             )
             if (detail != null) {
                 Text(
                     text = detail,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha),
                 )
             }
         }
@@ -413,7 +417,7 @@ private fun SettingsRow(
         Icon(
             painter = painterResource(R.drawable.ic_chevron_right),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha),
             modifier = Modifier.size(20.dp),
         )
     }
