@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.ui
 
 import androidx.biometric.BiometricPrompt
+import co.asssie.qrlibre.data.BreBMerchant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -74,5 +75,30 @@ class BreBConfirmTest {
         codes.forEach { code ->
             assertEquals("code $code", BreBAuthError.UNAVAILABLE, breBAuthErrorFor(code))
         }
+    }
+
+    @Test
+    fun sameMerchantWithADifferentKeyFlagsAccountChange() {
+        val current = BreBMerchant(name = "TIENDA DEMO", city = "BOGOTA", key = "3001234567")
+        val next = BreBMerchant(name = "tienda demo", city = "BOGOTA", key = "3009998877")
+        assertTrue(breBDestinationAccountChanged(current, next))
+    }
+
+    @Test
+    fun sameMerchantAndSameKeyDoesNotFlagAccountChange() {
+        val current = BreBMerchant(name = "TIENDA DEMO", city = "BOGOTA", key = "3001234567")
+        val next = BreBMerchant(name = "TIENDA DEMO", city = "BOGOTA", key = "3001234567")
+        assertFalse(breBDestinationAccountChanged(current, next))
+    }
+
+    @Test
+    fun differentMerchantNameOrMissingKeysDoNotFlagAccountChange() {
+        val a = BreBMerchant(name = "TIENDA UNO", city = "BOGOTA", key = "3001234567")
+        val b = BreBMerchant(name = "TIENDA DOS", city = "BOGOTA", key = "3009998877")
+        assertFalse(breBDestinationAccountChanged(a, b))
+
+        val c = BreBMerchant(name = "TIENDA UNO", city = "BOGOTA", key = null)
+        val d = BreBMerchant(name = "TIENDA UNO", city = "BOGOTA", key = null)
+        assertFalse(breBDestinationAccountChanged(c, d))
     }
 }

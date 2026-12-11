@@ -18,18 +18,16 @@ import co.asssie.qrlibre.MainActivity
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.BackendClient
 import co.asssie.qrlibre.data.CaptureEvents
-import co.asssie.qrlibre.data.CaptureSource
-import co.asssie.qrlibre.data.CapturesDb
+import co.asssie.qrlibre.data.ConsentResult
 import co.asssie.qrlibre.data.DeviceTokenStore
 import co.asssie.qrlibre.data.EmailObservation
 import co.asssie.qrlibre.data.EmailObservationsDb
+import co.asssie.qrlibre.data.LegalGate
+import co.asssie.qrlibre.data.LegalStore
 import co.asssie.qrlibre.data.ObservationsResult
 import co.asssie.qrlibre.speaker.AnnouncementGate
+import co.asssie.qrlibre.speaker.applyVoiceLanguage
 import co.asssie.qrlibre.speaker.hasNotificationPermission
-import co.asssie.qrlibre.ui.formatCop
-import java.time.Instant
-import java.time.OffsetDateTime
-import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -56,7 +54,9 @@ class EmailWatchService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var job: Job? = null
     private var tts: TextToSpeech? = null
-    private var ttsReady = false
+
+    /** Sentences polled before the engine finished starting. */
+    private val speechQueue = PendingSpeechQueue()
     private var lastSpoken = 0L
 
     /** True until the first page after a fresh pairing is drained without speaking. */
@@ -69,10 +69,14 @@ class EmailWatchService : Service() {
         super.onCreate()
         createChannel()
         tts = TextToSpeech(this) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                val result = tts?.setLanguage(Locale.getDefault())
-                ttsReady = result != TextToSpeech.LANG_MISSING_DATA &&
-                    result != TextToSpeech.LANG_NOT_SUPPORTED
+            val engine = tts
+            if (status == TextToSpeech.SUCCESS && engine != null) {
+                // The voice follows the language chosen in the app, not the
+                // phone's, the same way the notification path does.
+                applyVoiceLanguage(engine, resources.configuration.locales[0])
+                speechQueue.markReady { item ->
+                    engine.speak(item.text, TextToSpeech.QUEUE_ADD, null, item.id)
+                }
             }
         }
     }
@@ -82,6 +86,14 @@ class EmailWatchService : Service() {
         val store = DeviceTokenStore(this)
         val device = store.load()
         if (!setting.enabled || device == null) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        if (!canStartEmailWatch(LegalStore(this).acceptedVersion())) {
+            notifyProblem(
+                R.string.email_watch_legal_title,
+                R.string.email_watch_legal_text,
+            )
             stopSelf()
             return START_NOT_STICKY
         }
@@ -125,6 +137,24 @@ class EmailWatchService : Service() {
                         stopSelf()
                         break
                     }
+                    val legalStore = LegalStore(this@EmailWatchService)
+                    if (!canStartEmailWatch(legalStore.acceptedVersion())) {
+                        notifyProblem(
+                            R.string.email_watch_legal_title,
+                            R.string.email_watch_legal_text,
+                        )
+                        stopSelf()
+                        break
+                    }
+                    if (legalStore.syncedVersion() < LegalGate.LEGAL_VERSION) {
+                        val consent = client.recordConsent(
+                            current.token,
+                            LegalGate.LEGAL_VERSION,
+                        )
+                        if (consent == ConsentResult.Recorded) {
+                            legalStore.markSynced(LegalGate.LEGAL_VERSION)
+                        }
+                    }
                     when (val result = client.observations(current.token, lastSpoken)) {
                         is ObservationsResult.Success -> {
                             val observations = result.observations.sortedBy { it.seq }
@@ -145,8 +175,9 @@ class EmailWatchService : Service() {
                                     db.upsert(listOf(observation))
                                     lastSpoken = observation.seq
                                     EmailWatchSetting(this@EmailWatchService).lastSeq = lastSpoken
+                                    val handling = emailObservationHandling(observation)
                                     recordInHistory(observation)
-                                    speak(observation)
+                                    if (handling.announce) speak(observation)
                                 }
                             }
                         }
@@ -187,6 +218,7 @@ class EmailWatchService : Service() {
         job?.cancel()
         job = null
         scope.cancel()
+        speechQueue.reset()
         tts?.stop()
         tts?.shutdown()
         tts = null
@@ -197,84 +229,40 @@ class EmailWatchService : Service() {
 
     /**
      * Mirrors the payment into the local history so the Home and History tabs
-     * show the same credit the voice announces. Every bank goes through
-     * [emailHistoryRow]; Nequi keeps its push shape and the rest use the
-     * synthetic mirror package, so the row is classified as a credit either way.
+     * show the same credit the voice announces. An unverified observation is
+     * stored as unverified, so it is labelled for manual checking and never
+     * counts toward the verified daily total.
      */
     private fun recordInHistory(observation: EmailObservation) {
-        val row = emailHistoryRow(observation)
-        val epochMs = occurredAtMillis(observation)
-        val db = CapturesDb.get(this)
-        // Re-running this path — a restarted service, a reset cursor — must not
-        // leave the same payment in the list twice. The observation sequence,
-        // not the time, is what identifies it.
-        if (db.hasObservation(observation.seq)) return
-        // A row written by 0.8.4 has no identity; adopt it instead of adding a
-        // second copy of the same payment.
-        if (db.adoptExactObservation(row.packageName, row.title, row.body, epochMs, observation.seq)) {
-            return
-        }
-        db.insertCapture(
-            packageName = row.packageName,
-            app = row.app,
-            title = row.title,
-            body = row.body,
-            epochMs = epochMs,
-            source = CaptureSource.EMAIL,
-            verified = true,
-            observationSeq = observation.seq,
-        )
-        CaptureEvents.notifyChanged()
+        mirrorEmailObservationsToHistory(this, listOf(observation))
     }
 
     /**
      * Mirrors the observations the backend already stored but the history
-     * never received. Before this version only Nequi reached the list, so a
-     * phone that heard other banks has payments in the validation list and
-     * nothing in Home or History. [CapturesDb.hasExact] keeps it idempotent.
+     * never received, idempotently, and lets rows an older version mirrored as
+     * verified follow the server's status from now on.
      */
     private fun backfillHistory() {
         val observations = EmailObservationsDb.get(this).recent(BACKFILL_LIMIT)
-        var changed = false
-        observations.forEach { observation ->
-            val row = emailHistoryRow(observation)
-            val epochMs = occurredAtMillis(observation)
-            val db = CapturesDb.get(this)
-            if (db.hasObservation(observation.seq)) return@forEach
-            if (db.adoptExactObservation(row.packageName, row.title, row.body, epochMs, observation.seq)) {
-                return@forEach
-            }
-            db.insertCapture(
-                packageName = row.packageName,
-                app = row.app,
-                title = row.title,
-                body = row.body,
-                epochMs = epochMs,
-                source = CaptureSource.EMAIL,
-                verified = true,
-                observationSeq = observation.seq,
-            )
-            changed = true
-        }
-        if (changed) CaptureEvents.notifyChanged()
+        mirrorEmailObservationsToHistory(this, observations)
+        if (correctEmailHistory(this) > 0) CaptureEvents.notifyChanged()
     }
 
     /**
-     * The payment's own time when the backend sent one, so a mirrored row
-     * keeps the day it happened instead of pretending it is today.
+     * Announces [observation], or keeps it until the engine is ready: the
+     * cursor already moved past it, so dropping it here would lose the voice
+     * for that payment for good.
      */
-    private fun occurredAtMillis(observation: EmailObservation): Long =
-        observationEpochMillis(observation.occurredAt, System.currentTimeMillis())
-
     private fun speak(observation: EmailObservation) {
-        if (!ttsReady) return
         if (!AnnouncementGate.shouldAnnounce(observation.amountMinor, AnnouncementGate.Source.EMAIL, System.currentTimeMillis())) {
             // The same payment was already announced from its notification.
             return
         }
         val pesos = observation.amountMinor / 100
         val text = getString(R.string.email_watch_speech, observation.provider, pesos)
-        tts?.speak(text, TextToSpeech.QUEUE_ADD, null, "email-${observation.seq}")
+        speechQueue.enqueueOrRun(PendingUtterance("email-${observation.seq}", text)) { item ->
+            tts?.speak(item.text, TextToSpeech.QUEUE_ADD, null, item.id)
+        }
     }
 
     private fun unpair(db: EmailObservationsDb) {

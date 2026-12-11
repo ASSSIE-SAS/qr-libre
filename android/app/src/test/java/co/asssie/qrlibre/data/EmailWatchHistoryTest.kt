@@ -20,7 +20,7 @@ class EmailWatchHistoryTest {
         amountMinor = amountMinor,
         currency = "COP",
         occurredAt = null,
-        status = "unverified",
+        status = ObservationStatus.UNVERIFIED,
     )
 
     @Test

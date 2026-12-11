@@ -76,6 +76,7 @@
     <string name="breb_confirm_key">Key %1$s</string>
     <string name="breb_confirm_delete_title">Delete the payment QR</string>
     <string name="breb_confirm_delete_text">This payment QR will be deleted:\n%1$s</string>
+    <string name="breb_confirm_different_account">The destination account is different.</string>
     <string name="breb_auth_no_screen_lock">Set a screen lock (PIN, pattern or password) to change or delete the payment QR. Nothing was changed.</string>
     <string name="breb_auth_locked_out">Too many attempts. Wait a few minutes and try again. Nothing was changed.</string>
     <string name="breb_auth_unavailable">Verification is not available on this device. Nothing was changed.</string>
@@ -167,6 +168,7 @@
     <string name="speech_notice">Notice.</string>
     <string name="speech_payment_received">Payment notice, %1$d pesos</string>
     <string name="speech_currency">pesos</string>
+    <string name="speech_and_more">%1$s, and %2$d more</string>
 
     <string name="pairing_speaker_last_title">Last notice</string>
     <string name="pairing_speaker_last_meta">%1$s · %2$s</string>
@@ -323,6 +325,8 @@
     <string name="validation_save_failed">Could not save the connection on this phone.</string>
     <string name="validation_disconnected">Disconnected and token revoked.</string>
     <string name="validation_disconnect_failed">Could not reach the server. Check your internet and try again.</string>
+    <string name="validation_disconnect_upgrade_required">Could not disconnect: this version of QR Libre is no longer supported. Update the app and try again.</string>
+    <string name="validation_tag_stale">Late</string>
     <string name="validation_local_deleted">Token deleted from this phone.</string>
     <string name="validation_local_delete_title">Delete from this phone only</string>
     <string name="validation_local_delete_body">The token may still be active on the server. If you can, use “Disconnect” with internet to revoke it.</string>
@@ -397,4 +401,25 @@
     <string name="email_watch_upgrade_text">Announcing email payments stopped because this version is no longer supported. Open QR Libre and update the app.</string>
     <string name="email_watch_unpaired_title">This phone was unlinked</string>
     <string name="email_watch_unpaired_text">Announcing email payments was turned off. Open QR Libre and link the phone again.</string>
+    <string name="email_watch_legal_title">Legal update required</string>
+    <string name="email_watch_legal_text">Email validation is paused. Open QR Libre to accept the current terms.</string>
+    <string name="email_watch_boot_paused_title">Email validation paused after reboot</string>
+    <string name="email_watch_boot_paused_text">Tap to open QR Libre and resume email payment announcements.</string>
+    <string name="legal_withdraw_action">Withdraw my authorization</string>
+    <string name="legal_withdraw_title">Withdraw authorization</string>
+    <string name="legal_withdraw_body">Your merchant account will be revoked on the server, this phone will be unlinked, and your data will be deleted according to policy (30 days).</string>
+    <string name="legal_withdraw_confirm">Confirm withdrawal</string>
+    <string name="legal_withdraw_failed">Could not revoke on the server. Try again while connected.</string>
+    <string name="validation_devices_title">Linked phones</string>
+    <string name="validation_devices_loading">Loading linked phones…</string>
+    <string name="validation_devices_empty">No linked phones.</string>
+    <string name="validation_devices_error">Could not load linked phones.</string>
+    <string name="validation_devices_revoke_failed">Could not revoke that phone. Try again.</string>
+    <string name="validation_device_unnamed">Unnamed phone</string>
+    <string name="validation_device_this_phone">%1$s (this phone)</string>
+    <string name="validation_device_created">Linked</string>
+    <string name="validation_device_last_seen">Last used</string>
+    <string name="validation_device_revoke">Revoke</string>
+    <string name="validation_device_revoke_title">Revoke phone</string>
+    <string name="validation_device_revoke_body">This will end %1$s access to your email payment notices.</string>
 </resources>

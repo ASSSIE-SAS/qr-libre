@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -47,12 +48,18 @@ import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.AppVersionInfo
 import co.asssie.qrlibre.data.BackendClient
 import co.asssie.qrlibre.data.CapturesDb
+import co.asssie.qrlibre.data.ConsentResult
+import co.asssie.qrlibre.data.DeviceTokenStore
+import co.asssie.qrlibre.data.EmailObservationsDb
 import co.asssie.qrlibre.data.LegalGate
 import co.asssie.qrlibre.data.LegalStore
 import co.asssie.qrlibre.data.PairingStore
+import co.asssie.qrlibre.data.RevokeResult
 import co.asssie.qrlibre.data.SelectedApps
 import co.asssie.qrlibre.data.SelectionEvents
 import co.asssie.qrlibre.data.UpdatePromptStore
+import co.asssie.qrlibre.email.EmailWatchSetting
+import co.asssie.qrlibre.email.shouldPromptLegalAcceptanceOnLaunch
 import co.asssie.qrlibre.notifications.ListenerUiState
 import co.asssie.qrlibre.notifications.resolveListenerUiState
 import co.asssie.qrlibre.notifications.shouldOpenAccessSettings
@@ -60,6 +67,7 @@ import co.asssie.qrlibre.speaker.SpeakerService
 import co.asssie.qrlibre.speaker.shouldAnnounceLocally
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -86,6 +94,20 @@ internal fun QrLibreApp(
     // True only while Legal was opened because a data feature asked for it, so
     // «Acepto» can continue to that feature and «Ahora no» can step back.
     var pendingValidation by rememberSaveable { mutableStateOf(false) }
+    var revokingLegal by remember { mutableStateOf(false) }
+    var revokeLegalError by remember { mutableStateOf<String?>(null) }
+    val appScope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        if (shouldPromptLegalAcceptanceOnLaunch(
+                EmailWatchSetting.isEnabled(context),
+                DeviceTokenStore(context).hasToken(),
+                legalStore.acceptedVersion(),
+            )
+        ) {
+            pendingValidation = true
+            dest = Dest.LEGAL
+        }
+    }
     // The single gate in front of email validation. Everything else (Inicio,
     // Historial, QR) is local and never asks; this only decides where the
     // Validación entry points actually go.
@@ -396,6 +418,25 @@ internal fun QrLibreApp(
                         gate = pendingValidation,
                         onAccept = {
                             legalStore.markAccepted(LegalGate.LEGAL_VERSION)
+                            appScope.launch {
+                                val stored = withContext(Dispatchers.IO) {
+                                    DeviceTokenStore(context).load()
+                                }
+                                if (stored != null) {
+                                    val consent = withContext(Dispatchers.IO) {
+                                        BackendClient().recordConsent(
+                                            stored.token,
+                                            LegalGate.LEGAL_VERSION,
+                                        )
+                                    }
+                                    if (consent == ConsentResult.Recorded) {
+                                        legalStore.markSynced(LegalGate.LEGAL_VERSION)
+                                    }
+                                    if (EmailWatchSetting.isEnabled(context)) {
+                                        runCatching { EmailWatchSetting.start(context) }
+                                    }
+                                }
+                            }
                             if (pendingValidation) {
                                 pendingValidation = false
                                 dest = Dest.VALIDATION
@@ -410,7 +451,46 @@ internal fun QrLibreApp(
                         onBack = {
                             val wasGate = pendingValidation
                             pendingValidation = false
+                            revokeLegalError = null
                             dest = if (wasGate) validationParent else Dest.SETTINGS
+                        },
+                        hasLinkedAccount = remember(dest, revokingLegal) {
+                            DeviceTokenStore(context).hasToken()
+                        },
+                        revoking = revokingLegal,
+                        revokeError = revokeLegalError,
+                        onWithdrawAuthorization = {
+                            if (!revokingLegal) {
+                                revokingLegal = true
+                                revokeLegalError = null
+                                appScope.launch {
+                                    val outcome = withContext(Dispatchers.IO) {
+                                        val stored = DeviceTokenStore(context).load()
+                                            ?: return@withContext RevokeResult.Revoked
+                                        BackendClient().revokeMerchant(stored.token)
+                                    }
+                                    revokingLegal = false
+                                    when (outcome) {
+                                        RevokeResult.Revoked, RevokeResult.Unauthorized -> {
+                                            EmailWatchSetting.stop(context)
+                                            EmailWatchSetting.resetCursor(context)
+                                            DeviceTokenStore(context).clear()
+                                            EmailObservationsDb.get(context).clear()
+                                            legalStore.clear()
+                                            pendingValidation = false
+                                            dest = Dest.SETTINGS
+                                        }
+                                        RevokeResult.UpgradeRequired -> {
+                                            revokeLegalError =
+                                                context.getString(R.string.validation_upgrade_required)
+                                        }
+                                        RevokeResult.Unavailable -> {
+                                            revokeLegalError =
+                                                context.getString(R.string.legal_withdraw_failed)
+                                        }
+                                    }
+                                }
+                            }
                         },
                     )
 

@@ -21,7 +21,10 @@ import co.asssie.qrlibre.data.OnboardingStore
 import co.asssie.qrlibre.data.decodeQrFromImage
 import co.asssie.qrlibre.notifications.ListenerConnection
 import co.asssie.qrlibre.data.DeviceTokenStore
+import co.asssie.qrlibre.data.LegalStore
 import co.asssie.qrlibre.email.EmailWatchSetting
+import co.asssie.qrlibre.email.canStartEmailWatch
+import co.asssie.qrlibre.email.notifyEmailWatchAlert
 import co.asssie.qrlibre.notifications.NotificationAccess
 import co.asssie.qrlibre.speaker.SpeakerService
 import co.asssie.qrlibre.ui.BreBShare
@@ -117,7 +120,15 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         // while the preference stays on; asking again on every foregrounding
         // brings it back without a manual toggle.
         if (EmailWatchSetting.isEnabled(this) && DeviceTokenStore(this).load() != null) {
-            EmailWatchSetting.start(this)
+            if (canStartEmailWatch(LegalStore(this).acceptedVersion())) {
+                EmailWatchSetting.start(this)
+            } else {
+                notifyEmailWatchAlert(
+                    this,
+                    R.string.email_watch_legal_title,
+                    R.string.email_watch_legal_text,
+                )
+            }
         }
     }
 

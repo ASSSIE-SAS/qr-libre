@@ -50,6 +50,23 @@ internal fun breBSaveNeedsConfirmation(current: String?, changedAt: Long?): Bool
     current != null || changedAt != null
 
 /**
+ * Whether [candidate] keeps the same merchant name as [current] while changing
+ * the destination account key, a lookalike pattern worth calling out in red.
+ */
+internal fun breBDestinationAccountChanged(
+    current: BreBMerchant,
+    candidate: BreBMerchant,
+): Boolean {
+    val currentName = current.name?.trim().orEmpty()
+    val candidateName = candidate.name?.trim().orEmpty()
+    if (currentName.isEmpty() || !currentName.equals(candidateName, ignoreCase = true)) {
+        return false
+    }
+    if (current.key == null && candidate.key == null) return false
+    return current.key != candidate.key
+}
+
+/**
  * Maps a [BiometricPrompt] error code to what the screen should say, or null
  * when the owner simply cancelled and no message is due.
  */
@@ -122,6 +139,14 @@ internal fun ConfirmBrebDialog(
                         "\n" +
                         stringResource(R.string.breb_confirm_next, targetLine(candidate)),
                 )
+                if (breBDestinationAccountChanged(current, candidate)) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.breb_confirm_different_account),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = QrLibreColors.DangerText,
+                    )
+                }
                 if (error != null) {
                     Spacer(Modifier.height(8.dp))
                     AuthErrorText(error)
@@ -235,7 +260,7 @@ internal fun authenticateToChangeBreb(
 }
 
 /** Whether the device has a PIN, pattern, password or enrolled biometrics. */
-private fun hasScreenLock(activity: FragmentActivity): Boolean {
+internal fun hasScreenLock(activity: FragmentActivity): Boolean {
     val keyguard = activity.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
         ?: return false
     return keyguard.isDeviceSecure
