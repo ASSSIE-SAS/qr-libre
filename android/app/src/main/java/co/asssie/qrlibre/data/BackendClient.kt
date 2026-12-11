@@ -103,6 +103,26 @@ internal sealed interface RevokeResult {
     object Unavailable : RevokeResult
 }
 
+internal data class LinkedDevice(
+    val id: String,
+    val label: String,
+    val createdAt: String?,
+    val lastSeenAt: String?,
+)
+
+internal sealed interface DevicesResult {
+    data class Success(val devices: List<LinkedDevice>) : DevicesResult
+    object Unauthorized : DevicesResult
+    object UpgradeRequired : DevicesResult
+    object Unavailable : DevicesResult
+}
+
+internal sealed interface ConsentResult {
+    object Recorded : ConsentResult
+    object Unauthorized : ConsentResult
+    object Unavailable : ConsentResult
+}
+
 internal fun isValidEmail(value: String): Boolean {
     val normalized = value.trim()
     if (normalized.isEmpty() || normalized.length > 254) return false
@@ -266,6 +286,68 @@ internal class BackendClient(
             204 -> RevokeResult.Revoked
             401 -> RevokeResult.Unauthorized
             426 -> RevokeResult.UpgradeRequired
+            else -> RevokeResult.Unavailable
+        }
+    }
+
+    /** Records the accepted legal version on the backend (Ley 1581). */
+    fun recordConsent(token: String, version: Int): ConsentResult {
+        if (version <= 0) return ConsentResult.Unavailable
+        val body = JSONObject().put("version", version).toString()
+        val response = request("PUT", "/v1/me/consent", token = token, body = body)
+        return when (response.code) {
+            204 -> ConsentResult.Recorded
+            401 -> ConsentResult.Unauthorized
+            else -> ConsentResult.Unavailable
+        }
+    }
+
+    /** Self-revokes the merchant and all its tokens on the backend. */
+    fun revokeMerchant(token: String): RevokeResult {
+        val response = request("POST", "/v1/me/revoke", token = token)
+        return when (response.code) {
+            204 -> RevokeResult.Revoked
+            401 -> RevokeResult.Unauthorized
+            else -> RevokeResult.Unavailable
+        }
+    }
+
+    /** Lists the merchant's active linked devices. */
+    fun listDevices(token: String): DevicesResult {
+        val response = request("GET", "/v1/me/devices", token = token)
+        if (response.code == 401) return DevicesResult.Unauthorized
+        if (response.code == HTTP_UPGRADE_REQUIRED) return DevicesResult.UpgradeRequired
+        if (response.code != 200) return DevicesResult.Unavailable
+        return try {
+            val array = JSONArray(response.body)
+            val devices = buildList {
+                for (index in 0 until array.length()) {
+                    val item = array.getJSONObject(index)
+                    val id = item.string("id")
+                    if (!DEVICE_ID.matches(id)) continue
+                    add(
+                        LinkedDevice(
+                            id = id,
+                            label = item.string("label"),
+                            createdAt = item.string("created_at").takeIf { it.isNotBlank() },
+                            lastSeenAt = item.string("last_seen_at").takeIf { it.isNotBlank() },
+                        ),
+                    )
+                }
+            }
+            DevicesResult.Success(devices)
+        } catch (_: JSONException) {
+            DevicesResult.Unavailable
+        }
+    }
+
+    /** Revokes a sibling device belonging to the merchant. */
+    fun revokeMyDevice(token: String, deviceId: String): RevokeResult {
+        if (!DEVICE_ID.matches(deviceId)) return RevokeResult.Unavailable
+        val response = request("DELETE", "/v1/me/devices/$deviceId", token = token)
+        return when (response.code) {
+            204 -> RevokeResult.Revoked
+            401 -> RevokeResult.Unauthorized
             else -> RevokeResult.Unavailable
         }
     }

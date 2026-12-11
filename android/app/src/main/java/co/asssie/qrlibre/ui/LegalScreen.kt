@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
+import androidx.fragment.app.FragmentActivity
 import co.asssie.qrlibre.R
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -70,8 +73,14 @@ internal fun LegalScreen(
     onAccept: () -> Unit,
     onDecline: () -> Unit,
     onBack: () -> Unit,
+    hasLinkedAccount: Boolean = false,
+    revoking: Boolean = false,
+    revokeError: String? = null,
+    onWithdrawAuthorization: () -> Unit = {},
 ) {
     var selected by rememberSaveable { mutableStateOf(LegalDocument.AVISO) }
+    var confirmWithdraw by remember { mutableStateOf(false) }
+    var authError by remember { mutableStateOf<BreBAuthError?>(null) }
     val context = LocalContext.current
     val body = remember(selected) {
         runCatching {
@@ -176,13 +185,97 @@ internal fun LegalScreen(
                 }
             }
         } else {
-            TextButton(
-                onClick = onBack,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+            if (revokeError != null) {
+                Text(
+                    text = revokeError,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = QrLibreColors.DangerText,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(stringResource(R.string.legal_back))
+                TextButton(onClick = onBack, enabled = !revoking) {
+                    Text(stringResource(R.string.legal_back))
+                }
+                if (hasLinkedAccount) {
+                    Spacer(Modifier.weight(1f))
+                    TextButton(
+                        enabled = !revoking,
+                        onClick = {
+                            authError = null
+                            confirmWithdraw = true
+                        },
+                    ) {
+                        Text(
+                            text = stringResource(R.string.legal_withdraw_action),
+                            color = QrLibreColors.DangerText,
+                        )
+                    }
+                }
             }
         }
+    }
+
+    if (confirmWithdraw) {
+        AlertDialog(
+            onDismissRequest = { confirmWithdraw = false },
+            title = { Text(stringResource(R.string.legal_withdraw_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.legal_withdraw_body))
+                    if (authError != null) {
+                        val msgRes = when (authError!!) {
+                            BreBAuthError.NO_SCREEN_LOCK -> R.string.breb_auth_no_screen_lock
+                            BreBAuthError.LOCKED_OUT -> R.string.breb_auth_locked_out
+                            BreBAuthError.UNAVAILABLE -> R.string.breb_auth_unavailable
+                        }
+                        Text(
+                            text = stringResource(msgRes),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = QrLibreColors.DangerText,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val activity = context as? FragmentActivity
+                        if (activity != null && hasScreenLock(activity)) {
+                            authenticateToChangeBreb(
+                                activity = activity,
+                                titleRes = R.string.legal_withdraw_title,
+                                onSuccess = {
+                                    confirmWithdraw = false
+                                    onWithdrawAuthorization()
+                                },
+                                onError = { authError = it },
+                            )
+                        } else {
+                            // Never block Ley 1581 revocation on counter phones
+                            // without a lock screen; the warning dialog confirms it.
+                            confirmWithdraw = false
+                            onWithdrawAuthorization()
+                        }
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.legal_withdraw_confirm),
+                        color = QrLibreColors.DangerText,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmWithdraw = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
     }
 }
 

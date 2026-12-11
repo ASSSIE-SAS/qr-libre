@@ -400,4 +400,25 @@
     <string name="email_watch_upgrade_text">Announcing email payments stopped because this version is no longer supported. Open QR Libre and update the app.</string>
     <string name="email_watch_unpaired_title">This phone was unlinked</string>
     <string name="email_watch_unpaired_text">Announcing email payments was turned off. Open QR Libre and link the phone again.</string>
+    <string name="email_watch_legal_title">Legal update required</string>
+    <string name="email_watch_legal_text">Email validation is paused. Open QR Libre to accept the current terms.</string>
+    <string name="email_watch_boot_paused_title">Email validation paused after reboot</string>
+    <string name="email_watch_boot_paused_text">Tap to open QR Libre and resume email payment announcements.</string>
+    <string name="legal_withdraw_action">Withdraw my authorization</string>
+    <string name="legal_withdraw_title">Withdraw authorization</string>
+    <string name="legal_withdraw_body">Your merchant account will be revoked on the server, this phone will be unlinked, and your data will be deleted according to policy (30 days).</string>
+    <string name="legal_withdraw_confirm">Confirm withdrawal</string>
+    <string name="legal_withdraw_failed">Could not revoke on the server. Try again while connected.</string>
+    <string name="validation_devices_title">Linked phones</string>
+    <string name="validation_devices_loading">Loading linked phones…</string>
+    <string name="validation_devices_empty">No linked phones.</string>
+    <string name="validation_devices_error">Could not load linked phones.</string>
+    <string name="validation_devices_revoke_failed">Could not revoke that phone. Try again.</string>
+    <string name="validation_device_unnamed">Unnamed phone</string>
+    <string name="validation_device_this_phone">%1$s (this phone)</string>
+    <string name="validation_device_created">Linked</string>
+    <string name="validation_device_last_seen">Last used</string>
+    <string name="validation_device_revoke">Revoke</string>
+    <string name="validation_device_revoke_title">Revoke phone</string>
+    <string name="validation_device_revoke_body">This will end %1$s access to your email payment notices.</string>
 </resources>
