@@ -263,15 +263,20 @@ class SpeakerService : Service() {
         spokenKey = null
         receiver.state.value.lastMessage?.let { spokenKey = keyOf(it) }
         speakerJob = scope.launch {
-            receiver.state.collect { speakerState ->
-                _state.value = speakerState
-                updateNotification()
-                val message = speakerState.lastMessage ?: return@collect
-                val key = keyOf(message)
-                if (key == spokenKey) return@collect
-                spokenKey = key
-                Log.d(TAG, "verified notice ${message.id} received")
-                announceFrame(message)
+            launch {
+                receiver.state.collect { speakerState ->
+                    _state.value = speakerState
+                    updateNotification()
+                }
+            }
+            launch {
+                receiver.frames.collect { message ->
+                    val key = keyOf(message)
+                    if (key == spokenKey) return@collect
+                    spokenKey = key
+                    Log.d(TAG, "verified notice ${message.id} received")
+                    announceFrame(message)
+                }
             }
         }
     }
@@ -650,7 +655,12 @@ internal class AndroidCueSink(context: Context) : CueSink {
         return CuePlan(text = text, withCue = announcement.cue)
     }
 
-    /** Starts the vibration and the tone together; each may fail on its own. */
+    override fun summarizeBacklog(lastText: String, skippedCount: Int): String =
+        appContext.getString(R.string.speech_and_more, lastText, skippedCount)
+
+    /**
+     * Starts the vibration and the tone together; each may fail on its own.
+     */
     override fun playCue() {
         vibrate()
         tone = startTone()
