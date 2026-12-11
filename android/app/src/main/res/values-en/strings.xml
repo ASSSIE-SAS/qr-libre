@@ -76,6 +76,7 @@
     <string name="breb_confirm_key">Key %1$s</string>
     <string name="breb_confirm_delete_title">Delete the payment QR</string>
     <string name="breb_confirm_delete_text">This payment QR will be deleted:\n%1$s</string>
+    <string name="breb_confirm_different_account">The destination account is different.</string>
     <string name="breb_auth_no_screen_lock">Set a screen lock (PIN, pattern or password) to change or delete the payment QR. Nothing was changed.</string>
     <string name="breb_auth_locked_out">Too many attempts. Wait a few minutes and try again. Nothing was changed.</string>
     <string name="breb_auth_unavailable">Verification is not available on this device. Nothing was changed.</string>
