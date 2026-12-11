@@ -1,7 +1,6 @@
 package co.asssie.qrlibre.ui
 
-import co.asssie.qrlibre.data.isBreBPayload
-
+import co.asssie.qrlibre.domain.isBreBPayload
 /**
  * Why a share did or did not become the stored Bre-B code.
  *

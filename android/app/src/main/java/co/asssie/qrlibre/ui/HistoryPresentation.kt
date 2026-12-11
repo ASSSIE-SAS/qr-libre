@@ -1,9 +1,9 @@
 package co.asssie.qrlibre.ui
 
-import co.asssie.qrlibre.data.Capture
-import co.asssie.qrlibre.data.CaptureSource
-import co.asssie.qrlibre.data.DeviceRole
-import co.asssie.qrlibre.data.NoticeKind
+import co.asssie.qrlibre.domain.Capture
+import co.asssie.qrlibre.domain.CaptureSource
+import co.asssie.qrlibre.data.preferences.DeviceRole
+import co.asssie.qrlibre.domain.NoticeKind
 import co.asssie.qrlibre.notifications.ListenerUiState
 
 /**

@@ -1,6 +1,6 @@
 package co.asssie.qrlibre.email
 
-import co.asssie.qrlibre.data.LegalGate
+import co.asssie.qrlibre.domain.LegalGate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

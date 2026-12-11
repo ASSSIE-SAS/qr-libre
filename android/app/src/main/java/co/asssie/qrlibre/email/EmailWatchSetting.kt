@@ -11,7 +11,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import co.asssie.qrlibre.MainActivity
 import co.asssie.qrlibre.R
-import co.asssie.qrlibre.data.LegalGate
+import co.asssie.qrlibre.domain.LegalGate
 import co.asssie.qrlibre.speaker.hasNotificationPermission
 
 /**

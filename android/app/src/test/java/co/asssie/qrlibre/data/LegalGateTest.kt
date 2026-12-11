@@ -3,6 +3,7 @@ package co.asssie.qrlibre.data
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import co.asssie.qrlibre.domain.LegalGate
 
 class LegalGateTest {
     @Test fun no_acceptance_blocks_data_features() {

@@ -3,6 +3,10 @@ package co.asssie.qrlibre.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import co.asssie.qrlibre.domain.BREB_CODE_MAX_LENGTH
+import co.asssie.qrlibre.domain.decodeBreBCode
+import co.asssie.qrlibre.domain.encodeBreBCode
+import co.asssie.qrlibre.domain.normalizeBreBCode
 
 /**
  * The Bre-B payload belongs to the bank, not to this app. The codec may trim

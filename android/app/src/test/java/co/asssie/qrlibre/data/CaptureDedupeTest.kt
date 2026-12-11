@@ -3,6 +3,9 @@ package co.asssie.qrlibre.data
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import co.asssie.qrlibre.domain.CaptureSource
+import co.asssie.qrlibre.domain.blocksDuplicateNotification
+import co.asssie.qrlibre.domain.isDuplicateCapture
 
 class CaptureDedupeTest {
 

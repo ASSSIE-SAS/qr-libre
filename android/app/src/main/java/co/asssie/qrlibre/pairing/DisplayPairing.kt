@@ -1,7 +1,6 @@
 package co.asssie.qrlibre.pairing
 
-import co.asssie.qrlibre.data.jsonString
-
+import co.asssie.qrlibre.data.transfer.jsonString
 /**
  * The single provisioning write the ESP32-C3 display accepts.
  *

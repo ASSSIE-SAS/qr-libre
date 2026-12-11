@@ -1,8 +1,7 @@
 package co.asssie.qrlibre.pairing
 
-import co.asssie.qrlibre.data.DeviceRole
-import co.asssie.qrlibre.data.PairedPeer
-
+import co.asssie.qrlibre.data.preferences.DeviceRole
+import co.asssie.qrlibre.data.preferences.PairedPeer
 /** The four states the pairing screen distinguishes. */
 enum class PairingStatus {
     CAPTURE_UNPAIRED,

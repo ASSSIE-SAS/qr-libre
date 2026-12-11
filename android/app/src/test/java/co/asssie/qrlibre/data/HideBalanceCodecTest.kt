@@ -3,6 +3,8 @@ package co.asssie.qrlibre.data
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import co.asssie.qrlibre.data.preferences.decodeHideBalance
+import co.asssie.qrlibre.data.preferences.encodeHideBalance
 
 class HideBalanceCodecTest {
 

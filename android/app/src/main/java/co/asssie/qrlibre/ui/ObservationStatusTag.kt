@@ -14,8 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import co.asssie.qrlibre.R
-import co.asssie.qrlibre.data.ObservationStatus
-
+import co.asssie.qrlibre.data.network.ObservationStatus
 /**
  * The tag an email observation carries in the validation list. A verified one
  * has none; everything else says plainly that it is not a verified payment.

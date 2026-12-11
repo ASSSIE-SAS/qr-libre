@@ -1,7 +1,7 @@
 package co.asssie.qrlibre.ui
 
 import co.asssie.qrlibre.R
-import co.asssie.qrlibre.data.ObservationStatus
+import co.asssie.qrlibre.data.network.ObservationStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
