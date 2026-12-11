@@ -337,7 +337,7 @@
     <string name="validation_token_scope">令牌用来标识你的商户，只能查询你自己的收款。</string>
     <string name="validation_token_server">令牌由服务器生成，可以撤销，并以哈希保存。</string>
     <string name="validation_token_not_proof">它不是银行确认：邮件只是带来源的观察。</string>
-    <string name="email_watch_speech">邮件收款：%1$s，%2$d 比索。</string>
+    <string name="email_watch_speech">邮件通知，%1$d 比索。</string>
     <string name="email_watch_notification_title">QR Libre</string>
     <string name="email_watch_notification_text">正在监听邮件收款</string>
     <string name="email_watch_channel_name">邮件收款</string>

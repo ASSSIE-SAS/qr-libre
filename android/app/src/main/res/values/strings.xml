@@ -349,7 +349,7 @@
     <string name="validation_token_scope">El token identifica tu comercio para consultar solo tus pagos.</string>
     <string name="validation_token_server">Se genera en el servidor, es revocable y se guarda hasheado.</string>
     <string name="validation_token_not_proof">No es una confirmación del banco: un correo es una observación con procedencia.</string>
-    <string name="email_watch_speech">Pago por correo: %1$s, %2$d pesos.</string>
+    <string name="email_watch_speech">Aviso por correo, %1$d pesos.</string>
     <string name="email_watch_notification_title">QR Libre</string>
     <string name="email_watch_notification_text">Escuchando pagos por correo</string>
     <string name="email_watch_channel_name">Pagos por correo</string>
