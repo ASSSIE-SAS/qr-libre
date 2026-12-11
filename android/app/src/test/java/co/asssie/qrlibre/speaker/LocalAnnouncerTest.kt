@@ -83,15 +83,19 @@ class LocalAnnouncerTest {
     }
 
     @Test
-    fun aBurstOfFivePaymentsPlaysEveryCueInOrder() {
-        val sink = RecordingSink()
+    fun upToThreeWaitingPaymentsPlayEveryCueInOrder() {
+        val blocked = CompletableDeferred<Unit>()
+        val sink = RecordingSink(blockSpeech = blocked)
         assertTrue(LocalAnnouncer.ensure(sink))
 
-        (1L..5L).forEach { LocalAnnouncer.publish("com.nequi.MobileApp", message(it)) }
-        awaitCompleted(sink, 5)
+        LocalAnnouncer.publish("com.nequi.MobileApp", message(1))
+        assertTrue(sink.started.await(5, TimeUnit.SECONDS))
+        (2L..4L).forEach { LocalAnnouncer.publish("com.nequi.MobileApp", message(it)) }
+        blocked.complete(Unit)
+        awaitCompleted(sink, 4)
 
         val expected = buildList {
-            (1L..5L).forEach { id ->
+            (1L..4L).forEach { id ->
                 add("tone")
                 add("tone-off")
                 add("speak:pay-$id")
@@ -99,6 +103,33 @@ class LocalAnnouncerTest {
             }
         }
         assertEquals(expected, sink.events)
+    }
+
+    @Test
+    fun moreThanThreeWaitingNoticesSpeakLastAndCount() {
+        val blocked = CompletableDeferred<Unit>()
+        val sink = RecordingSink(blockSpeech = blocked)
+        assertTrue(LocalAnnouncer.ensure(sink))
+
+        LocalAnnouncer.publish("com.nequi.MobileApp", message(1))
+        assertTrue(sink.started.await(5, TimeUnit.SECONDS))
+        (2L..5L).forEach { LocalAnnouncer.publish("com.nequi.MobileApp", message(it)) }
+        blocked.complete(Unit)
+        awaitCompleted(sink, 2)
+
+        assertEquals(
+            listOf(
+                "tone",
+                "tone-off",
+                "speak:pay-1",
+                "done:pay-1",
+                "tone",
+                "tone-off",
+                "speak:pay-5, y 3 más",
+                "done:pay-5, y 3 más",
+            ),
+            sink.events,
+        )
     }
 
     @Test
