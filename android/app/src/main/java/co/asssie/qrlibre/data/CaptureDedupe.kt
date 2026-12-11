@@ -32,3 +32,15 @@ fun isDuplicateCapture(
     }
     return absoluteDistance <= windowMs
 }
+
+/**
+ * Whether a stored row with the same text and time hides a new notification.
+ *
+ * An email observation the server has not verified is mirrored with exactly
+ * the shape of the provider's own notification. If it blocked that
+ * notification, the real, verified payment would never be stored and the
+ * owner would only see the "Sin verificar" copy, so such a row never counts as
+ * a duplicate. Every other row still does.
+ */
+fun blocksDuplicateNotification(existingSource: CaptureSource, existingVerified: Boolean): Boolean =
+    !(existingSource == CaptureSource.EMAIL && !existingVerified)
