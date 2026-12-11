@@ -93,12 +93,15 @@ android {
     buildTypes {
         debug {
             buildConfigField("boolean", "DEV_BUILD", "true")
+            buildConfigField("boolean", "DISPLAY_ENABLED", "true")
         }
         release {
             // El piloto conserva el banner de desarrollo como advertencia al comercio;
             // la publicación estable lo apaga con -Pqrlibre.stable=true sin editar código.
             val stable = (project.findProperty("qrlibre.stable") as String?)?.toBoolean() == true
             buildConfigField("boolean", "DEV_BUILD", if (stable) "false" else "true")
+            val displayEnabled = (project.findProperty("qrlibre.display") as String?)?.toBoolean() == true
+            buildConfigField("boolean", "DISPLAY_ENABLED", if (displayEnabled) "true" else "false")
             isMinifyEnabled = true
             // A release build must be signed. The upload key is read from the
             // properties file; when it is missing, the task graph fails below
