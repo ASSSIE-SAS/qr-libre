@@ -235,7 +235,7 @@ internal fun authenticateToChangeBreb(
 }
 
 /** Whether the device has a PIN, pattern, password or enrolled biometrics. */
-private fun hasScreenLock(activity: FragmentActivity): Boolean {
+internal fun hasScreenLock(activity: FragmentActivity): Boolean {
     val keyguard = activity.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
         ?: return false
     return keyguard.isDeviceSecure

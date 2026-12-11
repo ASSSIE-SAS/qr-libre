@@ -59,9 +59,12 @@ import androidx.compose.ui.unit.dp
 import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.BackendClient
+import co.asssie.qrlibre.data.ConsentResult
 import co.asssie.qrlibre.data.DeviceTokenStore
 import co.asssie.qrlibre.data.EmailObservation
 import co.asssie.qrlibre.data.EmailObservationsDb
+import co.asssie.qrlibre.data.LegalGate
+import co.asssie.qrlibre.data.LegalStore
 import co.asssie.qrlibre.data.ObservationsResult
 import co.asssie.qrlibre.data.PAIRING_CODE_LENGTH
 import co.asssie.qrlibre.data.PairResult
@@ -279,6 +282,14 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     codeSent = false
                     otp = ""
                     val synced = withContext(Dispatchers.IO) {
+                        val legalStore = LegalStore(context)
+                        if (legalStore.acceptedVersion() >= LegalGate.LEGAL_VERSION &&
+                            legalStore.syncedVersion() < LegalGate.LEGAL_VERSION
+                        ) {
+                            if (client.recordConsent(stored.token, LegalGate.LEGAL_VERSION) == ConsentResult.Recorded) {
+                                legalStore.markSynced(LegalGate.LEGAL_VERSION)
+                            }
+                        }
                         syncObservations(stored, client, tokenStore, observationsDb)
                     }
                     // A watch left enabled re-reads its cursor for the new
@@ -364,6 +375,14 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     code = ""
                     operatorMode = false
                     val synced = withContext(Dispatchers.IO) {
+                        val legalStore = LegalStore(context)
+                        if (legalStore.acceptedVersion() >= LegalGate.LEGAL_VERSION &&
+                            legalStore.syncedVersion() < LegalGate.LEGAL_VERSION
+                        ) {
+                            if (client.recordConsent(stored.token, LegalGate.LEGAL_VERSION) == ConsentResult.Recorded) {
+                                legalStore.markSynced(LegalGate.LEGAL_VERSION)
+                            }
+                        }
                         syncObservations(stored, client, tokenStore, observationsDb)
                     }
                     // A watch left enabled re-reads its cursor for the new

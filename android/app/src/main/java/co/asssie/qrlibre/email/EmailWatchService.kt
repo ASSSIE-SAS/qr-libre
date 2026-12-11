@@ -20,9 +20,12 @@ import co.asssie.qrlibre.data.BackendClient
 import co.asssie.qrlibre.data.CaptureEvents
 import co.asssie.qrlibre.data.CaptureSource
 import co.asssie.qrlibre.data.CapturesDb
+import co.asssie.qrlibre.data.ConsentResult
 import co.asssie.qrlibre.data.DeviceTokenStore
 import co.asssie.qrlibre.data.EmailObservation
 import co.asssie.qrlibre.data.EmailObservationsDb
+import co.asssie.qrlibre.data.LegalGate
+import co.asssie.qrlibre.data.LegalStore
 import co.asssie.qrlibre.data.ObservationsResult
 import co.asssie.qrlibre.speaker.AnnouncementGate
 import co.asssie.qrlibre.speaker.hasNotificationPermission
@@ -85,6 +88,14 @@ class EmailWatchService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        if (!canStartEmailWatch(LegalStore(this).acceptedVersion())) {
+            notifyProblem(
+                R.string.email_watch_legal_title,
+                R.string.email_watch_legal_text,
+            )
+            stopSelf()
+            return START_NOT_STICKY
+        }
         try {
             ServiceCompat.startForeground(
                 this,
@@ -124,6 +135,24 @@ class EmailWatchService : Service() {
                     if (current == null || !EmailWatchSetting(this@EmailWatchService).enabled) {
                         stopSelf()
                         break
+                    }
+                    val legalStore = LegalStore(this@EmailWatchService)
+                    if (!canStartEmailWatch(legalStore.acceptedVersion())) {
+                        notifyProblem(
+                            R.string.email_watch_legal_title,
+                            R.string.email_watch_legal_text,
+                        )
+                        stopSelf()
+                        break
+                    }
+                    if (legalStore.syncedVersion() < LegalGate.LEGAL_VERSION) {
+                        val consent = client.recordConsent(
+                            current.token,
+                            LegalGate.LEGAL_VERSION,
+                        )
+                        if (consent == ConsentResult.Recorded) {
+                            legalStore.markSynced(LegalGate.LEGAL_VERSION)
+                        }
                     }
                     when (val result = client.observations(current.token, lastSpoken)) {
                         is ObservationsResult.Success -> {
