@@ -14,11 +14,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
@@ -77,6 +80,9 @@ internal fun LegalScreen(
     revoking: Boolean = false,
     revokeError: String? = null,
     onWithdrawAuthorization: () -> Unit = {},
+    withdrawCodeSent: Boolean = false,
+    onConfirmWithdrawCode: (String) -> Unit = {},
+    onCancelWithdrawCode: () -> Unit = {},
 ) {
     var selected by rememberSaveable { mutableStateOf(LegalDocument.AVISO) }
     var confirmWithdraw by remember { mutableStateOf(false) }
@@ -228,6 +234,7 @@ internal fun LegalScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.legal_withdraw_body))
+                    Text(stringResource(R.string.legal_withdraw_email_note))
                     if (authError != null) {
                         val msgRes = when (authError!!) {
                             BreBAuthError.NO_SCREEN_LOCK -> R.string.breb_auth_no_screen_lock
@@ -277,6 +284,75 @@ internal fun LegalScreen(
             },
         )
     }
+
+    if (withdrawCodeSent) {
+        WithdrawCodeDialog(
+            busy = revoking,
+            error = revokeError,
+            onConfirm = onConfirmWithdrawCode,
+            onResend = onWithdrawAuthorization,
+            onCancel = onCancelWithdrawCode,
+        )
+    }
+}
+
+/**
+ * Second step of the withdrawal: the backend emailed a six-digit code to the
+ * merchant's address, and only that code revokes the merchant.
+ */
+@Composable
+private fun WithdrawCodeDialog(
+    busy: Boolean,
+    error: String?,
+    onConfirm: (String) -> Unit,
+    onResend: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    var code by rememberSaveable { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = { if (!busy) onCancel() },
+        title = { Text(stringResource(R.string.legal_withdraw_code_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.legal_withdraw_code_body))
+                OutlinedTextField(
+                    value = code,
+                    onValueChange = { value -> code = value.filter { it.isDigit() }.take(6) },
+                    label = { Text(stringResource(R.string.legal_withdraw_code_label)) },
+                    singleLine = true,
+                    enabled = !busy,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (error != null) {
+                    Text(
+                        text = error,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = QrLibreColors.DangerText,
+                    )
+                }
+                TextButton(onClick = onResend, enabled = !busy) {
+                    Text(stringResource(R.string.legal_withdraw_code_resend))
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onConfirm(code) },
+                enabled = !busy && code.length == 6,
+            ) {
+                Text(
+                    text = stringResource(R.string.legal_withdraw_confirm),
+                    color = QrLibreColors.DangerText,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onCancel, enabled = !busy) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
+    )
 }
 
 private fun formatAcceptedDate(epochMs: Long): String =

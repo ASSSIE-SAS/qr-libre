@@ -419,11 +419,68 @@ class BackendClientTest {
         assertEquals(ConsentResult.Unauthorized, client.recordConsent("qrd_tok", 2))
         server.takeRequest() // consume the PUT consent request
 
-        server.enqueue(MockResponse().setResponseCode(204))
-        assertEquals(RevokeResult.Revoked, client.revokeMerchant("qrd_tok"))
+        server.enqueue(MockResponse().setResponseCode(202))
+        assertEquals(SelfRevokeStartResult.CodeSent, client.requestMerchantRevoke("qrd_tok"))
         val revokeReq = server.takeRequest()
         assertEquals("POST", revokeReq.method)
         assertEquals("/v1/me/revoke", revokeReq.path)
+        assertEquals("Bearer qrd_tok", revokeReq.getHeader("Authorization"))
+    }
+
+    @Test
+    fun requestMerchantRevokeMapsEveryAnswer() {
+        val cases = listOf(
+            202 to SelfRevokeStartResult.CodeSent,
+            204 to SelfRevokeStartResult.Revoked,
+            401 to SelfRevokeStartResult.Unauthorized,
+            409 to SelfRevokeStartResult.NoEmail,
+            426 to SelfRevokeStartResult.UpgradeRequired,
+            429 to SelfRevokeStartResult.Unavailable,
+            503 to SelfRevokeStartResult.Unavailable,
+        )
+        cases.forEach { (status, expected) ->
+            server.enqueue(MockResponse().setResponseCode(status))
+            assertEquals("HTTP $status", expected, client.requestMerchantRevoke("qrd_tok"))
+            server.takeRequest()
+        }
+    }
+
+    @Test
+    fun confirmMerchantRevokeSendsTheTrimmedCode() {
+        server.enqueue(MockResponse().setResponseCode(204))
+
+        assertEquals(
+            SelfRevokeConfirmResult.Revoked,
+            client.confirmMerchantRevoke("qrd_tok", " 123456 "),
+        )
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/v1/me/revoke/confirm", request.path)
+        assertEquals("Bearer qrd_tok", request.getHeader("Authorization"))
+        assertTrue(request.body.readUtf8().contains("\"code\":\"123456\""))
+    }
+
+    @Test
+    fun aWrongCodeIsNeverTakenAsARevocation() {
+        val cases = listOf(
+            404 to SelfRevokeConfirmResult.Revoked,
+            401 to SelfRevokeConfirmResult.WrongCode,
+            426 to SelfRevokeConfirmResult.UpgradeRequired,
+            500 to SelfRevokeConfirmResult.Unavailable,
+        )
+        cases.forEach { (status, expected) ->
+            server.enqueue(MockResponse().setResponseCode(status))
+            assertEquals("HTTP $status", expected, client.confirmMerchantRevoke("qrd_tok", "123456"))
+            server.takeRequest()
+        }
+    }
+
+    @Test
+    fun aMalformedRevokeCodeNeverTouchesTheNetwork() {
+        listOf("", "12345", "1234567", "12a456").forEach { code ->
+            assertEquals(SelfRevokeConfirmResult.WrongCode, client.confirmMerchantRevoke("qrd_tok", code))
+        }
+        assertEquals(0, server.requestCount)
     }
 
     @Test
