@@ -12,14 +12,14 @@ Un proyecto de [ASSSIE SAS](https://www.asssie.co) · [asssie.co/qr-libre](https
 
 ## Descarga
 
-**Versión 0.8.9** · Android 8.0 o superior · no está en Play Store.
+**Versión 0.8.10** · Android 8.0 o superior · no está en Play Store.
 
 Hay dos ediciones y se instalan al lado, porque tienen paquetes distintos.
 
 - **Full** (`co.asssie.qrlibre`): la caja que escucha las notificaciones del teléfono y, si la activas, también anuncia los pagos que llegan por correo.
-  **[Descargar QR Libre 0.8.9](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.9-android/QR-Libre-0.8.9-signed.apk)**
+  **[Descargar QR Libre 0.8.10](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.10-android/QR-Libre-0.8.10-signed.apk)**
 - **Lite** (`co.asssie.qrlibre.lite`): solo pagos por correo. **No lee notificaciones** ni declara ese acceso, así que no muestra el aviso de acceso a datos sensibles.
-  **[Descargar QR Libre Lite 0.8.9](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.9-lite-android/QR-Libre-Lite-0.8.9-signed.apk)**
+  **[Descargar QR Libre Lite 0.8.10](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.10-lite-android/QR-Libre-Lite-0.8.10-signed.apk)**
 
 [Todas las versiones](https://github.com/ASSSIE-SAS/qr-libre/releases)
 
@@ -31,7 +31,7 @@ Si venías de una compilación de depuración, desinstala antes de instalar: la 
 
 Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 
-> **0.8.9:** la app anuncia y suma sólo los avisos que el servidor pudo verificar (Gmail y Outlook); el resto se guarda como aviso sin sumar. En Validación cada aviso muestra su estado. El cursor de correo se reinicia al revincular y los errores de versión/desvinculación/límite se muestran como corresponde.
+> **0.8.10:** la voz del aviso por correo usa una frase fija ("Aviso por correo, N pesos"), solo COP y nombre de banco saneado; los textos pasan a tú. "Retirar mi autorización" pide el código de 6 dígitos al correo (un código equivocado no borra nada). "Anunciar pagos por correo" viene encendido por defecto. Refactor interno de `data/` y `domain/` (sin cambios visibles).\n>\n> **0.8.9:** la app anuncia y suma sólo los avisos que el servidor pudo verificar (Gmail y Outlook); el resto se guarda como aviso sin sumar. En Validación cada aviso muestra su estado. El cursor de correo se reinicia al revincular y los errores de versión/desvinculación/límite se muestran como corresponde.
 >
 > **0.8.8:** el QR de cobro pide huella también al borrarlo; la voz sigue sonando después de reiniciar y no corta pagos seguidos; la importación conserva lo verificado y limita el tamaño; ya no se consulta la versión sin consentimiento.
 >
