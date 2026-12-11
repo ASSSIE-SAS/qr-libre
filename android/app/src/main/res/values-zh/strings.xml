@@ -416,4 +416,10 @@
     <string name="validation_device_revoke">撤销</string>
     <string name="validation_device_revoke_title">撤销手机</string>
     <string name="validation_device_revoke_body">将终止 %1$s 对你邮件收款通知的访问权限。</string>
+    <string name="legal_withdraw_email_note">为确认此操作，我们会向商户邮箱发送验证码。</string>
+    <string name="legal_withdraw_code_title">用验证码确认</string>
+    <string name="legal_withdraw_code_body">我们已向商户邮箱发送 6 位验证码。输入验证码即可撤回授权。没收到？请查看垃圾邮件或促销邮件。</string>
+    <string name="legal_withdraw_code_label">6 位验证码</string>
+    <string name="legal_withdraw_code_resend">再发送一个验证码</string>
+    <string name="legal_withdraw_no_email">此商户没有登记邮箱，无法在应用中确认撤回。请联系支持撤回，或在验证页面断开本机。</string>
 </resources>
