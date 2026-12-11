@@ -50,7 +50,7 @@ internal class EmailObservationsDb private constructor(context: Context) :
                     } else {
                         put("occurred_at", observation.occurredAt)
                     }
-                    put("status", observation.status)
+                    put("status", observation.status.wire)
                     put("fetched_at", fetchedAt)
                 }
                 db.insertWithOnConflict(
@@ -117,5 +117,5 @@ private fun Cursor.toEmailObservation(): EmailObservation = EmailObservation(
     amountMinor = getLong(2),
     currency = getString(3),
     occurredAt = if (isNull(4)) null else getString(4),
-    status = getString(5),
+    status = ObservationStatus.parse(getString(5)),
 )

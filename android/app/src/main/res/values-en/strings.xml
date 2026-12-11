@@ -324,6 +324,8 @@
     <string name="validation_save_failed">Could not save the connection on this phone.</string>
     <string name="validation_disconnected">Disconnected and token revoked.</string>
     <string name="validation_disconnect_failed">Could not reach the server. Check your internet and try again.</string>
+    <string name="validation_disconnect_upgrade_required">Could not disconnect: this version of QR Libre is no longer supported. Update the app and try again.</string>
+    <string name="validation_tag_stale">Late</string>
     <string name="validation_local_deleted">Token deleted from this phone.</string>
     <string name="validation_local_delete_title">Delete from this phone only</string>
     <string name="validation_local_delete_body">The token may still be active on the server. If you can, use “Disconnect” with internet to revoke it.</string>

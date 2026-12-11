@@ -1,0 +1,62 @@
+package co.asssie.qrlibre.email
+
+import co.asssie.qrlibre.data.EmailObservation
+import co.asssie.qrlibre.data.ObservationStatus
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The email watch speaks and counts only what the backend marked as verified;
+ * anything else is kept for manual checking.
+ */
+class EmailObservationPolicyTest {
+
+    private fun observation(status: ObservationStatus, provider: String = "Nequi") = EmailObservation(
+        seq = 1,
+        provider = provider,
+        amountMinor = 777_700,
+        currency = "COP",
+        occurredAt = null,
+        status = status,
+    )
+
+    @Test
+    fun aVerifiedObservationIsAnnouncedAndRecordedAsVerified() {
+        val handling = emailObservationHandling(observation(ObservationStatus.VERIFIED))
+
+        assertTrue(handling.announce)
+        assertTrue(handling.recordAsVerified)
+    }
+
+    @Test
+    fun anUnverifiedObservationIsNeitherAnnouncedNorCountedAsVerified() {
+        val handling = emailObservationHandling(observation(ObservationStatus.UNVERIFIED))
+
+        assertFalse(handling.announce)
+        assertFalse(handling.recordAsVerified)
+    }
+
+    @Test
+    fun theRuleIsTheSameForEveryBank() {
+        listOf("Nequi", "Bancolombia", "Davivienda").forEach { bank ->
+            val verified = emailObservationHandling(observation(ObservationStatus.VERIFIED, bank))
+            assertTrue(verified.announce)
+            assertTrue(verified.recordAsVerified)
+
+            val unverified = emailObservationHandling(observation(ObservationStatus.UNVERIFIED, bank))
+            assertFalse(unverified.announce)
+            assertFalse(unverified.recordAsVerified)
+        }
+    }
+
+    @Test
+    fun anUnknownOrMissingStatusIsTreatedAsUnverified() {
+        listOf(null, "", "VERIFIED", "pending", " verified").forEach { raw ->
+            assertEquals(ObservationStatus.UNVERIFIED, ObservationStatus.parse(raw))
+            assertFalse(emailObservationHandling(observation(ObservationStatus.parse(raw))).announce)
+        }
+        assertEquals(ObservationStatus.VERIFIED, ObservationStatus.parse("verified"))
+    }
+}

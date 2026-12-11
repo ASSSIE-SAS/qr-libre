@@ -318,6 +318,8 @@
     <string name="validation_save_failed">无法在这台手机上保存连接。</string>
     <string name="validation_disconnected">已断开并撤销令牌。</string>
     <string name="validation_disconnect_failed">无法通知服务器，请检查网络后重试。</string>
+    <string name="validation_disconnect_upgrade_required">无法断开连接：此版本的 QR Libre 已不再受支持。请更新应用后重试。</string>
+    <string name="validation_tag_stale">已延迟</string>
     <string name="validation_local_deleted">令牌已从这台手机删除。</string>
     <string name="validation_local_delete_title">仅从这台手机删除</string>
     <string name="validation_local_delete_body">令牌可能仍在服务器上有效。如果可以，请联网使用“断开”来撤销它。</string>
