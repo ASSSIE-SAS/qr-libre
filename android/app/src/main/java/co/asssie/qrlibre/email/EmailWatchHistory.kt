@@ -26,8 +26,31 @@ internal data class EmailHistoryRow(
     val body: String,
 )
 
+/** Banks whose email notices the backend reads, spelled as the app shows them. */
+internal val KNOWN_EMAIL_BANKS = listOf("Nequi", "Bancolombia")
+
+private const val BANK_LABEL_MAX = 32
+
+/**
+ * The bank name the app shows for an email observation. A known bank is shown
+ * with its own spelling; any other name the server sends is reduced to
+ * letters, digits, spaces, dots and dashes, cut to [BANK_LABEL_MAX], so a
+ * server-side value can never carry markup or a long message into the screen.
+ */
+internal fun emailBankLabel(provider: String): String {
+    val raw = provider.trim()
+    KNOWN_EMAIL_BANKS.firstOrNull { it.equals(raw, ignoreCase = true) }?.let { return it }
+    val cleaned = raw
+        .filter { it.isLetterOrDigit() || it == ' ' || it == '.' || it == '-' }
+        .replace(Regex(" {2,}"), " ")
+        .trim()
+        .take(BANK_LABEL_MAX)
+        .trim()
+    return cleaned.ifBlank { "Banco" }
+}
+
 internal fun emailHistoryRow(observation: EmailObservation): EmailHistoryRow {
-    val provider = observation.provider.trim().ifBlank { "Banco" }
+    val provider = emailBankLabel(observation.provider)
     val pesos = formatCop(observation.amountMinor).removePrefix("$ ").trim()
     val body = "Te enviaron \$$pesos."
     return if (provider.equals("Nequi", ignoreCase = true)) {

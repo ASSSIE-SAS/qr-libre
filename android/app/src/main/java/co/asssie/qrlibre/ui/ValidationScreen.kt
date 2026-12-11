@@ -76,6 +76,7 @@ import co.asssie.qrlibre.data.normalizePairingCode
 import co.asssie.qrlibre.data.CaptureEvents
 import co.asssie.qrlibre.email.EmailWatchSetting
 import co.asssie.qrlibre.email.correctEmailHistory
+import co.asssie.qrlibre.email.emailBankLabel
 import co.asssie.qrlibre.email.mirrorEmailObservationsToHistory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -1136,7 +1137,7 @@ private fun ObservationsSection(observations: List<EmailObservation>) {
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         Text(
-                            text = observation.provider,
+                            text = emailBankLabel(observation.provider),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
