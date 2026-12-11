@@ -109,4 +109,69 @@ jobs:
 
           echo "Frontera full/lite como se esperaba."
 
+  release-r8:
+    name: release-r8
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Guardia de firma en release sin llave
+        working-directory: android
+        shell: bash
+        run: |
+          set +e
+          out=$(./gradlew --no-daemon assembleFullRelease 2>&1)
+          rc=$?
+          set -e
+          echo "$out"
+          if [ "$rc" -eq 0 ]; then
+            echo "::error::assembleFullRelease tuvo exito sin keystore.properties."
+            exit 1
+          fi
+          if ! echo "$out" | grep -q "Release build requires keystore.properties"; then
+            echo "::error::assembleFullRelease fallo, pero no por la guardia de firma."
+            exit 1
+          fi
+      - name: Compilar APKs release con R8 y llave de prueba
+        working-directory: android
+        shell: bash
+        run: |
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/ci-release.jks" \
+            -storepass ci-test-pass \
+            -keypass ci-test-pass \
+            -alias ci-release \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 1 \
+            -dname "CN=CI Test"
+          printf 'storeFile=%s/ci-release.jks\nstorePassword=ci-test-pass\nkeyAlias=ci-release\nkeyPassword=ci-test-pass\n' \
+            "$RUNNER_TEMP" > "$RUNNER_TEMP/keystore.properties"
+          QR_LIBRE_KEYSTORE_PROPERTIES="$RUNNER_TEMP/keystore.properties" \
+            ./gradlew --no-daemon assembleFullRelease assembleLiteRelease
+      - name: Verificar archivos mapping.txt de R8
+        working-directory: android
+        shell: bash
+        run: |
+          for flavor in full lite; do
+            mapping="app/build/outputs/mapping/${flavor}Release/mapping.txt"
+            if [ ! -s "$mapping" ]; then
+              echo "::error::Falta el archivo R8 mapping.txt en $mapping."
+              exit 1
+            fi
+            echo "OK: $mapping ($(wc -l < "$mapping") lineas)"
+          done
+      - name: Archivar mapping.txt de R8
+        uses: actions/upload-artifact@v4
+        with:
+          name: r8-mappings
+          path: |
+            android/app/build/outputs/mapping/fullRelease/mapping.txt
+            android/app/build/outputs/mapping/liteRelease/mapping.txt
+          retention-days: 14
+
 
