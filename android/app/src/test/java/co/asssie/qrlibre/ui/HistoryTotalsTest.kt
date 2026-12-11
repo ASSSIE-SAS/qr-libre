@@ -1,11 +1,11 @@
 package co.asssie.qrlibre.ui
 
-import co.asssie.qrlibre.data.Capture
-import co.asssie.qrlibre.data.CaptureSource
-import co.asssie.qrlibre.data.EMAIL_MIRROR_PACKAGE
-import co.asssie.qrlibre.data.NEQUI_PACKAGE
-import co.asssie.qrlibre.data.NoticeKind
-import co.asssie.qrlibre.data.classifyNotice
+import co.asssie.qrlibre.domain.Capture
+import co.asssie.qrlibre.domain.CaptureSource
+import co.asssie.qrlibre.domain.EMAIL_MIRROR_PACKAGE
+import co.asssie.qrlibre.domain.NEQUI_PACKAGE
+import co.asssie.qrlibre.domain.NoticeKind
+import co.asssie.qrlibre.domain.classifyNotice
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

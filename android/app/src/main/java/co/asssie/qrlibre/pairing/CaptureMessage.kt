@@ -1,7 +1,6 @@
 package co.asssie.qrlibre.pairing
 
-import co.asssie.qrlibre.data.jsonString
-
+import co.asssie.qrlibre.data.transfer.jsonString
 /**
  * One captured notification as it is stored and shown on the capture phone.
  *

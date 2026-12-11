@@ -3,6 +3,9 @@ package co.asssie.qrlibre.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import co.asssie.qrlibre.data.image.QR_DECODE_MAX_EDGE
+import co.asssie.qrlibre.data.image.QR_DECODE_MIN_EDGE
+import co.asssie.qrlibre.data.image.sampleLadder
 
 /**
  * The image decoder must never allocate a full-size bitmap for a big photo or

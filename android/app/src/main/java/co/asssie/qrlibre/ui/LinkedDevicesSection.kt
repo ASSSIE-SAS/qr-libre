@@ -28,11 +28,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import co.asssie.qrlibre.R
-import co.asssie.qrlibre.data.BackendClient
-import co.asssie.qrlibre.data.DevicesResult
-import co.asssie.qrlibre.data.LinkedDevice
-import co.asssie.qrlibre.data.RevokeResult
-import co.asssie.qrlibre.data.StoredDevice
+import co.asssie.qrlibre.data.network.BackendClient
+import co.asssie.qrlibre.data.network.DevicesResult
+import co.asssie.qrlibre.data.network.LinkedDevice
+import co.asssie.qrlibre.data.network.RevokeResult
+import co.asssie.qrlibre.data.preferences.StoredDevice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

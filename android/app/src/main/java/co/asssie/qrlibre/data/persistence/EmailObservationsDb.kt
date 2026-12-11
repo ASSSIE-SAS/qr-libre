@@ -1,0 +1,122 @@
+package co.asssie.qrlibre.data.persistence
+import android.content.ContentValues
+import android.content.Context
+import android.database.Cursor
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+import co.asssie.qrlibre.data.network.EmailObservation
+import co.asssie.qrlibre.data.network.ObservationStatus
+
+/**
+ * Local copy of the observations read from the backend. It is deliberately a
+ * separate database from the notification history: the email list is a second
+ * source, never merged with the phone's captures. Everything is cleared when
+ * the device is disconnected.
+ */
+internal class EmailObservationsDb private constructor(context: Context) :
+    SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
+
+    override fun onCreate(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE email_observations(
+                seq INTEGER PRIMARY KEY,
+                provider TEXT NOT NULL,
+                amount_minor INTEGER NOT NULL,
+                currency TEXT NOT NULL,
+                occurred_at TEXT,
+                status TEXT NOT NULL,
+                fetched_at INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
+    }
+
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+
+    fun upsert(observations: List<EmailObservation>) {
+        if (observations.isEmpty()) return
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val fetchedAt = System.currentTimeMillis()
+            observations.forEach { observation ->
+                val values = ContentValues().apply {
+                    put("seq", observation.seq)
+                    put("provider", observation.provider)
+                    put("amount_minor", observation.amountMinor)
+                    put("currency", observation.currency)
+                    if (observation.occurredAt == null) {
+                        putNull("occurred_at")
+                    } else {
+                        put("occurred_at", observation.occurredAt)
+                    }
+                    put("status", observation.status.wire)
+                    put("fetched_at", fetchedAt)
+                }
+                db.insertWithOnConflict(
+                    "email_observations",
+                    null,
+                    values,
+                    SQLiteDatabase.CONFLICT_REPLACE,
+                )
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun recent(limit: Int = 50): List<EmailObservation> {
+        val observations = mutableListOf<EmailObservation>()
+        readableDatabase.query(
+            "email_observations",
+            COLUMNS,
+            null,
+            null,
+            null,
+            null,
+            "seq DESC",
+            limit.coerceIn(1, 500).toString(),
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                observations += cursor.toEmailObservation()
+            }
+        }
+        return observations
+    }
+
+    fun clear() {
+        writableDatabase.delete("email_observations", null, null)
+    }
+
+    companion object {
+        private const val DB_NAME = "email_observations.db"
+        private const val DB_VERSION = 1
+        private val COLUMNS = arrayOf(
+            "seq",
+            "provider",
+            "amount_minor",
+            "currency",
+            "occurred_at",
+            "status",
+        )
+
+        @Volatile
+        private var instance: EmailObservationsDb? = null
+
+        fun get(context: Context): EmailObservationsDb =
+            instance ?: synchronized(this) {
+                instance ?: EmailObservationsDb(context.applicationContext).also { instance = it }
+            }
+    }
+}
+
+private fun Cursor.toEmailObservation(): EmailObservation = EmailObservation(
+    seq = getLong(0),
+    provider = getString(1),
+    amountMinor = getLong(2),
+    currency = getString(3),
+    occurredAt = if (isNull(4)) null else getString(4),
+    status = ObservationStatus.parse(getString(5)),
+)

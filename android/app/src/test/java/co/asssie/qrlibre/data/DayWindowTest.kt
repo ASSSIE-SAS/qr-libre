@@ -7,6 +7,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import co.asssie.qrlibre.domain.localDayRange
+import co.asssie.qrlibre.domain.millisUntilNextLocalMidnight
 
 class DayWindowTest {
 

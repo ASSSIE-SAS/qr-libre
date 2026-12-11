@@ -1,7 +1,7 @@
 package co.asssie.qrlibre.res
 
 import co.asssie.qrlibre.TestStrings
-import co.asssie.qrlibre.data.SpeechStrings
+import co.asssie.qrlibre.domain.SpeechStrings
 import co.asssie.qrlibre.speaker.SpeakerNotificationStrings
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory

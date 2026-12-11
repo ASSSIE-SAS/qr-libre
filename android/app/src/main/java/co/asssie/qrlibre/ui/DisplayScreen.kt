@@ -42,7 +42,7 @@ import co.asssie.qrlibre.bluetooth.DisplayPairingStep
 import co.asssie.qrlibre.bluetooth.FoundDisplay
 import co.asssie.qrlibre.bluetooth.bluetoothReceivePermissions
 import co.asssie.qrlibre.bluetooth.hasBluetoothReceivePermissions
-import co.asssie.qrlibre.data.PairingStore
+import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.speaker.SpeakerService
 
 /**

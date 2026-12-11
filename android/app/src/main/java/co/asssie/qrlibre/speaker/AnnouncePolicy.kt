@@ -1,8 +1,7 @@
 package co.asssie.qrlibre.speaker
 
-import co.asssie.qrlibre.data.DeviceRole
-import co.asssie.qrlibre.data.PairedPeer
-
+import co.asssie.qrlibre.data.preferences.DeviceRole
+import co.asssie.qrlibre.data.preferences.PairedPeer
 /**
  * Whether this phone reads its own captures out loud.
  *

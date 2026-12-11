@@ -1,8 +1,8 @@
 package co.asssie.qrlibre.ui
 
-import co.asssie.qrlibre.data.Capture
-import co.asssie.qrlibre.data.NoticeKind
-import co.asssie.qrlibre.data.classifyNotice
+import co.asssie.qrlibre.domain.Capture
+import co.asssie.qrlibre.domain.NoticeKind
+import co.asssie.qrlibre.domain.classifyNotice
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

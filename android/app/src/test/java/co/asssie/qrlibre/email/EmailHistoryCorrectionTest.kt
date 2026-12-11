@@ -1,9 +1,9 @@
 package co.asssie.qrlibre.email
 
-import co.asssie.qrlibre.data.EMAIL_MIRROR_PACKAGE
-import co.asssie.qrlibre.data.EmailObservation
-import co.asssie.qrlibre.data.LegacyEmailRow
-import co.asssie.qrlibre.data.ObservationStatus
+import co.asssie.qrlibre.domain.EMAIL_MIRROR_PACKAGE
+import co.asssie.qrlibre.data.network.EmailObservation
+import co.asssie.qrlibre.data.persistence.LegacyEmailRow
+import co.asssie.qrlibre.data.network.ObservationStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
