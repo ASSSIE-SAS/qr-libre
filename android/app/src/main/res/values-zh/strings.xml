@@ -72,6 +72,7 @@
     <string name="breb_confirm_key">密钥 %1$s</string>
     <string name="breb_confirm_delete_title">删除收款二维码</string>
     <string name="breb_confirm_delete_text">将删除此收款二维码：\n%1$s</string>
+    <string name="breb_confirm_different_account">收款账户不同。</string>
     <string name="breb_auth_no_screen_lock">请设置屏幕锁定（PIN、图案或密码）以更改或删除收款二维码。未更改任何内容。</string>
     <string name="breb_auth_locked_out">尝试次数过多。请等待几分钟后重试。未更改任何内容。</string>
     <string name="breb_auth_unavailable">此设备无法使用验证。未更改任何内容。</string>
@@ -162,6 +163,7 @@
     <string name="speech_notice">通知。</string>
     <string name="speech_payment_received">付款通知，%1$d 比索</string>
     <string name="speech_currency">比索</string>
+    <string name="speech_and_more">%1$s，另有 %2$d 笔</string>
 
     <string name="pairing_speaker_last_title">最近一条通知</string>
     <string name="pairing_speaker_last_meta">%1$s · %2$s</string>

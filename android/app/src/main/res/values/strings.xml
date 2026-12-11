@@ -79,6 +79,7 @@
     <string name="breb_confirm_key">Llave %1$s</string>
     <string name="breb_confirm_delete_title">Borrar el QR de cobro</string>
     <string name="breb_confirm_delete_text">Se va a borrar este QR de cobro:\n%1$s</string>
+    <string name="breb_confirm_different_account">La cuenta de destino es distinta.</string>
     <string name="breb_auth_no_screen_lock">Configurá un bloqueo de pantalla (PIN, patrón o contraseña) para cambiar o borrar el QR de cobro. No se cambió nada.</string>
     <string name="breb_auth_locked_out">Demasiados intentos. Esperá unos minutos y volvé a intentarlo. No se cambió nada.</string>
     <string name="breb_auth_unavailable">La verificación no está disponible en este dispositivo. No se cambió nada.</string>
@@ -172,6 +173,7 @@
     <string name="speech_notice">Aviso.</string>
     <string name="speech_payment_received">Aviso de pago, %1$d pesos</string>
     <string name="speech_currency">pesos</string>
+    <string name="speech_and_more">%1$s, y %2$d más</string>
 
     <string name="pairing_speaker_last_title">Último aviso</string>
     <string name="pairing_speaker_last_meta">%1$s · %2$s</string>
