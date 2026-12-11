@@ -11,6 +11,7 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.IBinder
 import android.speech.tts.TextToSpeech
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import co.asssie.qrlibre.MainActivity
@@ -24,6 +25,7 @@ import co.asssie.qrlibre.data.EmailObservation
 import co.asssie.qrlibre.data.EmailObservationsDb
 import co.asssie.qrlibre.data.ObservationsResult
 import co.asssie.qrlibre.speaker.AnnouncementGate
+import co.asssie.qrlibre.speaker.hasNotificationPermission
 import co.asssie.qrlibre.ui.formatCop
 import java.time.Instant
 import java.time.OffsetDateTime
@@ -78,7 +80,8 @@ class EmailWatchService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val setting = EmailWatchSetting(this)
         val store = DeviceTokenStore(this)
-        if (!setting.enabled || store.load() == null) {
+        val device = store.load()
+        if (!setting.enabled || device == null) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -102,11 +105,16 @@ class EmailWatchService : Service() {
             return START_NOT_STICKY
         }
         backfillHistory()
-        lastSpoken = setting.lastSeq.takeIf { it > 0 } ?: store.lastSeq()
-        // A fresh pairing has no cursor at all. The first page is backend
-        // history, not something that just arrived, so it is neither spoken
-        // nor written as today's credit.
-        priming = setting.lastSeq == 0L && store.lastSeq() == 0L
+        // The watch cursor only counts for the pairing it was written with; a
+        // new device token starts from zero. A fresh pairing has no cursor at
+        // all: the first page is backend history, not something that just
+        // arrived, so it is neither spoken nor written as today's credit.
+        val resume = watchResume(
+            watchSeq = setting.bindCursor(cursorOwner(device.deviceId, device.merchantId)),
+            syncSeq = store.lastSeq(),
+        )
+        lastSpoken = resume.cursor
+        priming = resume.priming
         if (job == null) {
             job = scope.launch {
                 val client = BackendClient()
@@ -145,6 +153,20 @@ class EmailWatchService : Service() {
                         }
 
                         ObservationsResult.Unauthorized -> {
+                            // The device was revoked: retrying can never work,
+                            // so forget the token and turn the watch off instead
+                            // of dying again on every boot.
+                            unpair(db)
+                            break
+                        }
+
+                        ObservationsResult.UpgradeRequired -> {
+                            // The preference stays on: once the app is updated
+                            // and opened, the watch resumes by itself.
+                            notifyProblem(
+                                R.string.update_title,
+                                R.string.email_watch_upgrade_text,
+                            )
                             stopSelf()
                             break
                         }
@@ -190,6 +212,11 @@ class EmailWatchService : Service() {
         // leave the same payment in the list twice. The observation sequence,
         // not the time, is what identifies it.
         if (db.hasObservation(observation.seq)) return
+        // A row written by 0.8.4 has no identity; adopt it instead of adding a
+        // second copy of the same payment.
+        if (db.adoptExactObservation(row.packageName, row.title, row.body, epochMs, observation.seq)) {
+            return
+        }
         db.insertCapture(
             packageName = row.packageName,
             app = row.app,
@@ -218,6 +245,9 @@ class EmailWatchService : Service() {
             val epochMs = occurredAtMillis(observation)
             val db = CapturesDb.get(this)
             if (db.hasObservation(observation.seq)) return@forEach
+            if (db.adoptExactObservation(row.packageName, row.title, row.body, epochMs, observation.seq)) {
+                return@forEach
+            }
             db.insertCapture(
                 packageName = row.packageName,
                 app = row.app,
@@ -255,8 +285,54 @@ class EmailWatchService : Service() {
         tts?.speak(text, TextToSpeech.QUEUE_ADD, null, "email-${observation.seq}")
     }
 
+    private fun unpair(db: EmailObservationsDb) {
+        DeviceTokenStore(this).clear()
+        db.clear()
+        notifyProblem(
+            R.string.email_watch_unpaired_title,
+            R.string.email_watch_unpaired_text,
+        )
+        // Turns the preference off and stops this service.
+        EmailWatchSetting.stop(this)
+    }
+
+    /**
+     * A one-off alert on its own channel: the ongoing notification is silent
+     * and disappears with the service, so it cannot carry this message.
+     */
+    private fun notifyProblem(@StringRes title: Int, @StringRes text: Int) {
+        if (!hasNotificationPermission(this)) return
+        val manager = getSystemService(NotificationManager::class.java) ?: return
+        val open = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val body = getString(text)
+        val notification = NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_bell)
+            .setContentTitle(getString(title))
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setCategory(Notification.CATEGORY_STATUS)
+            .build()
+        manager.notify(ALERT_NOTIFICATION_ID, notification)
+    }
+
     private fun createChannel() {
         val manager = getSystemService(NotificationManager::class.java) ?: return
+        manager.createNotificationChannel(
+            NotificationChannel(
+                ALERT_CHANNEL_ID,
+                getString(R.string.email_watch_alert_channel_name),
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply {
+                description = getString(R.string.email_watch_alert_channel_description)
+            },
+        )
         val channel = NotificationChannel(
             CHANNEL_ID,
             getString(R.string.email_watch_channel_name),
@@ -291,5 +367,7 @@ class EmailWatchService : Service() {
     private companion object {
         const val CHANNEL_ID = "email_watch"
         const val NOTIFICATION_ID = 42
+        const val ALERT_CHANNEL_ID = "email_watch_alerts"
+        const val ALERT_NOTIFICATION_ID = 43
     }
 }

@@ -12,33 +12,34 @@ import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer
 
 /**
- * Longest edge decoded at full resolution. A 1080x2400 screenshot and a
- * 4096x4096 photo are decoded as-is: the QR may be a small part of the frame,
- * and downsampling first is what made real screenshots unreadable.
+ * Longest edge decoded in one pass. A 12 MP camera photo never fits under it,
+ * so the image is subsampled before the first `Bitmap` is allocated: allocating
+ * the full bitmap would decode tens of megabytes for a QR that a fraction of
+ * that resolution still reads.
  */
-internal const val QR_DECODE_FULL_RES_EDGE = 4096
+internal const val QR_DECODE_MAX_EDGE = 1600
 
 /**
  * Once the downsample ladder has brought the longest edge down to this size,
  * further passes would only shrink a QR that is already struggling.
  */
-internal const val QR_DECODE_MIN_EDGE = 2048
+internal const val QR_DECODE_MIN_EDGE = 800
 
 /**
  * Samples to try, sharpest first, for an image of [width] x [height].
  *
- * Images up to [QR_DECODE_FULL_RES_EDGE] on the longest edge start at 1 so the
- * first attempt sees every pixel. Larger images start at the largest power of
- * two that keeps the decoded edge inside the bound, avoiding an out-of-memory
- * crash. Later entries double the sample only while the previous pass was
- * still larger than [QR_DECODE_MIN_EDGE]; a successful pass ends the ladder
- * early in [decodeQrFromImage].
+ * Images whose longest edge fits [QR_DECODE_MAX_EDGE] start at 1. Larger images
+ * start at the first power of two whose subsampled edge is inside the bound, so
+ * no pass ever allocates more than the bound allows. Later entries double the
+ * sample only while the previous pass was still larger than
+ * [QR_DECODE_MIN_EDGE]; a successful pass ends the ladder early in
+ * [decodeQrFromImage].
  */
 internal fun sampleLadder(width: Int, height: Int): List<Int> {
     if (width <= 0 || height <= 0) return listOf(1)
     val longest = maxOf(width, height)
     var sample = 1
-    while (longest / sample > QR_DECODE_FULL_RES_EDGE) {
+    while (longest / sample > QR_DECODE_MAX_EDGE) {
         sample *= 2
     }
     val ladder = mutableListOf(sample)
@@ -76,9 +77,11 @@ fun decodeQrFromBitmap(bitmap: Bitmap): String? {
  * Decodes the QR in the image behind [uri] without any storage permission.
  *
  * The photo picker (and a share) hands out a readable content URI. The image
- * is measured first, then decoded at full resolution when that stays inside
- * [QR_DECODE_FULL_RES_EDGE]; only when a pass finds no QR is the next, coarser
- * sample tried. Each bitmap is recycled before the next attempt.
+ * is measured with [BitmapFactory.Options.inJustDecodeBounds] so only its
+ * dimensions are read, then every pass allocates a subsampled bitmap whose
+ * longest edge stays inside [QR_DECODE_MAX_EDGE]; only when a pass finds no QR
+ * is the next, coarser sample tried. Each bitmap is recycled before the next
+ * attempt.
  */
 fun decodeQrFromImage(context: Context, uri: Uri): String? {
     val bounds = readImageBounds(context, uri) ?: return null
@@ -102,8 +105,19 @@ private fun readImageBounds(context: Context, uri: Uri): BitmapFactory.Options? 
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) null else bounds
 }.getOrNull()
 
+/**
+ * Decodes one subsampled pass as RGB_565.
+ *
+ * The QR decoder only needs luminance, so the extra alpha channel of ARGB_8888
+ * would double the allocation for nothing. The platform may still hand back an
+ * ARGB bitmap for an image that carries transparency; the hint is honoured
+ * whenever it applies.
+ */
 private fun readBitmap(context: Context, uri: Uri, sample: Int): Bitmap? = runCatching {
-    val options = BitmapFactory.Options().apply { inSampleSize = sample }
+    val options = BitmapFactory.Options().apply {
+        inSampleSize = sample
+        inPreferredConfig = Bitmap.Config.RGB_565
+    }
     context.contentResolver.openInputStream(uri)?.use {
         BitmapFactory.decodeStream(it, null, options)
     }
