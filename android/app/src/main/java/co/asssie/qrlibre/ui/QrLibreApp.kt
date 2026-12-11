@@ -57,6 +57,8 @@ import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.data.network.RevokeResult
 import co.asssie.qrlibre.data.preferences.SelectedApps
 import co.asssie.qrlibre.data.events.SelectionEvents
+import co.asssie.qrlibre.data.network.SelfRevokeConfirmResult
+import co.asssie.qrlibre.data.network.SelfRevokeStartResult
 import co.asssie.qrlibre.data.preferences.UpdatePromptStore
 import co.asssie.qrlibre.email.EmailWatchSetting
 import co.asssie.qrlibre.email.shouldPromptLegalAcceptanceOnLaunch
@@ -97,6 +99,20 @@ internal fun QrLibreApp(
     var revokingLegal by remember { mutableStateOf(false) }
     var revokeLegalError by remember { mutableStateOf<String?>(null) }
     val appScope = rememberCoroutineScope()
+    // True once the backend emailed the code that confirms the withdrawal.
+    var withdrawCodeSent by remember { mutableStateOf(false) }
+    // Forgets the linked account on this phone, only once the backend has
+    // revoked the merchant (or no longer knows this phone).
+    val clearLinkedAccount: () -> Unit = {
+        EmailWatchSetting.stop(context)
+        EmailWatchSetting.resetCursor(context)
+        DeviceTokenStore(context).clear()
+        EmailObservationsDb.get(context).clear()
+        legalStore.clear()
+        withdrawCodeSent = false
+        pendingValidation = false
+        dest = Dest.SETTINGS
+    }
     LaunchedEffect(Unit) {
         if (shouldPromptLegalAcceptanceOnLaunch(
                 EmailWatchSetting.isEnabled(context),
@@ -452,6 +468,7 @@ internal fun QrLibreApp(
                             val wasGate = pendingValidation
                             pendingValidation = false
                             revokeLegalError = null
+                            withdrawCodeSent = false
                             dest = if (wasGate) validationParent else Dest.SETTINGS
                         },
                         hasLinkedAccount = remember(dest, revokingLegal) {
@@ -459,6 +476,7 @@ internal fun QrLibreApp(
                         },
                         revoking = revokingLegal,
                         revokeError = revokeLegalError,
+                        withdrawCodeSent = withdrawCodeSent,
                         onWithdrawAuthorization = {
                             if (!revokingLegal) {
                                 revokingLegal = true
@@ -466,31 +484,69 @@ internal fun QrLibreApp(
                                 appScope.launch {
                                     val outcome = withContext(Dispatchers.IO) {
                                         val stored = DeviceTokenStore(context).load()
-                                            ?: return@withContext RevokeResult.Revoked
-                                        BackendClient().revokeMerchant(stored.token)
+                                            ?: return@withContext SelfRevokeStartResult.Revoked
+                                        BackendClient().requestMerchantRevoke(stored.token)
                                     }
                                     revokingLegal = false
                                     when (outcome) {
-                                        RevokeResult.Revoked, RevokeResult.Unauthorized -> {
-                                            EmailWatchSetting.stop(context)
-                                            EmailWatchSetting.resetCursor(context)
-                                            DeviceTokenStore(context).clear()
-                                            EmailObservationsDb.get(context).clear()
-                                            legalStore.clear()
-                                            pendingValidation = false
-                                            dest = Dest.SETTINGS
+                                        SelfRevokeStartResult.CodeSent -> {
+                                            withdrawCodeSent = true
                                         }
-                                        RevokeResult.UpgradeRequired -> {
+                                        SelfRevokeStartResult.Revoked, SelfRevokeStartResult.Unauthorized -> {
+                                            clearLinkedAccount()
+                                        }
+                                        SelfRevokeStartResult.NoEmail -> {
+                                            revokeLegalError =
+                                                context.getString(R.string.legal_withdraw_no_email)
+                                        }
+                                        SelfRevokeStartResult.UpgradeRequired -> {
                                             revokeLegalError =
                                                 context.getString(R.string.validation_upgrade_required)
                                         }
-                                        RevokeResult.Unavailable -> {
+                                        SelfRevokeStartResult.Unavailable -> {
                                             revokeLegalError =
                                                 context.getString(R.string.legal_withdraw_failed)
                                         }
                                     }
                                 }
                             }
+                        },
+                        onConfirmWithdrawCode = { code ->
+                            if (!revokingLegal) {
+                                revokingLegal = true
+                                revokeLegalError = null
+                                appScope.launch {
+                                    val outcome = withContext(Dispatchers.IO) {
+                                        val stored = DeviceTokenStore(context).load()
+                                            ?: return@withContext SelfRevokeConfirmResult.Revoked
+                                        BackendClient().confirmMerchantRevoke(stored.token, code)
+                                    }
+                                    revokingLegal = false
+                                    when (outcome) {
+                                        SelfRevokeConfirmResult.Revoked -> {
+                                            clearLinkedAccount()
+                                        }
+                                        // A wrong code revokes nothing: keep every
+                                        // local setting and let the owner retry.
+                                        SelfRevokeConfirmResult.WrongCode -> {
+                                            revokeLegalError =
+                                                context.getString(R.string.validation_code_invalid)
+                                        }
+                                        SelfRevokeConfirmResult.UpgradeRequired -> {
+                                            revokeLegalError =
+                                                context.getString(R.string.validation_upgrade_required)
+                                        }
+                                        SelfRevokeConfirmResult.Unavailable -> {
+                                            revokeLegalError =
+                                                context.getString(R.string.legal_withdraw_failed)
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        onCancelWithdrawCode = {
+                            withdrawCodeSent = false
+                            revokeLegalError = null
                         },
                     )
 

@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.data
 
+import co.asssie.qrlibre.email.emailBankLabel
 import co.asssie.qrlibre.email.emailHistoryRow
 import co.asssie.qrlibre.email.observationEpochMillis
 import org.junit.Assert.assertEquals
@@ -80,5 +81,25 @@ class EmailWatchHistoryTest {
     @Test
     fun anUnknownPackageStillIsNotACredit() {
         assertEquals(NoticeKind.UNKNOWN, classifyNotice("com.otro.banco", "Bre-B", "Te enviaron $9.000."))
+    }
+
+    @Test
+    fun knownBanksKeepTheirOwnSpelling() {
+        assertEquals("Nequi", emailBankLabel(" NEQUI "))
+        assertEquals("Bancolombia", emailBankLabel("bancolombia"))
+    }
+
+    @Test
+    fun anUnknownBankNameIsCleanedAndCut() {
+        assertEquals("Banco Ejemplo", emailBankLabel("Banco Ejemplo"))
+        assertEquals("Banco scriptalert1script", emailBankLabel("Banco <script>alert(1)</script>"))
+        assertEquals(32, emailBankLabel("B".repeat(200)).length)
+        assertEquals("Banco", emailBankLabel("  <>  "))
+    }
+
+    @Test
+    fun anUnknownBankRowShowsTheCleanedName() {
+        val row = emailHistoryRow(observation("Banco\n<b>X</b>", 100_000))
+        assertEquals("BancobXb", row.title)
     }
 }
