@@ -151,8 +151,11 @@ jobs:
             -dname "CN=CI Test"
           printf 'storeFile=%s/ci-release.jks\nstorePassword=ci-test-pass\nkeyAlias=ci-release\nkeyPassword=ci-test-pass\n' \
             "$RUNNER_TEMP" > "$RUNNER_TEMP/keystore.properties"
+          # Skip lintVital in CI so detached lint-gradle Maven Central fetches
+          # (prone to 429) do not mask R8 compilation and mapping generation.
           QR_LIBRE_KEYSTORE_PROPERTIES="$RUNNER_TEMP/keystore.properties" \
-            ./gradlew --no-daemon assembleFullRelease assembleLiteRelease
+            ./gradlew --no-daemon assembleFullRelease assembleLiteRelease \
+            -x lintVitalFullRelease -x lintVitalLiteRelease
       - name: Verificar archivos mapping.txt de R8
         working-directory: android
         shell: bash
