@@ -1,8 +1,18 @@
 package co.asssie.qrlibre.email
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import androidx.annotation.StringRes
+import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import co.asssie.qrlibre.MainActivity
+import co.asssie.qrlibre.R
+import co.asssie.qrlibre.data.LegalGate
+import co.asssie.qrlibre.speaker.hasNotificationPermission
 
 /**
  * Preference for the email watch service and the last sequence it announced.
@@ -93,3 +103,55 @@ internal class EmailWatchSetting(context: Context) {
         }
     }
 }
+
+internal fun canStartEmailWatch(acceptedLegalVersion: Int): Boolean =
+    LegalGate.canUseDataFeatures(acceptedLegalVersion)
+
+internal fun shouldPromptLegalAcceptanceOnLaunch(
+    watchEnabled: Boolean,
+    hasToken: Boolean,
+    acceptedLegalVersion: Int,
+): Boolean = watchEnabled && hasToken && LegalGate.needsAcceptance(acceptedLegalVersion)
+
+/**
+ * Posts a status notification on the email-watch alert channel so background
+ * restrictions or a required legal re-acceptance never silence the watch
+ * without telling the owner.
+ */
+internal fun notifyEmailWatchAlert(
+    context: Context,
+    @StringRes titleRes: Int,
+    @StringRes textRes: Int,
+) {
+    if (!hasNotificationPermission(context)) return
+    val manager = context.getSystemService(NotificationManager::class.java) ?: return
+    manager.createNotificationChannel(
+        NotificationChannel(
+            ALERT_CHANNEL_ID,
+            context.getString(R.string.email_watch_alert_channel_name),
+            NotificationManager.IMPORTANCE_DEFAULT,
+        ).apply {
+            description = context.getString(R.string.email_watch_alert_channel_description)
+        },
+    )
+    val open = PendingIntent.getActivity(
+        context,
+        0,
+        Intent(context, MainActivity::class.java),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+    val body = context.getString(textRes)
+    val notification = NotificationCompat.Builder(context, ALERT_CHANNEL_ID)
+        .setSmallIcon(R.drawable.ic_bell)
+        .setContentTitle(context.getString(titleRes))
+        .setContentText(body)
+        .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+        .setContentIntent(open)
+        .setAutoCancel(true)
+        .setCategory(Notification.CATEGORY_STATUS)
+        .build()
+    manager.notify(ALERT_NOTIFICATION_ID, notification)
+}
+
+private const val ALERT_CHANNEL_ID = "email_watch_alerts"
+private const val ALERT_NOTIFICATION_ID = 43

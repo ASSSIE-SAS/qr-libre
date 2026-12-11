@@ -406,4 +406,13 @@
     <string name="email_watch_upgrade_text">El anuncio de pagos por correo se detuvo porque esta versión ya no es compatible. Abrí QR Libre y actualizá la app.</string>
     <string name="email_watch_unpaired_title">El teléfono se desvinculó</string>
     <string name="email_watch_unpaired_text">El anuncio de pagos por correo se apagó. Abrí QR Libre y vinculá el teléfono de nuevo.</string>
+    <string name="email_watch_legal_title">Actualización legal pendiente</string>
+    <string name="email_watch_legal_text">La validación por correo está en pausa. Abrí QR Libre para aceptar los términos vigentes.</string>
+    <string name="email_watch_boot_paused_title">Validación por correo en pausa tras reinicio</string>
+    <string name="email_watch_boot_paused_text">Tocá para abrir QR Libre y reactivar el anuncio de pagos por correo.</string>
+    <string name="legal_withdraw_action">Retirar mi autorización</string>
+    <string name="legal_withdraw_title">Retirar autorización</string>
+    <string name="legal_withdraw_body">Se revocará tu comercio en el servidor, se desconectará este teléfono y tus datos se eliminarán según la política (30 días).</string>
+    <string name="legal_withdraw_confirm">Confirmar retiro</string>
+    <string name="legal_withdraw_failed">No se pudo revocar en el servidor. Intentá de nuevo con conexión.</string>
 </resources>
