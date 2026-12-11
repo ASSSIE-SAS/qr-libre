@@ -75,4 +75,17 @@ class CaptureDedupeTest {
     fun twoRealPaymentsSameTextDifferentTimeAreSeparate() {
         assertFalse(isDuplicate(newEpochMs = epochMs + 60_000))
     }
+
+    @Test
+    fun anUnverifiedEmailMirrorNeverHidesTheRealNotification() {
+        assertFalse(blocksDuplicateNotification(CaptureSource.EMAIL, existingVerified = false))
+    }
+
+    @Test
+    fun anyOtherStoredRowStillBlocksTheRepeatedCallback() {
+        assertTrue(blocksDuplicateNotification(CaptureSource.EMAIL, existingVerified = true))
+        assertTrue(blocksDuplicateNotification(CaptureSource.NOTIFICATION, existingVerified = true))
+        assertTrue(blocksDuplicateNotification(CaptureSource.NOTIFICATION, existingVerified = false))
+        assertTrue(blocksDuplicateNotification(CaptureSource.IMPORTED, existingVerified = false))
+    }
 }
