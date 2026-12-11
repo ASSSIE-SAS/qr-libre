@@ -16,7 +16,7 @@ Un proyecto de [ASSSIE SAS](https://www.asssie.co) · [asssie.co/qr-libre](https
 
 Hay dos ediciones y se instalan al lado, porque tienen paquetes distintos.
 
-- **Full** (`co.asssie.qrlibre`): la caja que escucha las notificaciones del teléfono y, si la activás, también anuncia los pagos que llegan por correo.
+- **Full** (`co.asssie.qrlibre`): la caja que escucha las notificaciones del teléfono y, si la activas, también anuncia los pagos que llegan por correo.
   **[Descargar QR Libre 0.8.9](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.9-android/QR-Libre-0.8.9-signed.apk)**
 - **Lite** (`co.asssie.qrlibre.lite`): solo pagos por correo. **No lee notificaciones** ni declara ese acceso, así que no muestra el aviso de acceso a datos sensibles.
   **[Descargar QR Libre Lite 0.8.9](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.9-lite-android/QR-Libre-Lite-0.8.9-signed.apk)**
@@ -54,9 +54,9 @@ Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 > por correo. La app avisa con la pantalla apagada y la app cerrada, y se
 > reanuda después de reiniciar el teléfono.
 >
-> **0.7.0:** la validación por correo es opcional. Si la activás, la app usa
+> **0.7.0:** la validación por correo es opcional. Si la activas, la app usa
 > internet solo para leer los pagos que ya llegaron por correo; el token se
-> guarda cifrado en el Keystore y lo podés revocar. Sin activarla, todo sigue
+> guarda cifrado en el Keystore y lo puedes revocar. Sin activarla, todo sigue
 > local. El enlace Bluetooth de 0.6.0 (AES-GCM) sigue igual.
 >
 > **0.6.0:** el enlace Bluetooth usa frames cifrados con AES-GCM y sin texto de
@@ -69,11 +69,11 @@ Lo que sigue es lo que la versión 0.8.4 hace de verdad, y lo que deliberadament
 
 | Lo que pasa en el mostrador | Lo que hace QR Libre |
 | --- | --- |
-| No podés dejar de atender para mirar el celular | Anuncia en voz alta el monto, no el texto completo |
-| El aviso se pierde entre notificaciones | Lee solo las apps que marcás; las demás se ignoran |
+| No puedes dejar de atender para mirar el celular | Anuncia en voz alta el monto, no el texto completo |
+| El aviso se pierde entre notificaciones | Lee solo las apps que marcas; las demás se ignoran |
 | Un envío no es un cobro | Distingue abono de débito y no anuncia envíos |
 | El segundo teléfono o la pantalla no deben ver el texto | Manda solo el monto y la app de origen, cifrados |
-| No querés depender de una cuenta ni de internet | Todo local: sin cuenta, sin red, sin servidores |
+| No quieres depender de una cuenta ni de internet | Todo local: sin cuenta, sin red, sin servidores |
 
 ## Qué hace
 
@@ -108,7 +108,7 @@ Lo que sigue es lo que la versión 0.8.4 hace de verdad, y lo que deliberadament
 
 ## Lo que prometemos
 
-- **Sin cuenta.** Abrís la app y ya.
+- **Sin cuenta.** Abres la app y ya.
 - **Sin anuncios, nunca.**
 - **Sin internet salvo la validación por correo opcional y la consulta de versión.** La validación se activa a mano y se puede desconectar y revocar cuando quieras.
 - **Tu historial es tuyo.** Se guarda en el teléfono y no se envía a ningún servidor. La validación por correo lee observaciones del backend, no tu historial local.
@@ -196,7 +196,7 @@ La app sigue funcionando sin internet. La validación por correo es opcional:
 1. El banco manda un correo por cada pago.
 2. Lo reenvías a tu **dirección de ingesta** (no es tu token).
 3. El backend lo guarda como observación `unverified`.
-4. Vinculás este teléfono con el **código de emparejamiento** y la app lee solo tus observaciones.
+4. Vinculas este teléfono con el **código de emparejamiento** y la app lee solo tus observaciones.
 
 El token no se usa para reenviar: identifica tu comercio para consultar tus pagos, es revocable y se guarda hasheado en el servidor. La app lo guarda en el Keystore del teléfono y no sube el texto de las notificaciones.
 
@@ -206,14 +206,14 @@ Un correo no es una confirmación bancaria: es una observación con procedencia.
 
 La política completa está en [asssie.co/qr-libre/privacidad](https://www.asssie.co/qr-libre/privacidad).
 
-En corto: los avisos se leen y se guardan en el teléfono y no se envían a ningún servidor. La app usa internet para la validación por correo (si la activás) y para consultar si hay una versión nueva, sin datos personales. En la validación lee las observaciones que ya llegaron por correo con un token de dispositivo revocable, guardado en el Keystore; nunca sube el texto de tus notificaciones. Si emparejas un segundo teléfono o una pantalla, solo el monto del pago y la app de origen salen por Bluetooth, cifrados con AES-128-GCM. El código está aquí para que puedas comprobarlo.
+En corto: los avisos se leen y se guardan en el teléfono y no se envían a ningún servidor. La app usa internet para la validación por correo (si la activas) y para consultar si hay una versión nueva, sin datos personales. En la validación lee las observaciones que ya llegaron por correo con un token de dispositivo revocable, guardado en el Keystore; nunca sube el texto de tus notificaciones. Si emparejas un segundo teléfono o una pantalla, solo el monto del pago y la app de origen salen por Bluetooth, cifrados con AES-128-GCM. El código está aquí para que puedas comprobarlo.
 
 ![Privacidad](.github/assets/privacy.png)
 
 ## Publicar una versión
 
-1. Subí `versionCode` y `versionName` en `android/app/build.gradle.kts` (la lite agrega el sufijo `-lite` sola).
-2. Compilá las dos ediciones firmadas:
+1. Sube `versionCode` y `versionName` en `android/app/build.gradle.kts` (la lite agrega el sufijo `-lite` sola).
+2. Compila las dos ediciones firmadas:
    - **Piloto / prueba controlada** (conserva el banner de desarrollo y muestra *Pantalla externa* como «Próximamente»):
      ```bash
      cd android
@@ -233,9 +233,9 @@ En corto: los avisos se leen y se guardan en el teléfono y no se envían a ning
    ```
    Debe terminar con código 0 y `Signing certificate continuity passed`. Si la firma cambia, no publiques: las instalaciones existentes no podrían actualizarse normalmente.
 4. Conserva el mapa de R8 de cada edición para desofuscar trazas de producción: quedan en `android/app/build/outputs/mapping/fullRelease/mapping.txt` y `android/app/build/outputs/mapping/liteRelease/mapping.txt`.
-5. Publicá **dos releases**, una APK cada una: `v<versión>-android` (full) y `v<versión>-lite-android` (lite), y adjuntá el `mapping.txt` correspondiente con el nombre `mapping-<versión>-<full|lite>.txt` (`gh release upload <tag> ...`). La auditoría solo cuenta `*.apk`, así que un `.txt` adjunto no la rompe.
-6. En el servidor, actualizá `LATEST_APP_VERSION=<versión>` en el `.env` y recreá la API (`docker compose up -d --no-deps api`). Las apps instaladas muestran el aviso de versión nueva. Si la versión vieja deja de ser segura, subí también `MIN_APP_VERSION` para que el aviso sea obligatorio.
-7. Actualizá los enlaces de Descarga de este README.
+5. Publica **dos releases**, una APK cada una: `v<versión>-android` (full) y `v<versión>-lite-android` (lite), y adjunta el `mapping.txt` correspondiente con el nombre `mapping-<versión>-<full|lite>.txt` (`gh release upload <tag> ...`). La auditoría solo cuenta `*.apk`, así que un `.txt` adjunto no la rompe.
+6. En el servidor, actualiza `LATEST_APP_VERSION=<versión>` en el `.env` y recrea la API (`docker compose up -d --no-deps api`). Las apps instaladas muestran el aviso de versión nueva. Si la versión vieja deja de ser segura, sube también `MIN_APP_VERSION` para que el aviso sea obligatorio.
+7. Actualiza los enlaces de Descarga de este README.
 
 El aviso de versión existe desde la 0.8.1: una 0.8.0 no puede avisar que hay una 0.8.1.
 

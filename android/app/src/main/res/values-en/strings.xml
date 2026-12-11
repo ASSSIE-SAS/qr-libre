@@ -343,7 +343,7 @@
     <string name="validation_token_scope">The token identifies your merchant so you only read your own payments.</string>
     <string name="validation_token_server">It is issued by the server, revocable, and stored hashed.</string>
     <string name="validation_token_not_proof">It is not a bank confirmation: an email is an observation with provenance.</string>
-    <string name="email_watch_speech">Email payment: %1$s, %2$d pesos.</string>
+    <string name="email_watch_speech">Email notice, %1$d pesos.</string>
     <string name="email_watch_notification_title">QR Libre</string>
     <string name="email_watch_notification_text">Listening for email payments</string>
     <string name="email_watch_channel_name">Email payments</string>
@@ -422,4 +422,10 @@
     <string name="validation_device_revoke">Revoke</string>
     <string name="validation_device_revoke_title">Revoke phone</string>
     <string name="validation_device_revoke_body">This will end %1$s access to your email payment notices.</string>
+    <string name="legal_withdraw_email_note">To confirm it, we will send a code to the merchant\'s email.</string>
+    <string name="legal_withdraw_code_title">Confirm with the code</string>
+    <string name="legal_withdraw_code_body">We sent a 6-digit code to the merchant\'s email. Enter it to withdraw the authorization. Can\'t find it? Check Spam or Promotions.</string>
+    <string name="legal_withdraw_code_label">6-digit code</string>
+    <string name="legal_withdraw_code_resend">Send another code</string>
+    <string name="legal_withdraw_no_email">This merchant has no registered email, so the withdrawal cannot be confirmed from the app. Contact support to withdraw it, or disconnect this phone in Validation.</string>
 </resources>

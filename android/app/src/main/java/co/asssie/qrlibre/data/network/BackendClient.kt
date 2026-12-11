@@ -102,6 +102,35 @@ internal sealed interface RevokeResult {
     object Unavailable : RevokeResult
 }
 
+/**
+ * First step of withdrawing the merchant's authorization. The backend no
+ * longer revokes on this call: it emails a six-digit code that
+ * [BackendClient.confirmMerchantRevoke] must send back.
+ */
+internal sealed interface SelfRevokeStartResult {
+    /** The code went to the merchant's registered email. */
+    object CodeSent : SelfRevokeStartResult
+
+    /** An older backend that still revoked on the first call. */
+    object Revoked : SelfRevokeStartResult
+
+    /** HTTP 409: the merchant has no email to confirm against. */
+    object NoEmail : SelfRevokeStartResult
+    object Unauthorized : SelfRevokeStartResult
+    object UpgradeRequired : SelfRevokeStartResult
+    object Unavailable : SelfRevokeStartResult
+}
+
+/** Second step: the emailed code either revokes the merchant or is refused. */
+internal sealed interface SelfRevokeConfirmResult {
+    object Revoked : SelfRevokeConfirmResult
+
+    /** The code is malformed, wrong or expired: nothing was revoked. */
+    object WrongCode : SelfRevokeConfirmResult
+    object UpgradeRequired : SelfRevokeConfirmResult
+    object Unavailable : SelfRevokeConfirmResult
+}
+
 internal data class LinkedDevice(
     val id: String,
     val label: String,
@@ -301,13 +330,40 @@ internal class BackendClient(
         }
     }
 
-    /** Self-revokes the merchant and all its tokens on the backend. */
-    fun revokeMerchant(token: String): RevokeResult {
+    /**
+     * Asks the backend to revoke the merchant. The backend only emails a
+     * six-digit code to the merchant's registered address, so a lost or stolen
+     * phone cannot wipe the account; [confirmMerchantRevoke] finishes it.
+     */
+    fun requestMerchantRevoke(token: String): SelfRevokeStartResult {
         val response = request("POST", "/v1/me/revoke", token = token)
         return when (response.code) {
-            204 -> RevokeResult.Revoked
-            401 -> RevokeResult.Unauthorized
-            else -> RevokeResult.Unavailable
+            202 -> SelfRevokeStartResult.CodeSent
+            204 -> SelfRevokeStartResult.Revoked
+            401 -> SelfRevokeStartResult.Unauthorized
+            409 -> SelfRevokeStartResult.NoEmail
+            HTTP_UPGRADE_REQUIRED -> SelfRevokeStartResult.UpgradeRequired
+            else -> SelfRevokeStartResult.Unavailable
+        }
+    }
+
+    /**
+     * Sends back the emailed [code]. A 401 here means a wrong or expired code,
+     * never that the phone was unlinked, so the caller must keep local data.
+     * A 404 means the merchant was already revoked: the outcome is the same.
+     */
+    fun confirmMerchantRevoke(token: String, code: String): SelfRevokeConfirmResult {
+        val normalized = code.trim()
+        if (normalized.length != 6 || !normalized.all { it in '0'..'9' }) {
+            return SelfRevokeConfirmResult.WrongCode
+        }
+        val body = JSONObject().put("code", normalized).toString()
+        val response = request("POST", "/v1/me/revoke/confirm", token = token, body = body)
+        return when (response.code) {
+            204, 404 -> SelfRevokeConfirmResult.Revoked
+            401 -> SelfRevokeConfirmResult.WrongCode
+            HTTP_UPGRADE_REQUIRED -> SelfRevokeConfirmResult.UpgradeRequired
+            else -> SelfRevokeConfirmResult.Unavailable
         }
     }
 
