@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.data
 
+import java.nio.charset.Charset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -15,6 +16,44 @@ class BreBPayloadTest {
     /** A realistic-shaped EMVCo Bre-B payload: 0002 header, RBM issuer, CRC. */
     private val synthetic =
         "00020101021126360012CO.COM.RBM01123456789012345678905204599953039865802BR5911TIENDA DEMO6006BOGOTA6304AAD0"
+
+    /** CRC-16/CCITT-FALSE over [text] encoded with [charset], as four uppercase hex digits. */
+    private fun crc16(text: String, charset: Charset = Charsets.UTF_8): String {
+        var crc = 0xFFFF
+        for (byte in text.toByteArray(charset)) {
+            crc = crc xor ((byte.toInt() and 0xFF) shl 8)
+            repeat(8) {
+                crc = if (crc and 0x8000 != 0) {
+                    (crc shl 1 xor 0x1021) and 0xFFFF
+                } else {
+                    (crc shl 1) and 0xFFFF
+                }
+            }
+        }
+        return crc.toString(16).uppercase().padStart(4, '0')
+    }
+
+    private fun tlv(tag: String, value: String): String =
+        tag + value.length.toString().padStart(2, '0') + value
+
+    /** A synthetic payload with valid UTF-8 CRC and the tags a Bre-B QR carries. */
+    private fun payload(
+        merchantName: String = "TIENDA DEMO",
+        city: String = "BOGOTA",
+        key: String = "3229201506",
+        accountTag: String = "26",
+    ): String {
+        val account = tlv("00", "CO.COM.RBM.LLA") + tlv("01", key)
+        val body = tlv("00", "01") +
+            tlv("01", "12") +
+            tlv(accountTag, account) +
+            tlv("53", "170") +
+            tlv("58", "CO") +
+            tlv("59", merchantName) +
+            tlv("60", city) +
+            "6304"
+        return body + crc16(body)
+    }
 
     @Test
     fun aSyntheticBreBPayloadIsAccepted() {
@@ -34,8 +73,45 @@ class BreBPayloadTest {
     }
 
     @Test
+    fun theCrcIsComputedOverUtf8SoAccentsAndEnyeAreAccepted() {
+        val accented = payload(merchantName = "PANADERÍA DE NUÑEZ", city = "BOGOTÁ")
+
+        assertTrue(isBreBPayload(accented))
+        assertEquals("PANADERÍA DE NUÑEZ", breBMerchant(accented).name)
+        assertEquals("BOGOTÁ", breBMerchant(accented).city)
+    }
+
+    @Test
+    fun anAccentedPayloadWhoseCrcWasComputedOverAsciiIsRejected() {
+        val body = payload(merchantName = "PANADERÍA DE NUÑEZ").dropLast(4)
+
+        assertFalse(isBreBPayload(body + crc16(body, Charsets.US_ASCII)))
+    }
+
+    @Test
+    fun theDestinationKeyIsReadFromTheMerchantAccountTemplate() {
+        assertEquals("3229201506", breBMerchant(payload()).key)
+    }
+
+    @Test
+    fun theDestinationKeyIsFoundInAnyMerchantAccountTagFrom26To51() {
+        assertEquals("3229201506", breBMerchant(payload(accountTag = "27")).key)
+        assertEquals("3229201506", breBMerchant(payload(accountTag = "51")).key)
+    }
+
+    @Test
     fun leadingAndTrailingWhitespaceIsIgnoredBecauseThePayloadIsTrimmed() {
         assertTrue(isBreBPayload("\n\t  $synthetic \r\n"))
+    }
+
+    @Test
+    fun newlinesAroundThePayloadAreTrimmedBeforeParsingAndShowing() {
+        val messy = "\r\n  " + payload() + " \n"
+
+        assertTrue(isBreBPayload(messy))
+        assertTrue(breBCrcValid(messy))
+        assertEquals("TIENDA DEMO", breBMerchant(messy).name)
+        assertEquals("3229201506", breBMerchant(messy).key)
     }
 
     @Test

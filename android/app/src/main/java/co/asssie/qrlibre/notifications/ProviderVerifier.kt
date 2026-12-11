@@ -34,16 +34,65 @@ object ProviderVerifier {
         "com.davivienda.daviplataapp" to setOf(DAVIPLATA_UPLOAD_SHA256, DAVIPLATA_PLAY_SHA256),
     )
 
+    /** Package name to the verdict for the install version it was decided on. */
+    private data class CachedVerdict(val lastUpdateTime: Long, val trusted: Boolean)
+
+    private val cache = HashMap<String, CachedVerdict>()
+
+    /**
+     * True when the installed package is signed with one of its allowed keys.
+     *
+     * The signature is parsed and hashed only when the package is new or was
+     * updated since the last check: the listener calls this for every payment
+     * notification, and a `getPackageInfo` result is cached by
+     * `(packageName, lastUpdateTime)`. An update changes the version, so the
+     * cached verdict cannot outlive the certificate it described.
+     */
     fun isTrusted(context: Context, packageName: String): Boolean {
-        val allowed = PROVIDERS[packageName] ?: return false
+        if (PROVIDERS[packageName] == null) return false
         val pm = context.packageManager
-        return try {
-            signingDigests(pm, packageName).any { digest ->
+        val info = try {
+            pm.getPackageInfo(packageName, 0)
+        } catch (_: PackageManager.NameNotFoundException) {
+            return false
+        }
+        return verifyCached(packageName, info.lastUpdateTime) {
+            signingDigests(pm, packageName)
+        }
+    }
+
+    /**
+     * The cached half of [isTrusted]: [digests] is read and hashed at most once
+     * per `(packageName, lastUpdateTime)` pair.
+     */
+    internal fun verifyCached(
+        packageName: String,
+        lastUpdateTime: Long,
+        digests: () -> List<String>,
+    ): Boolean {
+        val allowed = PROVIDERS[packageName] ?: return false
+        synchronized(cache) {
+            val cached = cache[packageName]
+            if (cached != null && cached.lastUpdateTime == lastUpdateTime) {
+                return cached.trusted
+            }
+        }
+        val trusted = try {
+            digests().any { digest ->
                 allowed.any { expected -> digest.equals(expected, ignoreCase = true) }
             }
         } catch (_: PackageManager.NameNotFoundException) {
             false
         }
+        synchronized(cache) {
+            cache[packageName] = CachedVerdict(lastUpdateTime, trusted)
+        }
+        return trusted
+    }
+
+    /** Forgets every cached verdict; exposed for tests and process-level resets. */
+    internal fun clearCache() {
+        synchronized(cache) { cache.clear() }
     }
 
     /** True when [sha256Hex] equals the fixed Nequi certificate digest. */

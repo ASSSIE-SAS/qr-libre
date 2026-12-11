@@ -1,9 +1,9 @@
 # Términos y Condiciones de Uso — QR Libre
 
-> **BORRADOR.** Revisar con abogado antes de publicar. La versión en español prevalece sobre cualquier traducción.
+La versión en español prevalece sobre cualquier traducción.
 
-**Versión:** 1.0 (borrador) · **Vigente desde:** [fecha de publicación]
-**Titular del servicio:** ASSSIE SAS — NIT 901.007.152-1 — KR 90C # 6A 67, Casa 199, Bogotá — hola@asssie.co — 318 693 3354.
+**Versión:** 1.0 · **Vigente desde:** la publicación de esta versión
+**Titular del servicio:** ASSSIE SAS — NIT 901.007.152-1 — KR 90C # 6A 67, Casa 199, Bogotá — hola@asssie.co — 300 520 4177.
 
 ## 1. Aceptación
 
@@ -30,7 +30,7 @@ Te comprometés a usar la app conforme a la ley y a no intentar vulnerar su segu
 - Si reenviás un aviso del banco, declarás que tenés base legal para hacerlo. Ese aviso puede contener datos de un tercero (el pagador). ASSSIE SAS trata esos datos **solo** para extraer el monto y la referencia, como **encargado** tuyo, y los suprime conforme a la política.
 - **Encargado del tratamiento.** Respecto de los datos de terceros que aparecen en los avisos reenviados, ASSSIE SAS actúa por cuenta e instrucción del comercio y se obliga a: (i) tratar los datos conforme a los principios legales; (ii) salvaguardar la seguridad de la base; y (iii) guardar confidencialidad (Decreto 1377 de 2013, artículo 25). Los subencargados (Cloudflare y Resend) se listan en la Política de Tratamiento.
 - **Retención.** El correo completo no se almacena. Las observaciones de pago se conservan 90 días. El correo y el token, mientras la validación esté activa y hasta 30 días después de revocarla.
-- **Tus derechos.** Conocer, actualizar, rectificar, suprimir, revocar la autorización y presentar quejas ante la SIC. Canal: hola@asssie.co, 318 693 3354 (Erik Rojas).
+- **Tus derechos.** Conocer, actualizar, rectificar, suprimir, revocar la autorización y presentar quejas ante la SIC. Canal: hola@asssie.co, 300 520 4177.
 
 ## 6. Propiedad intelectual
 
