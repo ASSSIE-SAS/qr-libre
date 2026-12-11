@@ -35,7 +35,7 @@ val releaseKeystoreFile: File? = keystorePropertiesFile?.takeIf {
 
 if (releaseKeystoreFile == null) {
     logger.lifecycle(
-        "QR Libre: no complete keystore.properties found; release builds fall back to the debug key.",
+        "QR Libre: no complete keystore.properties found; release builds will fail without a signing config.",
     )
 } else {
     logger.lifecycle("QR Libre: release signing uses $releaseKeystoreFile")
@@ -136,13 +136,13 @@ kotlin {
     jvmToolchain(17)
 }
 
-// Fail fast when a release build is requested without the upload key, instead
-// of producing an unsigned or debug-signed release APK.
+// Fail fast when any Release packaging or signing task enters the execution
+// graph without an upload key, covering `build` and `package*Release` as well
+// as `assemble*`/`bundle*` without blocking unit tests or lint.
+val releasePackageTaskNames = Regex("^(assemble|bundle|package|sign)\\w*Release.*")
 gradle.taskGraph.whenReady {
-    val requested = gradle.startParameter.taskNames
-    val wantsRelease = requested.any { task ->
-        (task.startsWith("assemble") || task.startsWith("bundle")) &&
-            task.contains("Release")
+    val wantsRelease = gradle.taskGraph.allTasks.any { task ->
+        task.project == project && releasePackageTaskNames.matches(task.name)
     }
     if (wantsRelease && android.signingConfigs.findByName("release") == null) {
         throw GradleException(
