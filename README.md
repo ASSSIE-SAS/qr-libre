@@ -167,7 +167,7 @@ La app tiene dos ediciones. La **full** (`co.asssie.qrlibre`) puede leer notific
 
 La APK de depuración de cada edición queda en `android/app/build/outputs/apk/full/debug/` y `android/app/build/outputs/apk/lite/debug/`.
 
-Para firmar una versión de release necesitas tu propio keystore, fuera del repositorio. El proyecto lo busca en `keystore.properties` o en la ruta que indique `QR_LIBRE_KEYSTORE_PROPERTIES`. Sin ese archivo, la compilación de release usa la llave de depuración y lo avisa en el log; nunca falla por eso.
+Para firmar una versión de release necesitas tu propio keystore, fuera del repositorio. El proyecto lo busca en `keystore.properties` o en la ruta que indique `QR_LIBRE_KEYSTORE_PROPERTIES`. Si falta ese archivo o alguno de sus campos, las tareas de empaquetado/firma de release fallan explícitamente; nunca producen un APK sin firmar ni usan la llave de depuración.
 
 ### El backend
 
@@ -212,19 +212,28 @@ En corto: los avisos se leen y se guardan en el teléfono y no se envían a ning
 
 1. Subí `versionCode` y `versionName` en `android/app/build.gradle.kts` (la lite agrega el sufijo `-lite` sola).
 2. Compilá las dos ediciones firmadas:
-   ```bash
-   cd android
-   QR_LIBRE_KEYSTORE_PROPERTIES=/ruta/keystore.properties \
-     ./gradlew test assembleFullRelease assembleLiteRelease
-   ```
+   - **Piloto / prueba controlada** (conserva el banner de desarrollo y muestra *Pantalla externa* como «Próximamente»):
+     ```bash
+     cd android
+     QR_LIBRE_KEYSTORE_PROPERTIES=/ruta/keystore.properties \
+       ./gradlew test assembleFullRelease assembleLiteRelease
+     ```
+   - **Versión estable** (agrega `-Pqrlibre.stable=true` para apagar el banner de desarrollo, y `-Pqrlibre.display=true` cuando salga la pantalla externa):
+     ```bash
+     cd android
+     QR_LIBRE_KEYSTORE_PROPERTIES=/ruta/keystore.properties \
+       ./gradlew test assembleFullRelease assembleLiteRelease \
+       -Pqrlibre.stable=true -Pqrlibre.display=true
+     ```
 3. Antes de publicar, comprueba que cada APK conserve la firma de su edición anterior. Desde la raíz del repositorio, ejecuta para cada edición:
    ```bash
    python3 .github/scripts/check-upgrade-signing.py /ruta/apksigner /ruta/anterior.apk /ruta/candidata.apk
    ```
    Debe terminar con código 0 y `Signing certificate continuity passed`. Si la firma cambia, no publiques: las instalaciones existentes no podrían actualizarse normalmente.
-4. Publicá **dos releases**, una APK cada una: `v<versión>-android` (full) y `v<versión>-lite-android` (lite). La auditoría valida permisos, versión y firma.
-5. En el servidor, actualizá `LATEST_APP_VERSION=<versión>` en el `.env` y recreá la API (`docker compose up -d --no-deps api`). Las apps instaladas muestran el aviso de versión nueva. Si la versión vieja deja de ser segura, subí también `MIN_APP_VERSION` para que el aviso sea obligatorio.
-6. Actualizá los enlaces de Descarga de este README.
+4. Conserva el mapa de R8 de cada edición para desofuscar trazas de producción: quedan en `android/app/build/outputs/mapping/fullRelease/mapping.txt` y `android/app/build/outputs/mapping/liteRelease/mapping.txt`.
+5. Publicá **dos releases**, una APK cada una: `v<versión>-android` (full) y `v<versión>-lite-android` (lite), y adjuntá el `mapping.txt` correspondiente con el nombre `mapping-<versión>-<full|lite>.txt` (`gh release upload <tag> ...`). La auditoría solo cuenta `*.apk`, así que un `.txt` adjunto no la rompe.
+6. En el servidor, actualizá `LATEST_APP_VERSION=<versión>` en el `.env` y recreá la API (`docker compose up -d --no-deps api`). Las apps instaladas muestran el aviso de versión nueva. Si la versión vieja deja de ser segura, subí también `MIN_APP_VERSION` para que el aviso sea obligatorio.
+7. Actualizá los enlaces de Descarga de este README.
 
 El aviso de versión existe desde la 0.8.1: una 0.8.0 no puede avisar que hay una 0.8.1.
 
