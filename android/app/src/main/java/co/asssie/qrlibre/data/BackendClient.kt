@@ -28,8 +28,30 @@ internal data class EmailObservation(
     val amountMinor: Long,
     val currency: String,
     val occurredAt: String?,
-    val status: String,
+    val status: ObservationStatus,
 )
+
+/**
+ * What the backend says about one observation. Only [VERIFIED] may be spoken
+ * or counted as money; anything else waits for the owner to check it by hand.
+ * [STALE] is an email that reached the backend long after the payment: it is
+ * shown as late and is never treated as verified.
+ */
+internal enum class ObservationStatus(val wire: String) {
+    VERIFIED("verified"),
+    UNVERIFIED("unverified"),
+    STALE("stale"),
+    ;
+
+    companion object {
+        /** An unknown, blank or missing status is never trusted as verified. */
+        fun parse(raw: String?): ObservationStatus = when (raw) {
+            VERIFIED.wire -> VERIFIED
+            STALE.wire -> STALE
+            else -> UNVERIFIED
+        }
+    }
+}
 
 /** What the backend says about the current release. */
 internal data class AppVersionInfo(
@@ -75,6 +97,9 @@ internal sealed interface ObservationsResult {
 internal sealed interface RevokeResult {
     object Revoked : RevokeResult
     object Unauthorized : RevokeResult
+
+    /** HTTP 426: this build is below the minimum version the server accepts. */
+    object UpgradeRequired : RevokeResult
     object Unavailable : RevokeResult
 }
 
@@ -191,7 +216,9 @@ internal class BackendClient(
                             } else {
                                 item.optString("occurred_at").takeIf { it.isNotBlank() }
                             },
-                            status = item.optString("status"),
+                            status = ObservationStatus.parse(
+                                if (item.isNull("status")) null else item.optString("status"),
+                            ),
                         ),
                     )
                 }
@@ -238,6 +265,7 @@ internal class BackendClient(
         return when (response.code) {
             204 -> RevokeResult.Revoked
             401 -> RevokeResult.Unauthorized
+            426 -> RevokeResult.UpgradeRequired
             else -> RevokeResult.Unavailable
         }
     }

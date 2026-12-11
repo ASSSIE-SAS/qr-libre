@@ -69,4 +69,12 @@ class VerifiedCreditTest {
         assertEquals(CaptureLabel.EMAIL, captureLabel(capture(3, true, CaptureSource.EMAIL)))
         assertEquals(CaptureLabel.NONE, captureLabel(capture(4, verified = true)))
     }
+
+    @Test
+    fun anUnverifiedEmailRowIsLabelledUnverifiedAndNotCounted() {
+        val email = capture(500, verified = false, source = CaptureSource.EMAIL)
+
+        assertEquals(CaptureLabel.UNVERIFIED, captureLabel(email))
+        assertEquals(emptyList<Long>(), verifiedCreditMinor(listOf(email), classify, amountOf))
+    }
 }
