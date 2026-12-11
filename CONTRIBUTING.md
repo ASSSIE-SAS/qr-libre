@@ -28,9 +28,10 @@ Seguimos Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, 
 
 ## Qué se revisa
 
-La integración continua ejecuta dos jobs:
+La integración continua ejecuta tres jobs:
 
 - `android`: pruebas unitarias de ambas ediciones y compilación de las APK de depuración con `./gradlew test assembleDebug`. El job también comprueba que la lite no declare el listener de notificaciones.
+- `release-r8`: verifica que la compilación de release falle sin `keystore.properties`, compila ambas ediciones con R8 y una llave de prueba desechable, y archiva los `mapping.txt` resultantes.
 - `linked-issue`: verifica que el pull request enlace una issue.
 
 Además, al publicar una release corre una **auditoría del APK**: descarga el archivo adjunto y comprueba que sus permisos coincidan con `.github/release-permissions.txt`, que la versión coincida con la etiqueta, que la firma sea la del proyecto y que la edición declarada (full o lite) coincida con el listener de notificaciones. Si cambias los permisos de la app, actualiza esa lista y el README en el mismo cambio: la auditoría falla si no coinciden.

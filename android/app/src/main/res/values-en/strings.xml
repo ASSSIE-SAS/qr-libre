@@ -101,6 +101,7 @@
     <string name="display_title">External display</string>
     <string name="display_settings_unpaired">Unpaired.</string>
     <string name="display_settings_paired">Paired: %1$s.</string>
+    <string name="display_settings_coming_soon">Coming soon</string>
     <string name="display_intro">Connect a display so it can show the amount and your Bre-B key. The display is only discoverable while it is in pairing mode.</string>
     <string name="display_search">Search for displays</string>
     <string name="display_searching">Looking for displays… (10 seconds)</string>
