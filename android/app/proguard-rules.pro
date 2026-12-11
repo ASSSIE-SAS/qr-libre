@@ -5,3 +5,8 @@
     public static int v(...);
     public static int i(...);
 }
+
+# Preserve line numbers and a generic source attribute so archived R8
+# mapping.txt files can deobfuscate production stack traces.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
