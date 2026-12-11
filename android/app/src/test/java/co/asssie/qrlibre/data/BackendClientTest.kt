@@ -102,12 +102,47 @@ class BackendClientTest {
         assertEquals("Nequi", observation.provider)
         assertEquals(300_000_000L, observation.amountMinor)
         assertEquals("2026-11-25T11:15:00-05:00", observation.occurredAt)
-        assertEquals("unverified", observation.status)
+        assertEquals(ObservationStatus.UNVERIFIED, observation.status)
 
         val request = server.takeRequest()
         assertEquals("GET", request.method)
         assertEquals("/v1/observations?since=2&limit=100", request.path)
         assertEquals("Bearer qrd_secret", request.getHeader("Authorization"))
+    }
+
+    @Test
+    fun observationsParseTheStatusAndNeverTrustAnUnknownOne() {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody(
+                    """[
+                    {"seq":1,"provider":"Nequi","amount_minor":100,"currency":"COP","status":"verified"},
+                    {"seq":2,"provider":"Nequi","amount_minor":100,"currency":"COP","status":"unverified"},
+                    {"seq":3,"provider":"Nequi","amount_minor":100,"currency":"COP"},
+                    {"seq":4,"provider":"Nequi","amount_minor":100,"currency":"COP","status":null},
+                    {"seq":5,"provider":"Nequi","amount_minor":100,"currency":"COP","status":"VERIFIED"},
+                    {"seq":6,"provider":"Nequi","amount_minor":100,"currency":"COP","status":"pending"},
+                    {"seq":7,"provider":"Nequi","amount_minor":100,"currency":"COP","status":true}
+                    ]""",
+                ),
+        )
+
+        val result = client.observations("qrd_secret", 0)
+
+        assertTrue(result is ObservationsResult.Success)
+        assertEquals(
+            listOf(
+                ObservationStatus.VERIFIED,
+                ObservationStatus.UNVERIFIED,
+                ObservationStatus.UNVERIFIED,
+                ObservationStatus.UNVERIFIED,
+                ObservationStatus.UNVERIFIED,
+                ObservationStatus.UNVERIFIED,
+                ObservationStatus.UNVERIFIED,
+            ),
+            (result as ObservationsResult.Success).observations.map { it.status },
+        )
     }
 
     @Test
@@ -168,6 +203,34 @@ class BackendClientTest {
     fun revokeRejectsANonUuidDeviceWithoutTouchingTheNetwork() {
         assertEquals(RevokeResult.Unavailable, client.revoke("qrd_secret", "not-a-uuid"))
         assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun revokeOnAnOutdatedAppAsksForTheUpdateInsteadOfFailing() {
+        val deviceId = "00000000-0000-0000-0000-000000000000"
+        server.enqueue(MockResponse().setResponseCode(426))
+        assertEquals(RevokeResult.UpgradeRequired, client.revoke("qrd_secret", deviceId))
+
+        server.enqueue(MockResponse().setResponseCode(503))
+        assertEquals(RevokeResult.Unavailable, client.revoke("qrd_secret", deviceId))
+    }
+
+    @Test
+    fun aStaleObservationIsKeptAsStaleAndNeverAsVerified() {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody(
+                    """[{"seq":9,"provider":"Nequi","amount_minor":100,"currency":"COP","status":"stale"}]""",
+                ),
+        )
+
+        val result = client.observations("qrd_secret", 0)
+
+        assertTrue(result is ObservationsResult.Success)
+        val status = (result as ObservationsResult.Success).observations.single().status
+        assertEquals(ObservationStatus.STALE, status)
+        assertEquals(ObservationStatus.STALE, ObservationStatus.parse(status.wire))
     }
 
     @Test
@@ -341,6 +404,53 @@ class BackendClientTest {
         assertNull(parseRetryAfterSeconds("-1"))
         assertNull(parseRetryAfterSeconds("Wed, 21 Oct 2026 07:28:00 GMT"))
         assertNull(parseRetryAfterSeconds("999999999"))
+    }
+
+    @Test
+    fun recordConsentAndRevokeMerchantMapStatusCodes() {
+        server.enqueue(MockResponse().setResponseCode(204))
+        assertEquals(ConsentResult.Recorded, client.recordConsent("qrd_tok", 2))
+        val consentReq = server.takeRequest()
+        assertEquals("PUT", consentReq.method)
+        assertEquals("/v1/me/consent", consentReq.path)
+        assertEquals("Bearer qrd_tok", consentReq.getHeader("Authorization"))
+
+        server.enqueue(MockResponse().setResponseCode(401))
+        assertEquals(ConsentResult.Unauthorized, client.recordConsent("qrd_tok", 2))
+        server.takeRequest() // consume the PUT consent request
+
+        server.enqueue(MockResponse().setResponseCode(204))
+        assertEquals(RevokeResult.Revoked, client.revokeMerchant("qrd_tok"))
+        val revokeReq = server.takeRequest()
+        assertEquals("POST", revokeReq.method)
+        assertEquals("/v1/me/revoke", revokeReq.path)
+    }
+
+    @Test
+    fun listDevicesAndRevokeSiblingDeviceWorkAsExpected() {
+        val devId = "11111111-1111-1111-1111-111111111111"
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """[{"id":"$devId","label":"Moto G","created_at":"2026-12-10T10:00:00Z","last_seen_at":null}]""",
+            ),
+        )
+        val listed = client.listDevices("qrd_tok")
+        server.takeRequest() // consume the GET devices request
+        assertEquals(
+            DevicesResult.Success(
+                listOf(LinkedDevice(devId, "Moto G", "2026-12-10T10:00:00Z", null)),
+            ),
+            listed,
+        )
+
+        server.enqueue(MockResponse().setResponseCode(204))
+        assertEquals(RevokeResult.Revoked, client.revokeMyDevice("qrd_tok", devId))
+        val delReq = server.takeRequest()
+        assertEquals("DELETE", delReq.method)
+        assertEquals("/v1/me/devices/$devId", delReq.path)
+
+        server.enqueue(MockResponse().setResponseCode(401))
+        assertEquals(DevicesResult.Unauthorized, client.listDevices("qrd_tok"))
     }
 
     private companion object {

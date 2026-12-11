@@ -1,5 +1,9 @@
 package co.asssie.qrlibre.email
 
+import android.content.Context
+import co.asssie.qrlibre.data.CaptureEvents
+import co.asssie.qrlibre.data.CaptureSource
+import co.asssie.qrlibre.data.CapturesDb
 import co.asssie.qrlibre.data.EMAIL_MIRROR_PACKAGE
 import co.asssie.qrlibre.data.EmailObservation
 import co.asssie.qrlibre.data.NEQUI_PACKAGE
@@ -63,4 +67,42 @@ internal fun observationEpochMillis(occurredAt: String?, fallbackNow: Long): Lon
             runCatching { java.time.Instant.parse(raw).toEpochMilli() }
                 .getOrDefault(fallbackNow)
         }
+}
+
+/**
+ * Mirrors new [observations] into the local history table idempotently so
+ * both the background watch and manual sync reflect credits in Home/History
+ * without creating duplicates. The row keeps the server's verification status.
+ */
+internal fun mirrorEmailObservationsToHistory(
+    context: Context,
+    observations: List<EmailObservation>,
+): Boolean {
+    if (observations.isEmpty()) return false
+    val db = CapturesDb.get(context)
+    val now = System.currentTimeMillis()
+    var changed = false
+    observations.forEach { observation ->
+        if (db.hasObservation(observation.seq)) return@forEach
+        val row = emailHistoryRow(observation)
+        val epochMs = observationEpochMillis(observation.occurredAt, now)
+        if (db.adoptExactObservation(row.packageName, row.title, row.body, epochMs, observation.seq)) {
+            return@forEach
+        }
+        db.insertCapture(
+            packageName = row.packageName,
+            app = row.app,
+            title = row.title,
+            body = row.body,
+            epochMs = epochMs,
+            source = CaptureSource.EMAIL,
+            // Only a verified observation counts as money; the rest is
+            // labelled for manual checking.
+            verified = emailObservationHandling(observation).recordAsVerified,
+            observationSeq = observation.seq,
+        )
+        changed = true
+    }
+    if (changed) CaptureEvents.notifyChanged()
+    return changed
 }

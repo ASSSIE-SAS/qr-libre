@@ -68,6 +68,7 @@ class CapturesDb private constructor(context: Context) :
      * True when an identical capture was stored within [windowMs] of
      * [epochMs]. The listener gets `onNotificationPosted` more than once for a
      * single post; this guard keeps the second callback from inserting a row.
+     * An unverified email mirror is skipped, see [blocksDuplicateNotification].
      */
     fun hasRecentDuplicate(
         packageName: String,
@@ -76,9 +77,9 @@ class CapturesDb private constructor(context: Context) :
         epochMs: Long,
         windowMs: Long = 3_000,
     ): Boolean = readableDatabase.rawQuery(
-        "SELECT 1 FROM captures " +
+        "SELECT source, verified FROM captures " +
             "WHERE `package` = ? AND title = ? AND body = ? " +
-            "AND epoch_ms BETWEEN ? AND ? LIMIT 1",
+            "AND epoch_ms BETWEEN ? AND ?",
         arrayOf(
             packageName,
             title,
@@ -86,7 +87,16 @@ class CapturesDb private constructor(context: Context) :
             (epochMs - windowMs).toString(),
             (epochMs + windowMs).toString(),
         ),
-    ).use { cursor -> cursor.moveToFirst() }
+    ).use { cursor ->
+        var duplicate = false
+        while (!duplicate && cursor.moveToNext()) {
+            duplicate = blocksDuplicateNotification(
+                existingSource = CaptureSource.fromWire(if (cursor.isNull(0)) null else cursor.getString(0)),
+                existingVerified = cursor.getInt(1) != 0,
+            )
+        }
+        duplicate
+    }
 
     /** Newest first. The history screen keeps a bounded list. */
     fun recentCaptures(limit: Int = DEFAULT_LIMIT): List<Capture> {
@@ -150,6 +160,52 @@ class CapturesDb private constructor(context: Context) :
     ).use { cursor -> cursor.moveToFirst() }
 
     /**
+     * Marks as unverified the email rows that mirror the observations in
+     * [demotions]. It only ever clears the verified flag, never sets it, so a
+     * wrong match can hide a payment from the verified total but never add
+     * one. A row with an `observation_seq` is matched by that sequence; a row
+     * written before the link existed is matched by its exact shape and time,
+     * which is only possible when the observation carried a readable time.
+     * Returns how many rows changed.
+     */
+    internal fun demoteEmailRows(demotions: List<EmailHistoryDemotion>): Int {
+        if (demotions.isEmpty()) return 0
+        var changed = 0
+        val db = writableDatabase
+        val unverified = ContentValues().apply { put("verified", 0) }
+        db.beginTransaction()
+        try {
+            for (demotion in demotions) {
+                changed += db.update(
+                    "captures",
+                    unverified,
+                    "source = ? AND verified = 1 AND observation_seq = ?",
+                    arrayOf(CaptureSource.EMAIL.wire, demotion.seq.toString()),
+                )
+                for (legacy in demotion.legacy) {
+                    changed += db.update(
+                        "captures",
+                        unverified,
+                        "source = ? AND verified = 1 AND observation_seq IS NULL " +
+                            "AND `package` = ? AND title = ? AND body = ? AND epoch_ms = ?",
+                        arrayOf(
+                            CaptureSource.EMAIL.wire,
+                            legacy.packageName,
+                            legacy.title,
+                            legacy.body,
+                            legacy.epochMs.toString(),
+                        ),
+                    )
+                }
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return changed
+    }
+
+    /**
      * Gives the observation identity to an email row written before the column
      * existed (0.8.4 mirrored Nequi). Exact on purpose — same package, title,
      * body and instant — so a different payment with the same amount is never
@@ -170,8 +226,7 @@ class CapturesDb private constructor(context: Context) :
                 "AND body = ? AND epoch_ms = ?",
             arrayOf(CaptureSource.EMAIL.wire, packageName, title, body, epochMs.toString()),
         )
-        return rows > 0
-    }
+        return rows > 0    }
 
     /** True when an identical capture is already stored, with no time window. */
     fun hasExact(packageName: String, title: String, body: String, epochMs: Long): Boolean =

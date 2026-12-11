@@ -153,4 +153,69 @@ class HistoryTotalsTest {
     fun theWarningWordingIsExact() {
         assertEquals("Hay una app que se hace pasar por Nequi", NEQUI_LOOKALIKE_WARNING)
     }
+
+    @Test
+    fun matchingNotificationAndEmailWithinWindowCountOnce() {
+        val rows = listOf(
+            capture(epochMs = 100_000L, verified = true, body = "Te enviaron \$20.000."),
+            capture(
+                epochMs = 145_000L,
+                verified = true,
+                packageName = EMAIL_MIRROR_PACKAGE,
+                body = "Te enviaron \$20.000.",
+                source = CaptureSource.EMAIL,
+            ),
+        )
+
+        val totals = todayVerifiedTotals(rows, classify) { 2_000_000L }
+
+        assertEquals(1L, totals.count)
+        assertEquals(2_000_000L, totals.totalMinor)
+    }
+
+    @Test
+    fun emailArrivingFirstStillPairsWithNotification() {
+        val rows = listOf(
+            capture(
+                epochMs = 100_000L,
+                verified = true,
+                packageName = EMAIL_MIRROR_PACKAGE,
+                body = "Te enviaron \$20.000.",
+                source = CaptureSource.EMAIL,
+            ),
+            capture(epochMs = 130_000L, verified = true, body = "Te enviaron \$20.000."),
+        )
+
+        val totals = todayVerifiedTotals(rows, classify) { 2_000_000L }
+
+        assertEquals(1L, totals.count)
+        assertEquals(2_000_000L, totals.totalMinor)
+    }
+
+    @Test
+    fun twoDistinctSameAmountPaymentsCountSeparately() {
+        val rows = listOf(
+            capture(epochMs = 100_000L, verified = true, body = "Te enviaron \$20.000."),
+            capture(epochMs = 150_000L, verified = true, body = "Te enviaron \$20.000."),
+            capture(
+                epochMs = 160_000L,
+                verified = true,
+                packageName = EMAIL_MIRROR_PACKAGE,
+                body = "Te enviaron \$20.000.",
+                source = CaptureSource.EMAIL,
+            ),
+            capture(
+                epochMs = 500_000L,
+                verified = true,
+                packageName = EMAIL_MIRROR_PACKAGE,
+                body = "Te enviaron \$20.000.",
+                source = CaptureSource.EMAIL,
+            ),
+        )
+
+        val totals = todayVerifiedTotals(rows, classify) { 2_000_000L }
+
+        assertEquals(3L, totals.count)
+        assertEquals(6_000_000L, totals.totalMinor)
+    }
 }
