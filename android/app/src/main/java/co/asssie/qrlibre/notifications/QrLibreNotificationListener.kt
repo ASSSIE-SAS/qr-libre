@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.notifications
 
 import android.app.Notification
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -14,20 +15,91 @@ import co.asssie.qrlibre.data.CapturesDb
 import co.asssie.qrlibre.data.DeviceRole
 import co.asssie.qrlibre.data.PairingStore
 import co.asssie.qrlibre.data.SelectedApps
+import co.asssie.qrlibre.data.SelectionEvents
 import co.asssie.qrlibre.data.parsePaymentNotice
 import co.asssie.qrlibre.pairing.CaptureMessage
+import co.asssie.qrlibre.speaker.AndroidCueSink
 import co.asssie.qrlibre.speaker.LocalAnnouncer
 import co.asssie.qrlibre.speaker.shouldAnnounceLocally
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Stores the text of notifications from the apps the user picked.
  * It never posts, dismisses or answers notifications.
+ *
+ * The callback thread is only used to copy the few strings it needs; the row,
+ * the signature check and the Bluetooth send run on one sequential worker, so
+ * notifications are processed in the order the system posted them and the main
+ * thread never waits on SQLite or the package manager.
+ *
+ * It is also the voice of the single-phone mode right after a reboot: Android
+ * 15 refuses a `mediaPlayback` foreground start there, so this listener
+ * attaches a [AndroidCueSink] to [LocalAnnouncer] and speaks the capture
+ * itself. The foreground service takes the queue over when it is running, and
+ * the queue keeps exactly one consumer either way.
  */
 class QrLibreNotificationListener : NotificationListenerService() {
+
+    private val store by lazy { PairingStore(this) }
+    private val selected by lazy { SelectedApps(this) }
+
+    /**
+     * The whole capture pipeline, one event at a time. The system can deliver
+     * several notifications in a burst; a single-parallelism dispatcher keeps
+     * the stored rows and the queue in the same order without a lock.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val scope =
+        CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
+
+    /** Separate from the worker: this one waits on change signals, not rows. */
+    private val observerScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** The selected packages, refreshed on the app's own selection signal. */
+    @Volatile
+    private var selectedPackages: Set<String> = emptySet()
+
+    /** The local-voice decision, refreshed on every pairing change. */
+    @Volatile
+    private var announceHere = false
+
+    /** Whether this phone emits frames, refreshed with the same snapshot. */
+    @Volatile
+    private var captureRole = false
+
+    /** The player this listener attached to [LocalAnnouncer], when it owns it. */
+    private var cuePlayer: AndroidCueSink? = null
+
+    private val storeListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> refreshPairingSnapshot() }
+
+    override fun onCreate() {
+        super.onCreate()
+        store.observe(storeListener)
+        selectedPackages = selected.selected()
+        refreshPairingSnapshot()
+        // The app emits this signal from the one writer of the selection, so
+        // the callback thread can decide with a field read instead of a
+        // preference lookup per notification.
+        observerScope.launch {
+            SelectionEvents.version.collect { selectedPackages = selected.selected() }
+        }
+    }
 
     override fun onListenerConnected() {
         super.onListenerConnected()
         ListenerConnection.onListenerConnected()
+        // A rebind may be the first callback after the process restarted, so
+        // the cached decisions are re-read once here.
+        selectedPackages = selected.selected()
+        refreshPairingSnapshot()
         // A capture phone may already have a role, a QR payload and a peer.
         // This reconciles advertising after a reboot or a rebind.
         try {
@@ -46,6 +118,14 @@ class QrLibreNotificationListener : NotificationListenerService() {
         // The process may outlive this service instance. Clear the signal here
         // too, so a killed or unbound listener cannot leave a stale "connected".
         ListenerConnection.onListenerDisconnected()
+        store.stopObserving(storeListener)
+        observerScope.cancel()
+        // Only the player this listener owns is detached and closed; a service
+        // that owns the queue keeps speaking.
+        if (cuePlayer != null) LocalAnnouncer.detach()
+        cuePlayer?.close()
+        cuePlayer = null
+        scope.cancel()
         super.onDestroy()
     }
 
@@ -53,19 +133,28 @@ class QrLibreNotificationListener : NotificationListenerService() {
         val posted = sbn ?: return
         val sourcePackage = posted.packageName ?: return
         if (sourcePackage == packageName) return
-        if (!SelectedApps(this).isSelected(sourcePackage)) return
+        if (sourcePackage !in selectedPackages) return
 
+        val extras = posted.notification?.extras ?: return
+        val title = normalizeNotificationText(
+            extras.getCharSequence(Notification.EXTRA_TITLE)?.toString(),
+        )
+        val body = normalizeBody(extras)
+        if (title.isEmpty() && body.isEmpty()) return
+        val epochMs = posted.postTime.takeIf { it > 0 } ?: System.currentTimeMillis()
+
+        // Only these strings leave the callback thread; the rest is sequential.
+        scope.launch { handleNotification(sourcePackage, title, body, epochMs) }
+    }
+
+    /** Stores one notification and, when this phone speaks alone, announces it. */
+    private suspend fun handleNotification(
+        sourcePackage: String,
+        title: String,
+        body: String,
+        epochMs: Long,
+    ) {
         try {
-            val notification = posted.notification ?: return
-            val extras = notification.extras ?: return
-            val title = normalizeNotificationText(
-                extras.getCharSequence(Notification.EXTRA_TITLE)?.toString(),
-            )
-            val body = normalizeBody(extras)
-            if (title.isEmpty() && body.isEmpty()) return
-
-            val app = appLabel(sourcePackage)
-            val epochMs = posted.postTime.takeIf { it > 0 } ?: System.currentTimeMillis()
             val db = CapturesDb.get(this)
             if (db.hasRecentDuplicate(sourcePackage, title, body, epochMs)) {
                 // A second callback for a post that is already stored: skip the
@@ -75,6 +164,7 @@ class QrLibreNotificationListener : NotificationListenerService() {
             }
             // Only the real provider can mark a credit. A sideloaded lookalike
             // with the same package is stored but never announced or summed.
+            val app = appLabel(sourcePackage)
             val providerVerified = ProviderVerifier.isTrusted(this, sourcePackage)
             val rowId = db.insertCapture(
                 packageName = sourcePackage,
@@ -85,44 +175,72 @@ class QrLibreNotificationListener : NotificationListenerService() {
                 source = CaptureSource.NOTIFICATION,
                 verified = providerVerified,
             )
-            if (rowId > 0) {
-                CaptureEvents.notifyChanged()
-                val amountMinor = if (providerVerified) {
-                    parsePaymentNotice(sourcePackage, title, body)?.amountMinor
-                } else {
-                    null
-                }
-                val message = CaptureMessage(
-                    id = rowId,
-                    app = app,
-                    title = title,
-                    body = body,
-                    epochMs = epochMs,
-                    verdict = null,
-                    amountMinor = amountMinor,
-                    packageName = sourcePackage,
-                    providerVerified = providerVerified,
-                )
-                broadcastCapture(message)
-                // Only a row that exists reaches the local voice, and only
-                // after the Bluetooth send. The policy check happens at the
-                // decision point so a peer recorded in the middle of pairing
-                // cannot let this phone sound while the speaker also does.
-                val pairing = PairingStore(this)
-                val announceHere = shouldAnnounceLocally(
-                    pairing.role(),
-                    pairing.peer(),
-                    pairing.announceLocal(),
-                    displayBonded = pairing.displayAddress() != null,
-                )
-                if (announceHere && providerVerified) {
-                    LocalAnnouncer.publish(sourcePackage, message)
-                }
+            if (rowId <= 0) return
+            CaptureEvents.notifyChanged()
+            val amountMinor = if (providerVerified) {
+                parsePaymentNotice(sourcePackage, title, body)?.amountMinor
+            } else {
+                null
             }
+            val message = CaptureMessage(
+                id = rowId,
+                app = app,
+                title = title,
+                body = body,
+                epochMs = epochMs,
+                verdict = null,
+                amountMinor = amountMinor,
+                packageName = sourcePackage,
+                providerVerified = providerVerified,
+            )
+            broadcastCapture(message)
+            // Only a row that exists reaches the local voice, and only after
+            // the Bluetooth send. The decision comes from the pairing snapshot
+            // refreshed on every change, so the worker does not re-read the
+            // store for each notice.
+            if (announceHere && providerVerified) {
+                announceLocally(sourcePackage, message)
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
             // A listener must never crash the notification pipeline.
             Log.w(TAG, "Could not save notification from $sourcePackage", error)
         }
+    }
+
+    /**
+     * Queues one stored capture for this phone's voice.
+     *
+     * The player is built on the main thread because the speech engine wants a
+     * looper, and it is kept for the life of the listener. When the service
+     * already owns the queue, nothing is built: [LocalAnnouncer.publish] hands
+     * the notice to that consumer instead.
+     */
+    private suspend fun announceLocally(packageName: String, message: CaptureMessage) {
+        if (!LocalAnnouncer.isAttached()) {
+            val player = cuePlayer ?: withContext(Dispatchers.Main.immediate) {
+                AndroidCueSink(this@QrLibreNotificationListener).also { cuePlayer = it }
+            }
+            LocalAnnouncer.ensure(player)
+        }
+        LocalAnnouncer.publish(packageName, message)
+    }
+
+    /**
+     * Re-reads the pairing once per change instead of once per notification:
+     * the peer secret has to be decrypted, and the callback thread must not
+     * pay for it.
+     */
+    private fun refreshPairingSnapshot() {
+        val role = store.role()
+        captureRole = role == DeviceRole.CAPTURE
+        announceHere = shouldAnnounceLocally(
+            role,
+            store.peer(),
+            store.announceLocal(),
+            displayBonded = store.displayAddress() != null,
+        )
     }
 
     /**
@@ -133,7 +251,7 @@ class QrLibreNotificationListener : NotificationListenerService() {
      */
     private fun broadcastCapture(message: CaptureMessage) {
         try {
-            if (PairingStore(this).role() != DeviceRole.CAPTURE) return
+            if (!captureRole) return
             CaptureBroadcaster.get(this).onCaptured(message)
         } catch (error: Exception) {
             Log.d(TAG, "Bluetooth send skipped: ${error.javaClass.simpleName}")

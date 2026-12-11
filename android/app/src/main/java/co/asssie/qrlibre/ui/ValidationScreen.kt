@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.ui
 
+import android.content.Context
 import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -173,11 +174,15 @@ internal fun ValidationScreen(onBack: () -> Unit) {
 
                 ObservationsResult.Unauthorized -> {
                     tokenStore.clear()
+                    EmailWatchSetting.resetCursor(context)
                     observationsDb.clear()
                     observations = emptyList()
                     device = null
                     error = context.getString(R.string.validation_revoked)
                 }
+
+                ObservationsResult.UpgradeRequired ->
+                    error = context.getString(R.string.validation_upgrade_required)
 
                 ObservationsResult.Unavailable ->
                     error = context.getString(R.string.validation_network)
@@ -216,6 +221,12 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                 RequestCodeResult.Disabled ->
                     error = context.getString(R.string.validation_email_disabled)
 
+                RequestCodeResult.UpgradeRequired ->
+                    error = context.getString(R.string.validation_upgrade_required)
+
+                is RequestCodeResult.RateLimited ->
+                    error = rateLimitedMessage(context, result.retryAfterSeconds)
+
                 RequestCodeResult.Unavailable ->
                     error = context.getString(R.string.validation_email_unavailable)
             }
@@ -244,7 +255,13 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                         merchantId = result.device.merchantId,
                         label = Build.MODEL,
                     )
-                    val saved = withContext(Dispatchers.IO) { tokenStore.save(stored, 0) }
+                    val saved = withContext(Dispatchers.IO) {
+                        // A new token never inherits the previous pairing's
+                        // watch cursor: the backend numbers each merchant's
+                        // payments from 1, so it must start (and prime) again.
+                        EmailWatchSetting.resetCursor(context)
+                        tokenStore.save(stored, 0)
+                    }
                     if (!saved) {
                         busy = false
                         error = context.getString(R.string.validation_save_failed)
@@ -255,6 +272,11 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     otp = ""
                     val synced = withContext(Dispatchers.IO) {
                         syncObservations(stored, client, tokenStore, observationsDb)
+                    }
+                    // A watch left enabled re-reads its cursor for the new
+                    // pairing instead of polling on with the old one.
+                    if (EmailWatchSetting.isEnabled(context)) {
+                        runCatching { EmailWatchSetting.start(context) }
                     }
                     busy = false
                     if (synced is ObservationsResult.Success) {
@@ -268,6 +290,16 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                 PairResult.InvalidCode -> {
                     busy = false
                     error = context.getString(R.string.validation_code_invalid)
+                }
+
+                PairResult.UpgradeRequired -> {
+                    busy = false
+                    error = context.getString(R.string.validation_upgrade_required)
+                }
+
+                is PairResult.RateLimited -> {
+                    busy = false
+                    error = rateLimitedMessage(context, result.retryAfterSeconds)
                 }
 
                 PairResult.Unavailable -> {
@@ -308,7 +340,13 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                         merchantId = result.device.merchantId,
                         label = Build.MODEL,
                     )
-                    val saved = withContext(Dispatchers.IO) { tokenStore.save(stored, 0) }
+                    val saved = withContext(Dispatchers.IO) {
+                        // A new token never inherits the previous pairing's
+                        // watch cursor: the backend numbers each merchant's
+                        // payments from 1, so it must start (and prime) again.
+                        EmailWatchSetting.resetCursor(context)
+                        tokenStore.save(stored, 0)
+                    }
                     if (!saved) {
                         busy = false
                         error = context.getString(R.string.validation_save_failed)
@@ -319,6 +357,11 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     operatorMode = false
                     val synced = withContext(Dispatchers.IO) {
                         syncObservations(stored, client, tokenStore, observationsDb)
+                    }
+                    // A watch left enabled re-reads its cursor for the new
+                    // pairing instead of polling on with the old one.
+                    if (EmailWatchSetting.isEnabled(context)) {
+                        runCatching { EmailWatchSetting.start(context) }
                     }
                     busy = false
                     if (synced is ObservationsResult.Success) {
@@ -332,6 +375,16 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                 PairResult.InvalidCode -> {
                     busy = false
                     error = context.getString(R.string.validation_code_invalid)
+                }
+
+                PairResult.UpgradeRequired -> {
+                    busy = false
+                    error = context.getString(R.string.validation_upgrade_required)
+                }
+
+                is PairResult.RateLimited -> {
+                    busy = false
+                    error = rateLimitedMessage(context, result.retryAfterSeconds)
                 }
 
                 PairResult.Unavailable -> {
@@ -358,6 +411,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     EmailWatchSetting.stop(context)
                     emailWatch = false
                     tokenStore.clear()
+                    EmailWatchSetting.resetCursor(context)
                     observationsDb.clear()
                     observations = emptyList()
                     device = null
@@ -374,6 +428,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
         EmailWatchSetting.stop(context)
         emailWatch = false
         tokenStore.clear()
+        EmailWatchSetting.resetCursor(context)
         observationsDb.clear()
         observations = emptyList()
         device = null
@@ -566,6 +621,14 @@ internal fun ValidationScreen(onBack: () -> Unit) {
     }
 }
 
+/** "Too many attempts", with the server's wait when it sent one. */
+private fun rateLimitedMessage(context: Context, retryAfterSeconds: Long?): String =
+    if (retryAfterSeconds != null && retryAfterSeconds > 0) {
+        context.getString(R.string.validation_rate_limited, retryAfterSeconds.toInt())
+    } else {
+        context.getString(R.string.validation_rate_limited_later)
+    }
+
 private suspend fun syncObservations(
     device: StoredDevice,
     client: BackendClient,
@@ -723,6 +786,15 @@ private fun CodeCard(
                 TextButton(onClick = onChangeEmail, enabled = !busy) {
                     Text(stringResource(R.string.validation_change_email))
                 }
+            }
+            // The server answers the same whether or not it sent the email, so
+            // once the countdown ends, say what to try if nothing arrived.
+            if (resendRemaining == 0 && !sendLimitReached) {
+                Text(
+                    text = stringResource(R.string.validation_code_not_arrived),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             if (sendLimitReached) {
                 Text(
