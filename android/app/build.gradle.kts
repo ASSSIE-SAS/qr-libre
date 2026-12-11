@@ -96,8 +96,8 @@ android {
             buildConfigField("boolean", "DISPLAY_ENABLED", "true")
         }
         release {
-            // El piloto conserva el banner de desarrollo como advertencia al comercio;
-            // la publicación estable lo apaga con -Pqrlibre.stable=true sin editar código.
+            // Keep the development banner visible on pilot builds as a warning;
+            // stable releases pass -Pqrlibre.stable=true to turn it off without editing code.
             val stable = (project.findProperty("qrlibre.stable") as String?)?.toBoolean() == true
             buildConfigField("boolean", "DEV_BUILD", if (stable) "false" else "true")
             val displayEnabled = (project.findProperty("qrlibre.display") as String?)?.toBoolean() == true
