@@ -167,6 +167,7 @@
     <string name="speech_notice">Notice.</string>
     <string name="speech_payment_received">Payment notice, %1$d pesos</string>
     <string name="speech_currency">pesos</string>
+    <string name="speech_and_more">%1$s, and %2$d more</string>
 
     <string name="pairing_speaker_last_title">Last notice</string>
     <string name="pairing_speaker_last_meta">%1$s · %2$s</string>

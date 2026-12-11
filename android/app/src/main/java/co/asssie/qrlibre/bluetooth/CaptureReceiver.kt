@@ -34,8 +34,11 @@ import co.asssie.qrlibre.pairing.openFrame
 import co.asssie.qrlibre.pairing.reduce
 import java.util.Base64
 import java.util.UUID
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -73,6 +76,11 @@ class CaptureReceiver private constructor(context: Context) {
 
     /** The connection state and the last message a valid frame carried. */
     val state: StateFlow<SpeakerUiState> = _state.asStateFlow()
+
+    private val _frames = MutableSharedFlow<CaptureFrame>(extraBufferCapacity = 64)
+
+    /** Every verified frame in arrival order without [StateFlow] conflation. */
+    val frames: SharedFlow<CaptureFrame> = _frames.asSharedFlow()
 
     private var gatt: BluetoothGatt? = null
     private var scanner: BluetoothLeScanner? = null
@@ -459,6 +467,7 @@ class CaptureReceiver private constructor(context: Context) {
                     lastMessage = frame,
                 )
             }
+            _frames.tryEmit(frame)
         }
     }
 
