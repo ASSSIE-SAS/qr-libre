@@ -51,9 +51,6 @@ android {
         targetSdk = 35
         versionCode = 17
         versionName = "0.8.8"
-        // The development banner must disappear on a stable release; flip this
-        // to "false" (or drive it from the build type) when the release ships.
-        buildConfigField("boolean", "DEV_BUILD", "true")
     }
 
     signingConfigs {
@@ -94,7 +91,14 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("boolean", "DEV_BUILD", "true")
+        }
         release {
+            // El piloto conserva el banner de desarrollo como advertencia al comercio;
+            // la publicación estable lo apaga con -Pqrlibre.stable=true sin editar código.
+            val stable = (project.findProperty("qrlibre.stable") as String?)?.toBoolean() == true
+            buildConfigField("boolean", "DEV_BUILD", if (stable) "false" else "true")
             isMinifyEnabled = true
             // A release build must be signed. The upload key is read from the
             // properties file; when it is missing, the task graph fails below
