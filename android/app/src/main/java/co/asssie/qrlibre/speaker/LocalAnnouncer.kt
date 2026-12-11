@@ -47,6 +47,10 @@ interface CueSink {
     /** Speaks [text] and returns once the engine reports it is done. */
     suspend fun speak(text: String)
 
+    /** Formats a summary announcement when more than 3 notices wait in queue. */
+    fun summarizeBacklog(lastText: String, skippedCount: Int): String =
+        "$lastText, y $skippedCount más"
+
     /** Releases the audio resources; the sink is unusable afterwards. */
     fun close() {}
 }
@@ -138,39 +142,57 @@ object LocalAnnouncer {
     }
 
     /**
-     * The one sequential consumer: tone, a beat, then the sentence, and the
-     * next notice only after the engine finished this one.
+     * One sequential consumer: drains any burst that accumulated behind the
+     * previous utterance. Up to 3 queued notices play in full order; when
+     * more than 3 wait together, only the latest plays with "y N más".
      */
     private suspend fun consume(player: CueSink) {
-        for (notice in notices) {
-            val cue = try {
-                player.plan(notice)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                // A refused plan stays silent; the next notice still plays.
-                null
-            } ?: continue
-
-            if (cue.withCue) {
-                player.playCue()
+        for (first in notices) {
+            val batch = mutableListOf(first)
+            while (true) {
+                val extra = notices.tryReceive().getOrNull() ?: break
+                batch += extra
+            }
+            val plans = batch.mapNotNull { notice ->
                 try {
-                    // The voice follows the tone instead of overlapping it.
-                    delay(LocalCue.SPEECH_DELAY_MS)
-                } finally {
-                    // Released even when the cue is cancelled mid-beat, and
-                    // always before the next cue can start its own tone.
-                    player.releaseCue()
+                    player.plan(notice)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    // A refused plan stays silent; the next notice still plays.
+                    null
                 }
             }
+            if (plans.isEmpty()) continue
+            val toPlay = if (plans.size > BACKLOG_SUMMARY_THRESHOLD) {
+                val last = plans.last()
+                listOf(last.copy(text = player.summarizeBacklog(last.text, plans.size - 1)))
+            } else {
+                plans
+            }
+            for (cue in toPlay) {
+                if (cue.withCue) {
+                    player.playCue()
+                    try {
+                        // The voice follows the tone instead of overlapping it.
+                        delay(LocalCue.SPEECH_DELAY_MS)
+                    } finally {
+                        // Released even when the cue is cancelled mid-beat, and
+                        // always before the next cue can start its own tone.
+                        player.releaseCue()
+                    }
+                }
 
-            try {
-                player.speak(cue.text)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                // A failed sentence never stops the queue.
+                try {
+                    player.speak(cue.text)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    // A failed sentence never stops the queue.
+                }
             }
         }
     }
+
+    private const val BACKLOG_SUMMARY_THRESHOLD = 3
 }

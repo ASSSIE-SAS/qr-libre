@@ -83,9 +83,11 @@ import co.asssie.qrlibre.email.EmailWatchSetting
 import co.asssie.qrlibre.notifications.ListenerUiState
 import co.asssie.qrlibre.pairing.SpeakerConnection
 import co.asssie.qrlibre.pairing.SpeakerUiState
+import co.asssie.qrlibre.speaker.AnnouncementGate
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -1059,6 +1061,45 @@ internal data class TodayVerifiedTotals(
 )
 
 /**
+ * Pairs matching verified notification and email credits 1-to-1 within
+ * [windowMs] so a payment observed on both channels is counted once in "Hoy"
+ * while keeping two distinct same-amount payments counted separately.
+ */
+internal fun dedupeCrossChannelCredits(
+    credits: List<Capture>,
+    amountOf: (Capture) -> Long?,
+    windowMs: Long = AnnouncementGate.WINDOW_MS,
+): List<Capture> {
+    val unmatchedEmails = mutableListOf<Int>()
+    val dropEmailIndices = mutableSetOf<Int>()
+    credits.forEachIndexed { index, capture ->
+        if (capture.source == CaptureSource.EMAIL) {
+            unmatchedEmails += index
+        }
+    }
+    credits.forEach { capture ->
+        if (capture.source != CaptureSource.NOTIFICATION) return@forEach
+        val amount = amountOf(capture)?.takeIf { it > 0L } ?: return@forEach
+        var bestIdx: Int? = null
+        var bestDiff = Long.MAX_VALUE
+        for (emailIndex in unmatchedEmails) {
+            if (emailIndex in dropEmailIndices) continue
+            val email = credits[emailIndex]
+            if (amountOf(email) != amount) continue
+            val diff = abs(capture.epochMs - email.epochMs)
+            if (diff <= windowMs && diff < bestDiff) {
+                bestDiff = diff
+                bestIdx = emailIndex
+            }
+        }
+        if (bestIdx != null) {
+            dropEmailIndices += bestIdx
+        }
+    }
+    return credits.filterIndexed { index, _ -> index !in dropEmailIndices }
+}
+
+/**
  * The verified credits and the figures "Hoy" paints for them. The counter is
  * simply the number of verified credits and the amount is their parsed sum, so
  * both come from the same [verified] filter and a lookalike or an unverified
@@ -1069,10 +1110,11 @@ internal fun todayVerifiedTotals(
     classify: (Capture) -> NoticeKind,
     amountOf: (Capture) -> Long?,
 ): TodayVerifiedTotals {
-    val credits = creditNotices(captures, classify).filter { it.verified }
+    val verifiedCredits = creditNotices(captures, classify).filter { it.verified }
+    val uniqueCredits = dedupeCrossChannelCredits(verifiedCredits, amountOf)
     return TodayVerifiedTotals(
-        totalMinor = todayTotalMinor(credits.mapNotNull(amountOf)),
-        count = credits.size.toLong(),
+        totalMinor = todayTotalMinor(uniqueCredits.mapNotNull(amountOf)),
+        count = uniqueCredits.size.toLong(),
     )
 }
 

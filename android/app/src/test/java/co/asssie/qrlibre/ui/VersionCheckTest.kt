@@ -65,6 +65,11 @@ class VersionCheckTest {
             "http://github.com/ASSSIE-SAS/qr-libre/releases/tag/v0.8.2-android",
             "intent://github.com/ASSSIE-SAS/qr-libre/releases/tag/v0.8.2-android#Intent;end",
             "https://github.com/OTHER/qr-libre/releases/tag/v0.8.2-android",
+            "https://github.com.evil.com/ASSSIE-SAS/qr-libre/releases/tag/v0.8.2-android",
+            "https://evil@github.com/ASSSIE-SAS/qr-libre/releases/tag/v0.8.2-android",
+            "https://github.com:444/ASSSIE-SAS/qr-libre/releases/tag/v0.8.2-android",
+            "https://github.com/ASSSIE-SAS/qr-libre/releases/tag/v0.8.2-android?next=evil",
+            "https://github.com/ASSSIE-SAS/qr-libre/releases/tag/v0.8.2-android#frag",
         )
         for (url in urls) {
             val info = AppVersionInfo(
@@ -73,6 +78,7 @@ class VersionCheckTest {
                 updateUrl = url,
                 message = "",
             )
+            assertNull("expected $url to be rejected", trustedReleaseUrl(url))
             assertEquals(
                 "https://github.com/ASSSIE-SAS/qr-libre/releases/tag/v0.8.2-android",
                 updateUrl(info, lite = false),
@@ -111,7 +117,7 @@ class VersionCheckTest {
 
     @Test
     fun aValidReleaseUrlIsAccepted() {
-        val tag = "https://github.com/ASSSIE-SAS/qr-libre/releases/tag/v0.8.2-android"
+        val tag = "https://github.com/ASSSIE-SAS/qr-libre/releases/tag/v0.9.0-android"
         val download =
             "https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.2-android/QR-Libre-0.8.2-signed.apk"
 
