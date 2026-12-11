@@ -13,11 +13,15 @@ import org.junit.Test
  */
 class EmailObservationPolicyTest {
 
-    private fun observation(status: ObservationStatus, provider: String = "Nequi") = EmailObservation(
+    private fun observation(
+        status: ObservationStatus,
+        provider: String = "Nequi",
+        currency: String = "COP",
+    ) = EmailObservation(
         seq = 1,
         provider = provider,
         amountMinor = 777_700,
-        currency = "COP",
+        currency = currency,
         occurredAt = null,
         status = status,
     )
@@ -49,6 +53,25 @@ class EmailObservationPolicyTest {
             assertFalse(unverified.announce)
             assertFalse(unverified.recordAsVerified)
         }
+    }
+
+    @Test
+    fun aVerifiedObservationInAnotherCurrencyIsNeitherAnnouncedNorCounted() {
+        listOf("USD", "", "pesos", "COPX").forEach { currency ->
+            val handling = emailObservationHandling(
+                observation(ObservationStatus.VERIFIED, currency = currency),
+            )
+            assertFalse("announced in '$currency'", handling.announce)
+            assertFalse("counted in '$currency'", handling.recordAsVerified)
+        }
+    }
+
+    @Test
+    fun surroundingSpacesAroundCopAreIgnored() {
+        val handling = emailObservationHandling(observation(ObservationStatus.VERIFIED, currency = " COP "))
+
+        assertTrue(handling.announce)
+        assertTrue(handling.recordAsVerified)
     }
 
     @Test

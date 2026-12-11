@@ -57,4 +57,24 @@ class LegalTextsTest {
             assertFalse("${file.name} still names an individual", file.readText().contains("Erik Rojas"))
         }
     }
+
+    /**
+     * The app speaks to Colombian merchants with "tú". Voseo forms slipped
+     * into several texts; this keeps the Spanish strings and every legal text
+     * free of the ones that were there.
+     */
+    @Test
+    fun spanishTextsUseTuNotVoseo() {
+        val voseo = Regex(
+            "(?<![\\p{L}])(activás|podés|tenés|querés|aceptás|autorizás|elegís|reenviás|" +
+                "vinculá|revisá|intentá|esperá|actualizá|escribí|abrí|volvé|activá|reenviá|" +
+                "verificá|tocá|pegá|pedí|usá|vos)(?![\\p{L}])",
+            RegexOption.IGNORE_CASE,
+        )
+        val strings = File(root, "android/app/src/main/res/values/strings.xml")
+        (docs + raw + strings).forEach { file ->
+            val found = voseo.findAll(file.readText()).map { it.value }.toList()
+            assertTrue("${file.name} still uses voseo: $found", found.isEmpty())
+        }
+    }
 }

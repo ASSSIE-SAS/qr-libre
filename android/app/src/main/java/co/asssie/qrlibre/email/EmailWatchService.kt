@@ -259,7 +259,9 @@ class EmailWatchService : Service() {
             return
         }
         val pesos = observation.amountMinor / 100
-        val text = getString(R.string.email_watch_speech, observation.provider, pesos)
+        // The sentence is built here from the amount alone: no text the
+        // server sends, not even the bank name, is ever read aloud.
+        val text = getString(R.string.email_watch_speech, pesos)
         speechQueue.enqueueOrRun(PendingUtterance("email-${observation.seq}", text)) { item ->
             tts?.speak(item.text, TextToSpeech.QUEUE_ADD, null, item.id)
         }
