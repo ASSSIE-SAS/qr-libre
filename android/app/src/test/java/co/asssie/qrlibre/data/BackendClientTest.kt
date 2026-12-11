@@ -406,6 +406,51 @@ class BackendClientTest {
         assertNull(parseRetryAfterSeconds("999999999"))
     }
 
+    @Test
+    fun recordConsentAndRevokeMerchantMapStatusCodes() {
+        server.enqueue(MockResponse().setResponseCode(204))
+        assertEquals(ConsentResult.Recorded, client.recordConsent("qrd_tok", 2))
+        val consentReq = server.takeRequest()
+        assertEquals("PUT", consentReq.method)
+        assertEquals("/v1/me/consent", consentReq.path)
+        assertEquals("Bearer qrd_tok", consentReq.getHeader("Authorization"))
+
+        server.enqueue(MockResponse().setResponseCode(401))
+        assertEquals(ConsentResult.Unauthorized, client.recordConsent("qrd_tok", 2))
+
+        server.enqueue(MockResponse().setResponseCode(204))
+        assertEquals(RevokeResult.Revoked, client.revokeMerchant("qrd_tok"))
+        val revokeReq = server.takeRequest()
+        assertEquals("POST", revokeReq.method)
+        assertEquals("/v1/me/revoke", revokeReq.path)
+    }
+
+    @Test
+    fun listDevicesAndRevokeSiblingDeviceWorkAsExpected() {
+        val devId = "11111111-1111-1111-1111-111111111111"
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """[{"id":"$devId","label":"Moto G","created_at":"2026-12-10T10:00:00Z","last_seen_at":null}]""",
+            ),
+        )
+        val listed = client.listDevices("qrd_tok")
+        assertEquals(
+            DevicesResult.Success(
+                listOf(LinkedDevice(devId, "Moto G", "2026-12-10T10:00:00Z", null)),
+            ),
+            listed,
+        )
+
+        server.enqueue(MockResponse().setResponseCode(204))
+        assertEquals(RevokeResult.Revoked, client.revokeMyDevice("qrd_tok", devId))
+        val delReq = server.takeRequest()
+        assertEquals("DELETE", delReq.method)
+        assertEquals("/v1/me/devices/$devId", delReq.path)
+
+        server.enqueue(MockResponse().setResponseCode(401))
+        assertEquals(DevicesResult.Unauthorized, client.listDevices("qrd_tok"))
+    }
+
     private companion object {
         const val VERSION_BODY =
             """{"minimum_version":"9.0.0","latest_version":"9.0.0","update_url":"","message":"Actualizá"}"""

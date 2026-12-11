@@ -10,6 +10,8 @@ class LegalStore(context: Context) {
 
     fun acceptedAt(): Long = preferences.getLong(KEY_AT, 0L)
 
+    fun syncedVersion(): Int = preferences.getInt(KEY_SYNCED_VERSION, 0)
+
     fun markAccepted(
         version: Int = LegalGate.LEGAL_VERSION,
         at: Long = System.currentTimeMillis(),
@@ -17,9 +19,18 @@ class LegalStore(context: Context) {
         preferences.edit().putInt(KEY_VERSION, version).putLong(KEY_AT, at).apply()
     }
 
+    fun markSynced(version: Int) {
+        preferences.edit().putInt(KEY_SYNCED_VERSION, version).apply()
+    }
+
+    fun clear() {
+        preferences.edit().clear().apply()
+    }
+
     private companion object {
         const val PREFS_NAME = "legal"
         const val KEY_VERSION = "accepted_version"
         const val KEY_AT = "accepted_at"
+        const val KEY_SYNCED_VERSION = "synced_version"
     }
 }
