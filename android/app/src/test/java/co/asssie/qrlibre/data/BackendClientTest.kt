@@ -417,6 +417,7 @@ class BackendClientTest {
 
         server.enqueue(MockResponse().setResponseCode(401))
         assertEquals(ConsentResult.Unauthorized, client.recordConsent("qrd_tok", 2))
+        server.takeRequest() // consume the PUT consent request
 
         server.enqueue(MockResponse().setResponseCode(204))
         assertEquals(RevokeResult.Revoked, client.revokeMerchant("qrd_tok"))
@@ -434,6 +435,7 @@ class BackendClientTest {
             ),
         )
         val listed = client.listDevices("qrd_tok")
+        server.takeRequest() // consume the GET devices request
         assertEquals(
             DevicesResult.Success(
                 listOf(LinkedDevice(devId, "Moto G", "2026-12-10T10:00:00Z", null)),
