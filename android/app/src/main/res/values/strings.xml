@@ -415,4 +415,16 @@
     <string name="legal_withdraw_body">Se revocará tu comercio en el servidor, se desconectará este teléfono y tus datos se eliminarán según la política (30 días).</string>
     <string name="legal_withdraw_confirm">Confirmar retiro</string>
     <string name="legal_withdraw_failed">No se pudo revocar en el servidor. Intentá de nuevo con conexión.</string>
+    <string name="validation_devices_title">Teléfonos vinculados</string>
+    <string name="validation_devices_loading">Cargando teléfonos vinculados…</string>
+    <string name="validation_devices_empty">No hay teléfonos vinculados.</string>
+    <string name="validation_devices_error">No se pudieron cargar los teléfonos vinculados.</string>
+    <string name="validation_devices_revoke_failed">No se pudo revocar ese teléfono. Intentá de nuevo.</string>
+    <string name="validation_device_unnamed">Teléfono sin nombre</string>
+    <string name="validation_device_this_phone">%1$s (este teléfono)</string>
+    <string name="validation_device_created">Vinculado</string>
+    <string name="validation_device_last_seen">Último uso</string>
+    <string name="validation_device_revoke">Revocar</string>
+    <string name="validation_device_revoke_title">Revocar teléfono</string>
+    <string name="validation_device_revoke_body">Se cerrará el acceso de %1$s a tus avisos por correo.</string>
 </resources>
