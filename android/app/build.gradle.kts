@@ -139,10 +139,10 @@ kotlin {
     jvmToolchain(17)
 }
 
-// Fail fast when any Release packaging or signing task enters the execution
-// graph without an upload key, covering `build` and `package*Release` as well
-// as `assemble*`/`bundle*` without blocking unit tests or lint.
-val releasePackageTaskNames = Regex("^(assemble|bundle|package|sign)\\w*Release.*")
+// Fail fast when any final Release packaging or signing task enters the
+// execution graph without an upload key, covering `build` and `package*Release`
+// without blocking unit tests (`package*ReleaseResources`) or lint.
+val releasePackageTaskNames = Regex("^(assemble|bundle|package|sign)\\w*Release(Apk|Bundle)?$")
 gradle.taskGraph.whenReady {
     val wantsRelease = gradle.taskGraph.allTasks.any { task ->
         task.project == project && releasePackageTaskNames.matches(task.name)
