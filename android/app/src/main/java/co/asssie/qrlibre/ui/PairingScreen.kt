@@ -53,9 +53,9 @@ import co.asssie.qrlibre.bluetooth.bluetoothReceivePermissions
 import co.asssie.qrlibre.bluetooth.bluetoothSendPermissions
 import co.asssie.qrlibre.bluetooth.hasBluetoothReceivePermissions
 import co.asssie.qrlibre.bluetooth.hasBluetoothSendPermissions
-import co.asssie.qrlibre.data.DeviceRole
-import co.asssie.qrlibre.data.PairedPeer
-import co.asssie.qrlibre.data.PairingStore
+import co.asssie.qrlibre.data.preferences.DeviceRole
+import co.asssie.qrlibre.data.preferences.PairedPeer
+import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.pairing.CaptureFrame
 import co.asssie.qrlibre.pairing.PairingPayload
 import co.asssie.qrlibre.pairing.PairingStatus
@@ -75,6 +75,7 @@ import com.journeyapps.barcodescanner.ScanOptions
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import co.asssie.qrlibre.domain.Capture
 
 /** The QR is rasterised once per payload; 1024px keeps the modules sharp. */
 private const val QR_PIXELS = 1024

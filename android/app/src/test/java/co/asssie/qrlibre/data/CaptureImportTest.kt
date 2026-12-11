@@ -6,6 +6,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import co.asssie.qrlibre.data.transfer.MAX_IMPORT_BYTES
+import co.asssie.qrlibre.data.transfer.parseImport
+import co.asssie.qrlibre.data.transfer.readImportText
+import co.asssie.qrlibre.domain.CaptureSource
+import co.asssie.qrlibre.domain.Verdict
 
 class CaptureImportTest {
     @Test

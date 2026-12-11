@@ -2,6 +2,7 @@ package co.asssie.qrlibre.data
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import co.asssie.qrlibre.data.persistence.CapturesDb
 
 /**
  * Keeps fresh installs aligned with v3 upgrades: every column queried by

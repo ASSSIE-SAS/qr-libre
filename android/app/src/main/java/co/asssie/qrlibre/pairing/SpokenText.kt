@@ -1,12 +1,11 @@
 package co.asssie.qrlibre.pairing
 
-import co.asssie.qrlibre.data.NoticeKind
-import co.asssie.qrlibre.data.PaymentNotice
-import co.asssie.qrlibre.data.SpeechStrings
-import co.asssie.qrlibre.data.classifyNotice
-import co.asssie.qrlibre.data.parsePaymentNotice
-import co.asssie.qrlibre.data.spokenAmount
-
+import co.asssie.qrlibre.domain.NoticeKind
+import co.asssie.qrlibre.domain.PaymentNotice
+import co.asssie.qrlibre.domain.SpeechStrings
+import co.asssie.qrlibre.domain.classifyNotice
+import co.asssie.qrlibre.domain.parsePaymentNotice
+import co.asssie.qrlibre.domain.spokenAmount
 /**
  * One announcement: what to say, and whether it earns the short cue before the
  * voice.

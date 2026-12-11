@@ -23,9 +23,9 @@ import android.os.Handler
 import android.os.Looper
 import android.os.ParcelUuid
 import android.util.Log
-import co.asssie.qrlibre.data.DeviceRole
-import co.asssie.qrlibre.data.PairedPeer
-import co.asssie.qrlibre.data.PairingStore
+import co.asssie.qrlibre.data.preferences.DeviceRole
+import co.asssie.qrlibre.data.preferences.PairedPeer
+import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.pairing.CaptureFrame
 import co.asssie.qrlibre.pairing.SpeakerConnection
 import co.asssie.qrlibre.pairing.SpeakerEvent

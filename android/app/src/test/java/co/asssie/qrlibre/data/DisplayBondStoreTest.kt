@@ -3,6 +3,8 @@ package co.asssie.qrlibre.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import co.asssie.qrlibre.data.preferences.DisplayBondStore
+import co.asssie.qrlibre.data.preferences.DisplayPreferences
 
 class DisplayBondStoreTest {
 

@@ -5,6 +5,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import co.asssie.qrlibre.data.transfer.exportCaptures
+import co.asssie.qrlibre.data.transfer.exportFileName
+import co.asssie.qrlibre.domain.Capture
+import co.asssie.qrlibre.domain.Verdict
 
 class CaptureExportTest {
 

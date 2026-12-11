@@ -1,6 +1,6 @@
 package co.asssie.qrlibre.ui
 
-import co.asssie.qrlibre.data.Capture
+import co.asssie.qrlibre.domain.Capture
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

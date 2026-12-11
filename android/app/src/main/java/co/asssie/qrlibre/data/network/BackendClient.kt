@@ -1,0 +1,472 @@
+package co.asssie.qrlibre.data.network
+import co.asssie.qrlibre.BuildConfig
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * The only network host the app talks to. It is a constant on purpose: a
+ * user-supplied URL would turn a stolen device token into an exfiltration path.
+ */
+internal const val BACKEND_BASE_URL = "https://api.asssie.co"
+internal const val PAIRING_CODE_LENGTH = 10
+
+internal data class PairedDevice(
+    val deviceId: String,
+    val merchantId: String,
+    val token: String,
+)
+
+/** One observation read from the backend. No notification text is ever sent. */
+internal data class EmailObservation(
+    val seq: Long,
+    val provider: String,
+    val amountMinor: Long,
+    val currency: String,
+    val occurredAt: String?,
+    val status: ObservationStatus,
+)
+
+/**
+ * What the backend says about one observation. Only [VERIFIED] may be spoken
+ * or counted as money; anything else waits for the owner to check it by hand.
+ * [STALE] is an email that reached the backend long after the payment: it is
+ * shown as late and is never treated as verified.
+ */
+internal enum class ObservationStatus(val wire: String) {
+    VERIFIED("verified"),
+    UNVERIFIED("unverified"),
+    STALE("stale"),
+    ;
+
+    companion object {
+        /** An unknown, blank or missing status is never trusted as verified. */
+        fun parse(raw: String?): ObservationStatus = when (raw) {
+            VERIFIED.wire -> VERIFIED
+            STALE.wire -> STALE
+            else -> UNVERIFIED
+        }
+    }
+}
+
+/** What the backend says about the current release. */
+internal data class AppVersionInfo(
+    val minimum: String,
+    val latest: String,
+    val updateUrl: String,
+    val message: String,
+)
+
+/*
+ * Two server answers are not network failures and must never be retried
+ * silently:
+ * - `UpgradeRequired` (HTTP 426): this build is below the minimum version the
+ *   backend accepts. Every route except the version check answers it.
+ * - `RateLimited` (HTTP 429): too many pairing attempts. `retryAfterSeconds`
+ *   is the server's `Retry-After` when it sent a number of seconds.
+ */
+
+internal sealed interface PairResult {
+    data class Success(val device: PairedDevice) : PairResult
+    object InvalidCode : PairResult
+    object UpgradeRequired : PairResult
+    data class RateLimited(val retryAfterSeconds: Long?) : PairResult
+    object Unavailable : PairResult
+}
+
+internal sealed interface RequestCodeResult {
+    object Sent : RequestCodeResult
+    object InvalidEmail : RequestCodeResult
+    object Disabled : RequestCodeResult
+    object UpgradeRequired : RequestCodeResult
+    data class RateLimited(val retryAfterSeconds: Long?) : RequestCodeResult
+    object Unavailable : RequestCodeResult
+}
+
+internal sealed interface ObservationsResult {
+    data class Success(val observations: List<EmailObservation>) : ObservationsResult
+    object Unauthorized : ObservationsResult
+    object UpgradeRequired : ObservationsResult
+    object Unavailable : ObservationsResult
+}
+
+internal sealed interface RevokeResult {
+    object Revoked : RevokeResult
+    object Unauthorized : RevokeResult
+
+    /** HTTP 426: this build is below the minimum version the server accepts. */
+    object UpgradeRequired : RevokeResult
+    object Unavailable : RevokeResult
+}
+
+/**
+ * First step of withdrawing the merchant's authorization. The backend no
+ * longer revokes on this call: it emails a six-digit code that
+ * [BackendClient.confirmMerchantRevoke] must send back.
+ */
+internal sealed interface SelfRevokeStartResult {
+    /** The code went to the merchant's registered email. */
+    object CodeSent : SelfRevokeStartResult
+
+    /** An older backend that still revoked on the first call. */
+    object Revoked : SelfRevokeStartResult
+
+    /** HTTP 409: the merchant has no email to confirm against. */
+    object NoEmail : SelfRevokeStartResult
+    object Unauthorized : SelfRevokeStartResult
+    object UpgradeRequired : SelfRevokeStartResult
+    object Unavailable : SelfRevokeStartResult
+}
+
+/** Second step: the emailed code either revokes the merchant or is refused. */
+internal sealed interface SelfRevokeConfirmResult {
+    object Revoked : SelfRevokeConfirmResult
+
+    /** The code is malformed, wrong or expired: nothing was revoked. */
+    object WrongCode : SelfRevokeConfirmResult
+    object UpgradeRequired : SelfRevokeConfirmResult
+    object Unavailable : SelfRevokeConfirmResult
+}
+
+internal data class LinkedDevice(
+    val id: String,
+    val label: String,
+    val createdAt: String?,
+    val lastSeenAt: String?,
+)
+
+internal sealed interface DevicesResult {
+    data class Success(val devices: List<LinkedDevice>) : DevicesResult
+    object Unauthorized : DevicesResult
+    object UpgradeRequired : DevicesResult
+    object Unavailable : DevicesResult
+}
+
+internal sealed interface ConsentResult {
+    object Recorded : ConsentResult
+    object Unauthorized : ConsentResult
+    object Unavailable : ConsentResult
+}
+
+internal fun isValidEmail(value: String): Boolean {
+    val normalized = value.trim()
+    if (normalized.isEmpty() || normalized.length > 254) return false
+    if (normalized.any(Char::isWhitespace)) return false
+    val at = normalized.lastIndexOf('@')
+    if (at <= 0 || at == normalized.lastIndex) return false
+    val domain = normalized.substring(at + 1)
+    return domain.contains('.') && !domain.startsWith('.') && !domain.endsWith('.')
+}
+
+internal fun normalizePairingCode(code: String): String = code
+    .filter { it in '0'..'9' || it in 'A'..'Z' || it in 'a'..'z' }
+    .uppercase()
+
+/**
+ * Minimal read-only HTTPS client. It never logs the token or the code, follows
+ * no redirects, and sends the code in the body instead of the URL.
+ */
+internal class BackendClient(
+    private val baseUrl: String = BACKEND_BASE_URL,
+) {
+    fun pair(code: String, deviceLabel: String): PairResult {
+        val normalized = normalizePairingCode(code)
+        if (normalized.length != PAIRING_CODE_LENGTH) return PairResult.InvalidCode
+        val body = JSONObject()
+            .put("code", normalized)
+            .put("device_label", deviceLabel.take(80))
+            .toString()
+        val response = request("POST", "/v1/pair", body = body)
+        return pairResponse(response)
+    }
+
+    fun requestPairingCode(email: String): RequestCodeResult {
+        val normalized = email.trim().lowercase()
+        if (!isValidEmail(normalized)) {
+            return RequestCodeResult.InvalidEmail
+        }
+        val body = JSONObject().put("email", normalized).toString()
+        val response = request("POST", "/v1/pair/start", body = body)
+        return when (response.code) {
+            202 -> RequestCodeResult.Sent
+            503 -> RequestCodeResult.Disabled
+            HTTP_UPGRADE_REQUIRED -> RequestCodeResult.UpgradeRequired
+            HTTP_TOO_MANY_REQUESTS -> RequestCodeResult.RateLimited(response.retryAfterSeconds())
+            else -> RequestCodeResult.Unavailable
+        }
+    }
+
+    fun verifyPairingCode(email: String, code: String, deviceLabel: String): PairResult {
+        val normalizedEmail = email.trim().lowercase()
+        val normalizedCode = code.trim()
+        if (!isValidEmail(normalizedEmail) ||
+            normalizedCode.length != 6 ||
+            !normalizedCode.all { it in '0'..'9' }
+        ) {
+            return PairResult.InvalidCode
+        }
+        val body = JSONObject()
+            .put("email", normalizedEmail)
+            .put("code", normalizedCode)
+            .put("device_label", deviceLabel.take(80))
+            .toString()
+        val response = request("POST", "/v1/pair/verify", body = body)
+        return pairResponse(response)
+    }
+
+    private fun pairResponse(response: Response): PairResult = when (response.code) {
+        201 -> parseDevice(response.body)
+        400, 401, 422 -> PairResult.InvalidCode
+        HTTP_UPGRADE_REQUIRED -> PairResult.UpgradeRequired
+        HTTP_TOO_MANY_REQUESTS -> PairResult.RateLimited(response.retryAfterSeconds())
+        else -> PairResult.Unavailable
+    }
+
+    private fun parseDevice(body: String): PairResult = try {
+        val json = JSONObject(body)
+        val deviceId = json.string("device_id")
+        val merchantId = json.string("merchant_id")
+        val token = json.string("token")
+        if (!DEVICE_ID.matches(deviceId) || merchantId.isEmpty() || token.isEmpty()) {
+            PairResult.Unavailable
+        } else {
+            PairResult.Success(PairedDevice(deviceId, merchantId, token))
+        }
+    } catch (_: JSONException) {
+        PairResult.Unavailable
+    }
+
+    fun observations(token: String, since: Long, limit: Int = 100): ObservationsResult {
+        val path = "/v1/observations?since=${since.coerceAtLeast(0)}&limit=${limit.coerceIn(1, 500)}"
+        val response = request("GET", path, token = token)
+        if (response.code == 401) return ObservationsResult.Unauthorized
+        if (response.code == HTTP_UPGRADE_REQUIRED) return ObservationsResult.UpgradeRequired
+        if (response.code != 200) return ObservationsResult.Unavailable
+        return try {
+            val array = JSONArray(response.body)
+            val observations = buildList {
+                for (index in 0 until array.length()) {
+                    val item = array.getJSONObject(index)
+                    val seq = item.optLong("seq", 0)
+                    val provider = item.optString("provider")
+                    if (seq <= 0 || provider.isBlank()) continue
+                    add(
+                        EmailObservation(
+                            seq = seq,
+                            provider = provider,
+                            amountMinor = item.optLong("amount_minor", 0),
+                            currency = item.optString("currency"),
+                            occurredAt = if (item.isNull("occurred_at")) {
+                                null
+                            } else {
+                                item.optString("occurred_at").takeIf { it.isNotBlank() }
+                            },
+                            status = ObservationStatus.parse(
+                                if (item.isNull("status")) null else item.optString("status"),
+                            ),
+                        ),
+                    )
+                }
+            }
+            ObservationsResult.Success(observations)
+        } catch (_: JSONException) {
+            ObservationsResult.Unavailable
+        }
+    }
+
+    /// The public release policy: minimum, latest, update URL and message.
+    /// A failed request returns null so an offline app simply keeps working.
+    fun appVersion(): AppVersionInfo? {
+        val response = request("GET", "/v1/app/version")
+        if (response.code != 200) return null
+        return try {
+            val item = JSONObject(response.body)
+            AppVersionInfo(
+                minimum = item.string("minimum_version"),
+                latest = item.string("latest_version"),
+                updateUrl = item.string("update_url"),
+                message = item.string("message"),
+            )
+        } catch (_: JSONException) {
+            null
+        }
+    }
+
+    /// The merchant's own forwarding address, shown in the app. It is a
+    /// credential, so it is only requested with a paired token.
+    fun ingestAddress(token: String): String? {
+        val response = request("GET", "/v1/me/ingest", token = token)
+        if (response.code != 200) return null
+        return try {
+            JSONObject(response.body).optString("address").takeIf { it.isNotBlank() }
+        } catch (_: JSONException) {
+            null
+        }
+    }
+
+    fun revoke(token: String, deviceId: String): RevokeResult {
+        if (!DEVICE_ID.matches(deviceId)) return RevokeResult.Unavailable
+        val response = request("DELETE", "/v1/devices/$deviceId", token = token)
+        return when (response.code) {
+            204 -> RevokeResult.Revoked
+            401 -> RevokeResult.Unauthorized
+            426 -> RevokeResult.UpgradeRequired
+            else -> RevokeResult.Unavailable
+        }
+    }
+
+    /** Records the accepted legal version on the backend (Ley 1581). */
+    fun recordConsent(token: String, version: Int): ConsentResult {
+        if (version <= 0) return ConsentResult.Unavailable
+        val body = JSONObject().put("version", version).toString()
+        val response = request("PUT", "/v1/me/consent", token = token, body = body)
+        return when (response.code) {
+            204 -> ConsentResult.Recorded
+            401 -> ConsentResult.Unauthorized
+            else -> ConsentResult.Unavailable
+        }
+    }
+
+    /**
+     * Asks the backend to revoke the merchant. The backend only emails a
+     * six-digit code to the merchant's registered address, so a lost or stolen
+     * phone cannot wipe the account; [confirmMerchantRevoke] finishes it.
+     */
+    fun requestMerchantRevoke(token: String): SelfRevokeStartResult {
+        val response = request("POST", "/v1/me/revoke", token = token)
+        return when (response.code) {
+            202 -> SelfRevokeStartResult.CodeSent
+            204 -> SelfRevokeStartResult.Revoked
+            401 -> SelfRevokeStartResult.Unauthorized
+            409 -> SelfRevokeStartResult.NoEmail
+            HTTP_UPGRADE_REQUIRED -> SelfRevokeStartResult.UpgradeRequired
+            else -> SelfRevokeStartResult.Unavailable
+        }
+    }
+
+    /**
+     * Sends back the emailed [code]. A 401 here means a wrong or expired code,
+     * never that the phone was unlinked, so the caller must keep local data.
+     * A 404 means the merchant was already revoked: the outcome is the same.
+     */
+    fun confirmMerchantRevoke(token: String, code: String): SelfRevokeConfirmResult {
+        val normalized = code.trim()
+        if (normalized.length != 6 || !normalized.all { it in '0'..'9' }) {
+            return SelfRevokeConfirmResult.WrongCode
+        }
+        val body = JSONObject().put("code", normalized).toString()
+        val response = request("POST", "/v1/me/revoke/confirm", token = token, body = body)
+        return when (response.code) {
+            204, 404 -> SelfRevokeConfirmResult.Revoked
+            401 -> SelfRevokeConfirmResult.WrongCode
+            HTTP_UPGRADE_REQUIRED -> SelfRevokeConfirmResult.UpgradeRequired
+            else -> SelfRevokeConfirmResult.Unavailable
+        }
+    }
+
+    /** Lists the merchant's active linked devices. */
+    fun listDevices(token: String): DevicesResult {
+        val response = request("GET", "/v1/me/devices", token = token)
+        if (response.code == 401) return DevicesResult.Unauthorized
+        if (response.code == HTTP_UPGRADE_REQUIRED) return DevicesResult.UpgradeRequired
+        if (response.code != 200) return DevicesResult.Unavailable
+        return try {
+            val array = JSONArray(response.body)
+            val devices = buildList {
+                for (index in 0 until array.length()) {
+                    val item = array.getJSONObject(index)
+                    val id = item.string("id")
+                    if (!DEVICE_ID.matches(id)) continue
+                    add(
+                        LinkedDevice(
+                            id = id,
+                            label = item.string("label"),
+                            createdAt = item.string("created_at").takeIf { it.isNotBlank() },
+                            lastSeenAt = item.string("last_seen_at").takeIf { it.isNotBlank() },
+                        ),
+                    )
+                }
+            }
+            DevicesResult.Success(devices)
+        } catch (_: JSONException) {
+            DevicesResult.Unavailable
+        }
+    }
+
+    /** Revokes a sibling device belonging to the merchant. */
+    fun revokeMyDevice(token: String, deviceId: String): RevokeResult {
+        if (!DEVICE_ID.matches(deviceId)) return RevokeResult.Unavailable
+        val response = request("DELETE", "/v1/me/devices/$deviceId", token = token)
+        return when (response.code) {
+            204 -> RevokeResult.Revoked
+            401 -> RevokeResult.Unauthorized
+            else -> RevokeResult.Unavailable
+        }
+    }
+
+    private fun request(
+        method: String,
+        path: String,
+        token: String? = null,
+        body: String? = null,
+    ): Response {
+        var connection: HttpURLConnection? = null
+        return try {
+            connection = URL(baseUrl.trimEnd('/') + path).openConnection() as HttpURLConnection
+            connection.requestMethod = method
+            connection.connectTimeout = 10_000
+            connection.readTimeout = 10_000
+            connection.instanceFollowRedirects = false
+            connection.useCaches = false
+            connection.setRequestProperty("Accept", "application/json")
+            // The backend can force an update by rejecting old versions.
+            connection.setRequestProperty("X-App-Version", BuildConfig.VERSION_NAME)
+            if (token != null) {
+                connection.setRequestProperty("Authorization", "Bearer $token")
+            }
+            if (body != null) {
+                connection.doOutput = true
+                connection.setRequestProperty(
+                    "Content-Type",
+                    "application/json; charset=utf-8",
+                )
+                connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            }
+            val code = connection.responseCode
+            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+            val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            Response(code, text, connection.getHeaderField("Retry-After"))
+        } catch (_: IOException) {
+            Response(-1, "")
+        } catch (_: IllegalArgumentException) {
+            Response(-1, "")
+        } finally {
+            connection?.disconnect()
+        }
+    }
+
+    private data class Response(val code: Int, val body: String, val retryAfter: String? = null)
+
+    private fun Response.retryAfterSeconds(): Long? = parseRetryAfterSeconds(retryAfter)
+
+    private fun JSONObject.string(name: String): String =
+        if (isNull(name)) "" else optString(name)
+
+    private companion object {
+        val DEVICE_ID = Regex("""[0-9a-fA-F-]{36}""")
+        const val HTTP_UPGRADE_REQUIRED = 426
+        const val HTTP_TOO_MANY_REQUESTS = 429
+    }
+}
+
+/**
+ * The delay-seconds form of `Retry-After`. The HTTP-date form, a negative or
+ * an absurd value yields null, and the caller shows a message without a number.
+ */
+internal fun parseRetryAfterSeconds(value: String?): Long? =
+    value?.trim()?.toLongOrNull()?.takeIf { it in 0..MAX_RETRY_AFTER_SECONDS }
+
+private const val MAX_RETRY_AFTER_SECONDS = 24L * 60 * 60

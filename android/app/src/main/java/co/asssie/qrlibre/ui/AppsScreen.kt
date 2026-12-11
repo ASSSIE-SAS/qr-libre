@@ -58,7 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import co.asssie.qrlibre.R
-import co.asssie.qrlibre.data.SelectedApps
+import co.asssie.qrlibre.data.preferences.SelectedApps
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

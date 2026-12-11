@@ -4,9 +4,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import co.asssie.qrlibre.R
-import co.asssie.qrlibre.data.DeviceTokenStore
-import co.asssie.qrlibre.data.LegalStore
-
+import co.asssie.qrlibre.data.preferences.DeviceTokenStore
+import co.asssie.qrlibre.data.preferences.LegalStore
 /**
  * Brings the email watch back after a reboot when the owner had it on.
  *

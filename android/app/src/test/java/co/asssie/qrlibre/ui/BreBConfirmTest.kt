@@ -1,7 +1,7 @@
 package co.asssie.qrlibre.ui
 
 import androidx.biometric.BiometricPrompt
-import co.asssie.qrlibre.data.BreBMerchant
+import co.asssie.qrlibre.domain.BreBMerchant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

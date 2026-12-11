@@ -1,7 +1,7 @@
 package co.asssie.qrlibre.email
 
-import co.asssie.qrlibre.data.EmailObservation
-import co.asssie.qrlibre.data.ObservationStatus
+import co.asssie.qrlibre.data.network.EmailObservation
+import co.asssie.qrlibre.data.network.ObservationStatus
 
 /** The only currency the app speaks and counts: amounts are read as pesos. */
 internal const val EMAIL_CURRENCY = "COP"

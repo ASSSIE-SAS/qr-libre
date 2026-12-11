@@ -3,6 +3,7 @@ package co.asssie.qrlibre.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import co.asssie.qrlibre.data.persistence.CapturesDb
 
 /**
  * Covers the version 5 upgrade step: phones coming from version 3 lack the

@@ -1,6 +1,6 @@
 package co.asssie.qrlibre
 
-import co.asssie.qrlibre.data.SpeechStrings
+import co.asssie.qrlibre.domain.SpeechStrings
 import co.asssie.qrlibre.speaker.SpeakerNotificationStrings
 
 /**
