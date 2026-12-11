@@ -18,8 +18,6 @@ import co.asssie.qrlibre.MainActivity
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.BackendClient
 import co.asssie.qrlibre.data.CaptureEvents
-import co.asssie.qrlibre.data.CaptureSource
-import co.asssie.qrlibre.data.CapturesDb
 import co.asssie.qrlibre.data.ConsentResult
 import co.asssie.qrlibre.data.DeviceTokenStore
 import co.asssie.qrlibre.data.EmailObservation
@@ -29,9 +27,6 @@ import co.asssie.qrlibre.data.LegalStore
 import co.asssie.qrlibre.data.ObservationsResult
 import co.asssie.qrlibre.speaker.AnnouncementGate
 import co.asssie.qrlibre.speaker.hasNotificationPermission
-import co.asssie.qrlibre.ui.formatCop
-import java.time.Instant
-import java.time.OffsetDateTime
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -175,7 +170,7 @@ class EmailWatchService : Service() {
                                     lastSpoken = observation.seq
                                     EmailWatchSetting(this@EmailWatchService).lastSeq = lastSpoken
                                     val handling = emailObservationHandling(observation)
-                                    recordInHistory(observation, handling.recordAsVerified)
+                                    recordInHistory(observation)
                                     if (handling.announce) speak(observation)
                                 }
                             }
@@ -227,81 +222,24 @@ class EmailWatchService : Service() {
 
     /**
      * Mirrors the payment into the local history so the Home and History tabs
-     * show the same credit the voice announces. Every bank goes through
-     * [emailHistoryRow]; Nequi keeps its push shape and the rest use the
-     * synthetic mirror package, so the row is classified as a credit either way.
-     * An unverified observation is stored as unverified, so it is labelled for
-     * manual checking and never counts toward the verified daily total.
+     * show the same credit the voice announces. An unverified observation is
+     * stored as unverified, so it is labelled for manual checking and never
+     * counts toward the verified daily total.
      */
-    private fun recordInHistory(observation: EmailObservation, verified: Boolean) {
-        val row = emailHistoryRow(observation)
-        val epochMs = occurredAtMillis(observation)
-        val db = CapturesDb.get(this)
-        // Re-running this path — a restarted service, a reset cursor — must not
-        // leave the same payment in the list twice. The observation sequence,
-        // not the time, is what identifies it.
-        if (db.hasObservation(observation.seq)) return
-        // A row written by 0.8.4 has no identity; adopt it instead of adding a
-        // second copy of the same payment.
-        if (db.adoptExactObservation(row.packageName, row.title, row.body, epochMs, observation.seq)) {
-            return
-        }
-        db.insertCapture(
-            packageName = row.packageName,
-            app = row.app,
-            title = row.title,
-            body = row.body,
-            epochMs = epochMs,
-            source = CaptureSource.EMAIL,
-            verified = verified,
-            observationSeq = observation.seq,
-        )
-        CaptureEvents.notifyChanged()
+    private fun recordInHistory(observation: EmailObservation) {
+        mirrorEmailObservationsToHistory(this, listOf(observation))
     }
 
     /**
      * Mirrors the observations the backend already stored but the history
-     * never received. Before this version only Nequi reached the list, so a
-     * phone that heard other banks has payments in the validation list and
-     * nothing in Home or History. [CapturesDb.hasObservation] keeps it idempotent.
-     * An unverified observation is mirrored as unverified, never as money.
+     * never received, idempotently, and lets rows an older version mirrored as
+     * verified follow the server's status from now on.
      */
     private fun backfillHistory() {
         val observations = EmailObservationsDb.get(this).recent(BACKFILL_LIMIT)
-        var changed = false
-        observations.forEach { observation ->
-            val row = emailHistoryRow(observation)
-            val epochMs = occurredAtMillis(observation)
-            val db = CapturesDb.get(this)
-            if (db.hasObservation(observation.seq)) return@forEach
-            if (db.adoptExactObservation(row.packageName, row.title, row.body, epochMs, observation.seq)) {
-                return@forEach
-            }
-            db.insertCapture(
-                packageName = row.packageName,
-                app = row.app,
-                title = row.title,
-                body = row.body,
-                epochMs = epochMs,
-                source = CaptureSource.EMAIL,
-                // Same rule as a live observation: only a verified one counts.
-                verified = emailObservationHandling(observation).recordAsVerified,
-                observationSeq = observation.seq,
-            )
-            changed = true
-        }
-        // Rows an older version mirrored as verified follow the server's
-        // status from now on.
-        if (correctEmailHistory(this) > 0) changed = true
-        if (changed) CaptureEvents.notifyChanged()
+        mirrorEmailObservationsToHistory(this, observations)
+        if (correctEmailHistory(this) > 0) CaptureEvents.notifyChanged()
     }
-
-    /**
-     * The payment's own time when the backend sent one, so a mirrored row
-     * keeps the day it happened instead of pretending it is today.
-     */
-    private fun occurredAtMillis(observation: EmailObservation): Long =
-        observationEpochMillis(observation.occurredAt, System.currentTimeMillis())
 
     private fun speak(observation: EmailObservation) {
         if (!ttsReady) return

@@ -76,6 +76,7 @@ import co.asssie.qrlibre.data.normalizePairingCode
 import co.asssie.qrlibre.data.CaptureEvents
 import co.asssie.qrlibre.email.EmailWatchSetting
 import co.asssie.qrlibre.email.correctEmailHistory
+import co.asssie.qrlibre.email.mirrorEmailObservationsToHistory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -162,7 +163,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
         feedback = null
         scope.launch {
             val result = withContext(Dispatchers.IO) {
-                syncObservations(stored, client, tokenStore, observationsDb).also {
+                syncObservations(context, stored, client, tokenStore, observationsDb).also {
                     // History rows an older version mirrored as verified
                     // follow the server's status once it is synced.
                     if (it is ObservationsResult.Success && correctEmailHistory(context) > 0) {
@@ -290,7 +291,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                                 legalStore.markSynced(LegalGate.LEGAL_VERSION)
                             }
                         }
-                        syncObservations(stored, client, tokenStore, observationsDb)
+                        syncObservations(context, stored, client, tokenStore, observationsDb)
                     }
                     // A watch left enabled re-reads its cursor for the new
                     // pairing instead of polling on with the old one.
@@ -383,7 +384,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                                 legalStore.markSynced(LegalGate.LEGAL_VERSION)
                             }
                         }
-                        syncObservations(stored, client, tokenStore, observationsDb)
+                        syncObservations(context, stored, client, tokenStore, observationsDb)
                     }
                     // A watch left enabled re-reads its cursor for the new
                     // pairing instead of polling on with the old one.
@@ -584,16 +585,29 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                 )
                 Spacer(Modifier.height(12.dp))
                 IngestAddressCard(address = ingestAddress)
+                Spacer(Modifier.height(12.dp))
+                LinkedDevicesSection(
+                    stored = current,
+                    client = client,
+                    onUnauthorized = {
+                        EmailWatchSetting.stop(context)
+                        emailWatch = false
+                        tokenStore.clear()
+                        EmailWatchSetting.resetCursor(context)
+                        observationsDb.clear()
+                        observations = emptyList()
+                        device = null
+                        error = context.getString(R.string.validation_revoked)
+                    },
+                )
                 Spacer(Modifier.height(8.dp))
                 DangerActions(
                     busy = busy,
                     onDisconnect = ::disconnect,
                     onDeleteLocal = { confirmLocalDelete = true },
                 )
-                if (!BuildConfig.LITE) {
-                    Spacer(Modifier.height(18.dp))
-                    ObservationsSection(observations)
-                }
+                Spacer(Modifier.height(18.dp))
+                ObservationsSection(observations)
             }
 
             if (error != null) {
@@ -660,6 +674,7 @@ private fun rateLimitedMessage(context: Context, retryAfterSeconds: Long?): Stri
     }
 
 private suspend fun syncObservations(
+    context: Context,
     device: StoredDevice,
     client: BackendClient,
     tokenStore: DeviceTokenStore,
@@ -668,6 +683,7 @@ private suspend fun syncObservations(
     val result = client.observations(device.token, tokenStore.lastSeq())
     if (result is ObservationsResult.Success) {
         observationsDb.upsert(result.observations)
+        mirrorEmailObservationsToHistory(context, result.observations)
         val newest = result.observations.maxOfOrNull { it.seq } ?: 0L
         if (newest > 0) tokenStore.setLastSeq(newest)
     }

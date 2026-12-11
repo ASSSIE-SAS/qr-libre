@@ -401,4 +401,16 @@
     <string name="legal_withdraw_body">将在服务器上撤销你的商户账户、解除本机绑定，并按政策在 30 天内删除数据。</string>
     <string name="legal_withdraw_confirm">确认撤回</string>
     <string name="legal_withdraw_failed">无法在服务器上撤销，请联网后重试。</string>
+    <string name="validation_devices_title">已绑定的手机</string>
+    <string name="validation_devices_loading">正在加载已绑定的手机…</string>
+    <string name="validation_devices_empty">没有已绑定的手机。</string>
+    <string name="validation_devices_error">无法加载已绑定的手机。</string>
+    <string name="validation_devices_revoke_failed">无法撤销该手机，请重试。</string>
+    <string name="validation_device_unnamed">未命名手机</string>
+    <string name="validation_device_this_phone">%1$s（本机）</string>
+    <string name="validation_device_created">已绑定</string>
+    <string name="validation_device_last_seen">上次使用</string>
+    <string name="validation_device_revoke">撤销</string>
+    <string name="validation_device_revoke_title">撤销手机</string>
+    <string name="validation_device_revoke_body">将终止 %1$s 对你邮件收款通知的访问权限。</string>
 </resources>
