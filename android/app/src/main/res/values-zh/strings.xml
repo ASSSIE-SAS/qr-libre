@@ -163,6 +163,7 @@
     <string name="speech_notice">通知。</string>
     <string name="speech_payment_received">付款通知，%1$d 比索</string>
     <string name="speech_currency">比索</string>
+    <string name="speech_and_more">%1$s，另有 %2$d 笔</string>
 
     <string name="pairing_speaker_last_title">最近一条通知</string>
     <string name="pairing_speaker_last_meta">%1$s · %2$s</string>

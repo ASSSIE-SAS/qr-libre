@@ -173,6 +173,7 @@
     <string name="speech_notice">Aviso.</string>
     <string name="speech_payment_received">Aviso de pago, %1$d pesos</string>
     <string name="speech_currency">pesos</string>
+    <string name="speech_and_more">%1$s, y %2$d más</string>
 
     <string name="pairing_speaker_last_title">Último aviso</string>
     <string name="pairing_speaker_last_meta">%1$s · %2$s</string>
