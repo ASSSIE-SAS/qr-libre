@@ -23,7 +23,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Pruebas unitarias y APKs de depuración
         working-directory: android
         run: ./gradlew --no-daemon test assembleDebug
@@ -118,7 +118,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Guardia de firma en release sin llave
         working-directory: android
         shell: bash
