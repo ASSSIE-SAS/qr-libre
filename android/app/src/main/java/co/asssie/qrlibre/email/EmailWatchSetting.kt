@@ -30,7 +30,10 @@ internal class EmailWatchSetting(context: Context) {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     var enabled: Boolean
-        get() = prefs.getBoolean(KEY_ENABLED, false)
+        // On by default: a merchant who just paired expects the email notices to
+        // sound without flipping a switch first. Pairing still gates it (the
+        // service needs a device token), and the toggle can turn it off.
+        get() = prefs.getBoolean(KEY_ENABLED, true)
         set(value) {
             prefs.edit().putBoolean(KEY_ENABLED, value).apply()
         }
