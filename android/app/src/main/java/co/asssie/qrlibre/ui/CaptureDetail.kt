@@ -33,9 +33,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import co.asssie.qrlibre.R
-import co.asssie.qrlibre.data.Capture
-import co.asssie.qrlibre.data.Verdict
-import co.asssie.qrlibre.data.captureCopyText
+import co.asssie.qrlibre.domain.Capture
+import co.asssie.qrlibre.domain.Verdict
+import co.asssie.qrlibre.data.transfer.captureCopyText
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

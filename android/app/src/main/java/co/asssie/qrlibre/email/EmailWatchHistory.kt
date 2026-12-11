@@ -1,12 +1,12 @@
 package co.asssie.qrlibre.email
 
 import android.content.Context
-import co.asssie.qrlibre.data.CaptureEvents
-import co.asssie.qrlibre.data.CaptureSource
-import co.asssie.qrlibre.data.CapturesDb
-import co.asssie.qrlibre.data.EMAIL_MIRROR_PACKAGE
-import co.asssie.qrlibre.data.EmailObservation
-import co.asssie.qrlibre.data.NEQUI_PACKAGE
+import co.asssie.qrlibre.data.events.CaptureEvents
+import co.asssie.qrlibre.domain.CaptureSource
+import co.asssie.qrlibre.data.persistence.CapturesDb
+import co.asssie.qrlibre.domain.EMAIL_MIRROR_PACKAGE
+import co.asssie.qrlibre.data.network.EmailObservation
+import co.asssie.qrlibre.domain.NEQUI_PACKAGE
 import co.asssie.qrlibre.ui.formatCop
 
 /**

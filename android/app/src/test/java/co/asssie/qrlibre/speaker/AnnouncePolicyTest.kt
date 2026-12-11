@@ -1,8 +1,8 @@
 package co.asssie.qrlibre.speaker
 
 import co.asssie.qrlibre.TestStrings
-import co.asssie.qrlibre.data.DeviceRole
-import co.asssie.qrlibre.data.PairedPeer
+import co.asssie.qrlibre.data.preferences.DeviceRole
+import co.asssie.qrlibre.data.preferences.PairedPeer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

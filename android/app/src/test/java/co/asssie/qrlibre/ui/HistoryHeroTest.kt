@@ -1,6 +1,6 @@
 package co.asssie.qrlibre.ui
 
-import co.asssie.qrlibre.data.DeviceRole
+import co.asssie.qrlibre.data.preferences.DeviceRole
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

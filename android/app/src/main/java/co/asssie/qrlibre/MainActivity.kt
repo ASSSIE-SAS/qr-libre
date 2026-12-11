@@ -17,11 +17,11 @@ import androidx.lifecycle.lifecycleScope
 import co.asssie.qrlibre.crash.CrashReport
 import co.asssie.qrlibre.crash.CrashStore
 import co.asssie.qrlibre.crash.crashFile
-import co.asssie.qrlibre.data.OnboardingStore
-import co.asssie.qrlibre.data.decodeQrFromImage
+import co.asssie.qrlibre.data.preferences.OnboardingStore
+import co.asssie.qrlibre.data.image.decodeQrFromImage
 import co.asssie.qrlibre.notifications.ListenerConnection
-import co.asssie.qrlibre.data.DeviceTokenStore
-import co.asssie.qrlibre.data.LegalStore
+import co.asssie.qrlibre.data.preferences.DeviceTokenStore
+import co.asssie.qrlibre.data.preferences.LegalStore
 import co.asssie.qrlibre.email.EmailWatchSetting
 import co.asssie.qrlibre.email.canStartEmailWatch
 import co.asssie.qrlibre.email.notifyEmailWatchAlert

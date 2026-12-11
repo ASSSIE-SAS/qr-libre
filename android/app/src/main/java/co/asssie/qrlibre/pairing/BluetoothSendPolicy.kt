@@ -1,8 +1,7 @@
 package co.asssie.qrlibre.pairing
 
-import co.asssie.qrlibre.data.DeviceRole
-import co.asssie.qrlibre.data.PairedPeer
-
+import co.asssie.qrlibre.data.preferences.DeviceRole
+import co.asssie.qrlibre.data.preferences.PairedPeer
 /**
  * Whether this phone should announce the capture service over Bluetooth.
  *

@@ -5,6 +5,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
+import co.asssie.qrlibre.domain.NoticeKind
+import co.asssie.qrlibre.domain.PaymentNotice
+import co.asssie.qrlibre.domain.classifyNotice
+import co.asssie.qrlibre.domain.parsePaymentNotice
+import co.asssie.qrlibre.domain.sanitizeSpokenMoney
+import co.asssie.qrlibre.domain.spokenAmount
 
 class PaymentNoticeTest {
 

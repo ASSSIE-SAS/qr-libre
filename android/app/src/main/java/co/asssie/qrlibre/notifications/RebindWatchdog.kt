@@ -1,7 +1,6 @@
 package co.asssie.qrlibre.notifications
 
-import co.asssie.qrlibre.data.DeviceRole
-
+import co.asssie.qrlibre.data.preferences.DeviceRole
 /**
  * How often the local-mode watchdog asks the system to rebind the listener.
  *

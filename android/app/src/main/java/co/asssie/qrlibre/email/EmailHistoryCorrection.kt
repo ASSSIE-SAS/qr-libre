@@ -2,11 +2,11 @@ package co.asssie.qrlibre.email
 
 import android.content.Context
 import android.database.sqlite.SQLiteException
-import co.asssie.qrlibre.data.CapturesDb
-import co.asssie.qrlibre.data.EmailHistoryDemotion
-import co.asssie.qrlibre.data.EmailObservation
-import co.asssie.qrlibre.data.EmailObservationsDb
-import co.asssie.qrlibre.data.LegacyEmailRow
+import co.asssie.qrlibre.data.persistence.CapturesDb
+import co.asssie.qrlibre.data.persistence.EmailHistoryDemotion
+import co.asssie.qrlibre.data.network.EmailObservation
+import co.asssie.qrlibre.data.persistence.EmailObservationsDb
+import co.asssie.qrlibre.data.persistence.LegacyEmailRow
 import java.time.Instant
 import java.time.OffsetDateTime
 

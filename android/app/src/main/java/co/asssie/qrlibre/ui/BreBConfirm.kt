@@ -21,8 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import co.asssie.qrlibre.R
-import co.asssie.qrlibre.data.BreBMerchant
-
+import co.asssie.qrlibre.domain.BreBMerchant
 /**
  * Why the device check could not be completed, in the three cases the screen
  * can explain.

@@ -27,9 +27,9 @@ import androidx.core.content.ContextCompat
 import co.asssie.qrlibre.MainActivity
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.bluetooth.CaptureReceiver
-import co.asssie.qrlibre.data.DeviceRole
-import co.asssie.qrlibre.data.PairingStore
-import co.asssie.qrlibre.data.SpeechStrings
+import co.asssie.qrlibre.data.preferences.DeviceRole
+import co.asssie.qrlibre.data.preferences.PairingStore
+import co.asssie.qrlibre.domain.SpeechStrings
 import co.asssie.qrlibre.notifications.ListenerConnection
 import co.asssie.qrlibre.notifications.NotificationAccess
 import co.asssie.qrlibre.notifications.REBIND_WATCHDOG_INTERVAL_MS

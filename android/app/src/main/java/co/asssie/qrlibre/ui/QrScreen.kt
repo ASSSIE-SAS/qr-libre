@@ -56,10 +56,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import co.asssie.qrlibre.R
-import co.asssie.qrlibre.data.PairingStore
-import co.asssie.qrlibre.data.decodeQrFromImage
-import co.asssie.qrlibre.data.breBMerchant
-import co.asssie.qrlibre.data.isBreBPayload
+import co.asssie.qrlibre.data.preferences.PairingStore
+import co.asssie.qrlibre.data.image.decodeQrFromImage
+import co.asssie.qrlibre.domain.breBMerchant
+import co.asssie.qrlibre.domain.isBreBPayload
 import co.asssie.qrlibre.pairing.pairingQrMatrix
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions

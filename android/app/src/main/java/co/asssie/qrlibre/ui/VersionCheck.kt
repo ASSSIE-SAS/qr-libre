@@ -1,7 +1,7 @@
 package co.asssie.qrlibre.ui
 
-import co.asssie.qrlibre.data.AppVersionInfo
-import co.asssie.qrlibre.data.LegalGate
+import co.asssie.qrlibre.data.network.AppVersionInfo
+import co.asssie.qrlibre.domain.LegalGate
 import java.net.URI
 
 /**

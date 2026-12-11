@@ -8,6 +8,17 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import co.asssie.qrlibre.data.network.BackendClient
+import co.asssie.qrlibre.data.network.ConsentResult
+import co.asssie.qrlibre.data.network.DevicesResult
+import co.asssie.qrlibre.data.network.LinkedDevice
+import co.asssie.qrlibre.data.network.ObservationStatus
+import co.asssie.qrlibre.data.network.ObservationsResult
+import co.asssie.qrlibre.data.network.PairResult
+import co.asssie.qrlibre.data.network.RequestCodeResult
+import co.asssie.qrlibre.data.network.RevokeResult
+import co.asssie.qrlibre.data.network.normalizePairingCode
+import co.asssie.qrlibre.data.network.parseRetryAfterSeconds
 
 class BackendClientTest {
 

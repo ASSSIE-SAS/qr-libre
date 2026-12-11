@@ -5,6 +5,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import co.asssie.qrlibre.domain.BREB_PAYLOAD_MAX_LENGTH
+import co.asssie.qrlibre.domain.breBCrcValid
+import co.asssie.qrlibre.domain.breBMerchant
+import co.asssie.qrlibre.domain.isBreBPayload
 
 /**
  * The import path may only persist a payload that looks like the Bre-B
