@@ -35,7 +35,7 @@ val releaseKeystoreFile: File? = keystorePropertiesFile?.takeIf {
 
 if (releaseKeystoreFile == null) {
     logger.lifecycle(
-        "QR Libre: no complete keystore.properties found; release builds fall back to the debug key.",
+        "QR Libre: no complete keystore.properties found; release builds will fail without a signing config.",
     )
 } else {
     logger.lifecycle("QR Libre: release signing uses $releaseKeystoreFile")
@@ -51,9 +51,6 @@ android {
         targetSdk = 35
         versionCode = 18
         versionName = "0.8.9"
-        // The development banner must disappear on a stable release; flip this
-        // to "false" (or drive it from the build type) when the release ships.
-        buildConfigField("boolean", "DEV_BUILD", "true")
     }
 
     signingConfigs {
@@ -94,7 +91,17 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("boolean", "DEV_BUILD", "true")
+            buildConfigField("boolean", "DISPLAY_ENABLED", "true")
+        }
         release {
+            // Keep the development banner visible on pilot builds as a warning;
+            // stable releases pass -Pqrlibre.stable=true to turn it off without editing code.
+            val stable = (project.findProperty("qrlibre.stable") as String?)?.toBoolean() == true
+            buildConfigField("boolean", "DEV_BUILD", if (stable) "false" else "true")
+            val displayEnabled = (project.findProperty("qrlibre.display") as String?)?.toBoolean() == true
+            buildConfigField("boolean", "DISPLAY_ENABLED", if (displayEnabled) "true" else "false")
             isMinifyEnabled = true
             // A release build must be signed. The upload key is read from the
             // properties file; when it is missing, the task graph fails below
@@ -132,13 +139,13 @@ kotlin {
     jvmToolchain(17)
 }
 
-// Fail fast when a release build is requested without the upload key, instead
-// of producing an unsigned or debug-signed release APK.
+// Fail fast when any final Release packaging or signing task enters the
+// execution graph without an upload key, covering `build` and `package*Release`
+// without blocking unit tests (`package*ReleaseResources`) or lint.
+val releasePackageTaskNames = Regex("^(assemble|bundle|package|sign)\\w*Release(Apk|Bundle)?$")
 gradle.taskGraph.whenReady {
-    val requested = gradle.startParameter.taskNames
-    val wantsRelease = requested.any { task ->
-        (task.startsWith("assemble") || task.startsWith("bundle")) &&
-            task.contains("Release")
+    val wantsRelease = gradle.taskGraph.allTasks.any { task ->
+        task.project == project && releasePackageTaskNames.matches(task.name)
     }
     if (wantsRelease && android.signingConfigs.findByName("release") == null) {
         throw GradleException(

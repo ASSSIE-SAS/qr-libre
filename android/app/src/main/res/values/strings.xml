@@ -104,6 +104,7 @@
     <string name="display_title">Pantalla externa</string>
     <string name="display_settings_unpaired">Sin emparejar.</string>
     <string name="display_settings_paired">Emparejada: %1$s.</string>
+    <string name="display_settings_coming_soon">Próximamente</string>
     <string name="display_intro">Conecta una pantalla para que muestre el monto y tu llave Bre-B. La pantalla solo se deja encontrar mientras está en modo de emparejamiento.</string>
     <string name="display_search">Buscar pantallas</string>
     <string name="display_searching">Buscando pantallas… (10 segundos)</string>
