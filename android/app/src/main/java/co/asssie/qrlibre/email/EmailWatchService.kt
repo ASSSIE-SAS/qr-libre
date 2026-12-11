@@ -26,8 +26,8 @@ import co.asssie.qrlibre.data.LegalGate
 import co.asssie.qrlibre.data.LegalStore
 import co.asssie.qrlibre.data.ObservationsResult
 import co.asssie.qrlibre.speaker.AnnouncementGate
+import co.asssie.qrlibre.speaker.applyVoiceLanguage
 import co.asssie.qrlibre.speaker.hasNotificationPermission
-import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -54,7 +54,9 @@ class EmailWatchService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var job: Job? = null
     private var tts: TextToSpeech? = null
-    private var ttsReady = false
+
+    /** Sentences polled before the engine finished starting. */
+    private val speechQueue = PendingSpeechQueue()
     private var lastSpoken = 0L
 
     /** True until the first page after a fresh pairing is drained without speaking. */
@@ -67,10 +69,14 @@ class EmailWatchService : Service() {
         super.onCreate()
         createChannel()
         tts = TextToSpeech(this) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                val result = tts?.setLanguage(Locale.getDefault())
-                ttsReady = result != TextToSpeech.LANG_MISSING_DATA &&
-                    result != TextToSpeech.LANG_NOT_SUPPORTED
+            val engine = tts
+            if (status == TextToSpeech.SUCCESS && engine != null) {
+                // The voice follows the language chosen in the app, not the
+                // phone's, the same way the notification path does.
+                applyVoiceLanguage(engine, resources.configuration.locales[0])
+                speechQueue.markReady { item ->
+                    engine.speak(item.text, TextToSpeech.QUEUE_ADD, null, item.id)
+                }
             }
         }
     }
@@ -212,6 +218,7 @@ class EmailWatchService : Service() {
         job?.cancel()
         job = null
         scope.cancel()
+        speechQueue.reset()
         tts?.stop()
         tts?.shutdown()
         tts = null
@@ -241,15 +248,21 @@ class EmailWatchService : Service() {
         if (correctEmailHistory(this) > 0) CaptureEvents.notifyChanged()
     }
 
+    /**
+     * Announces [observation], or keeps it until the engine is ready: the
+     * cursor already moved past it, so dropping it here would lose the voice
+     * for that payment for good.
+     */
     private fun speak(observation: EmailObservation) {
-        if (!ttsReady) return
         if (!AnnouncementGate.shouldAnnounce(observation.amountMinor, AnnouncementGate.Source.EMAIL, System.currentTimeMillis())) {
             // The same payment was already announced from its notification.
             return
         }
         val pesos = observation.amountMinor / 100
         val text = getString(R.string.email_watch_speech, observation.provider, pesos)
-        tts?.speak(text, TextToSpeech.QUEUE_ADD, null, "email-${observation.seq}")
+        speechQueue.enqueueOrRun(PendingUtterance("email-${observation.seq}", text)) { item ->
+            tts?.speak(item.text, TextToSpeech.QUEUE_ADD, null, item.id)
+        }
     }
 
     private fun unpair(db: EmailObservationsDb) {
