@@ -587,7 +587,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                 IngestAddressCard(address = ingestAddress)
                 Spacer(Modifier.height(12.dp))
                 LinkedDevicesSection(
-                    stored = current,
+                    stored = stored,
                     client = client,
                     onUnauthorized = {
                         EmailWatchSetting.stop(context)
