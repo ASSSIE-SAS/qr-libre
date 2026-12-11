@@ -430,4 +430,10 @@
     <string name="validation_device_revoke">Revocar</string>
     <string name="validation_device_revoke_title">Revocar teléfono</string>
     <string name="validation_device_revoke_body">Se cerrará el acceso de %1$s a tus avisos por correo.</string>
+    <string name="legal_withdraw_email_note">Para confirmarlo te enviaremos un código al correo del comercio.</string>
+    <string name="legal_withdraw_code_title">Confirma con el código</string>
+    <string name="legal_withdraw_code_body">Te enviamos un código de 6 dígitos al correo del comercio. Escríbelo para retirar la autorización. ¿No lo ves? Revisa Spam o Promociones.</string>
+    <string name="legal_withdraw_code_label">Código de 6 dígitos</string>
+    <string name="legal_withdraw_code_resend">Enviar otro código</string>
+    <string name="legal_withdraw_no_email">Este comercio no tiene correo registrado, así que el retiro no se puede confirmar desde la app. Escribe a soporte para retirarlo, o desconecta este teléfono en Validación.</string>
 </resources>
