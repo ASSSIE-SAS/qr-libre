@@ -24,6 +24,7 @@ import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.data.persistence.EmailObservationsDb
 import co.asssie.qrlibre.domain.LegalGate
 import co.asssie.qrlibre.data.preferences.LegalStore
+import co.asssie.qrlibre.push.PushRegistration
 import co.asssie.qrlibre.data.network.ObservationsResult
 import co.asssie.qrlibre.speaker.AnnouncementGate
 import co.asssie.qrlibre.speaker.applyVoiceLanguage
@@ -33,7 +34,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -49,9 +51,15 @@ import kotlinx.coroutines.launch
  */
 private const val BACKFILL_LIMIT = 200
 
+/** A push woke the watch: the message is empty, so poll right away (#65). */
+internal const val EMAIL_WATCH_ACTION_PUSH = "co.asssie.qrlibre.action.PUSH_POLL"
+
 class EmailWatchService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** Conflated: several pushes before the poll runs mean one extra poll. */
+    private val wake = Channel<Unit>(Channel.CONFLATED)
     private var job: Job? = null
     private var tts: TextToSpeech? = null
 
@@ -116,6 +124,10 @@ class EmailWatchService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        // With a paired phone, ask the distributor for an endpoint; without
+        // the ntfy app this is a no-op and the poll keeps working (#65).
+        PushRegistration.ensureRegistered(this)
+        if (intent?.action == EMAIL_WATCH_ACTION_PUSH) wake.trySend(Unit)
         backfillHistory()
         // The watch cursor only counts for the pairing it was written with; a
         // new device token starts from zero. A fresh pairing has no cursor at
@@ -207,7 +219,9 @@ class EmailWatchService : Service() {
                     // off so the watch does not drain the phone.
                     val charging = getSystemService(BatteryManager::class.java)
                         ?.isCharging == true
-                    delay(pollIntervalMillis(charging))
+                    // A push only says "there is something new": wake early
+                    // instead of waiting for the next interval (#65).
+                    withTimeoutOrNull(pollIntervalMillis(charging)) { wake.receive() }
                 }
             }
         }
