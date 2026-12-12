@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "593345419276",
+    "project_id": "qr-libre-18ffd",
+    "storage_bucket": "qr-libre-18ffd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:593345419276:android:39991b0bd2f6f0c1ff3629",
+        "android_client_info": {
+          "package_name": "co.asssie.qrlibre"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCXw54ZBWWfj28fzJETI7H3YqfZnHwiOYI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
