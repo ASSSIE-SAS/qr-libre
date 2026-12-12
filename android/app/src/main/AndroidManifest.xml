@@ -130,6 +130,16 @@
             </intent-filter>
         </receiver>
 
+        <!-- UnifiedPush connector (#65): the distributor (ntfy) delivers here.
+             Not exported: the library's own receiver forwards the events. -->
+        <service
+            android:name=".push.QrLibrePushService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="org.unifiedpush.android.connector.PUSH_EVENT" />
+            </intent-filter>
+        </service>
+
         <service
             android:name=".notifications.QrLibreNotificationListener"
             android:exported="false"
