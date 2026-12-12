@@ -167,6 +167,11 @@ dependencies {
     implementation("androidx.fragment:fragment:1.7.1")
     implementation("com.google.zxing:core:3.5.3")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    // UnifiedPush: the ntfy app is the distributor and wakes QR Libre while it
+    // is closed (#65, Fase 3). Pinned to 3.0.10: it is the last release built
+    // against kotlin-stdlib 2.0.21, the Kotlin version of this project; newer
+    // ones bring stdlib 2.2/2.3 and fail the compiler with metadata errors.
+    implementation("org.unifiedpush.android:connector:3.0.10")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 

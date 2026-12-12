@@ -407,6 +407,15 @@ internal class BackendClient(
         }
     }
 
+    /**
+     * Registers this device's UnifiedPush endpoint (#65, Fase 3). The backend
+     * answers 204; a dead endpoint is dropped there when a push fails.
+     */
+    fun registerPush(token: String, endpoint: String, pubKey: String, auth: String): Boolean {
+        val body = pushSubscriptionBody(endpoint, pubKey, auth) ?: return false
+        return request("PUT", "/v1/me/push", token = token, body = body).code == 204
+    }
+
     private fun request(
         method: String,
         path: String,
@@ -460,6 +469,17 @@ internal class BackendClient(
         const val HTTP_UPGRADE_REQUIRED = 426
         const val HTTP_TOO_MANY_REQUESTS = 429
     }
+}
+
+/**
+ * Body of `PUT /v1/me/push` (#65): the endpoint the distributor gave the app
+ * and its Web Push keys. Null for a non-https endpoint, which the backend
+ * rejects anyway.
+ */
+internal fun pushSubscriptionBody(endpoint: String, pubKey: String, auth: String): String? {
+    if (!endpoint.startsWith("https://")) return null
+    val keys = JSONObject().put("p256dh", pubKey).put("auth", auth)
+    return JSONObject().put("endpoint", endpoint).put("keys", keys).toString()
 }
 
 /**
