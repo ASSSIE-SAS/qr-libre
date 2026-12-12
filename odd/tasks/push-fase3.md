@@ -27,15 +27,16 @@ queda solo como respaldo. Plan en ASSSIE-SAS/qr-libre-backend#65 (decisión B).
 
 ## Tasks
 
-- **T1.** Dependencia + servicio en el manifiesto. — pending
+- **T1.** Dependencia + servicio en el manifiesto. — done
 - **T2.** `push/QrLibrePushService.kt` (endpoint, mensaje, fallos) y
-  `push/PushRegistration.kt`. — pending
-- **T3.** `BackendClient.registerPush` + cuerpo testeable. — pending
+  `push/PushRegistration.kt`. — done
+- **T3.** `BackendClient.registerPush` + cuerpo testeable. — done
 - **T4.** `EmailWatchService`: canal de despertar, `ACTION_PUSH`, registro al
-  arrancar. — pending
-- **T5.** Tests unitarios del cuerpo y compilación (`assembleDebug`). — pending
+  arrancar. — done
+- **T5.** Tests unitarios del cuerpo y compilación (`assembleDebug`). — done
 - **T6.** Probar en el Samsung con ntfy instalado: pago por correo con la app
-  cerrada suena sin esperar el poll. — pending
+  cerrada suena sin esperar el poll. — pending (necesita `ntfy.asssie.co` arriba
+  y la app de ntfy en el teléfono)
 
 ## Log
 
@@ -44,3 +45,7 @@ queda solo como respaldo. Plan en ASSSIE-SAS/qr-libre-backend#65 (decisión B).
 - **L2.** API del connector verificada en el código de `UnifiedPush/android-connector`
   (`PushService`, `PushEndpoint.url`, `PublicKeySet.pubKey/auth`) y la versión en
   Maven Central (3.3.6).
+- **L3.** PR #207 mergeado (issue #206 cerrada). `./gradlew test assembleDebug`
+  (full y lite) y `assembleFullDebug` en local; CI `android` y `release-r8` verdes.
+- **L4.** Pin en `connector:3.0.10` porque es la última con `kotlin-stdlib` 2.0.21:
+  con 3.1+ el compilador falla con "metadata is 2.2.0, expected 2.0.0".
