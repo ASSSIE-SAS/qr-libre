@@ -1,33 +1,49 @@
 package co.asssie.qrlibre.push
 
 import android.content.Context
+import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
-import org.unifiedpush.android.connector.UnifiedPush
+import kotlin.concurrent.thread
 
 /**
- * Registers the app as a UnifiedPush connector (#65, Fase 3).
+ * FCM registration (#65). The token identifies this app on this phone: the
+ * backend needs it to wake QR Libre, which needs no extra app installed.
  *
- * Idempotent and harmless when the distributor (the ntfy app) is not
- * installed: the registration broadcast goes nowhere, nothing is sent, and the
- * poll keeps announcing. The VAPID key is the backend's public key: it ties
- * this registration to the server that may push, so a stranger with the
- * endpoint cannot make the phone announce anything.
+ * Sending it is best effort. Without Play Services, without Firebase
+ * configured, or without network, nothing happens and the periodic poll keeps
+ * announcing the payments.
  */
 internal object PushRegistration {
 
-    /** Backend VAPID public key (RFC 8292), 87 chars, base64url, uncompressed. */
-    const val VAPID_PUBLIC_KEY =
-        "BNu8iD-sqzwwBaIyNtOu_1EgmFuSGyp2edYVYpIc7KQ8KsoXHIxYNX6BPB1GX64vgLFkUMyWmrmjsdVyCCabUcU"
-
-    /** Asks the distributor for an endpoint when the phone is paired. */
+    /** Asks FCM for the current token and sends it to the backend. */
     fun ensureRegistered(context: Context) {
         if (DeviceTokenStore(context).load() == null) return
         runCatching {
-            UnifiedPush.register(
-                context = context.applicationContext,
-                messageForDistributor = "QR Libre",
-                vapid = VAPID_PUBLIC_KEY,
-            )
+            FirebaseMessagingHolder.token(context) { token ->
+                registerToken(context.applicationContext, token)
+            }
         }
+    }
+
+    /** Sends one token, from `ensureRegistered` or from `onNewToken`. */
+    fun registerToken(context: Context, token: String) {
+        val device = DeviceTokenStore(context).load() ?: return
+        thread(name = "fcm-token") {
+            BackendClient().registerPush(device.token, token)
+        }
+    }
+}
+
+/**
+ * The one Firebase call we need, wrapped so a build without the Firebase
+ * configuration (google-services.json absent in a local checkout) fails quietly
+ * instead of crashing at startup.
+ */
+private object FirebaseMessagingHolder {
+    fun token(context: Context, onToken: (String) -> Unit) {
+        com.google.firebase.messaging.FirebaseMessaging.getInstance().token
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) task.result?.let(onToken)
+            }
     }
 }

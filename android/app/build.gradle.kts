@@ -5,6 +5,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.gms.google-services")
 }
 
 // Release signing is optional so a clean checkout and CI can still build.
@@ -167,11 +168,10 @@ dependencies {
     implementation("androidx.fragment:fragment:1.7.1")
     implementation("com.google.zxing:core:3.5.3")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
-    // UnifiedPush: the ntfy app is the distributor and wakes QR Libre while it
-    // is closed (#65, Fase 3). Pinned to 3.0.10: it is the last release built
-    // against kotlin-stdlib 2.0.21, the Kotlin version of this project; newer
-    // ones bring stdlib 2.2/2.3 and fail the compiler with metadata errors.
-    implementation("org.unifiedpush.android:connector:3.0.10")
+    // FCM: the phone needs no extra app and Google wakes QR Libre while it is
+    // closed (#65). The BOM pins the messaging version.
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
+    implementation("com.google.firebase:firebase-messaging")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 

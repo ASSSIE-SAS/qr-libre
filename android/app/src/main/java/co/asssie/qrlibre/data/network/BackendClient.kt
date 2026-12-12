@@ -408,11 +408,11 @@ internal class BackendClient(
     }
 
     /**
-     * Registers this device's UnifiedPush endpoint (#65, Fase 3). The backend
-     * answers 204; a dead endpoint is dropped there when a push fails.
+     * Registers this device's FCM token (#65). The backend answers 204; a token
+     * FCM no longer knows is dropped there when a push fails.
      */
-    fun registerPush(token: String, endpoint: String, pubKey: String, auth: String): Boolean {
-        val body = pushSubscriptionBody(endpoint, pubKey, auth) ?: return false
+    fun registerPush(token: String, pushToken: String): Boolean {
+        val body = pushTokenBody(pushToken) ?: return false
         return request("PUT", "/v1/me/push", token = token, body = body).code == 204
     }
 
@@ -472,14 +472,14 @@ internal class BackendClient(
 }
 
 /**
- * Body of `PUT /v1/me/push` (#65): the endpoint the distributor gave the app
- * and its Web Push keys. Null for a non-https endpoint, which the backend
- * rejects anyway.
+ * Body of `PUT /v1/me/push` (#65): the FCM token of this device. Null for an
+ * empty or oversized token, which the backend rejects anyway.
  */
-internal fun pushSubscriptionBody(endpoint: String, pubKey: String, auth: String): String? {
-    if (!endpoint.startsWith("https://")) return null
-    val keys = JSONObject().put("p256dh", pubKey).put("auth", auth)
-    return JSONObject().put("endpoint", endpoint).put("keys", keys).toString()
+internal fun pushTokenBody(token: String): String? {
+    val trimmed = token.trim()
+    if (trimmed.length !in 16..4096) return null
+    if (!trimmed.all { it.isLetterOrDigit() || it in "-_.:" }) return null
+    return JSONObject().put("token", trimmed).toString()
 }
 
 /**
