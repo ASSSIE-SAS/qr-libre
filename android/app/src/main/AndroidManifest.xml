@@ -130,13 +130,12 @@
             </intent-filter>
         </receiver>
 
-        <!-- UnifiedPush connector (#65): the distributor (ntfy) delivers here.
-             Not exported: the library's own receiver forwards the events. -->
+        <!-- FCM (#65): Google Play Services delivers the empty push here. -->
         <service
-            android:name=".push.QrLibrePushService"
+            android:name=".push.QrLibreMessagingService"
             android:exported="false">
             <intent-filter>
-                <action android:name="org.unifiedpush.android.connector.PUSH_EVENT" />
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
 
