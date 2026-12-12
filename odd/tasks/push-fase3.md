@@ -32,7 +32,7 @@ el poll de 5/15 s queda como respaldo. Reemplaza el camino UnifiedPush/ntfy.
 - **T2.** `push/PushRegistration.kt` y `push/QrLibreMessagingService.kt`. — done
 - **T3.** `BackendClient.registerPush(token, pushToken)` + `pushTokenBody`. — done
 - **T4.** Test del cuerpo y compilación de la edición full. — done
-- **T5.** `google-services.json` de la edición **lite** y build de las dos. — pending
+- **T5.** `google-services.json` con las dos apps y build de las dos ediciones. — done
 - **T6.** Prueba en el Samsung con la app cerrada (necesita el backend con la
   cuenta de servicio cargada). — pending
 
@@ -40,6 +40,6 @@ el poll de 5/15 s queda como respaldo. Reemplaza el camino UnifiedPush/ntfy.
 
 - **L1.** Primer intento: UnifiedPush (#207). El usuario frenó por el costo de
   instalar la app de ntfy en cada celular y eligió FCM.
-- **L2.** Migración a FCM en la app: depende de `google-services.json`. El de la
-  edición full ya está (`qr-libre-18ffd`, paquete `co.asssie.qrlibre`); falta el
-  de `co.asssie.qrlibre.lite` para que `processLiteDebugGoogleServices` no falle.
+- **L2.** Migración a FCM en la app. `google-services.json` del proyecto
+  `qr-libre-18ffd` con las dos apps; `./gradlew test assembleDebug` verde en full
+  y lite.
