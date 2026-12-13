@@ -453,52 +453,53 @@ internal fun QrScreen(
             if (importError != ImportError.NONE) {
                 ImportErrorLine(importError)
             }
-            if (confirmOpen && pendingCandidate != null) {
-                ConfirmBrebDialog(
-                    current = breBMerchant(store.breBCode() ?: ""),
-                    candidate = breBMerchant(pendingCandidate!!),
-                    onDismiss = {
-                        confirmOpen = false
-                        pendingCandidate = null
-                        authError = null
-                    },
-                    onConfirm = {
-                        // Pin the exact payload before the prompt is shown: a
-                        // share arriving while it is up cannot change what the
-                        // successful check saves.
-                        val target = pendingCandidate
-                        if (target != null) {
-                            authenticate(R.string.breb_confirm_title) {
-                                completeSave(target)
-                                confirmOpen = false
-                                pendingCandidate = null
-                            }
+
+        }
+        if (confirmOpen && pendingCandidate != null) {
+            ConfirmBrebDialog(
+                current = breBMerchant(store.breBCode() ?: ""),
+                candidate = breBMerchant(pendingCandidate!!),
+                onDismiss = {
+                    confirmOpen = false
+                    pendingCandidate = null
+                    authError = null
+                },
+                onConfirm = {
+                    // Pin the exact payload before the prompt is shown: a
+                    // share arriving while it is up cannot change what the
+                    // successful check saves.
+                    val target = pendingCandidate
+                    if (target != null) {
+                        authenticate(R.string.breb_confirm_title) {
+                            completeSave(target)
+                            confirmOpen = false
+                            pendingCandidate = null
                         }
-                    },
-                    error = authError,
-                )
-            }
-            if (deleteOpen) {
-                ConfirmBrebDeleteDialog(
-                    current = breBMerchant(storedCode),
-                    onDismiss = {
+                    }
+                },
+                error = authError,
+            )
+        }
+        if (deleteOpen) {
+            ConfirmBrebDeleteDialog(
+                current = breBMerchant(store.breBCode() ?: ""),
+                onDismiss = {
+                    deleteOpen = false
+                    authError = null
+                },
+                onConfirm = {
+                    authenticate(R.string.breb_confirm_delete_title) {
+                        store.clearBreBCode()
+                        code = null
+                        pasteOpen = false
+                        pasteText = ""
+                        invalid = false
+                        importError = ImportError.NONE
                         deleteOpen = false
-                        authError = null
-                    },
-                    onConfirm = {
-                        authenticate(R.string.breb_confirm_delete_title) {
-                            store.clearBreBCode()
-                            code = null
-                            pasteOpen = false
-                            pasteText = ""
-                            invalid = false
-                            importError = ImportError.NONE
-                            deleteOpen = false
-                        }
-                    },
-                    error = authError,
-                )
-            }
+                    }
+                },
+                error = authError,
+            )
         }
     }
 }
