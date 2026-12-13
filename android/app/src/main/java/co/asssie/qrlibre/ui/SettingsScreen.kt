@@ -194,10 +194,20 @@ internal fun SettingsScreen(
                     onClick = onOpenApps,
                 )
                 SettingsDivider()
+                val pairingAvailable = speakerAvailable(
+                    enabled = BuildConfig.SPEAKER_ENABLED,
+                    role = pairing.role,
+                    hasPeer = pairing.paired,
+                )
                 SettingsRow(
                     title = stringResource(R.string.pairing_title),
-                    detail = pairingSettingsDetail(pairing),
-                    onClick = onOpenPairing,
+                    detail = if (pairingAvailable) {
+                        pairingSettingsDetail(pairing)
+                    } else {
+                        stringResource(R.string.settings_coming_soon)
+                    },
+                    enabled = pairingAvailable,
+                    onClick = { if (pairingAvailable) onOpenPairing() },
                 )
                 SettingsDivider()
                 val displayAvailable = BuildConfig.DISPLAY_ENABLED || displayId != null
@@ -206,23 +216,29 @@ internal fun SettingsScreen(
                     detail = when {
                         displayId != null -> stringResource(R.string.display_settings_paired, displayId)
                         BuildConfig.DISPLAY_ENABLED -> stringResource(R.string.display_settings_unpaired)
-                        else -> stringResource(R.string.display_settings_coming_soon)
+                        else -> stringResource(R.string.settings_coming_soon)
                     },
                     enabled = displayAvailable,
                     onClick = { if (displayAvailable) onOpenDisplay() },
                 )
                 SettingsDivider()
             }
+            val validationAvailable = emailAvailable(
+                lite = BuildConfig.LITE,
+                enabled = BuildConfig.EMAIL_ENABLED,
+                linked = validationConnected,
+            )
             SettingsRow(
                 title = stringResource(R.string.validation_title),
                 detail = stringResource(
-                    if (validationConnected) {
-                        R.string.validation_detail_connected
-                    } else {
-                        R.string.validation_detail
+                    when {
+                        validationConnected -> R.string.validation_detail_connected
+                        validationAvailable -> R.string.validation_detail
+                        else -> R.string.settings_coming_soon
                     },
                 ),
-                onClick = onOpenValidation,
+                enabled = validationAvailable,
+                onClick = { if (validationAvailable) onOpenValidation() },
             )
             SettingsDivider()
             if (!BuildConfig.LITE && pairing.role == DeviceRole.CAPTURE) {

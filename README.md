@@ -215,19 +215,22 @@ En corto: los avisos se leen y se guardan en el teléfono y no se envían a ning
 
 1. Sube `versionCode` y `versionName` en `android/app/build.gradle.kts` (la lite agrega el sufijo `-lite` sola).
 2. Compila las dos ediciones firmadas:
-   - **Piloto / prueba controlada** (conserva el banner de desarrollo y muestra *Pantalla externa* como «Próximamente»):
+   - **Piloto / prueba controlada** (conserva el banner de desarrollo y, en la edición completa, muestra *Validación reforzada*, *Emparejamiento* y *Pantalla externa* como «Próximamente»):
      ```bash
      cd android
      QR_LIBRE_KEYSTORE_PROPERTIES=/ruta/keystore.properties \
        ./gradlew test assembleFullRelease assembleLiteRelease
      ```
-   - **Versión estable** (agrega `-Pqrlibre.stable=true` para apagar el banner de desarrollo, y `-Pqrlibre.display=true` cuando salga la pantalla externa):
+   - **Versión estable** (agrega `-Pqrlibre.stable=true` para apagar el banner de desarrollo y una propiedad por cada función que ofrezca la edición completa: `-Pqrlibre.email=true` para la validación por correo, `-Pqrlibre.speaker=true` para el modo de dos teléfonos y `-Pqrlibre.display=true` cuando salga la pantalla externa):
      ```bash
      cd android
      QR_LIBRE_KEYSTORE_PROPERTIES=/ruta/keystore.properties \
        ./gradlew test assembleFullRelease assembleLiteRelease \
-       -Pqrlibre.stable=true -Pqrlibre.display=true
+       -Pqrlibre.stable=true -Pqrlibre.email=true \
+       -Pqrlibre.speaker=true -Pqrlibre.display=true
      ```
+
+   Una función sin su propiedad queda oculta en la edición completa, pero quien ya la usa conserva el acceso después de actualizar. En la lite, la validación por correo está siempre disponible. En `debug` están todas encendidas.
 3. Antes de publicar, comprueba que cada APK conserve la firma de su edición anterior. Desde la raíz del repositorio, ejecuta para cada edición:
    ```bash
    python3 .github/scripts/check-upgrade-signing.py /ruta/apksigner /ruta/anterior.apk /ruta/candidata.apk
