@@ -85,6 +85,7 @@ private const val BREB_QR_PIXELS = 1024
 internal fun QrScreen(
     onOpenSettings: () -> Unit,
     share: BreBShare? = null,
+    onShareConsumed: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -142,21 +143,23 @@ internal fun QrScreen(
         )
     }
 
-    fun requestSave(candidate: String) {
+    /** True when the candidate was handled (saved, rejected or prompted). */
+    fun requestSave(candidate: String): Boolean {
         if (!isBreBPayload(candidate)) {
             importError = ImportError.IMAGE
-            return
+            return true
         }
         // A share that lands while a confirmation is up must not swap the
         // payload under the open prompt; the owner finishes this one first.
-        if (confirmOpen || deleteOpen) return
+        if (confirmOpen || deleteOpen) return false
         if (!breBSaveNeedsConfirmation(store.breBCode(), store.breBCodeChangedAt())) {
             completeSave(candidate)
-            return
+            return true
         }
         authError = null
         pendingCandidate = candidate
         confirmOpen = true
+        return true
     }
 
     val saveImported: (String?) -> Unit = { candidate ->
@@ -214,10 +217,16 @@ internal fun QrScreen(
     }
 
     LaunchedEffect(share?.id) {
-        val candidate = share?.payload
-        if (share?.outcome == BreBShareOutcome.IMPORTED && candidate != null) {
+        val current = share ?: return@LaunchedEffect
+        val candidate = current.payload
+        // The activity keeps this share until it is consumed. Without this the
+        // effect ran again on every visit to the tab and reopened the prompt.
+        val handled = if (current.outcome == BreBShareOutcome.IMPORTED && candidate != null) {
             requestSave(candidate)
+        } else {
+            true
         }
+        if (handled) onShareConsumed()
     }
 
     Column(

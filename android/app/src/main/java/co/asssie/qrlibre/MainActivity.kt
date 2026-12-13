@@ -71,6 +71,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     listenerConnected = listenerConnected,
                     onOpenNotificationSettings = ::openNotificationSettings,
                     breBShare = breBShare,
+                    onShareConsumed = { breBShare = null },
                     crashReport = crashReport,
                     onReportCrash = { report ->
                         openCrashReport(report)
