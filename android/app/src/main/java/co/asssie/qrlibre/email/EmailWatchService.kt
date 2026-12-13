@@ -137,8 +137,8 @@ class EmailWatchService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        // With a paired phone, ask the distributor for an endpoint; without
-        // the ntfy app this is a no-op and the poll keeps working (#65).
+        // With a paired phone, ask Firebase for a push token; without Play
+        // Services this is a no-op and the poll keeps working (#65).
         PushRegistration.ensureRegistered(this)
         if (intent?.action == EMAIL_WATCH_ACTION_PUSH) wake.trySend(Unit)
         backfillHistory()
