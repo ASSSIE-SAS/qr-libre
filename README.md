@@ -101,7 +101,7 @@ Lo que sigue es lo que la versión 0.8.4 hace de verdad, y lo que deliberadament
 
 - **No confirma pagos.** Un aviso del banco es una observación, no un pago verificado. El comprobante y el saldo siguen siendo los del banco.
 - **No se conecta a tu cuenta bancaria** ni consulta saldos ni movimientos.
-- **No usa internet salvo la validación por correo opcional y una consulta de versión.** La consulta de versión es una sola petición sin datos personales; si falla, la app sigue igual. La app nunca sube el texto de tus notificaciones.
+- **No usa internet salvo la validación por correo opcional y una consulta de versión.** Con la validación activa, Google (Firebase) despierta la app cuando llega un pago; si no vinculas el teléfono, la app no se registra en Firebase. La consulta de versión es una sola petición sin datos personales; si falla, la app sigue igual. La app nunca sube el texto de tus notificaciones.
 - **No manda el contenido de tus avisos a ningún servidor.** Los avisos se leen, se guardan y se dicen dentro del teléfono.
 - **No pide cuenta, no muestra anuncios, no rastrea.**
 - **No reemplaza el comprobante del banco.**
@@ -130,7 +130,7 @@ Lo que sigue es lo que la versión 0.8.4 hace de verdad, y lo que deliberadament
 | `VIBRATE` | La vibración que precede al aviso. |
 | `CAMERA` | Escanear un código QR: la llave Bre-B y el QR que empareja los dos teléfonos. Solo se abre cuando tú pulsas escanear; también puedes cargar el código como imagen compartida, sin usar la cámara. |
 | `INTERNET` | Para la validación por correo opcional (emparejar el teléfono y leer las observaciones por HTTPS) y para recibir el aviso de pago con la app cerrada. Nunca sube el texto de las notificaciones ni el monto. |
-| `ACCESS_NETWORK_STATE`, `WAKE_LOCK` | Los usa Firebase Cloud Messaging para entregar ese aviso con la app cerrada. |
+| `ACCESS_NETWORK_STATE`, `WAKE_LOCK` | Los usa Firebase Cloud Messaging, de Google, para entregar ese aviso con la app cerrada. Solo se registra después de vincular el teléfono y se borra al desvincularlo. |
 
 La app no usa internet para nada más: el aviso de pago llega vacío (solo dice que hay algo nuevo), la consulta de versión no lleva identificadores y el contenido siempre se lee del servidor con el token del teléfono. El tráfico va por HTTPS, sin cleartext, y el token se guarda en el Keystore de Android.
 
@@ -207,7 +207,7 @@ Un correo no es una confirmación bancaria: es una observación con procedencia.
 
 La política completa está en [asssie.co/qr-libre/privacidad](https://www.asssie.co/qr-libre/privacidad).
 
-En corto: los avisos se leen y se guardan en el teléfono y no se envían a ningún servidor. La app usa internet para la validación por correo (si la activas) y para consultar si hay una versión nueva, sin datos personales. En la validación lee las observaciones que ya llegaron por correo con un token de dispositivo revocable, guardado en el Keystore; nunca sube el texto de tus notificaciones. Si emparejas un segundo teléfono o una pantalla, solo el monto del pago y la app de origen salen por Bluetooth, cifrados con AES-128-GCM. El código está aquí para que puedas comprobarlo.
+En corto: los avisos se leen y se guardan en el teléfono y no se envían a ningún servidor. La app usa internet para la validación por correo (si la activas) y para consultar si hay una versión nueva, sin datos personales. En la validación lee las observaciones que ya llegaron por correo con un token de dispositivo revocable, guardado en el Keystore; nunca sube el texto de tus notificaciones. Con el teléfono vinculado, Google (Firebase) recibe un identificador de la app para poder despertarla con un aviso vacío. Si emparejas un segundo teléfono o una pantalla, solo el monto del pago y la app de origen salen por Bluetooth, cifrados con AES-128-GCM. El código está aquí para que puedas comprobarlo.
 
 ![Privacidad](.github/assets/privacy.png)
 
@@ -252,4 +252,4 @@ Lo más útil que puedes aportar, si conoces de cerca cómo llegan estos avisos 
 
 ---
 
-**In English.** QR Libre is a free, open-source Android app that speaks payment notifications out loud for small merchants. It reads only the apps you choose, announces incoming amounts (never the full notification text), keeps a local history, and can send only the amount and source app over encrypted Bluetooth to a second phone or a 2.8" ESP32 display. No account, no ads, no data sent to servers. The app uses the internet for the optional email validation and for a version check without personal data. With validation, the merchant forwards bank emails to their ingest address, and the app only reads those observations with a revocable device token kept in the Android Keystore; notification text never leaves the phone. A project by ASSSIE SAS. MIT licensed.
+**In English.** QR Libre is a free, open-source Android app that speaks payment notifications out loud for small merchants. It reads only the apps you choose, announces incoming amounts (never the full notification text), keeps a local history, and can send only the amount and source app over encrypted Bluetooth to a second phone or a 2.8" ESP32 display. No account, no ads, no data sent to servers. The app uses the internet for the optional email validation and for a version check without personal data. With validation, the merchant forwards bank emails to their ingest address, and the app only reads those observations with a revocable device token kept in the Android Keystore. Only on a linked phone, Firebase (Google) wakes the app with an empty push; notification text never leaves the phone. A project by ASSSIE SAS. MIT licensed.

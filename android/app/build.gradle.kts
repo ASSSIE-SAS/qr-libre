@@ -172,6 +172,8 @@ dependencies {
     // closed (#65). The BOM pins the messaging version.
     implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
     implementation("com.google.firebase:firebase-messaging")
+    // Already behind messaging; declared to delete the installation on unlink.
+    implementation("com.google.firebase:firebase-installations")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 
