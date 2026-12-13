@@ -78,6 +78,7 @@ internal fun QrLibreApp(
     listenerConnected: Boolean,
     onOpenNotificationSettings: () -> Unit,
     breBShare: BreBShare? = null,
+    onShareConsumed: () -> Unit = {},
     crashReport: String? = null,
     onReportCrash: (String) -> Unit = {},
     onDismissCrash: () -> Unit = {},
@@ -383,6 +384,7 @@ internal fun QrLibreApp(
                             RootTab.QR -> QrScreen(
                                 onOpenSettings = { dest = gearDestination(target) },
                                 share = breBShare,
+                                onShareConsumed = onShareConsumed,
                             )
                         }
                     }
