@@ -73,19 +73,32 @@ class EmailWatchService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    /** The engine reports its status from its own thread, possibly before [tts] is set. */
+    private var ttsStatus = TextToSpeech.ERROR
+
     override fun onCreate() {
         super.onCreate()
         createChannel()
+        // The engine may call the listener back before the assignment below
+        // finishes. Keeping the status and retrying from both places makes the
+        // speech queue ready in either order; 0.8.10 lost the callback in that
+        // race and never spoke again.
         tts = TextToSpeech(this) { status ->
-            val engine = tts
-            if (status == TextToSpeech.SUCCESS && engine != null) {
-                // The voice follows the language chosen in the app, not the
-                // phone's, the same way the notification path does.
-                applyVoiceLanguage(engine, resources.configuration.locales[0])
-                speechQueue.markReady { item ->
-                    engine.speak(item.text, TextToSpeech.QUEUE_ADD, null, item.id)
-                }
-            }
+            ttsStatus = status
+            markSpeechReady()
+        }
+        markSpeechReady()
+    }
+
+    /** Marks the queue ready once, as soon as the engine reported success. */
+    private fun markSpeechReady() {
+        if (ttsStatus != TextToSpeech.SUCCESS) return
+        val engine = tts ?: return
+        // The voice follows the language chosen in the app, not the phone's,
+        // the same way the notification path does.
+        applyVoiceLanguage(engine, resources.configuration.locales[0])
+        speechQueue.markReady { item ->
+            engine.speak(item.text, TextToSpeech.QUEUE_ADD, null, item.id)
         }
     }
 
@@ -248,7 +261,11 @@ class EmailWatchService : Service() {
      * counts toward the verified daily total.
      */
     private fun recordInHistory(observation: EmailObservation) {
-        mirrorEmailObservationsToHistory(this, listOf(observation))
+        // The Home and History tabs read the captures database; without this
+        // event a payment mirrored here only shows up after reopening the app.
+        if (mirrorEmailObservationsToHistory(this, listOf(observation))) {
+            CaptureEvents.notifyChanged()
+        }
     }
 
     /**
