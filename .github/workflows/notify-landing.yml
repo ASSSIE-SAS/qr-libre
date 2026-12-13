@@ -7,6 +7,8 @@ name: Rebuild landing
 on:
   release:
     types: [published]
+  # Lets a landing-only change rebuild the site without inventing a release.
+  workflow_dispatch:
 
 permissions: {}
 
