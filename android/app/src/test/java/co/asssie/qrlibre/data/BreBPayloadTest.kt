@@ -3,6 +3,7 @@ package co.asssie.qrlibre.data
 import java.nio.charset.Charset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import co.asssie.qrlibre.domain.BREB_PAYLOAD_MAX_LENGTH
@@ -148,5 +149,15 @@ class BreBPayloadTest {
         assertFalse(isBreBPayload("https://example.test/pago"))
         assertFalse(isBreBPayload(""))
         assertFalse(isBreBPayload("   "))
+    }
+
+    @Test
+    fun a_pasted_key_is_not_read_as_a_merchant_code() {
+        // A raw key has no EMVCo tags. Reading it as TLV used to invent
+        // `59=0` and `60=0`, which the change dialog showed as "0, 0".
+        val merchant = breBMerchant("00000000001234")
+        assertNull(merchant.name)
+        assertNull(merchant.city)
+        assertEquals("00000000001234", merchant.key)
     }
 }
