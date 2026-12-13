@@ -129,9 +129,10 @@ Lo que sigue es lo que la versión 0.8.4 hace de verdad, y lo que deliberadament
 | `USE_BIOMETRIC`, `USE_FINGERPRINT` | Pedir tu huella antes de mostrar el QR de cobro. No se usa para nada más y no desbloquea ningún dato. |
 | `VIBRATE` | La vibración que precede al aviso. |
 | `CAMERA` | Escanear un código QR: la llave Bre-B y el QR que empareja los dos teléfonos. Solo se abre cuando tú pulsas escanear; también puedes cargar el código como imagen compartida, sin usar la cámara. |
-| `INTERNET` | Solo para la validación por correo opcional: emparejar el teléfono y leer las observaciones por HTTPS. Nunca sube el texto de las notificaciones. |
+| `INTERNET` | Para la validación por correo opcional (emparejar el teléfono y leer las observaciones por HTTPS) y para recibir el aviso de pago con la app cerrada. Nunca sube el texto de las notificaciones ni el monto. |
+| `ACCESS_NETWORK_STATE`, `WAKE_LOCK` | Los usa Firebase Cloud Messaging para entregar ese aviso con la app cerrada. |
 
-La app no usa internet para nada más: la consulta de versión no lleva identificadores. El tráfico va por HTTPS, sin cleartext, y el token se guarda en el Keystore de Android.
+La app no usa internet para nada más: el aviso de pago llega vacío (solo dice que hay algo nuevo), la consulta de versión no lleva identificadores y el contenido siempre se lee del servidor con el token del teléfono. El tráfico va por HTTPS, sin cleartext, y el token se guarda en el Keystore de Android.
 
 La ubicación no está declarada: el escaneo Bluetooth se declara `neverForLocation` para que no pueda implicar acceso a la ubicación.
 
