@@ -71,11 +71,20 @@ data class BreBMerchant(
  */
 fun breBMerchant(payload: String): BreBMerchant {
     val trimmed = payload.trim()
-    val top = readBreBTlv(trimmed)
+    // Only a real Bre-B payload carries an EMVCo merchant identity. A pasted
+    // key has no tags, and reading it as TLV invents values like `59=0`,
+    // which showed up as "Actual: 0, 0" in the change dialog.
+    val top = if (isBreBPayload(trimmed)) readBreBTlv(trimmed) else null
     return BreBMerchant(
-        name = top?.get("59")?.trim()?.takeIf { it.isNotEmpty() },
-        city = top?.get("60")?.trim()?.takeIf { it.isNotEmpty() },
-        key = breBKey(trimmed),
+        // A merchant name or city is spelled with letters; digits alone are a
+        // parsing artifact, never an identity.
+        name = top?.get("59")?.trim()?.takeIf { it.any { c -> c.isLetter() } },
+        city = top?.get("60")?.trim()?.takeIf { it.any { c -> c.isLetter() } },
+        // A key pasted by hand has no TLV to read it from; the same digit
+        // rules `breBKey` applies are enough to show it in the dialog.
+        key = breBKey(trimmed) ?: trimmed
+            .replace(" ", "")
+            .takeIf { it.length in 6..20 && it.all { c -> c.isDigit() } },
     )
 }
 
