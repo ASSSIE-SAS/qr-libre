@@ -8,9 +8,8 @@ import co.asssie.qrlibre.data.preferences.PairedPeer
  * Only a capture phone with the setting on, no stored speaker and no bonded
  * display announces locally. A speaker peer or a display bond means the notice
  * already has another destination, so the same capture never produces two
- * sounds. The display input is the persisted bond, not the live connection:
- * a display that reboots or walks out of range does not make the phone talk
- * again, and unpairing it restores local announcing.
+ * sounds. The display input is the persisted bond, not the live connection;
+ * [shouldAnnounceAsFallback] covers the notice that destination did not get.
  */
 fun shouldAnnounceLocally(
     role: DeviceRole,
@@ -19,6 +18,24 @@ fun shouldAnnounceLocally(
     displayBonded: Boolean,
 ): Boolean =
     role == DeviceRole.CAPTURE && enabled && peer == null && !displayBonded
+
+/**
+ * Whether a capture phone that delegates to a speaker or a display reads one
+ * notice itself because nobody else got it.
+ *
+ * Both are optional accessories: a stored one was paired once, but it may be
+ * off, out of range or refused. [delivered] is the live answer for this
+ * notice, so a payment never goes unheard just because a pairing exists, and a
+ * delivered one still sounds in a single place. The owner's setting wins.
+ */
+fun shouldAnnounceAsFallback(
+    role: DeviceRole,
+    peer: PairedPeer?,
+    enabled: Boolean,
+    displayBonded: Boolean,
+    delivered: Boolean,
+): Boolean =
+    role == DeviceRole.CAPTURE && enabled && (peer != null || displayBonded) && !delivered
 
 /**
  * The fixed-notification body for the service's current mode.

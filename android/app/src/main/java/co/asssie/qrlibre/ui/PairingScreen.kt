@@ -239,6 +239,9 @@ internal fun PairingScreen(onBack: () -> Unit) {
                     // A photographed QR must stop working once the peer is
                     // forgotten. The next capture use mints a new identity.
                     payload = store.localPayloadOrCreate(Build.MODEL)
+                    // Put the new identity on air now; the next QR scan looks
+                    // for it and the forgotten speaker must lose its link.
+                    reconcileBluetooth(context)
                 }
                 peer = null
                 // No peer means there is nothing to listen to: stop the
