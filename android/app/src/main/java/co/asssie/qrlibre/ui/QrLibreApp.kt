@@ -159,6 +159,7 @@ internal fun QrLibreApp(
         } else {
             OnboardingScreen(
                 notificationAccess = notificationAccess,
+                pairingAvailable = BuildConfig.SPEAKER_ENABLED,
                 onOpenNotificationSettings = onOpenNotificationSettings,
                 onSkip = {
                     onOnboardingSeen()
