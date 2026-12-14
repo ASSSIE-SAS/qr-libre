@@ -160,6 +160,7 @@ internal fun QrLibreApp(
             OnboardingScreen(
                 notificationAccess = notificationAccess,
                 pairingAvailable = BuildConfig.SPEAKER_ENABLED,
+                displayAvailable = BuildConfig.DISPLAY_ENABLED,
                 onOpenNotificationSettings = onOpenNotificationSettings,
                 onSkip = {
                     onOnboardingSeen()
@@ -428,6 +429,11 @@ internal fun QrLibreApp(
                     )
 
                     Dest.PRIVACY -> PrivacyScreen(
+                        displayAvailable = displayAvailable(
+                            lite = BuildConfig.LITE,
+                            enabled = BuildConfig.DISPLAY_ENABLED,
+                            bonded = pairingStore.displayId() != null,
+                        ),
                         onBack = { backDestination(Dest.PRIVACY)?.let { dest = it } },
                     )
 

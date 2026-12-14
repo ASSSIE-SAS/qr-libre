@@ -210,18 +210,24 @@ internal fun SettingsScreen(
                     onClick = { if (pairingAvailable) onOpenPairing() },
                 )
                 SettingsDivider()
-                val displayAvailable = BuildConfig.DISPLAY_ENABLED || displayId != null
-                SettingsRow(
-                    title = stringResource(R.string.display_title),
-                    detail = when {
-                        displayId != null -> stringResource(R.string.display_settings_paired, displayId)
-                        BuildConfig.DISPLAY_ENABLED -> stringResource(R.string.display_settings_unpaired)
-                        else -> stringResource(R.string.settings_coming_soon)
-                    },
-                    enabled = displayAvailable,
-                    onClick = { if (displayAvailable) onOpenDisplay() },
-                )
-                SettingsDivider()
+                if (
+                    displayAvailable(
+                        lite = BuildConfig.LITE,
+                        enabled = BuildConfig.DISPLAY_ENABLED,
+                        bonded = displayId != null,
+                    )
+                ) {
+                    SettingsRow(
+                        title = stringResource(R.string.display_title),
+                        detail = if (displayId != null) {
+                            stringResource(R.string.display_settings_paired, displayId)
+                        } else {
+                            stringResource(R.string.display_settings_unpaired)
+                        },
+                        onClick = onOpenDisplay,
+                    )
+                    SettingsDivider()
+                }
             }
             val validationAvailable = emailAvailable(
                 lite = BuildConfig.LITE,
@@ -245,8 +251,17 @@ internal fun SettingsScreen(
                 SettingsToggleRow(
                     title = stringResource(R.string.announce_local_title),
                     detail = when {
+                        // The stored choice also decides whether this phone
+                        // covers for a speaker or a display that is not
+                        // connected.
+                        pairing.peerName != null && announceLocal ->
+                            stringResource(R.string.announce_local_delegated_fallback)
+
                         pairing.peerName != null ->
                             stringResource(R.string.announce_local_delegated)
+
+                        displayBonded && announceLocal ->
+                            stringResource(R.string.announce_local_display_fallback)
 
                         displayBonded ->
                             stringResource(R.string.announce_local_display)

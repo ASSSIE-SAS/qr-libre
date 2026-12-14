@@ -96,22 +96,25 @@ class CaptureBroadcaster private constructor(context: Context) {
     /**
      * Sends [message] to every subscribed central when this phone captures and
      * at least one subscriber is live. A stored peer is not required, so a
-     * display can receive frames without a speaker ever pairing. Returns
-     * without sending otherwise.
+     * display can receive frames without a speaker ever pairing.
+     *
+     * Returns true only when the Bluetooth stack accepted the frame for at
+     * least one subscriber, so the caller can speak the notice itself when
+     * nobody else will.
      */
-    fun onCaptured(message: CaptureMessage) {
-        synchronized(lock) {
+    fun onCaptured(message: CaptureMessage): Boolean {
+        return synchronized(lock) {
             try {
                 val role = store.role()
                 val payload = store.localPayload()
                 if (role != DeviceRole.CAPTURE || payload == null) {
                     debug("send skipped: not a configured capture phone")
                     teardownLocked()
-                    return
+                    return false
                 }
                 if (!hasBluetoothSendPermissions(appContext)) {
                     debug("send skipped: Bluetooth permission not granted")
-                    return
+                    return false
                 }
 
                 // A fresh install, a role change or a rotated payload leaves
@@ -123,18 +126,18 @@ class CaptureBroadcaster private constructor(context: Context) {
 
                 if (!shouldSend(role, subscribers.size)) {
                     debug("send skipped: no subscribed consumer")
-                    return
+                    return false
                 }
                 // A debit, marketing notice or unknown notice stays on the
                 // capture phone. Only a parsed credit crosses the link.
                 val amountMinor = message.amountMinor
                 if (!shouldBroadcast(amountMinor)) {
                     debug("send skipped: not a parsed credit")
-                    return
+                    return false
                 }
 
-                val server = server ?: return
-                val characteristic = characteristic ?: return
+                val server = server ?: return false
+                val characteristic = characteristic ?: return false
                 // The wire never carries title/body. The counter is persisted
                 // before the frame leaves, so a restart cannot reuse it and the
                 // receiver can reject a replay.
@@ -157,9 +160,11 @@ class CaptureBroadcaster private constructor(context: Context) {
                     if (notify(server, characteristic, device, sealed)) sent++
                 }
                 debug("frame sent to $sent subscriber(s)")
+                sent > 0
             } catch (error: Exception) {
                 // A Bluetooth problem must never propagate into the capture path.
                 debug("send failed: ${error.javaClass.simpleName}")
+                false
             }
         }
     }
@@ -211,7 +216,10 @@ class CaptureBroadcaster private constructor(context: Context) {
     private fun ensureServerLocked(serviceUuid: String) {
         if (server != null && advertisedUuid == serviceUuid) return
 
-        closeServerLocked()
+        // A rotated identity needs a new advertisement as well as a new
+        // server: keeping the old one on air hides this phone from a speaker
+        // that just scanned the new QR.
+        teardownLocked()
         val manager = manager ?: return
         val uuid = UUID.fromString(serviceUuid)
 
@@ -488,12 +496,15 @@ class CaptureBroadcaster private constructor(context: Context) {
 
         val callback = object : AdvertiseCallback() {
             override fun onStartSuccess(settingsInEffect: AdvertiseSettings?) {
-                synchronized(lock) { advertising = true }
                 debug("advertising started")
             }
 
             override fun onStartFailure(errorCode: Int) {
-                synchronized(lock) { advertising = false }
+                synchronized(lock) {
+                    // A late answer about a replaced advertisement says
+                    // nothing about the one on air now.
+                    if (this@CaptureBroadcaster.advertiseCallback === this) advertising = false
+                }
                 debug("advertising failed: $errorCode")
             }
         }
@@ -530,6 +541,15 @@ class CaptureBroadcaster private constructor(context: Context) {
     }
 
     private fun closeServerLocked() {
+        // Closing the server does not hang up by itself. Without this, a
+        // forgotten speaker keeps showing "connected" to a dead service.
+        for (device in connectedDevices) {
+            try {
+                server?.cancelConnection(device)
+            } catch (_: Exception) {
+                // The adapter or the permission may already be gone.
+            }
+        }
         connectedDevices.clear()
         subscribers.clear()
         try {

@@ -20,6 +20,7 @@ import co.asssie.qrlibre.domain.parsePaymentNotice
 import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.speaker.AndroidCueSink
 import co.asssie.qrlibre.speaker.LocalAnnouncer
+import co.asssie.qrlibre.speaker.shouldAnnounceAsFallback
 import co.asssie.qrlibre.speaker.shouldAnnounceLocally
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -69,6 +70,13 @@ class QrLibreNotificationListener : NotificationListenerService() {
     /** The local-voice decision, refreshed on every pairing change. */
     @Volatile
     private var announceHere = false
+
+    /**
+     * Whether this phone speaks a notice its paired speaker or display did
+     * not get, refreshed with the same snapshot.
+     */
+    @Volatile
+    private var announceIfUndelivered = false
 
     /** Whether this phone emits frames, refreshed with the same snapshot. */
     @Volatile
@@ -193,12 +201,14 @@ class QrLibreNotificationListener : NotificationListenerService() {
                 packageName = sourcePackage,
                 providerVerified = providerVerified,
             )
-            broadcastCapture(message)
+            val delivered = broadcastCapture(message)
             // Only a row that exists reaches the local voice, and only after
             // the Bluetooth send. The decision comes from the pairing snapshot
             // refreshed on every change, so the worker does not re-read the
-            // store for each notice.
-            if (announceHere && providerVerified) {
+            // store for each notice. A paired speaker or display that did not
+            // get this notice leaves it to this phone, so it is never lost.
+            val speakHere = announceHere || (announceIfUndelivered && !delivered)
+            if (speakHere && providerVerified) {
                 announceLocally(sourcePackage, message)
             }
         } catch (cancelled: CancellationException) {
@@ -234,12 +244,17 @@ class QrLibreNotificationListener : NotificationListenerService() {
      */
     private fun refreshPairingSnapshot() {
         val role = store.role()
+        val peer = store.peer()
+        val enabled = store.announceLocal()
+        val displayBonded = store.displayAddress() != null
         captureRole = role == DeviceRole.CAPTURE
-        announceHere = shouldAnnounceLocally(
+        announceHere = shouldAnnounceLocally(role, peer, enabled, displayBonded)
+        announceIfUndelivered = shouldAnnounceAsFallback(
             role,
-            store.peer(),
-            store.announceLocal(),
-            displayBonded = store.displayAddress() != null,
+            peer,
+            enabled,
+            displayBonded,
+            delivered = false,
         )
     }
 
@@ -248,15 +263,15 @@ class QrLibreNotificationListener : NotificationListenerService() {
      *
      * Guarded separately from the insert: a Bluetooth failure is logged without
      * text and can never roll back or hide the capture that is already stored.
+     * Returns whether some subscriber was sent the frame.
      */
-    private fun broadcastCapture(message: CaptureMessage) {
+    private fun broadcastCapture(message: CaptureMessage): Boolean =
         try {
-            if (!captureRole) return
-            CaptureBroadcaster.get(this).onCaptured(message)
+            captureRole && CaptureBroadcaster.get(this).onCaptured(message)
         } catch (error: Exception) {
             Log.d(TAG, "Bluetooth send skipped: ${error.javaClass.simpleName}")
+            false
         }
-    }
 
     /** Reads the four text fields the app cares about, without duplicates. */
     private fun normalizeBody(extras: Bundle): String =

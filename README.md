@@ -153,7 +153,7 @@ Teléfono que captura                      Teléfono que anuncia o pantalla
 
 El frame que cruza Bluetooth lleva solo `id`, app, hora, veredicto, monto y un contador; nunca el título ni el cuerpo de la notificación. El contador persistente hace que un frame capturado no se pueda repetir. El aviso nunca asciende de categoría: se guarda y se dice como **observación**. Nada en este repositorio convierte una notificación en un pago confirmado.
 
-Cuando hay una pantalla emparejada, el teléfono se queda callado y es la pantalla la que muestra el monto. Es una decisión del proyecto, no un defecto: en el mostrador solo debe sonar un sitio.
+El segundo teléfono y la pantalla son opcionales: la app funciona completa sin ellos. Cuando uno está emparejado y recibe el aviso, el teléfono que captura se queda callado, porque en el mostrador solo debe sonar un sitio. Si está apagado, lejos o no conectado, el aviso suena en el teléfono que captura.
 
 ## Compilar
 
@@ -215,7 +215,7 @@ En corto: los avisos se leen y se guardan en el teléfono y no se envían a ning
 
 1. Sube `versionCode` y `versionName` en `android/app/build.gradle.kts` (la lite agrega el sufijo `-lite` sola).
 2. Compila las dos ediciones firmadas:
-   - **Piloto / prueba controlada** (conserva el banner de desarrollo y, en la edición completa, muestra *Validación reforzada*, *Emparejamiento* y *Pantalla externa* como «Próximamente»):
+   - **Piloto / prueba controlada** (conserva el banner de desarrollo y, en la edición completa, muestra *Validación reforzada* y *Emparejamiento* como «Próximamente» y no menciona la pantalla externa):
      ```bash
      cd android
      QR_LIBRE_KEYSTORE_PROPERTIES=/ruta/keystore.properties \
@@ -227,7 +227,7 @@ En corto: los avisos se leen y se guardan en el teléfono y no se envían a ning
      QR_LIBRE_KEYSTORE_PROPERTIES=/ruta/keystore.properties \
        ./gradlew test assembleFullRelease assembleLiteRelease \
        -Pqrlibre.stable=true -Pqrlibre.email=true \
-       -Pqrlibre.speaker=true -Pqrlibre.display=true
+       -Pqrlibre.speaker=true
      ```
 
    Una función sin su propiedad queda oculta en la edición completa, pero quien ya la usa conserva el acceso después de actualizar. En la lite, la validación por correo está siempre disponible. En `debug` están todas encendidas.

@@ -123,6 +123,65 @@ class AnnouncePolicyTest {
     }
 
     @Test
+    fun aPairedCaptureSpeaksANoticeItsSpeakerDidNotGet() {
+        assertTrue(
+            "a speaker that is off must not leave the payment unheard",
+            fallback(delivered = false),
+        )
+        assertFalse(
+            "a delivered notice must sound only on the speaker",
+            fallback(delivered = true),
+        )
+    }
+
+    @Test
+    fun aPhoneWithADisplaySpeaksOnlyWhatTheDisplayDidNotGet() {
+        assertTrue(
+            "a display that is off must not leave the payment unheard",
+            fallback(peer = null, displayBonded = true, delivered = false),
+        )
+        assertFalse(
+            "a connected display is the only place that should sound",
+            fallback(peer = null, displayBonded = true, delivered = true),
+        )
+    }
+
+    @Test
+    fun theFallbackKeepsTheOwnersChoice() {
+        assertFalse(fallback(enabled = false))
+        assertFalse(fallback(peer = null, enabled = false, displayBonded = true))
+    }
+
+    @Test
+    fun theFallbackIsOnlyForACapturePhoneWithAnAccessory() {
+        assertFalse("a phone on its own already announces", fallback(peer = null))
+        assertFalse(fallback(role = DeviceRole.SPEAKER))
+    }
+
+    @Test
+    fun localAnnouncingAndTheFallbackNeverBothHold() {
+        for (role in DeviceRole.values()) {
+            for (stored in listOf(null, peer)) {
+                for (bonded in listOf(false, true)) {
+                    assertFalse(
+                        "one notice would be queued twice",
+                        shouldAnnounceLocally(role, stored, true, bonded) &&
+                            fallback(role, stored, displayBonded = bonded),
+                    )
+                }
+            }
+        }
+    }
+
+    private fun fallback(
+        role: DeviceRole = DeviceRole.CAPTURE,
+        peer: PairedPeer? = this.peer,
+        enabled: Boolean = true,
+        displayBonded: Boolean = false,
+        delivered: Boolean = false,
+    ): Boolean = shouldAnnounceAsFallback(role, peer, enabled, displayBonded, delivered)
+
+    @Test
     fun anUnpairedCaptureNotificationSaysItAnnouncesHere() {
         listOf(spanish, english, chinese).forEach { strings ->
             assertEquals(

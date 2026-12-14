@@ -65,6 +65,7 @@ internal enum class OnboardingStep {
 internal fun OnboardingScreen(
     notificationAccess: Boolean,
     pairingAvailable: Boolean,
+    displayAvailable: Boolean,
     onOpenNotificationSettings: () -> Unit,
     onSkip: () -> Unit,
     onFinish: (openPairing: Boolean) -> Unit,
@@ -96,7 +97,13 @@ internal fun OnboardingScreen(
                     text = when (step) {
                         OnboardingStep.VALUE -> stringResource(R.string.onboarding_value_title)
                         OnboardingStep.ACCESS -> stringResource(R.string.onboarding_access_title)
-                        OnboardingStep.PAIR -> stringResource(R.string.onboarding_pair_title)
+                        OnboardingStep.PAIR -> stringResource(
+                            if (displayAvailable) {
+                                R.string.onboarding_pair_title
+                            } else {
+                                R.string.onboarding_pair_title_phones
+                            },
+                        )
                     },
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -106,7 +113,13 @@ internal fun OnboardingScreen(
                     text = when (step) {
                         OnboardingStep.VALUE -> stringResource(R.string.onboarding_value_body)
                         OnboardingStep.ACCESS -> stringResource(R.string.onboarding_access_body)
-                        OnboardingStep.PAIR -> stringResource(R.string.onboarding_pair_body)
+                        OnboardingStep.PAIR -> stringResource(
+                            if (displayAvailable) {
+                                R.string.onboarding_pair_body
+                            } else {
+                                R.string.onboarding_pair_body_phones
+                            },
+                        )
                     },
                     style = MaterialTheme.typography.bodyLarge,
                 )

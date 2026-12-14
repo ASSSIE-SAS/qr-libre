@@ -17,11 +17,13 @@ class PrivacySectionsTest {
             R.string.privacy_identity_title,
         )
 
-        assertEquals(
-            "privacy must lead with where the data stays and keep all six disclosures",
-            expectedTitles,
-            privacySections.map { it.title },
-        )
+        for (displayAvailable in listOf(false, true)) {
+            assertEquals(
+                "privacy must lead with where the data stays and keep all six disclosures",
+                expectedTitles,
+                privacySections(displayAvailable).map { it.title },
+            )
+        }
     }
 
     @Test
@@ -35,13 +37,23 @@ class PrivacySectionsTest {
             R.string.privacy_identity_title to R.string.privacy_identity_body,
         )
 
-        assertEquals("exactly six disclosures are rendered", 6, privacySections.size)
-        privacySections.forEach { section ->
+        val sections = privacySections(displayAvailable = true)
+        assertEquals("exactly six disclosures are rendered", 6, sections.size)
+        sections.forEach { section ->
             assertEquals(
                 "section ${section.title} must keep its own body",
                 expectedBodies.getValue(section.title),
                 section.body,
             )
         }
+    }
+
+    @Test
+    fun withoutADisplayOnlyTheFirstBodyChanges() {
+        val with = privacySections(displayAvailable = true).map { it.body }
+        val without = privacySections(displayAvailable = false).map { it.body }
+
+        assertEquals(R.string.privacy_stays_body_phones, without.first())
+        assertEquals(with.drop(1), without.drop(1))
     }
 }

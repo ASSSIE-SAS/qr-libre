@@ -132,6 +132,22 @@ class ResourceStringsTest {
     }
 
     @Test
+    fun theTextsForAPhoneWithoutADisplayNeverNameOne() {
+        val keys = listOf(
+            "onboarding_pair_title_phones",
+            "onboarding_pair_body_phones",
+            "privacy_stays_body_phones",
+        )
+        listOf("pantalla" to spanish, "display" to english, "屏" to chinese)
+            .forEach { (word, entries) ->
+                keys.forEach { key ->
+                    val text = entries.getValue(key).values.getValue("")
+                    assertTrue("$key names the display: $text", !text.contains(word, true))
+                }
+            }
+    }
+
+    @Test
     fun theAppNameNeverChanges() {
         listOf("en" to english, "zh" to chinese).forEach { (locale, entries) ->
             assertEquals("QR Libre", entries.getValue("app_name").values.getValue(""))
