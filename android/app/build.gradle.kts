@@ -93,12 +93,24 @@ android {
 
     buildTypes {
         debug {
+            // Staging/test builds may point to another HTTPS API with
+            // -Pqrlibre.apiBaseUrl=https://staging.example. Release builds
+            // always keep the production host.
+            val apiBaseUrl = (project.findProperty("qrlibre.apiBaseUrl") as String?)
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+                ?: "https://api.asssie.co"
+            require(apiBaseUrl.startsWith("https://")) {
+                "qrlibre.apiBaseUrl must be an https:// URL"
+            }
+            buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
             buildConfigField("boolean", "DEV_BUILD", "true")
             buildConfigField("boolean", "DISPLAY_ENABLED", "true")
             buildConfigField("boolean", "EMAIL_ENABLED", "true")
             buildConfigField("boolean", "SPEAKER_ENABLED", "true")
         }
         release {
+            buildConfigField("String", "API_BASE_URL", "\"https://api.asssie.co\"")
             // Keep the development banner visible on pilot builds as a warning;
             // stable releases pass -Pqrlibre.stable=true to turn it off without editing code.
             val stable = (project.findProperty("qrlibre.stable") as String?)?.toBoolean() == true
