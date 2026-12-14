@@ -246,4 +246,25 @@ class LocalAnnouncerTest {
         assertEquals(playing, LocalAnnouncer.detach(playing))
         assertFalse(LocalAnnouncer.isAttached())
     }
+
+    @Test
+    fun aReplacedConsumerNeverTakesThePaymentOfTheNextOne() {
+        repeat(300) { round ->
+            LocalAnnouncer.ensure(RecordingSink())
+            LocalAnnouncer.detach()
+
+            val spoken = CountDownLatch(1)
+            val next = object : CueSink {
+                override fun plan(notice: LocalNotice) = CuePlan("pay", withCue = false)
+                override fun playCue() = Unit
+                override fun releaseCue() = Unit
+                override suspend fun speak(text: String) = spoken.countDown()
+            }
+            assertTrue(LocalAnnouncer.ensure(next))
+            LocalAnnouncer.publish("com.nequi.MobileApp", message(1))
+
+            assertTrue("payment lost in round $round", spoken.await(5, TimeUnit.SECONDS))
+            LocalAnnouncer.detach()
+        }
+    }
 }
