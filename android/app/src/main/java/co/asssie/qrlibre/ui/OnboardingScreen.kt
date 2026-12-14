@@ -42,28 +42,40 @@ internal enum class OnboardingStep {
     PAIR,
     ;
 
-    fun next(): OnboardingStep? = when (this) {
-        VALUE -> ACCESS
-        ACCESS -> PAIR
-        PAIR -> null
+    /** The step after this one among the ones this build shows, or null at the end. */
+    fun next(pairingAvailable: Boolean): OnboardingStep? {
+        val shown = steps(pairingAvailable)
+        return shown.getOrNull(shown.indexOf(this) + 1)
+    }
+
+    companion object {
+        /** Without the two-phone mode there is nothing to offer in [PAIR]. */
+        fun steps(pairingAvailable: Boolean): List<OnboardingStep> =
+            entries.filter { it != PAIR || pairingAvailable }
     }
 }
 
 /**
  * First-run introduction shown before the main surface. It is deliberately
  * short and skippable: the value, the notification access Android requires and
- * the optional second device. The app never asks for an account or the internet
- * here.
+ * the optional second device, when this build offers it. The app never asks for
+ * an account or the internet here.
  */
 @Composable
 internal fun OnboardingScreen(
     notificationAccess: Boolean,
+    pairingAvailable: Boolean,
     onOpenNotificationSettings: () -> Unit,
     onSkip: () -> Unit,
     onFinish: (openPairing: Boolean) -> Unit,
 ) {
     var stepIndex by rememberSaveable { mutableStateOf(0) }
-    val step = OnboardingStep.entries[stepIndex.coerceIn(0, OnboardingStep.entries.lastIndex)]
+    val steps = OnboardingStep.steps(pairingAvailable)
+    val step = steps[stepIndex.coerceIn(0, steps.lastIndex)]
+    val advance: () -> Unit = {
+        val next = step.next(pairingAvailable)
+        if (next == null) onFinish(false) else stepIndex = steps.indexOf(next)
+    }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -127,7 +139,7 @@ internal fun OnboardingScreen(
                         .padding(bottom = 20.dp),
                     horizontalArrangement = Arrangement.Center,
                 ) {
-                    OnboardingStep.entries.forEach { indicator ->
+                    steps.forEach { indicator ->
                         Box(
                             modifier = Modifier
                                 .padding(horizontal = 4.dp)
@@ -145,7 +157,7 @@ internal fun OnboardingScreen(
                 }
                 when (step) {
                     OnboardingStep.VALUE -> Button(
-                        onClick = { step.next()?.let { stepIndex = it.ordinal } },
+                        onClick = advance,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(stringResource(R.string.onboarding_start))
@@ -162,7 +174,7 @@ internal fun OnboardingScreen(
                             Spacer(modifier = Modifier.height(8.dp))
                         }
                         Button(
-                            onClick = { step.next()?.let { stepIndex = it.ordinal } },
+                            onClick = advance,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(stringResource(R.string.onboarding_continue))

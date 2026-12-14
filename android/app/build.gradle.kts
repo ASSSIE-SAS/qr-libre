@@ -95,6 +95,8 @@ android {
         debug {
             buildConfigField("boolean", "DEV_BUILD", "true")
             buildConfigField("boolean", "DISPLAY_ENABLED", "true")
+            buildConfigField("boolean", "EMAIL_ENABLED", "true")
+            buildConfigField("boolean", "SPEAKER_ENABLED", "true")
         }
         release {
             // Keep the development banner visible on pilot builds as a warning;
@@ -103,6 +105,12 @@ android {
             buildConfigField("boolean", "DEV_BUILD", if (stable) "false" else "true")
             val displayEnabled = (project.findProperty("qrlibre.display") as String?)?.toBoolean() == true
             buildConfigField("boolean", "DISPLAY_ENABLED", if (displayEnabled) "true" else "false")
+            // Features outside the pilot stay off unless the build asks for
+            // them, so a forgotten property hides a feature, never ships it.
+            val emailEnabled = (project.findProperty("qrlibre.email") as String?)?.toBoolean() == true
+            buildConfigField("boolean", "EMAIL_ENABLED", if (emailEnabled) "true" else "false")
+            val speakerEnabled = (project.findProperty("qrlibre.speaker") as String?)?.toBoolean() == true
+            buildConfigField("boolean", "SPEAKER_ENABLED", if (speakerEnabled) "true" else "false")
             isMinifyEnabled = true
             // A release build must be signed. The upload key is read from the
             // properties file; when it is missing, the task graph fails below
