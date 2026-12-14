@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.legal
 
 import java.io.File
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -58,6 +59,32 @@ class LegalTextsTest {
         }
     }
 
+    /** Every company that receives data is named, in both copies of the policy. */
+    @Test
+    fun thePolicyNamesEveryProcessor() {
+        (docs + raw).filter { "politica" in it.name }.forEach { file ->
+            val text = file.readText()
+            listOf("Cloudflare", "Resend", "Google LLC").forEach { processor ->
+                assertTrue("${file.name} does not name $processor", text.contains(processor))
+            }
+        }
+    }
+
+    /**
+     * The policy promises that an unlinked phone asks Google for nothing.
+     * Firebase registers on first launch by default, so the promise depends on
+     * this manifest flag.
+     */
+    @Test
+    fun firebaseDoesNotRegisterOnItsOwn() {
+        val manifest = File(root, "android/app/src/main/AndroidManifest.xml").readText()
+        val flag = Regex(
+            "android:name=\"firebase_messaging_auto_init_enabled\"\\s+android:value=\"(\\w+)\"",
+        )
+
+        assertEquals("false", flag.find(manifest)?.groupValues?.get(1))
+    }
+
     /**
      * The app speaks to Colombian merchants with "tú". Voseo forms slipped
      * into several texts; this keeps the Spanish strings and every legal text
@@ -68,7 +95,7 @@ class LegalTextsTest {
         val voseo = Regex(
             "(?<![\\p{L}])(activás|podés|tenés|querés|aceptás|autorizás|elegís|reenviás|" +
                 "vinculá|revisá|intentá|esperá|actualizá|escribí|abrí|volvé|activá|reenviá|" +
-                "verificá|tocá|pegá|pedí|usá|vos)(?![\\p{L}])",
+                "verificá|tocá|pegá|pedí|usá|escribinos|vos)(?![\\p{L}])",
             RegexOption.IGNORE_CASE,
         )
         val strings = File(root, "android/app/src/main/res/values/strings.xml")

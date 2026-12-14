@@ -38,11 +38,13 @@ ASSSIE SAS aplica los principios de legalidad, finalidad, libertad, veracidad, t
 
 • Validación por correo (opcional). Datos: correo del comercio, token revocable, observaciones de pago. Finalidad: enviar un código, vincular el dispositivo y leer las observaciones del comercio. ¿Sale del teléfono? Sí, al backend de ASSSIE SAS.
 
+• Aviso push (solo con el teléfono vinculado). Datos: identificador que Google (Firebase) le asigna a la app en ese teléfono y datos técnicos de la conexión. Finalidad: despertar la app cuando llega un pago, aunque esté cerrada. ¿Sale del teléfono? Sí, a Google y al backend de ASSSIE SAS.
+
 • Ingesta de avisos reenviados. Datos: remitente, asunto, cuerpo del aviso y datos del pagador (nombre, monto, referencia). Finalidad: extraer el monto y la referencia del pago. ¿Sale del teléfono? Sí, al backend de ASSSIE SAS.
 
 • Diagnóstico de fallos. Datos: dominio del remitente, hash del asunto y motivo. Finalidad: detectar correos que no se pueden leer, sin guardar el contenido. ¿Sale del teléfono? Sí, al backend de ASSSIE SAS.
 
-El texto completo de las notificaciones no se envía a ningún servidor. La validación por correo y el aviso de versión nueva son lo único que usa internet, y ambos son opcionales.
+El texto completo de las notificaciones no se envía a ningún servidor. La validación por correo, con su aviso push, y el aviso de versión nueva son lo único que usa internet, y ambos son opcionales. El aviso push llega vacío: no lleva el monto, el banco ni el nombre del comercio. Mientras el teléfono no esté vinculado, la app no pide ningún identificador a Google.
 
 5. Autorización
 
@@ -85,6 +87,8 @@ Para prestar el servicio, ASSSIE SAS se apoya en:
 
 • Resend (envío de correos), Estados Unidos.
 
+• Google LLC (Firebase Cloud Messaging, aviso push), Estados Unidos.
+
 • Hosting propio operado por ASSSIE SAS.
 
 Estos proveedores tratan datos por cuenta de ASSSIE SAS. La transmisión internacional se ampara en un contrato con el encargado conforme al artículo 25 del Decreto 1377 de 2013, y en las reglas del artículo 26 de la Ley 1581 de 2012. La lista de subencargados se actualizará si cambia.
@@ -100,6 +104,8 @@ El aviso que el comercio reenvía puede contener datos del pagador. El comercio 
 • Observaciones de pago (monto, banco, referencia, fecha, estado): 90 días desde su registro.
 
 • Correo del comercio y token: mientras la validación esté activa; al revocar, se eliminan en un máximo de 30 días.
+
+• Identificador del aviso push: mientras el teléfono esté vinculado; al desvincularlo, la app pide eliminarlo.
 
 • Registros de fallo (dominio, hash del asunto, motivo): 90 días, sin contenido.
 
