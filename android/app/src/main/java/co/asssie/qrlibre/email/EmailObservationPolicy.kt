@@ -22,3 +22,18 @@ internal fun emailObservationHandling(observation: EmailObservation): EmailObser
         observation.currency.trim() == EMAIL_CURRENCY
     return EmailObservationHandling(announce = trusted, recordAsVerified = trusted)
 }
+
+/**
+ * Age from which a verified payment is no longer announced as new. The server
+ * accepts an email up to 10 minutes after the payment; the rest covers a slow
+ * poll and a phone clock that is slightly off.
+ */
+internal const val LATE_AFTER_MS = 15 * 60_000L
+
+/**
+ * Whether a verified payment reached this phone too late to sound like one that
+ * just arrived, for example after hours without internet. Without a readable
+ * time it counts as new: a payment is never silenced by a missing field.
+ */
+internal fun isLateObservation(occurredAt: String?, nowMillis: Long): Boolean =
+    nowMillis - observationEpochMillis(occurredAt, nowMillis) > LATE_AFTER_MS

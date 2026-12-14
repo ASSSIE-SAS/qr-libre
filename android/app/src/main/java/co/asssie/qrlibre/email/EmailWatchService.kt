@@ -7,10 +7,10 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.database.sqlite.SQLiteException
 import android.os.BatteryManager
 import android.os.Build
 import android.os.IBinder
-import android.speech.tts.TextToSpeech
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -27,14 +27,16 @@ import co.asssie.qrlibre.data.preferences.LegalStore
 import co.asssie.qrlibre.push.PushRegistration
 import co.asssie.qrlibre.data.network.ObservationsResult
 import co.asssie.qrlibre.speaker.AnnouncementGate
-import co.asssie.qrlibre.speaker.applyVoiceLanguage
+import co.asssie.qrlibre.speaker.SpokenVoice
 import co.asssie.qrlibre.speaker.hasNotificationPermission
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -51,6 +53,9 @@ import kotlinx.coroutines.launch
  */
 private const val BACKFILL_LIMIT = 200
 
+/** Sentences kept while the voice is starting. */
+private const val SPEECH_BACKLOG = 50
+
 /** A push woke the watch: the message is empty, so poll right away (#65). */
 internal const val EMAIL_WATCH_ACTION_PUSH = "co.asssie.qrlibre.action.PUSH_POLL"
 
@@ -61,52 +66,55 @@ class EmailWatchService : Service() {
     /** Conflated: several pushes before the poll runs mean one extra poll. */
     private val wake = Channel<Unit>(Channel.CONFLATED)
     private var job: Job? = null
-    private var tts: TextToSpeech? = null
 
-    /** Sentences polled before the engine finished starting. */
-    private val speechQueue = PendingSpeechQueue()
-    private var lastSpoken = 0L
+    /** The pairing [job] reads for; a new pairing gets a new job. */
+    private var jobOwner: String? = null
 
-    /** True until the first page after a fresh pairing is drained without speaking. */
-    private var priming = false
+    private var voice: SpokenVoice? = null
 
+    /**
+     * Sentences waiting for the voice, in arrival order. The cursor has already
+     * moved past them, so they wait for a slow engine instead of being dropped;
+     * the bound only matters when the voice never comes up.
+     */
+    private val speech = Channel<String>(SPEECH_BACKLOG, BufferOverflow.DROP_OLDEST)
 
     override fun onBind(intent: Intent?): IBinder? = null
-
-    /** The engine reports its status from its own thread, possibly before [tts] is set. */
-    private var ttsStatus = TextToSpeech.ERROR
 
     override fun onCreate() {
         super.onCreate()
         createChannel()
-        // The engine may call the listener back before the assignment below
-        // finishes. Keeping the status and retrying from both places makes the
-        // speech queue ready in either order; 0.8.10 lost the callback in that
-        // race and never spoke again.
-        tts = TextToSpeech(this) { status ->
-            ttsStatus = status
-            markSpeechReady()
-        }
-        markSpeechReady()
-    }
-
-    /** Marks the queue ready once, as soon as the engine reported success. */
-    private fun markSpeechReady() {
-        if (ttsStatus != TextToSpeech.SUCCESS) return
-        val engine = tts ?: return
-        // The voice follows the language chosen in the app, not the phone's,
-        // the same way the notification path does.
-        applyVoiceLanguage(engine, resources.configuration.locales[0])
-        speechQueue.markReady { item ->
-            engine.speak(item.text, TextToSpeech.QUEUE_ADD, null, item.id)
+        val player = SpokenVoice(this)
+        voice = player
+        scope.launch {
+            for (sentence in speech) player.speak(sentence)
         }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // First of all: the system kills the app when a service asked to run in
+        // the foreground stops before showing its notification, whatever the
+        // reason to stop is.
+        if (!enterForeground()) {
+            notifyProblem(
+                R.string.email_watch_boot_paused_title,
+                R.string.email_watch_boot_paused_text,
+            )
+            stopSelf()
+            return START_NOT_STICKY
+        }
         val setting = EmailWatchSetting(this)
         val store = DeviceTokenStore(this)
         val device = store.load()
         if (!setting.enabled || device == null) {
+            if (setting.enabled && store.hasToken()) {
+                // Still linked, but the Keystore did not answer (it happens
+                // right after a reboot). Say so instead of stopping unseen.
+                notifyProblem(
+                    R.string.email_watch_boot_paused_title,
+                    R.string.email_watch_boot_paused_text,
+                )
+            }
             stopSelf()
             return START_NOT_STICKY
         }
@@ -118,141 +126,233 @@ class EmailWatchService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        try {
-            ServiceCompat.startForeground(
-                this,
-                NOTIFICATION_ID,
-                buildNotification(),
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-                } else {
-                    0
-                },
-            )
-        } catch (_: RuntimeException) {
-            // The platform can refuse a foreground start (background limits, or
-            // a boot restore on a release newer than the type allows). Stop
-            // quietly: the next time the owner opens the app the watch is
-            // asked again instead of crashing here.
-            stopSelf()
-            return START_NOT_STICKY
+        if (intent?.action == EMAIL_WATCH_ACTION_PUSH) {
+            wake.trySend(Unit)
+        } else {
+            // With a paired phone, ask Firebase for a push token; without Play
+            // Services this is a no-op and the poll keeps working (#65).
+            PushRegistration.ensureRegistered(this)
+            scope.launch { backfillHistory() }
         }
-        // With a paired phone, ask Firebase for a push token; without Play
-        // Services this is a no-op and the poll keeps working (#65).
-        PushRegistration.ensureRegistered(this)
-        if (intent?.action == EMAIL_WATCH_ACTION_PUSH) wake.trySend(Unit)
-        backfillHistory()
-        // The watch cursor only counts for the pairing it was written with; a
-        // new device token starts from zero. A fresh pairing has no cursor at
-        // all: the first page is backend history, not something that just
-        // arrived, so it is neither spoken nor written as today's credit.
-        val resume = watchResume(
-            watchSeq = setting.bindCursor(cursorOwner(device.deviceId, device.merchantId)),
-            syncSeq = store.lastSeq(),
-        )
-        lastSpoken = resume.cursor
-        priming = resume.priming
-        if (job == null) {
-            job = scope.launch {
-                val client = BackendClient()
-                val db = EmailObservationsDb.get(this@EmailWatchService)
-                while (isActive) {
-                    val current = store.load()
-                    if (current == null || !EmailWatchSetting(this@EmailWatchService).enabled) {
-                        stopSelf()
-                        break
-                    }
-                    val legalStore = LegalStore(this@EmailWatchService)
-                    if (!canStartEmailWatch(legalStore.acceptedVersion())) {
-                        notifyProblem(
-                            R.string.email_watch_legal_title,
-                            R.string.email_watch_legal_text,
-                        )
-                        stopSelf()
-                        break
-                    }
-                    if (legalStore.syncedVersion() < LegalGate.LEGAL_VERSION) {
-                        val consent = client.recordConsent(
-                            current.token,
-                            LegalGate.LEGAL_VERSION,
-                        )
-                        if (consent == ConsentResult.Recorded) {
-                            legalStore.markSynced(LegalGate.LEGAL_VERSION)
-                        }
-                    }
-                    when (val result = client.observations(current.token, lastSpoken)) {
-                        is ObservationsResult.Success -> {
-                            val observations = result.observations.sortedBy { it.seq }
-                            if (priming) {
-                                // Drain every old page before announcing: an
-                                // empty page ends priming, a non-empty one only
-                                // moves the cursor forward.
-                                val newest = primedCursor(lastSpoken, observations.map { it.seq })
-                                if (newest != null) {
-                                    lastSpoken = newest
-                                    EmailWatchSetting(this@EmailWatchService).lastSeq = newest
-                                } else {
-                                    priming = false
-                                }
-                            } else {
-                                observations.forEach { observation ->
-                                    if (observation.seq <= lastSpoken) return@forEach
-                                    db.upsert(listOf(observation))
-                                    lastSpoken = observation.seq
-                                    EmailWatchSetting(this@EmailWatchService).lastSeq = lastSpoken
-                                    val handling = emailObservationHandling(observation)
-                                    recordInHistory(observation)
-                                    if (handling.announce) speak(observation)
-                                }
-                            }
-                        }
-
-                        ObservationsResult.Unauthorized -> {
-                            // The device was revoked: retrying can never work,
-                            // so forget the token and turn the watch off instead
-                            // of dying again on every boot.
-                            unpair(db)
-                            break
-                        }
-
-                        ObservationsResult.UpgradeRequired -> {
-                            // The preference stays on: once the app is updated
-                            // and opened, the watch resumes by itself.
-                            notifyProblem(
-                                R.string.update_title,
-                                R.string.email_watch_upgrade_text,
-                            )
-                            stopSelf()
-                            break
-                        }
-
-                        ObservationsResult.Unavailable -> Unit
-                    }
-                    // A plugged counter phone polls fast; on battery it backs
-                    // off so the watch does not drain the phone.
-                    val charging = getSystemService(BatteryManager::class.java)
-                        ?.isCharging == true
-                    // A push only says "there is something new": wake early
-                    // instead of waiting for the next interval (#65).
-                    withTimeoutOrNull(pollIntervalMillis(charging)) { wake.receive() }
-                }
-            }
+        val owner = cursorOwner(device.deviceId, device.merchantId)
+        // A push or the app coming to the front starts the service again. The
+        // running job keeps its own cursor; only another pairing replaces it.
+        if (job?.isActive != true || jobOwner != owner) {
+            job?.cancel()
+            jobOwner = owner
+            job = scope.launch { watch(setting, store, owner) }
         }
         return START_STICKY
+    }
+
+    /** False when the system refuses the foreground start. */
+    private fun enterForeground(): Boolean = try {
+        ServiceCompat.startForeground(
+            this,
+            NOTIFICATION_ID,
+            buildNotification(EmailWatchStatus.offlineSince.value),
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+            } else {
+                0
+            },
+        )
+        true
+    } catch (_: RuntimeException) {
+        // Background limits, or a boot restore on a release newer than the
+        // type allows (Android 15). The caller tells the owner.
+        false
+    }
+
+    /** Polls for one pairing until it is cancelled or the watch must stop. */
+    private suspend fun CoroutineScope.watch(
+        setting: EmailWatchSetting,
+        store: DeviceTokenStore,
+        owner: String,
+    ) {
+        // The watch cursor only counts for the pairing it was written with; a
+        // new device token starts from zero. A fresh pairing has no cursor at
+        // all: the first pages are backend history, not something that just
+        // arrived, so they are neither spoken nor written as today's credit.
+        val resume = watchResume(
+            watchSeq = setting.bindCursor(owner),
+            syncSeq = store.lastSeq(),
+            primed = setting.primed,
+        )
+        var cursor = resume.cursor
+        var priming = resume.priming
+        if (!priming) setting.primed = true
+        val client = BackendClient()
+        val db = EmailObservationsDb.get(this@EmailWatchService)
+        val health = EmailWatchHealth(System.currentTimeMillis())
+        showLink(null)
+
+        while (isActive) {
+            val current = store.load()
+            if (current == null && store.hasToken() && setting.enabled) {
+                // The Keystore can fail for a moment; the pairing is still there.
+                reportFailure(health)
+                delay(retryIntervalMillis(POLL_BATTERY_MS, health.failures))
+                continue
+            }
+            if (current == null || !setting.enabled) {
+                stopSelf()
+                return
+            }
+            // Linked again while this job ran: its cursor means nothing for the
+            // new pairing, and the start that follows brings the right job.
+            if (cursorOwner(current.deviceId, current.merchantId) != owner) return
+            val legalStore = LegalStore(this@EmailWatchService)
+            if (!canStartEmailWatch(legalStore.acceptedVersion())) {
+                notifyProblem(
+                    R.string.email_watch_legal_title,
+                    R.string.email_watch_legal_text,
+                )
+                stopSelf()
+                return
+            }
+            if (legalStore.syncedVersion() < LegalGate.LEGAL_VERSION) {
+                val consent = client.recordConsent(current.token, LegalGate.LEGAL_VERSION)
+                if (consent == ConsentResult.Recorded) {
+                    legalStore.markSynced(LegalGate.LEGAL_VERSION)
+                }
+            }
+            val result = client.observations(current.token, cursor)
+            // The request cannot be cancelled. If another pairing replaced this
+            // job meanwhile, its answer must not touch the new one.
+            if (!isActive) return
+            var rateLimitWait: Long? = null
+            when (result) {
+                is ObservationsResult.Success -> {
+                    if (health.onSuccess(System.currentTimeMillis()) == LinkChange.RECOVERED) {
+                        showLink(null)
+                        speech.trySend(getString(R.string.email_watch_recovered_speech))
+                    }
+                    val observations = result.observations.sortedBy { it.seq }
+                    if (priming) {
+                        // Drain every old page before announcing: an empty page
+                        // ends priming, a non-empty one only moves the cursor.
+                        val newest = primedCursor(cursor, observations.map { it.seq })
+                        if (newest != null) {
+                            cursor = newest
+                            setting.lastSeq = newest
+                        } else {
+                            priming = false
+                            // Remembered, or the next start of the service would
+                            // take the first real payment for old history.
+                            setting.primed = true
+                        }
+                    } else {
+                        cursor = announce(db, setting, observations, cursor)
+                    }
+                }
+
+                ObservationsResult.Unauthorized -> {
+                    // The device was revoked: retrying can never work, so
+                    // forget the token and turn the watch off instead of dying
+                    // again on every boot.
+                    unpair(db)
+                    return
+                }
+
+                ObservationsResult.UpgradeRequired -> {
+                    // The preference stays on: once the app is updated and
+                    // opened, the watch resumes by itself.
+                    notifyProblem(
+                        R.string.update_title,
+                        R.string.email_watch_upgrade_text,
+                    )
+                    voice?.speak(getString(R.string.email_watch_stopped_speech))
+                    stopSelf()
+                    return
+                }
+
+                is ObservationsResult.RateLimited -> {
+                    reportFailure(health)
+                    rateLimitWait = rateLimitWaitMillis(result.retryAfterSeconds)
+                }
+
+                ObservationsResult.Unavailable -> reportFailure(health)
+            }
+            if (rateLimitWait != null) {
+                // A push does not shorten this wait: asking earlier is what
+                // keeps the limit full for every phone behind the same address.
+                delay(rateLimitWait)
+                continue
+            }
+            // A plugged counter phone polls fast; on battery it backs off so
+            // the watch does not drain the phone.
+            val charging = getSystemService(BatteryManager::class.java)?.isCharging == true
+            val wait = retryIntervalMillis(pollIntervalMillis(charging), health.failures)
+            // A push only says "there is something new": wake early instead of
+            // waiting for the next interval (#65).
+            withTimeoutOrNull(wait) { wake.receive() }
+        }
+    }
+
+    /** Stores and speaks one page of new observations; returns the new cursor. */
+    private fun announce(
+        db: EmailObservationsDb,
+        setting: EmailWatchSetting,
+        observations: List<EmailObservation>,
+        from: Long,
+    ): Long {
+        var cursor = from
+        var late = 0
+        observations.forEach { observation ->
+            if (observation.seq <= cursor) return@forEach
+            try {
+                db.upsert(listOf(observation))
+                recordInHistory(observation)
+            } catch (_: SQLiteException) {
+                // A full disk must not close the app: the payment is still
+                // spoken, which is what the counter needs right now.
+            }
+            cursor = observation.seq
+            setting.lastSeq = cursor
+            if (!emailObservationHandling(observation).announce) return@forEach
+            if (isLateObservation(observation.occurredAt, System.currentTimeMillis())) {
+                late++
+            } else {
+                speak(observation)
+            }
+        }
+        if (late > 0) {
+            // Payments from while the phone was cut off: saying each one would
+            // sound like money arriving right now.
+            speech.trySend(
+                resources.getQuantityString(R.plurals.email_watch_late_speech, late, late),
+            )
+        }
+        return cursor
+    }
+
+    private fun reportFailure(health: EmailWatchHealth) {
+        if (health.onFailure(System.currentTimeMillis()) != LinkChange.LOST) return
+        showLink(health.offlineSince)
+        speech.trySend(getString(R.string.email_watch_offline_speech))
+    }
+
+    /** Shows the state of the link in the fixed notification and the screens. */
+    private fun showLink(offlineSince: Long?) {
+        if (EmailWatchStatus.offlineSince.value == offlineSince) return
+        EmailWatchStatus.publish(offlineSince)
+        if (!hasNotificationPermission(this)) return
+        getSystemService(NotificationManager::class.java)
+            ?.notify(NOTIFICATION_ID, buildNotification(offlineSince))
     }
 
     override fun onDestroy() {
         job?.cancel()
         job = null
         scope.cancel()
-        speechQueue.reset()
-        tts?.stop()
-        tts?.shutdown()
-        tts = null
+        speech.close()
+        voice?.close()
+        voice = null
+        EmailWatchStatus.publish(null)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
-
 
     /**
      * Mirrors the payment into the local history so the Home and History tabs
@@ -279,11 +379,7 @@ class EmailWatchService : Service() {
         if (correctEmailHistory(this) > 0) CaptureEvents.notifyChanged()
     }
 
-    /**
-     * Announces [observation], or keeps it until the engine is ready: the
-     * cursor already moved past it, so dropping it here would lose the voice
-     * for that payment for good.
-     */
+    /** Queues [observation] for the voice. */
     private fun speak(observation: EmailObservation) {
         if (!AnnouncementGate.shouldAnnounce(observation.amountMinor, AnnouncementGate.Source.EMAIL, System.currentTimeMillis())) {
             // The same payment was already announced from its notification.
@@ -292,10 +388,7 @@ class EmailWatchService : Service() {
         val pesos = observation.amountMinor / 100
         // The sentence is built here from the amount alone: no text the
         // server sends, not even the bank name, is ever read aloud.
-        val text = getString(R.string.email_watch_speech, pesos)
-        speechQueue.enqueueOrRun(PendingUtterance("email-${observation.seq}", text)) { item ->
-            tts?.speak(item.text, TextToSpeech.QUEUE_ADD, null, item.id)
-        }
+        speech.trySend(getString(R.string.email_watch_speech, pesos))
     }
 
     private fun unpair(db: EmailObservationsDb) {
@@ -357,7 +450,7 @@ class EmailWatchService : Service() {
         manager.createNotificationChannel(channel)
     }
 
-    private fun buildNotification(): Notification {
+    private fun buildNotification(offlineSince: Long?): Notification {
         val open = PendingIntent.getActivity(
             this,
             0,
@@ -367,7 +460,13 @@ class EmailWatchService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_bell)
             .setContentTitle(getString(R.string.email_watch_notification_title))
-            .setContentText(getString(R.string.email_watch_notification_text))
+            .setContentText(
+                if (offlineSince == null) {
+                    getString(R.string.email_watch_notification_text)
+                } else {
+                    getString(R.string.email_watch_offline_since, clockTime(this, offlineSince))
+                },
+            )
             .setContentIntent(open)
             .setCategory(Notification.CATEGORY_SERVICE)
             .setOngoing(true)

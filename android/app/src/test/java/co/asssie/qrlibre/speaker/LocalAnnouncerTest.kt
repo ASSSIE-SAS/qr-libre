@@ -233,4 +233,17 @@ class LocalAnnouncerTest {
         LocalAnnouncer.detach()
         Thread.sleep(200)
     }
+
+    @Test
+    fun aSinkThatIsNotPlayingCannotSilenceTheOneThatIs() {
+        val playing = RecordingSink()
+        val other = RecordingSink()
+        assertTrue(LocalAnnouncer.ensure(playing))
+
+        assertEquals(null, LocalAnnouncer.detach(other))
+        assertTrue(LocalAnnouncer.isAttached())
+
+        assertEquals(playing, LocalAnnouncer.detach(playing))
+        assertFalse(LocalAnnouncer.isAttached())
+    }
 }

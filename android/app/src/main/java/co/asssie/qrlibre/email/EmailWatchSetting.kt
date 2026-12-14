@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -13,6 +14,7 @@ import co.asssie.qrlibre.MainActivity
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.domain.LegalGate
 import co.asssie.qrlibre.speaker.hasNotificationPermission
+import java.util.Date
 
 /**
  * Preference for the email watch service and the last sequence it announced.
@@ -44,6 +46,13 @@ internal class EmailWatchSetting(context: Context) {
             prefs.edit().putLong(KEY_LAST_SEQ, value.coerceAtLeast(0)).apply()
         }
 
+    /** Whether the bound pairing already drained the backend's old history. */
+    var primed: Boolean
+        get() = prefs.getBoolean(KEY_PRIMED, false)
+        set(value) {
+            prefs.edit().putBoolean(KEY_PRIMED, value).apply()
+        }
+
     /**
      * Binds the cursor to [owner] and returns it. A cursor written for another
      * pairing is discarded, so the watch starts from zero (and primes) instead
@@ -56,6 +65,7 @@ internal class EmailWatchSetting(context: Context) {
             prefs.edit()
                 .putString(KEY_CURSOR_OWNER, owner)
                 .putLong(KEY_LAST_SEQ, cursor)
+                .remove(KEY_PRIMED)
                 .commit()
         }
         return cursor
@@ -69,6 +79,7 @@ internal class EmailWatchSetting(context: Context) {
     fun resetCursor() {
         prefs.edit()
             .remove(KEY_LAST_SEQ)
+            .remove(KEY_PRIMED)
             .putString(KEY_CURSOR_OWNER, NO_OWNER)
             .commit()
     }
@@ -78,6 +89,7 @@ internal class EmailWatchSetting(context: Context) {
         private const val KEY_ENABLED = "enabled"
         private const val KEY_LAST_SEQ = "last_seq"
         private const val KEY_CURSOR_OWNER = "cursor_owner"
+        private const val KEY_PRIMED = "primed"
 
         /** Owner after a reset; [cursorOwner] never produces it. */
         private const val NO_OWNER = ""
@@ -106,6 +118,17 @@ internal class EmailWatchSetting(context: Context) {
         }
     }
 }
+
+/**
+ * Whether a push may start the watch. A linked phone keeps receiving pushes
+ * with the watch turned off or the terms pending, and starting a foreground
+ * service just to stop it makes Android close the app.
+ */
+internal fun shouldPollOnPush(
+    watchEnabled: Boolean,
+    hasToken: Boolean,
+    acceptedLegalVersion: Int,
+): Boolean = watchEnabled && hasToken && canStartEmailWatch(acceptedLegalVersion)
 
 internal fun canStartEmailWatch(acceptedLegalVersion: Int): Boolean =
     LegalGate.canUseDataFeatures(acceptedLegalVersion)
@@ -158,3 +181,7 @@ internal fun notifyEmailWatchAlert(
 
 private const val ALERT_CHANNEL_ID = "email_watch_alerts"
 private const val ALERT_NOTIFICATION_ID = 43
+
+/** The hour and minute of [epochMillis], the way this phone writes them. */
+internal fun clockTime(context: Context, epochMillis: Long): String =
+    DateFormat.getTimeFormat(context).format(Date(epochMillis))

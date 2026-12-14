@@ -80,6 +80,8 @@ import co.asssie.qrlibre.domain.localDayRange
 import co.asssie.qrlibre.domain.millisUntilNextLocalMidnight
 import co.asssie.qrlibre.domain.parsePaymentNotice
 import co.asssie.qrlibre.email.EmailWatchSetting
+import co.asssie.qrlibre.email.EmailWatchStatus
+import co.asssie.qrlibre.email.clockTime
 import co.asssie.qrlibre.notifications.ListenerUiState
 import co.asssie.qrlibre.pairing.SpeakerConnection
 import co.asssie.qrlibre.pairing.SpeakerUiState
@@ -738,9 +740,14 @@ private fun ActiveSummary(
         stringResource(R.string.hero_today_pending)
     }
     val appsText = pluralStringResource(R.plurals.hero_apps_count, selectedApps, selectedApps)
+    val context = LocalContext.current
+    val offlineSince by EmailWatchStatus.offlineSince.collectAsStateWithLifecycle()
+    val lostSince = offlineSince
     // Where this phone's notices go: out loud here, to the paired speaker, or
     // nowhere yet while it is still unpaired.
     val statusText = when {
+        emailOnly && emailWatch && lostSince != null ->
+            stringResource(R.string.email_watch_offline_since, clockTime(context, lostSince))
         emailOnly && emailWatch -> stringResource(R.string.hero_email_watch_on)
         emailOnly -> stringResource(R.string.hero_email_watch_off)
         announcingLocally -> stringResource(R.string.hero_announcing_local)

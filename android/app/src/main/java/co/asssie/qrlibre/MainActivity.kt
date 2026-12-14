@@ -122,7 +122,8 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         // brings it back without a manual toggle.
         if (EmailWatchSetting.isEnabled(this) && DeviceTokenStore(this).load() != null) {
             if (canStartEmailWatch(LegalStore(this).acceptedVersion())) {
-                EmailWatchSetting.start(this)
+                // A refused start must not close the app the owner is opening.
+                runCatching { EmailWatchSetting.start(this) }
             } else {
                 notifyEmailWatchAlert(
                     this,

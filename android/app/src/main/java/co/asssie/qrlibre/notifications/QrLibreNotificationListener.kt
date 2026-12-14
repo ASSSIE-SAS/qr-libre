@@ -107,6 +107,30 @@ class QrLibreNotificationListener : NotificationListenerService() {
         } catch (error: Exception) {
             Log.d(TAG, "Bluetooth start skipped")
         }
+        recoverMissedNotifications()
+    }
+
+    /**
+     * Handles what was posted while the system had this listener unbound, which
+     * happens after a reboot and when a phone brand kills background apps. The
+     * notification is still on the shade but is never delivered again.
+     *
+     * Only recent ones are read, so a payment is not announced long after it
+     * happened and a history the owner cleared does not come back. The normal
+     * duplicate check drops those that were already stored.
+     */
+    private fun recoverMissedNotifications() {
+        val active = try {
+            activeNotifications
+        } catch (_: Exception) {
+            // The binding can drop again between the callback and this call.
+            null
+        } ?: return
+        val now = System.currentTimeMillis()
+        active
+            .filter { isRecoverablePost(it.postTime, now) }
+            .sortedBy { it.postTime }
+            .forEach { onNotificationPosted(it) }
     }
 
     override fun onListenerDisconnected() {
@@ -122,8 +146,10 @@ class QrLibreNotificationListener : NotificationListenerService() {
         observerScope.cancel()
         // Only the player this listener owns is detached and closed; a service
         // that owns the queue keeps speaking.
-        if (cuePlayer != null) LocalAnnouncer.detach()
-        cuePlayer?.close()
+        cuePlayer?.let { player ->
+            LocalAnnouncer.detach(player)
+            player.close()
+        }
         cuePlayer = null
         scope.cancel()
         super.onDestroy()

@@ -120,10 +120,14 @@ object LocalAnnouncer {
      * The running cue is cancelled and its tone and vibration are released, so
      * a mode change or a delegation leaves no sound behind. Returns the sink
      * that was detached (if any) so its owner can close it.
+     *
+     * With [owner], nothing happens unless that sink is the one playing: a
+     * listener or a service that shuts down must not silence the other one.
      */
-    fun detach(): CueSink? {
+    fun detach(owner: CueSink? = null): CueSink? {
         val active: CueSink?
         synchronized(lock) {
+            if (owner != null && sink !== owner) return null
             cueJob?.cancel()
             cueJob = null
             active = sink
