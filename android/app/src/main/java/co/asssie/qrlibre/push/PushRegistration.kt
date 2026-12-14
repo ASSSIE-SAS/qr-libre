@@ -2,6 +2,7 @@ package co.asssie.qrlibre.push
 
 import android.content.Context
 import co.asssie.qrlibre.data.network.BackendClient
+import co.asssie.qrlibre.data.network.PushToken
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import kotlin.concurrent.thread
 
@@ -18,32 +19,22 @@ internal object PushRegistration {
     /** Asks FCM for the current token and sends it to the backend. */
     fun ensureRegistered(context: Context) {
         if (DeviceTokenStore(context).load() == null) return
-        runCatching {
-            FirebaseMessagingHolder.token(context) { token ->
-                registerToken(context.applicationContext, token)
-            }
-        }
+        val appContext = context.applicationContext
+        PushToken.fetch { token -> registerToken(appContext, token) }
     }
 
-    /** Sends one token, from `ensureRegistered` or from `onNewToken`. */
+    /**
+     * Sends one token, from `ensureRegistered` or from `onNewToken`. A token
+     * that arrives once the phone is no longer linked is deleted instead.
+     */
     fun registerToken(context: Context, token: String) {
-        val device = DeviceTokenStore(context).load() ?: return
+        val device = DeviceTokenStore(context).load()
+        if (device == null) {
+            PushToken.delete()
+            return
+        }
         thread(name = "fcm-token") {
             BackendClient().registerPush(device.token, token)
         }
-    }
-}
-
-/**
- * The one Firebase call we need, wrapped so a build without the Firebase
- * configuration (google-services.json absent in a local checkout) fails quietly
- * instead of crashing at startup.
- */
-private object FirebaseMessagingHolder {
-    fun token(context: Context, onToken: (String) -> Unit) {
-        com.google.firebase.messaging.FirebaseMessaging.getInstance().token
-            .addOnCompleteListener { task ->
-                if (task.isSuccessful) task.result?.let(onToken)
-            }
     }
 }

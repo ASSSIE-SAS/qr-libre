@@ -8,6 +8,7 @@ import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+import co.asssie.qrlibre.data.network.PushToken
 import co.asssie.qrlibre.data.persistence.EmailObservationsDb
 
 internal data class StoredDevice(
@@ -21,7 +22,8 @@ internal data class StoredDevice(
  * Stores the device token encrypted with a key that never leaves the Android
  * Keystore. The device id, merchant id and sync cursor are not secrets; only
  * the bearer token is encrypted. `clear` also deletes the Keystore key, so an
- * old ciphertext cannot be recovered.
+ * old ciphertext cannot be recovered, and the push token, because Google has no
+ * reason to know this phone once it is not linked.
  */
 internal class DeviceTokenStore(context: Context) {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -66,6 +68,7 @@ internal class DeviceTokenStore(context: Context) {
     fun clear() {
         prefs.edit().clear().apply()
         forgetObservations()
+        PushToken.delete()
         runCatching {
             val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
             if (keyStore.containsAlias(KEY_ALIAS)) keyStore.deleteEntry(KEY_ALIAS)
