@@ -92,7 +92,9 @@
     <string name="settings_import_failed">无法导入，请重试。</string>
     <string name="announce_local_title">在这部手机播报</string>
     <string name="announce_local_delegated">通知会发送到负责播报的手机。</string>
+    <string name="announce_local_delegated_fallback">通知会发送到负责播报的手机。如果未连接，则在此手机播报。</string>
     <string name="announce_local_display">通知会显示在已配对的显示屏上。</string>
+    <string name="announce_local_display_fallback">通知会显示在已配对的显示屏上。如果未连接，则在此手机播报。</string>
 
     <string name="display_title">外部显示屏</string>
     <string name="display_settings_unpaired">未配对。</string>
@@ -222,6 +224,7 @@
     <string name="privacy_reads_body">只读取你选择的应用的通知标题和正文，忽略其他应用。</string>
     <string name="privacy_stays_title">保存在哪里</string>
     <string name="privacy_stays_body">保存在你的手机上。通知会保存在那里，不会发送到任何服务器。如果开启邮件验证，应用只会用可撤销的令牌读取你的收款；通知内容不会离开手机。如果配对第二部手机或显示屏，只有付款金额和来源应用会通过加密蓝牙发送。</string>
+    <string name="privacy_stays_body_phones">保存在你的手机上。通知会保存在那里，不会发送到任何服务器。如果开启邮件验证，应用只会用可撤销的令牌读取你的收款；通知内容不会离开手机。如果配对第二部手机，只有付款金额和来源应用会通过加密蓝牙发送。</string>
     <string name="privacy_email_title">邮件验证（可选）</string>
     <string name="privacy_email_body">验证是可选的。绑定手机时，应用会把商户邮箱发送到后端；后端发送 6 位验证码，应用验证后只使用可撤销的令牌读取你的收款。不会上传通知内容。不开启时，应用和以前一样。</string>
     <string name="privacy_delete_title">你可以删除</string>
@@ -250,7 +253,9 @@
     <string name="onboarding_access_granted">已授权。</string>
     <string name="onboarding_access_button">打开设置</string>
     <string name="onboarding_pair_title">两部手机或一块屏幕</string>
+    <string name="onboarding_pair_title_phones">两部手机</string>
     <string name="onboarding_pair_body">你可以配对第二部手机或屏幕，让它在柜台播报。这是可选的。</string>
+    <string name="onboarding_pair_body_phones">你可以配对第二部手机，让它在柜台播报。这是可选的。</string>
     <string name="onboarding_pair_button">立即配对</string>
     <string name="onboarding_pair_skip">稍后</string>
     <string name="history_search_hint">按应用、金额或日期搜索</string>

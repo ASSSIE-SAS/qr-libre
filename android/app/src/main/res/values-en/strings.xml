@@ -96,7 +96,9 @@
     <string name="settings_import_failed">Could not import. Try again.</string>
     <string name="announce_local_title">Announce on this phone</string>
     <string name="announce_local_delegated">Notices are sent to the phone that announces.</string>
+    <string name="announce_local_delegated_fallback">Notices are sent to the phone that announces. If it is not connected, they sound here.</string>
     <string name="announce_local_display">Notices are shown on the paired display.</string>
+    <string name="announce_local_display_fallback">Notices are shown on the paired display. If it is not connected, they sound here.</string>
 
     <string name="display_title">External display</string>
     <string name="display_settings_unpaired">Unpaired.</string>
@@ -227,6 +229,7 @@
     <string name="privacy_reads_body">Only the title and text of notifications from the apps you choose. It ignores the rest.</string>
     <string name="privacy_stays_title">Where it stays</string>
     <string name="privacy_stays_body">On your phone. Notices are stored there and are not sent to any server. If you enable email validation, the app only reads your observations with a revocable token; notification text never leaves the phone. If you pair a second phone or a display, only the payment amount and the source app leave over Bluetooth, encrypted.</string>
+    <string name="privacy_stays_body_phones">On your phone. Notices are stored there and are not sent to any server. If you enable email validation, the app only reads your observations with a revocable token; notification text never leaves the phone. If you pair a second phone, only the payment amount and the source app leave over Bluetooth, encrypted.</string>
     <string name="privacy_email_title">Email validation (optional)</string>
     <string name="privacy_email_body">Validation is optional. To link the phone, the app sends the merchant email to the backend; the backend sends a 6-digit code and the app validates it. After that it only reads your observations with a revocable token. It never uploads notification text. If you do not enable it, the app works as before.</string>
     <string name="privacy_delete_title">You can delete it</string>
@@ -256,7 +259,9 @@
     <string name="onboarding_access_granted">Access granted.</string>
     <string name="onboarding_access_button">Open settings</string>
     <string name="onboarding_pair_title">Two phones or a display</string>
+    <string name="onboarding_pair_title_phones">Two phones</string>
     <string name="onboarding_pair_body">You can pair a second phone or the display so it speaks at the counter. It is optional.</string>
+    <string name="onboarding_pair_body_phones">You can pair a second phone so it speaks at the counter. It is optional.</string>
     <string name="onboarding_pair_button">Pair now</string>
     <string name="onboarding_pair_skip">Later</string>
     <string name="history_search_hint">Search by app, amount or date</string>
