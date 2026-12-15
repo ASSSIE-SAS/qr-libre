@@ -441,8 +441,12 @@
     <string name="legal_withdraw_no_email">This merchant has no registered email, so the withdrawal cannot be confirmed from the app. Contact support to withdraw it, or disconnect this phone in Validation.</string>
     <string name="settings_theme_title">Dark theme</string>
     <string name="settings_theme_detail">Dark background across the app.</string>
-    <string name="settings_day_start_title">Day start</string>
-    <string name="settings_day_start_detail">Totals roll over at %1$s</string>
-    <string name="settings_day_start_dialog_body">Choose the hour when the day starts for Home and History totals.</string>
+    <string name="settings_day_schedule_title">Day schedule</string>
+    <string name="settings_day_schedule_full">Full day from %1$s</string>
+    <string name="settings_day_schedule_range">From %1$s to %2$s</string>
+    <string name="settings_day_schedule_dialog_body">Choose the start and end hours. When they are equal, the day lasts 24 hours.</string>
+    <string name="settings_day_start_label">Start</string>
+    <string name="settings_day_end_label">End</string>
+    <string name="settings_day_schedule_confirm">Done</string>
     <string name="hero_week_summary">This week: %1$s · %2$s</string>
 </resources>

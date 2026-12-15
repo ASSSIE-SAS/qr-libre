@@ -435,8 +435,12 @@
     <string name="legal_withdraw_no_email">此商户没有登记邮箱，无法在应用中确认撤回。请联系支持撤回，或在验证页面断开本机。</string>
     <string name="settings_theme_title">深色主题</string>
     <string name="settings_theme_detail">在整个应用中使用深色背景。</string>
-    <string name="settings_day_start_title">每日开始时间</string>
-    <string name="settings_day_start_detail">每日总计在 %1$s 切换</string>
-    <string name="settings_day_start_dialog_body">选择首页和历史记录中每日总计的开始时间。</string>
+    <string name="settings_day_schedule_title">每日时段</string>
+    <string name="settings_day_schedule_full">全天，从 %1$s 开始</string>
+    <string name="settings_day_schedule_range">%1$s 至 %2$s</string>
+    <string name="settings_day_schedule_dialog_body">选择开始和结束时间。两者相同时，一天为 24 小时。</string>
+    <string name="settings_day_start_label">开始</string>
+    <string name="settings_day_end_label">结束</string>
+    <string name="settings_day_schedule_confirm">完成</string>
     <string name="hero_week_summary">本周：%1$s · %2$s</string>
 </resources>

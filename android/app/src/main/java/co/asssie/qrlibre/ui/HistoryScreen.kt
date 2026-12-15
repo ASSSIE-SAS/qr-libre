@@ -127,16 +127,17 @@ internal fun HistoryScreen(
     var weekTotal by remember { mutableStateOf<Long?>(null) }
     var weekCount by remember { mutableStateOf<Long?>(null) }
     var dayStartHour by remember { mutableStateOf(cutoffStore.startHour()) }
+    var dayEndHour by remember { mutableStateOf(cutoffStore.endHour()) }
     // Bumped by a local day boundary, a resume and a system time/time-zone change.
     var dayTick by remember { mutableStateOf(0) }
     // Read on resume so the panel reflects a toggle done in Settings.
     var emailWatch by remember { mutableStateOf(EmailWatchSetting.isEnabled(context)) }
 
-    LaunchedEffect(version, dayTick, dayStartHour, speakerState.lastMessage?.counter) {
+    LaunchedEffect(version, dayTick, dayStartHour, dayEndHour, speakerState.lastMessage?.counter) {
         val loaded = withContext(Dispatchers.IO) {
             val rows = db.recentCaptures()
             val now = System.currentTimeMillis()
-            val range = localDayRange(now, startHour = dayStartHour)
+            val range = localDayRange(now, startHour = dayStartHour, endHour = dayEndHour)
             val weekRange = localWeekRange(now, startHour = dayStartHour)
             val daily: TodayVerifiedTotals?
             val weekly: TodayVerifiedTotals?
@@ -210,6 +211,7 @@ internal fun HistoryScreen(
     // time-zone change or a new day cut-off while the app was backgrounded.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         dayStartHour = cutoffStore.startHour()
+        dayEndHour = cutoffStore.endHour()
         dayTick++
         emailWatch = EmailWatchSetting.isEnabled(context)
     }
