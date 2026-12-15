@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.data.preferences
 
 import android.content.Context
+import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.domain.normalizeDayStartHour
 
 /**
@@ -25,12 +26,14 @@ class DayCutoffStore(context: Context) {
         prefs.edit()
             .putString(KEY_START_HOUR, encodeDayStartHour(hour))
             .apply()
+        ConfigEvents.notifyChanged()
     }
 
     fun setEndHour(hour: Int) {
         prefs.edit()
             .putString(KEY_END_HOUR, encodeDayEndHour(hour))
             .apply()
+        ConfigEvents.notifyChanged()
     }
 
     fun setSchedule(startHour: Int, endHour: Int) {
@@ -38,6 +41,7 @@ class DayCutoffStore(context: Context) {
             .putString(KEY_START_HOUR, encodeDayStartHour(startHour))
             .putString(KEY_END_HOUR, encodeDayEndHour(endHour))
             .apply()
+        ConfigEvents.notifyChanged()
     }
 
     private companion object {

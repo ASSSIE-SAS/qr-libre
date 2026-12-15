@@ -449,4 +449,12 @@
     <string name="settings_day_end_label">End</string>
     <string name="settings_day_schedule_confirm">Done</string>
     <string name="hero_week_summary">This week: %1$s · %2$s</string>
+    <string name="settings_section_daily">Daily use</string>
+    <string name="settings_section_devices">Devices and validation</string>
+    <string name="settings_section_legal">Legal and version</string>
+    <string name="settings_section_data">Data</string>
+    <string name="settings_follows_parent">Controlled by %1$s</string>
+    <string name="settings_follows_parent_value">%1$s · Controlled by %2$s</string>
+    <string name="settings_theme_on">On</string>
+    <string name="settings_theme_off">Off</string>
 </resources>

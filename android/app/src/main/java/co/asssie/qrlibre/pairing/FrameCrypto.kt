@@ -26,6 +26,9 @@ import javax.crypto.spec.SecretKeySpec
  */
 internal const val FRAME_PREFIX = "v2:"
 
+/** Prefix of a sealed config update pushed to the paired speaker. */
+internal const val CONFIG_PREFIX = "cfg1:"
+
 private const val NONCE_BYTES = 12
 private const val TAG_BITS = 128
 private const val KEY_BYTES = 16
@@ -36,7 +39,25 @@ private const val ALGORITHM = "AES/GCM/NoPadding"
 private val NONCE = SecureRandom()
 
 /** Seals [frame] for the paired device. Throws only on an unusable secret/key. */
-fun sealFrame(frame: CaptureFrame, secret: ByteArray): String {
+fun sealFrame(frame: CaptureFrame, secret: ByteArray): String =
+    sealText(encodeCaptureFrame(frame), secret, FRAME_PREFIX)
+
+/**
+ * Opens a `v2:` frame, or returns null for anything that is not a valid,
+ * authenticated frame for [secret]. Never throws.
+ */
+fun openFrame(frame: String, secret: ByteArray): CaptureFrame? =
+    openText(frame, secret, FRAME_PREFIX)?.let(::decodeCaptureFrame)
+
+/** Seals the parent phone's theme/day schedule for its paired speaker. */
+fun sealConfig(config: CaptureConfig, secret: ByteArray): String =
+    sealText(encodeCaptureConfig(config), secret, CONFIG_PREFIX)
+
+/** Opens a sealed config update, or null when it is not authentic or valid. */
+fun openConfig(raw: String, secret: ByteArray): CaptureConfig? =
+    openText(raw, secret, CONFIG_PREFIX)?.let(::decodeCaptureConfig)
+
+private fun sealText(text: String, secret: ByteArray, prefix: String): String {
     require(secret.isNotEmpty()) { "empty pairing secret" }
     val nonce = ByteArray(NONCE_BYTES).also(NONCE::nextBytes)
     val cipher = Cipher.getInstance(ALGORITHM)
@@ -45,17 +66,13 @@ fun sealFrame(frame: CaptureFrame, secret: ByteArray): String {
         SecretKeySpec(deriveFrameKey(secret), "AES"),
         GCMParameterSpec(TAG_BITS, nonce),
     )
-    val sealed = cipher.doFinal(encodeCaptureFrame(frame).toByteArray(Charsets.UTF_8))
-    return FRAME_PREFIX + frameBase64Url(nonce + sealed)
+    val sealed = cipher.doFinal(text.toByteArray(Charsets.UTF_8))
+    return prefix + frameBase64Url(nonce + sealed)
 }
 
-/**
- * Opens a `v2:` frame, or returns null for anything that is not a valid,
- * authenticated frame for [secret]. Never throws.
- */
-fun openFrame(frame: String, secret: ByteArray): CaptureFrame? {
-    if (secret.isEmpty() || !frame.startsWith(FRAME_PREFIX)) return null
-    val bytes = decodeBase64Url(frame.removePrefix(FRAME_PREFIX)) ?: return null
+private fun openText(raw: String, secret: ByteArray, prefix: String): String? {
+    if (secret.isEmpty() || !raw.startsWith(prefix)) return null
+    val bytes = decodeBase64Url(raw.removePrefix(prefix)) ?: return null
     if (bytes.size <= NONCE_BYTES + TAG_BITS / 8) return null
 
     val nonce = bytes.copyOfRange(0, NONCE_BYTES)
@@ -68,9 +85,9 @@ fun openFrame(frame: String, secret: ByteArray): CaptureFrame? {
             GCMParameterSpec(TAG_BITS, nonce),
         )
         val plaintext = cipher.doFinal(ciphertext)
-        decodeCaptureFrame(String(plaintext, Charsets.UTF_8))
+        String(plaintext, Charsets.UTF_8)
     } catch (_: Exception) {
-        // Wrong key, modified ciphertext, bad tag, malformed JSON: all null.
+        // Wrong key, modified ciphertext, bad tag: all null.
         null
     }
 }

@@ -23,14 +23,19 @@ import android.os.Handler
 import android.os.Looper
 import android.os.ParcelUuid
 import android.util.Log
+import co.asssie.qrlibre.data.preferences.DayCutoffStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.PairedPeer
 import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.data.preferences.SpeakerTotalStore
+import co.asssie.qrlibre.data.preferences.ThemeStore
+import co.asssie.qrlibre.pairing.CONFIG_PREFIX
+import co.asssie.qrlibre.pairing.CaptureConfig
 import co.asssie.qrlibre.pairing.CaptureFrame
 import co.asssie.qrlibre.pairing.SpeakerConnection
 import co.asssie.qrlibre.pairing.SpeakerEvent
 import co.asssie.qrlibre.pairing.SpeakerUiState
+import co.asssie.qrlibre.pairing.openConfig
 import co.asssie.qrlibre.pairing.openFrame
 import co.asssie.qrlibre.pairing.reduce
 import java.util.Base64
@@ -451,8 +456,13 @@ class CaptureReceiver private constructor(context: Context) {
         }
 
         val secret = activeSecret ?: return
+        val raw = String(value, Charsets.UTF_8)
+        if (raw.startsWith(CONFIG_PREFIX)) {
+            openConfig(raw, secret)?.let(::applySyncedConfig)
+            return
+        }
         val frame: CaptureFrame? = try {
-            openFrame(String(value, Charsets.UTF_8), secret)
+            openFrame(raw, secret)
         } catch (_: Exception) {
             null
         }
@@ -477,6 +487,24 @@ class CaptureReceiver private constructor(context: Context) {
                 )
             }
             _frames.tryEmit(frame)
+        }
+    }
+
+    /**
+     * Mirrors the capture phone's theme and day window into this phone's
+     * stores. The stores notify [co.asssie.qrlibre.data.events.ConfigEvents],
+     * so an open screen repaints and recomputes totals immediately.
+     */
+    private fun applySyncedConfig(config: CaptureConfig) {
+        runCatching {
+            val theme = ThemeStore(appContext)
+            if (theme.isDark() != config.darkTheme) theme.setDark(config.darkTheme)
+            val cutoff = DayCutoffStore(appContext)
+            if (cutoff.startHour() != config.dayStartHour ||
+                cutoff.endHour() != config.dayEndHour
+            ) {
+                cutoff.setSchedule(config.dayStartHour, config.dayEndHour)
+            }
         }
     }
 
