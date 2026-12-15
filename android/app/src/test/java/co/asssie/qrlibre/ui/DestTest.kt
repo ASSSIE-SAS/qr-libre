@@ -43,6 +43,15 @@ class DestTest {
     }
 
     @Test
+    fun backFromDataReturnsToSettings() {
+        assertEquals(
+            "data is reached from Settings, so back returns there",
+            Dest.SETTINGS,
+            backDestination(Dest.DATA),
+        )
+    }
+
+    @Test
     fun backFromValidationReturnsToSettings() {
         assertEquals(
             "validation is reached from Settings, so back returns there instead of jumping home",

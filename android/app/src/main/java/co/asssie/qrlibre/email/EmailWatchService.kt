@@ -11,19 +11,24 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.IBinder
 import android.speech.tts.TextToSpeech
+import android.util.Log
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import co.asssie.qrlibre.MainActivity
 import co.asssie.qrlibre.R
+import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.data.network.ConsentResult
+import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.data.persistence.EmailObservationsDb
 import co.asssie.qrlibre.domain.LegalGate
 import co.asssie.qrlibre.data.preferences.LegalStore
+import co.asssie.qrlibre.data.preferences.PairingStore
+import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.push.PushRegistration
 import co.asssie.qrlibre.data.network.ObservationsResult
 import co.asssie.qrlibre.speaker.AnnouncementGate
@@ -202,7 +207,7 @@ class EmailWatchService : Service() {
                                     EmailWatchSetting(this@EmailWatchService).lastSeq = lastSpoken
                                     val handling = emailObservationHandling(observation)
                                     recordInHistory(observation)
-                                    if (handling.announce) speak(observation)
+                                    if (handling.announce) announce(observation)
                                 }
                             }
                         }
@@ -280,15 +285,54 @@ class EmailWatchService : Service() {
     }
 
     /**
-     * Announces [observation], or keeps it until the engine is ready: the
-     * cursor already moved past it, so dropping it here would lose the voice
-     * for that payment for good.
+     * Announces [observation] where the pairing says it belongs: the paired
+     * speaker or display first, and this phone only when it could not deliver.
+     * The same payment already announced from its notification stays silent.
      */
-    private fun speak(observation: EmailObservation) {
-        if (!AnnouncementGate.shouldAnnounce(observation.amountMinor, AnnouncementGate.Source.EMAIL, System.currentTimeMillis())) {
+    private fun announce(observation: EmailObservation) {
+        val now = System.currentTimeMillis()
+        if (!AnnouncementGate.shouldAnnounce(observation.amountMinor, AnnouncementGate.Source.EMAIL, now)) {
             // The same payment was already announced from its notification.
             return
         }
+        val message = emailCaptureMessage(
+            observation,
+            epochMs = observationEpochMillis(observation.occurredAt, now),
+        )
+        val pairing = PairingStore(this)
+        val role = pairing.role()
+        val delivered = if (shouldForwardEmail(role)) forwardToAccessory(message) else false
+        if (shouldSpeakEmailHere(
+                role = role,
+                peer = pairing.peer(),
+                enabled = pairing.announceLocal(),
+                displayBonded = pairing.displayAddress() != null,
+                delivered = delivered,
+            )
+        ) {
+            speakLocally(observation)
+        }
+    }
+
+    /**
+     * Sends one email payment over the same encrypted link the captured
+     * notifications use. A Bluetooth failure or an absent speaker returns false
+     * so the local voice covers it.
+     */
+    private fun forwardToAccessory(message: CaptureMessage): Boolean =
+        try {
+            CaptureBroadcaster.get(this).onCaptured(message)
+        } catch (error: Exception) {
+            Log.d(TAG, "Bluetooth send skipped: ${error.javaClass.simpleName}")
+            false
+        }
+
+    /**
+     * Speaks [observation] here, or keeps it until the engine is ready: the
+     * cursor already moved past it, so dropping it here would lose the voice
+     * for that payment for good.
+     */
+    private fun speakLocally(observation: EmailObservation) {
         val pesos = observation.amountMinor / 100
         // The sentence is built here from the amount alone: no text the
         // server sends, not even the bank name, is ever read aloud.
@@ -378,6 +422,7 @@ class EmailWatchService : Service() {
     }
 
     private companion object {
+        const val TAG = "QrLibreEmailWatch"
         const val CHANNEL_ID = "email_watch"
         const val NOTIFICATION_ID = 42
         const val ALERT_CHANNEL_ID = "email_watch_alerts"
