@@ -1,8 +1,5 @@
 package co.asssie.qrlibre.ui
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -84,6 +81,8 @@ internal fun QrLibreApp(
     onDismissCrash: () -> Unit = {},
     onboardingSeen: Boolean = true,
     onOnboardingSeen: () -> Unit = {},
+    darkTheme: Boolean = false,
+    onDarkThemeChange: (Boolean) -> Unit = {},
 ) {
     var dest by rememberSaveable { mutableStateOf(Dest.HISTORY) }
     // Where back from Validación lands: Settings when it was opened there,
@@ -160,6 +159,7 @@ internal fun QrLibreApp(
             OnboardingScreen(
                 notificationAccess = notificationAccess,
                 pairingAvailable = BuildConfig.SPEAKER_ENABLED,
+                displayAvailable = BuildConfig.DISPLAY_ENABLED,
                 onOpenNotificationSettings = onOpenNotificationSettings,
                 onSkip = {
                     onOnboardingSeen()
@@ -191,7 +191,7 @@ internal fun QrLibreApp(
             ?: return@LaunchedEffect
         if (!isNewerVersion(info.latest, BuildConfig.VERSION_NAME)) return@LaunchedEffect
         val forced = isNewerVersion(info.minimum, BuildConfig.VERSION_NAME)
-        if (!forced && UpdatePromptStore(context).dismissedVersion() == info.latest) {
+        if (!forced && !UpdatePromptStore(context).shouldPrompt(info.latest)) {
             return@LaunchedEffect
         }
         updateInfo = info
@@ -406,12 +406,14 @@ internal fun QrLibreApp(
                             pendingValidation = false
                             dest = Dest.LEGAL
                         },
+                        onOpenData = { dest = Dest.DATA },
                         onBack = { backDestination(Dest.SETTINGS)?.let { dest = it } },
-                        loadCaptures = {
-                            withContext(Dispatchers.IO) {
-                                CapturesDb.get(context).recentCaptures()
-                            }
-                        },
+                        darkTheme = darkTheme,
+                        onDarkThemeChange = onDarkThemeChange,
+                    )
+
+                    Dest.DATA -> DataScreen(
+                        onBack = { backDestination(Dest.DATA)?.let { dest = it } },
                     )
 
                     Dest.PAIRING -> PairingScreen(
@@ -428,6 +430,11 @@ internal fun QrLibreApp(
                     )
 
                     Dest.PRIVACY -> PrivacyScreen(
+                        displayAvailable = displayAvailable(
+                            lite = BuildConfig.LITE,
+                            enabled = BuildConfig.DISPLAY_ENABLED,
+                            bonded = pairingStore.displayId() != null,
+                        ),
                         onBack = { backDestination(Dest.PRIVACY)?.let { dest = it } },
                     )
 
@@ -626,15 +633,6 @@ internal fun QrLibreApp(
             },
             dismissButton = laterButton,
         )
-    }
-}
-
-private fun openUpdate(context: android.content.Context, url: String) {
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    try {
-        context.startActivity(intent)
-    } catch (_: ActivityNotFoundException) {
     }
 }
 

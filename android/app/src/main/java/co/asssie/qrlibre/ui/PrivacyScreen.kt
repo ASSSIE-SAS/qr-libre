@@ -33,9 +33,16 @@ internal data class PrivacySection(
     @StringRes val body: Int,
 )
 
-/** Authored in display order; the privacy screen renders exactly these sections. */
-internal val privacySections = listOf(
-    PrivacySection(R.drawable.ic_device, R.string.privacy_stays_title, R.string.privacy_stays_body),
+/**
+ * Authored in display order; the privacy screen renders exactly these sections.
+ * The external display is only named where it can be paired.
+ */
+internal fun privacySections(displayAvailable: Boolean): List<PrivacySection> = listOf(
+    PrivacySection(
+        R.drawable.ic_device,
+        R.string.privacy_stays_title,
+        if (displayAvailable) R.string.privacy_stays_body else R.string.privacy_stays_body_phones,
+    ),
     PrivacySection(R.drawable.ic_eye, R.string.privacy_email_title, R.string.privacy_email_body),
     PrivacySection(R.drawable.ic_eye, R.string.privacy_reads_title, R.string.privacy_reads_body),
     PrivacySection(R.drawable.ic_warning, R.string.privacy_limit_title, R.string.privacy_limit_body),
@@ -44,7 +51,7 @@ internal val privacySections = listOf(
 )
 
 @Composable
-internal fun PrivacyScreen(onBack: () -> Unit) {
+internal fun PrivacyScreen(displayAvailable: Boolean, onBack: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
         BackHeader(
             onBack = onBack,
@@ -67,7 +74,7 @@ internal fun PrivacyScreen(onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 6.dp, bottom = 18.dp),
             )
-            privacySections.forEachIndexed { index, section ->
+            privacySections(displayAvailable).forEachIndexed { index, section ->
                 if (index > 0) {
                     SectionDivider()
                 }

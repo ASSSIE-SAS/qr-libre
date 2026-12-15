@@ -601,22 +601,12 @@ internal class AndroidCueSink(context: Context) : CueSink {
     /**
      * Only the exact Nequi Bre-B credit shape earns the cue and the voice; a
      * debit or an unrecognised notice is dropped without a sound even though it
-     * is already stored and shown. The gate keeps a payment that also arrived
-     * by email from sounding twice.
+     * is already stored and shown. The listener already applied the
+     * cross-channel gate before publishing.
      */
     override fun plan(notice: LocalNotice): CuePlan? {
         val announcement = localAnnouncement(notice.packageName, notice.message, speech)
         val text = announcement.text ?: return null
-        val amount = announcement.amountMinor
-        if (amount != null &&
-            !AnnouncementGate.shouldAnnounce(
-                amount,
-                AnnouncementGate.Source.NOTIFICATION,
-                System.currentTimeMillis(),
-            )
-        ) {
-            return null
-        }
         return CuePlan(text = text, withCue = announcement.cue)
     }
 

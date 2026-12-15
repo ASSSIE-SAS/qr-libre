@@ -69,15 +69,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.domain.Capture
 import co.asssie.qrlibre.data.events.CaptureEvents
+import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.domain.CaptureSource
 import co.asssie.qrlibre.data.persistence.CapturesDb
+import co.asssie.qrlibre.data.preferences.DayCutoffStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.domain.NEQUI_PACKAGE
 import co.asssie.qrlibre.domain.NoticeKind
 import co.asssie.qrlibre.data.preferences.PairingStore
+import co.asssie.qrlibre.data.preferences.SpeakerTotalStore
+import co.asssie.qrlibre.data.preferences.speakerWindowTotals
 import co.asssie.qrlibre.domain.classifyNotice
 import co.asssie.qrlibre.domain.localDayRange
-import co.asssie.qrlibre.domain.millisUntilNextLocalMidnight
+import co.asssie.qrlibre.domain.localWeekRange
+import co.asssie.qrlibre.domain.millisUntilNextLocalDayStart
 import co.asssie.qrlibre.domain.parsePaymentNotice
 import co.asssie.qrlibre.email.EmailWatchSetting
 import co.asssie.qrlibre.email.EmailWatchStatus
@@ -114,42 +119,79 @@ internal fun HistoryScreen(
     // The balance mask is a persisted owner choice: the screen paints it and
     // writes it on every tap, so leaving Inicio and coming back keeps it.
     val pairingStore = remember(context) { PairingStore(context) }
+    val cutoffStore = remember(context) { DayCutoffStore(context) }
     var hideBalance by remember { mutableStateOf(pairingStore.hideBalance()) }
     val version by CaptureEvents.version.collectAsStateWithLifecycle()
+    val configVersion by ConfigEvents.version.collectAsStateWithLifecycle()
     var captures by remember { mutableStateOf<List<Capture>?>(null) }
     // Null means the total is not known yet (or the day read failed); the
     // screen never presents an unread total as a confirmed zero.
     var todayTotal by remember { mutableStateOf<Long?>(null) }
     var todayCount by remember { mutableStateOf<Long?>(null) }
-    // Bumped by a local midnight, a resume and a system time/time-zone change.
+    var weekTotal by remember { mutableStateOf<Long?>(null) }
+    var weekCount by remember { mutableStateOf<Long?>(null) }
+    var dayStartHour by remember { mutableStateOf(cutoffStore.startHour()) }
+    var dayEndHour by remember { mutableStateOf(cutoffStore.endHour()) }
+    // Bumped by a local day boundary, a resume and a system time/time-zone change.
     var dayTick by remember { mutableStateOf(0) }
     // Read on resume so the panel reflects a toggle done in Settings.
     var emailWatch by remember { mutableStateOf(EmailWatchSetting.isEnabled(context)) }
 
-    LaunchedEffect(version, dayTick) {
+    LaunchedEffect(version, dayTick, dayStartHour, dayEndHour, speakerState.lastMessage?.counter) {
         val loaded = withContext(Dispatchers.IO) {
             val rows = db.recentCaptures()
-            val range = localDayRange(System.currentTimeMillis())
-            val today = try {
-                db.capturesBetween(range.startMs, range.endMs)
-            } catch (_: Exception) {
-                // A failed read is unknown, not an empty day.
-                null
-            }
-            // The total and the counter both come from the same verified
-            // credit list, so a lookalike or an unverified import can never
-            // inflate one figure without the other.
-            val totals = today?.let { day ->
-                todayVerifiedTotals(day, ::classifyCapture) { capture ->
-                    parsePaymentNotice(capture.packageName, capture.title, capture.body)
-                        ?.amountMinor
+            val now = System.currentTimeMillis()
+            val range = localDayRange(now, startHour = dayStartHour, endHour = dayEndHour)
+            val weekRange = localWeekRange(now, startHour = dayStartHour)
+            val daily: TodayVerifiedTotals?
+            val weekly: TodayVerifiedTotals?
+            if (role == DeviceRole.SPEAKER) {
+                // The speaker phone only knows the verified amounts that
+                // reached it over the encrypted link; its own ledger keeps
+                // those totals local, just like the capture phone's history.
+                val entries = SpeakerTotalStore(context).entries(now)
+                val day = speakerWindowTotals(entries, range)
+                val week = speakerWindowTotals(entries, weekRange)
+                daily = TodayVerifiedTotals(day.totalMinor, day.count)
+                weekly = TodayVerifiedTotals(week.totalMinor, week.count)
+            } else {
+                val today = try {
+                    db.capturesBetween(range.startMs, range.endMs)
+                } catch (_: Exception) {
+                    // A failed read is unknown, not an empty day.
+                    null
                 }
+                val week = try {
+                    db.capturesBetween(weekRange.startMs, weekRange.endMs)
+                } catch (_: Exception) {
+                    null
+                }
+                // The total and the counter both come from the same verified
+                // credit list, so a lookalike or an unverified import can never
+                // inflate one figure without the other.
+                fun totals(rowsInWindow: List<Capture>?): TodayVerifiedTotals? =
+                    rowsInWindow?.let { day ->
+                        todayVerifiedTotals(day, ::classifyCapture) { capture ->
+                            parsePaymentNotice(capture.packageName, capture.title, capture.body)
+                                ?.amountMinor
+                        }
+                    }
+                daily = totals(today)
+                weekly = totals(week)
             }
-            LoadedHistory(rows, totals?.totalMinor, totals?.count)
+            LoadedHistory(
+                recent = rows,
+                total = daily?.totalMinor,
+                count = daily?.count,
+                weekTotal = weekly?.totalMinor,
+                weekCount = weekly?.count,
+            )
         }
         captures = loaded.recent
         todayTotal = loaded.total
         todayCount = loaded.count
+        weekTotal = loaded.weekTotal
+        weekCount = loaded.weekCount
     }
 
     // In-process midnight refresh while the screen is composed. It restarts
@@ -157,16 +199,30 @@ internal fun HistoryScreen(
     // from the current time instead of keeping a mistimed sleep. The one-second
     // guard keeps the timer from firing just before the boundary, and the
     // coroutine is cancelled with the screen.
-    LaunchedEffect(dayTick) {
+    LaunchedEffect(dayTick, dayStartHour) {
         while (true) {
-            delay(millisUntilNextLocalMidnight(System.currentTimeMillis()) + 1_000L)
+            delay(
+                millisUntilNextLocalDayStart(
+                    System.currentTimeMillis(),
+                    startHour = dayStartHour,
+                ) + 1_000L,
+            )
             dayTick++
         }
     }
 
-    // Coming back from another app or settings may follow a manual clock or
-    // time-zone change while the app was backgrounded.
+    // A schedule or theme pushed from the capture phone updates the local
+    // stores and this signal, so an open screen repaints without a restart.
+    LaunchedEffect(configVersion) {
+        dayStartHour = cutoffStore.startHour()
+        dayEndHour = cutoffStore.endHour()
+    }
+
+    // Coming back from another app or settings may follow a manual clock,
+    // time-zone change or a new day cut-off while the app was backgrounded.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        dayStartHour = cutoffStore.startHour()
+        dayEndHour = cutoffStore.endHour()
         dayTick++
         emailWatch = EmailWatchSetting.isEnabled(context)
     }
@@ -388,6 +444,16 @@ internal fun HistoryScreen(
                     HistoryHero.SPEAKER -> SpeakerHero(
                         connection = speakerState.connection,
                         peerName = peerName,
+                        todayTotal = todayTotal,
+                        todayCount = todayCount,
+                        weekTotal = weekTotal,
+                        weekCount = weekCount,
+                        hideBalance = hideBalance,
+                        onToggleHideBalance = {
+                            val hidden = !hideBalance
+                            hideBalance = hidden
+                            pairingStore.setHideBalance(hidden)
+                        },
                     )
 
                     HistoryHero.CAPTURE -> HeroCard(
@@ -396,6 +462,8 @@ internal fun HistoryScreen(
                         emailWatch = emailWatch,
                         todayTotal = todayTotal,
                         todayCount = todayCount,
+                        weekTotal = weekTotal,
+                        weekCount = weekCount,
                         selectedApps = selectedApps,
                         announcingLocally = announcingLocally,
                         peerName = peerName,
@@ -500,12 +568,20 @@ internal fun HistoryScreen(
 }
 
 /**
- * The speaker's hero: this phone sounds, it never captures. Only the link to
- * the capture phone matters here, so no listener state, capture count or
- * selected-app count is painted.
+ * The speaker's hero: this phone sounds, it never captures. It shows the link
+ * state and the totals built from the verified amounts it received locally.
  */
 @Composable
-private fun SpeakerHero(connection: SpeakerConnection, peerName: String?) {
+private fun SpeakerHero(
+    connection: SpeakerConnection,
+    peerName: String?,
+    todayTotal: Long?,
+    todayCount: Long?,
+    weekTotal: Long?,
+    weekCount: Long?,
+    hideBalance: Boolean,
+    onToggleHideBalance: () -> Unit,
+) {
     FlatCard {
         Column(
             modifier = Modifier
@@ -535,10 +611,72 @@ private fun SpeakerHero(connection: SpeakerConnection, peerName: String?) {
                 )
             }
             SpeakerLinkLine(connection = connection, peerName = peerName)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 10.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.history_label_today),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = todayTotal?.let { heroAmountText(it, hideBalance) } ?: "—",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = QrLibreColors.HeroInk,
+                        maxLines = 1,
+                    )
+                    val quantity = todayCount?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt()
+                    Text(
+                        text = if (quantity != null) {
+                            pluralStringResource(R.plurals.hero_today_payments, quantity, todayCount)
+                        } else {
+                            stringResource(R.string.hero_today_pending)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                val toggleLabel = stringResource(
+                    if (hideBalance) R.string.hero_show_balance else R.string.hero_hide_balance,
+                )
+                IconButton(
+                    onClick = onToggleHideBalance,
+                    modifier = Modifier.semantics { contentDescription = toggleLabel },
+                ) {
+                    Icon(
+                        painter = painterResource(
+                            if (hideBalance) R.drawable.ic_eye_off else R.drawable.ic_eye,
+                        ),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+            }
+            val weekAmount = weekTotal?.let { heroAmountText(it, hideBalance) } ?: "—"
+            val weekQuantity = weekCount?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt()
+            val weekPaymentsText = if (weekQuantity != null) {
+                pluralStringResource(R.plurals.hero_today_payments, weekQuantity, weekCount)
+            } else {
+                stringResource(R.string.hero_today_pending)
+            }
+            Text(
+                text = stringResource(R.string.hero_week_summary, weekAmount, weekPaymentsText),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Text(
                 text = stringResource(R.string.hero_speaker_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
             )
         }
     }
@@ -589,6 +727,8 @@ private fun HeroCard(
     emailWatch: Boolean,
     todayTotal: Long?,
     todayCount: Long?,
+    weekTotal: Long?,
+    weekCount: Long?,
     selectedApps: Int,
     announcingLocally: Boolean,
     peerName: String?,
@@ -603,6 +743,8 @@ private fun HeroCard(
         ActiveSummary(
             todayTotal = todayTotal,
             todayCount = todayCount,
+            weekTotal = weekTotal,
+            weekCount = weekCount,
             selectedApps = selectedApps,
             announcingLocally = announcingLocally,
             peerName = peerName,
@@ -635,6 +777,8 @@ private fun HeroCard(
         ListenerUiState.ACTIVE -> ActiveSummary(
             todayTotal = todayTotal,
             todayCount = todayCount,
+            weekTotal = weekTotal,
+            weekCount = weekCount,
             selectedApps = selectedApps,
             announcingLocally = announcingLocally,
             peerName = peerName,
@@ -720,6 +864,8 @@ private fun SetupCard(
 private fun ActiveSummary(
     todayTotal: Long?,
     todayCount: Long?,
+    weekTotal: Long?,
+    weekCount: Long?,
     selectedApps: Int,
     announcingLocally: Boolean,
     peerName: String?,
@@ -793,6 +939,14 @@ private fun ActiveSummary(
             spokenApps,
         )
     }
+    val weekAmount = weekTotal?.let { heroAmountText(it, hideBalance) } ?: "—"
+    val weekQuantity = weekCount?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt()
+    val weekPaymentsText = if (weekQuantity != null) {
+        pluralStringResource(R.plurals.hero_today_payments, weekQuantity, weekCount)
+    } else {
+        stringResource(R.string.hero_today_pending)
+    }
+    val weekText = stringResource(R.string.hero_week_summary, weekAmount, weekPaymentsText)
     val ink = QrLibreColors.HeroInk
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Box(
@@ -884,6 +1038,12 @@ private fun ActiveSummary(
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
+            Text(
+                text = weekText,
+                style = MaterialTheme.typography.bodySmall,
+                color = muted,
+                modifier = Modifier.padding(top = 4.dp),
+            )
         }
     }
 }
@@ -1055,6 +1215,8 @@ private data class LoadedHistory(
     val recent: List<Capture>,
     val total: Long?,
     val count: Long?,
+    val weekTotal: Long?,
+    val weekCount: Long?,
 )
 
 /**

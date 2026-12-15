@@ -63,7 +63,9 @@ están en `qr-libre-firmware#49`.
 - **Pago:** monto grande durante **8 s** (configurable 5–15), etiqueta
   “Aviso de pago”, luego vuelve al reposo. Nunca “Pago recibido”.
 - **Voz grabada + tono de respaldo**, volumen/mute desde la app. Si la
-  pantalla está emparejada, el celular calla.
+  pantalla emparejada recibe el aviso, el celular calla. Si está apagada, lejos
+  o la rechaza, lo anuncia el celular: la pantalla es un accesorio opcional y
+  la app debe funcionar igual sin ella.
 - **Batería:** uso principal enchufado; 1200 mAh como respaldo. Batería baja:
   icono + estado por BLE a la app.
 - **Actualización:** cable USB-C para el flash inicial; BLE OTA firmada, A/B y

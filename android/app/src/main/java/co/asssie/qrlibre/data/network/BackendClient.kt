@@ -10,10 +10,12 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * The only network host the app talks to. It is a constant on purpose: a
- * user-supplied URL would turn a stolen device token into an exfiltration path.
+ * The only network host the app talks to. It is fixed at build time on purpose:
+ * release builds always use https://api.asssie.co; debug builds may override it
+ * with -Pqrlibre.apiBaseUrl for staging tests. It is never settable at runtime:
+ * a user-supplied URL would turn a stolen device token into an exfiltration path.
  */
-internal const val BACKEND_BASE_URL = "https://api.asssie.co"
+internal val BACKEND_BASE_URL = BuildConfig.API_BASE_URL
 internal const val PAIRING_CODE_LENGTH = 10
 
 internal data class PairedDevice(

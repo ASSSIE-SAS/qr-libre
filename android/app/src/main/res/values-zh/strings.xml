@@ -90,9 +90,17 @@
     <string name="settings_import_hint">读取导出的 JSON，不会删除已有内容。</string>
     <string name="settings_import_done">已导入 %1$d。已存在 %2$d。无法读取 %3$d。</string>
     <string name="settings_import_failed">无法导入，请重试。</string>
+    <string name="settings_check_updates">检查更新</string>
+    <string name="settings_version">版本 %1$s</string>
+    <string name="settings_update_checking">正在检查…</string>
+    <string name="settings_update_up_to_date">已是最新版本（%1$s）。</string>
+    <string name="settings_update_failed">无法检查，请重试。</string>
+    <string name="settings_update_offline">接受条款后才能检查更新。</string>
     <string name="announce_local_title">在这部手机播报</string>
     <string name="announce_local_delegated">通知会发送到负责播报的手机。</string>
+    <string name="announce_local_delegated_fallback">通知会发送到负责播报的手机。如果未连接，则在此手机播报。</string>
     <string name="announce_local_display">通知会显示在已配对的显示屏上。</string>
+    <string name="announce_local_display_fallback">通知会显示在已配对的显示屏上。如果未连接，则在此手机播报。</string>
 
     <string name="display_title">外部显示屏</string>
     <string name="display_settings_unpaired">未配对。</string>
@@ -222,6 +230,7 @@
     <string name="privacy_reads_body">只读取你选择的应用的通知标题和正文，忽略其他应用。</string>
     <string name="privacy_stays_title">保存在哪里</string>
     <string name="privacy_stays_body">保存在你的手机上。通知会保存在那里，不会发送到任何服务器。如果开启邮件验证，应用只会用可撤销的令牌读取你的收款；通知内容不会离开手机。如果配对第二部手机或显示屏，只有付款金额和来源应用会通过加密蓝牙发送。</string>
+    <string name="privacy_stays_body_phones">保存在你的手机上。通知会保存在那里，不会发送到任何服务器。如果开启邮件验证，应用只会用可撤销的令牌读取你的收款；通知内容不会离开手机。如果配对第二部手机，只有付款金额和来源应用会通过加密蓝牙发送。</string>
     <string name="privacy_email_title">邮件验证（可选）</string>
     <string name="privacy_email_body">验证是可选的。绑定手机时，应用会把商户邮箱发送到后端；后端发送 6 位验证码，应用验证后只使用可撤销的令牌读取你的收款。不会上传通知内容。不开启时，应用和以前一样。</string>
     <string name="privacy_delete_title">你可以删除</string>
@@ -250,7 +259,9 @@
     <string name="onboarding_access_granted">已授权。</string>
     <string name="onboarding_access_button">打开设置</string>
     <string name="onboarding_pair_title">两部手机或一块屏幕</string>
+    <string name="onboarding_pair_title_phones">两部手机</string>
     <string name="onboarding_pair_body">你可以配对第二部手机或屏幕，让它在柜台播报。这是可选的。</string>
+    <string name="onboarding_pair_body_phones">你可以配对第二部手机，让它在柜台播报。这是可选的。</string>
     <string name="onboarding_pair_button">立即配对</string>
     <string name="onboarding_pair_skip">稍后</string>
     <string name="history_search_hint">按应用、金额或日期搜索</string>
@@ -433,4 +444,29 @@
     <string name="legal_withdraw_code_label">6 位验证码</string>
     <string name="legal_withdraw_code_resend">再发送一个验证码</string>
     <string name="legal_withdraw_no_email">此商户没有登记邮箱，无法在应用中确认撤回。请联系支持撤回，或在验证页面断开本机。</string>
+    <string name="settings_theme_title">深色主题</string>
+    <string name="settings_theme_detail">在整个应用中使用深色背景。</string>
+    <string name="settings_day_schedule_title">每日时段</string>
+    <string name="settings_day_schedule_full">全天，从 %1$s 开始</string>
+    <string name="settings_day_schedule_range">%1$s 至 %2$s</string>
+    <string name="settings_day_schedule_dialog_body">选择开始和结束时间。两者相同时，一天为 24 小时。</string>
+    <string name="settings_day_start_label">开始</string>
+    <string name="settings_day_end_label">结束</string>
+    <string name="settings_day_schedule_confirm">完成</string>
+    <string name="hero_week_summary">本周：%1$s · %2$s</string>
+    <string name="settings_section_daily">日常使用</string>
+    <string name="settings_section_devices">设备与验证</string>
+    <string name="settings_section_legal">法律与版本</string>
+    <string name="settings_section_data">数据</string>
+    <string name="settings_follows_parent">由 %1$s 控制</string>
+    <string name="settings_follows_parent_value">%1$s · 由 %2$s 控制</string>
+    <string name="settings_theme_on">已开启</string>
+    <string name="settings_theme_off">已关闭</string>
+    <string name="settings_data_row_title">导出和导入通知</string>
+    <string name="settings_data_row_detail">选择保存位置或恢复来源</string>
+    <string name="data_intro">历史记录保存在本机。你可以导出备份，或在另一台手机上导入。</string>
+    <string name="data_loading">正在读取通知…</string>
+    <string name="data_export_count">本机保存的通知：%1$d</string>
+    <string name="data_exporting">正在导出…</string>
+    <string name="data_importing">正在导入…</string>
 </resources>
