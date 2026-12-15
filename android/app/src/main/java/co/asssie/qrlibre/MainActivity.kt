@@ -16,9 +16,11 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
 import co.asssie.qrlibre.crash.CrashReport
 import co.asssie.qrlibre.crash.CrashStore
 import co.asssie.qrlibre.crash.crashFile
+import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.data.preferences.OnboardingStore
 import co.asssie.qrlibre.data.preferences.ThemeStore
 import co.asssie.qrlibre.data.image.decodeQrFromImage
@@ -72,6 +74,8 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         setContent {
             val store = remember { ThemeStore(this) }
             var darkTheme by remember { mutableStateOf(store.isDark()) }
+            val configVersion by ConfigEvents.version.collectAsStateWithLifecycle()
+            LaunchedEffect(configVersion) { darkTheme = store.isDark() }
             LaunchedEffect(darkTheme) { applySystemBars(darkTheme) }
             QrLibreTheme(darkTheme = darkTheme) {
                 val listenerConnected by
@@ -99,8 +103,11 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     onOnboardingSeen = onboardingStore::markSeen,
                     darkTheme = darkTheme,
                     onDarkThemeChange = { enabled ->
-                        store.setDark(enabled)
-                        darkTheme = enabled
+                        if (store.isDark() != enabled) {
+                            store.setDark(enabled)
+                            darkTheme = enabled
+                            CaptureBroadcaster.get(this).notifyConfigChanged()
+                        }
                     },
                 )
             }

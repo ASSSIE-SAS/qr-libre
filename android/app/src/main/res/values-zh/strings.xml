@@ -443,4 +443,12 @@
     <string name="settings_day_end_label">结束</string>
     <string name="settings_day_schedule_confirm">完成</string>
     <string name="hero_week_summary">本周：%1$s · %2$s</string>
+    <string name="settings_section_daily">日常使用</string>
+    <string name="settings_section_devices">设备与验证</string>
+    <string name="settings_section_legal">法律与版本</string>
+    <string name="settings_section_data">数据</string>
+    <string name="settings_follows_parent">由 %1$s 控制</string>
+    <string name="settings_follows_parent_value">%1$s · 由 %2$s 控制</string>
+    <string name="settings_theme_on">已开启</string>
+    <string name="settings_theme_off">已关闭</string>
 </resources>

@@ -457,4 +457,12 @@
     <string name="settings_day_end_label">Final</string>
     <string name="settings_day_schedule_confirm">Listo</string>
     <string name="hero_week_summary">Esta semana: %1$s · %2$s</string>
+    <string name="settings_section_daily">Uso diario</string>
+    <string name="settings_section_devices">Dispositivos y validación</string>
+    <string name="settings_section_legal">Legal y versión</string>
+    <string name="settings_section_data">Datos</string>
+    <string name="settings_follows_parent">Lo controla %1$s</string>
+    <string name="settings_follows_parent_value">%1$s · Lo controla %2$s</string>
+    <string name="settings_theme_on">Activado</string>
+    <string name="settings_theme_off">Desactivado</string>
 </resources>

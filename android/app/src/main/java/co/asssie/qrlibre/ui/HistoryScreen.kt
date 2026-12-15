@@ -69,6 +69,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.domain.Capture
 import co.asssie.qrlibre.data.events.CaptureEvents
+import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.domain.CaptureSource
 import co.asssie.qrlibre.data.persistence.CapturesDb
 import co.asssie.qrlibre.data.preferences.DayCutoffStore
@@ -119,6 +120,7 @@ internal fun HistoryScreen(
     val cutoffStore = remember(context) { DayCutoffStore(context) }
     var hideBalance by remember { mutableStateOf(pairingStore.hideBalance()) }
     val version by CaptureEvents.version.collectAsStateWithLifecycle()
+    val configVersion by ConfigEvents.version.collectAsStateWithLifecycle()
     var captures by remember { mutableStateOf<List<Capture>?>(null) }
     // Null means the total is not known yet (or the day read failed); the
     // screen never presents an unread total as a confirmed zero.
@@ -205,6 +207,13 @@ internal fun HistoryScreen(
             )
             dayTick++
         }
+    }
+
+    // A schedule or theme pushed from the capture phone updates the local
+    // stores and this signal, so an open screen repaints without a restart.
+    LaunchedEffect(configVersion) {
+        dayStartHour = cutoffStore.startHour()
+        dayEndHour = cutoffStore.endHour()
     }
 
     // Coming back from another app or settings may follow a manual clock,

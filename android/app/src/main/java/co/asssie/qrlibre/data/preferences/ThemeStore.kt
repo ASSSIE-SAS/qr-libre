@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.data.preferences
 
 import android.content.Context
+import co.asssie.qrlibre.data.events.ConfigEvents
 
 /**
  * The owner's light/dark choice. It is local-only and defaults to the light
@@ -18,6 +19,7 @@ class ThemeStore(context: Context) {
         prefs.edit()
             .putString(KEY_THEME, encodeDarkTheme(enabled))
             .apply()
+        ConfigEvents.notifyChanged()
     }
 
     private companion object {

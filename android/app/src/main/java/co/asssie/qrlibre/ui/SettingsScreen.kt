@@ -48,8 +48,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
+import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
 import co.asssie.qrlibre.domain.Capture
 import co.asssie.qrlibre.data.events.CaptureEvents
+import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.data.persistence.CapturesDb
 import co.asssie.qrlibre.data.preferences.DayCutoffStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
@@ -63,6 +65,7 @@ import co.asssie.qrlibre.data.transfer.exportCaptures
 import co.asssie.qrlibre.data.transfer.exportFileName
 import co.asssie.qrlibre.data.transfer.parseImport
 import co.asssie.qrlibre.data.transfer.readImportText
+import co.asssie.qrlibre.pairing.PairingSummary
 import co.asssie.qrlibre.pairing.pairingSummary
 import co.asssie.qrlibre.speaker.SpeakerService
 import java.util.Locale
@@ -95,6 +98,7 @@ internal fun SettingsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val version by CaptureEvents.version.collectAsStateWithLifecycle()
+    val configVersion by ConfigEvents.version.collectAsStateWithLifecycle()
     // Read on entry, so returning from Emparejamiento shows the current role
     // and peer. Leaving Settings drops this state with the composition.
     val validationStore = remember(context) { DeviceTokenStore(context) }
@@ -110,6 +114,11 @@ internal fun SettingsScreen(
     var pickStart by remember { mutableStateOf(dayStartHour) }
     var pickEnd by remember { mutableStateOf(dayEndHour) }
     var showDayStartDialog by remember { mutableStateOf(false) }
+    val pairing = remember(pairingStore) {
+        pairingSummary(pairingStore.role(), pairingStore.peer())
+    }
+    val followsParent = pairing.role == DeviceRole.SPEAKER && pairing.paired
+    val parentName = pairing.peerName.orEmpty()
     val scheduleDetail = if (dayStartHour == dayEndHour) {
         stringResource(R.string.settings_day_schedule_full, formatDayStartHour(dayStartHour))
     } else {
@@ -119,8 +128,26 @@ internal fun SettingsScreen(
             formatDayStartHour(dayEndHour),
         )
     }
-    val pairing = remember(pairingStore) {
-        pairingSummary(pairingStore.role(), pairingStore.peer())
+    val scheduleRowDetail = if (followsParent) {
+        stringResource(R.string.settings_follows_parent_value, scheduleDetail, parentName)
+    } else {
+        scheduleDetail
+    }
+    val themeRowDetail = if (followsParent) {
+        stringResource(
+            R.string.settings_follows_parent_value,
+            stringResource(
+                if (darkTheme) R.string.settings_theme_on else R.string.settings_theme_off,
+            ),
+            parentName,
+        )
+    } else {
+        stringResource(R.string.settings_theme_detail)
+    }
+
+    LaunchedEffect(configVersion) {
+        dayStartHour = cutoffStore.startHour()
+        dayEndHour = cutoffStore.endHour()
     }
     // Read on every entry so returning from the display screen shows the name
     // the pairer just persisted.
@@ -226,7 +253,36 @@ internal fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
         ) {
-            if (!BuildConfig.LITE) {
+            val isLite = BuildConfig.LITE
+            val isCapture = pairing.role == DeviceRole.CAPTURE
+            val isSpeaker = pairing.role == DeviceRole.SPEAKER
+            val pairingAvailable = speakerAvailable(
+                enabled = BuildConfig.SPEAKER_ENABLED,
+                role = pairing.role,
+                hasPeer = pairing.paired,
+            )
+            val validationAvailable = emailAvailable(
+                lite = BuildConfig.LITE,
+                enabled = BuildConfig.EMAIL_ENABLED,
+                linked = validationConnected,
+            )
+            val displayAvailableNow = displayAvailable(
+                lite = BuildConfig.LITE,
+                enabled = BuildConfig.DISPLAY_ENABLED,
+                bonded = displayId != null,
+            )
+
+            SettingsSection(stringResource(R.string.settings_section_daily))
+
+            if (isLite) {
+                ValidationSettingsRow(
+                    validationConnected = validationConnected,
+                    validationAvailable = validationAvailable,
+                    onOpenValidation = onOpenValidation,
+                )
+                SettingsDivider()
+            }
+            if (!isLite && isCapture) {
                 SettingsRow(
                     title = stringResource(R.string.apps_headline),
                     detail = pluralStringResource(
@@ -237,60 +293,49 @@ internal fun SettingsScreen(
                     onClick = onOpenApps,
                 )
                 SettingsDivider()
-                val pairingAvailable = speakerAvailable(
-                    enabled = BuildConfig.SPEAKER_ENABLED,
-                    role = pairing.role,
-                    hasPeer = pairing.paired,
-                )
-                SettingsRow(
-                    title = stringResource(R.string.pairing_title),
-                    detail = if (pairingAvailable) {
-                        pairingSettingsDetail(pairing)
-                    } else {
-                        stringResource(R.string.settings_coming_soon)
-                    },
-                    enabled = pairingAvailable,
-                    onClick = { if (pairingAvailable) onOpenPairing() },
+            }
+            if (isSpeaker) {
+                PairingSettingsRow(
+                    pairingAvailable = pairingAvailable,
+                    pairing = pairing,
+                    onOpenPairing = onOpenPairing,
                 )
                 SettingsDivider()
-                if (
-                    displayAvailable(
-                        lite = BuildConfig.LITE,
-                        enabled = BuildConfig.DISPLAY_ENABLED,
-                        bonded = displayId != null,
-                    )
-                ) {
-                    SettingsRow(
-                        title = stringResource(R.string.display_title),
-                        detail = if (displayId != null) {
-                            stringResource(R.string.display_settings_paired, displayId)
-                        } else {
-                            stringResource(R.string.display_settings_unpaired)
-                        },
-                        onClick = onOpenDisplay,
-                    )
-                    SettingsDivider()
-                }
             }
-            val validationAvailable = emailAvailable(
-                lite = BuildConfig.LITE,
-                enabled = BuildConfig.EMAIL_ENABLED,
-                linked = validationConnected,
-            )
-            SettingsRow(
-                title = stringResource(R.string.validation_title),
-                detail = stringResource(
-                    when {
-                        validationConnected -> R.string.validation_detail_connected
-                        validationAvailable -> R.string.validation_detail
-                        else -> R.string.settings_coming_soon
+
+            if (followsParent) {
+                SettingsReadOnlyRow(
+                    title = stringResource(R.string.settings_day_schedule_title),
+                    detail = scheduleRowDetail,
+                )
+                SettingsDivider()
+                SettingsReadOnlyRow(
+                    title = stringResource(R.string.settings_theme_title),
+                    detail = themeRowDetail,
+                )
+                SettingsDivider()
+            } else {
+                SettingsRow(
+                    title = stringResource(R.string.settings_day_schedule_title),
+                    detail = scheduleDetail,
+                    onClick = {
+                        pickStart = dayStartHour
+                        pickEnd = dayEndHour
+                        showDayStartDialog = true
                     },
-                ),
-                enabled = validationAvailable,
-                onClick = { if (validationAvailable) onOpenValidation() },
-            )
-            SettingsDivider()
-            if (!BuildConfig.LITE && pairing.role == DeviceRole.CAPTURE) {
+                )
+                SettingsDivider()
+                SettingsToggleRow(
+                    title = stringResource(R.string.settings_theme_title),
+                    detail = themeRowDetail,
+                    checked = darkTheme,
+                    enabled = true,
+                    onCheckedChange = onDarkThemeChange,
+                )
+                SettingsDivider()
+            }
+
+            if (!isLite && isCapture) {
                 SettingsToggleRow(
                     title = stringResource(R.string.announce_local_title),
                     detail = when {
@@ -323,16 +368,30 @@ internal fun SettingsScreen(
                 )
                 SettingsDivider()
             }
-            SettingsRow(
-                title = stringResource(R.string.privacy_headline),
-                onClick = onOpenPrivacy,
-            )
-            SettingsDivider()
-            SettingsRow(
-                title = stringResource(R.string.legal_title),
-                onClick = onOpenLegal,
-            )
-            SettingsDivider()
+
+            if (!isLite) {
+                SettingsSection(stringResource(R.string.settings_section_devices))
+                if (isCapture) {
+                    PairingSettingsRow(
+                        pairingAvailable = pairingAvailable,
+                        pairing = pairing,
+                        onOpenPairing = onOpenPairing,
+                    )
+                    SettingsDivider()
+                }
+                if (displayAvailableNow) {
+                    DisplaySettingsRow(displayId = displayId, onOpenDisplay = onOpenDisplay)
+                    SettingsDivider()
+                }
+                ValidationSettingsRow(
+                    validationConnected = validationConnected,
+                    validationAvailable = validationAvailable,
+                    onOpenValidation = onOpenValidation,
+                )
+                SettingsDivider()
+            }
+
+            SettingsSection(stringResource(R.string.settings_section_legal))
             SettingsRow(
                 title = stringResource(R.string.settings_check_updates),
                 detail = when (updateCheck) {
@@ -375,29 +434,23 @@ internal fun SettingsScreen(
                 },
             )
             SettingsDivider()
-            SettingsToggleRow(
-                title = stringResource(R.string.settings_theme_title),
-                detail = stringResource(R.string.settings_theme_detail),
-                checked = darkTheme,
-                enabled = true,
-                onCheckedChange = onDarkThemeChange,
+            SettingsRow(
+                title = stringResource(R.string.privacy_headline),
+                onClick = onOpenPrivacy,
             )
             SettingsDivider()
             SettingsRow(
-                title = stringResource(R.string.settings_day_schedule_title),
-                detail = scheduleDetail,
-                onClick = {
-                    pickStart = dayStartHour
-                    pickEnd = dayEndHour
-                    showDayStartDialog = true
-                },
+                title = stringResource(R.string.legal_title),
+                onClick = onOpenLegal,
             )
             SettingsDivider()
+
+            SettingsSection(stringResource(R.string.settings_section_data))
             // The document is built from the rows loaded on entry. The system
             // picker owns the destination; no storage permission and no share
             // sheet are involved.
             Column(
-                modifier = Modifier.padding(top = 16.dp),
+                modifier = Modifier.padding(top = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Button(
@@ -576,6 +629,7 @@ internal fun SettingsScreen(
                         dayStartHour = pickStart
                         dayEndHour = pickEnd
                         showDayStartDialog = false
+                        CaptureBroadcaster.get(context).notifyConfigChanged()
                     },
                 ) {
                     Text(stringResource(R.string.settings_day_schedule_confirm))
@@ -612,6 +666,99 @@ private fun HourChipRow(selected: Int, onSelect: (Int) -> Unit) {
             )
         }
     }
+}
+
+@Composable
+private fun SettingsSection(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 14.dp, bottom = 4.dp),
+    )
+}
+
+/** A value that comes from the paired capture phone and cannot be edited here. */
+@Composable
+private fun SettingsReadOnlyRow(title: String, detail: String?) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (detail != null) {
+                Text(
+                    text = detail,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ValidationSettingsRow(
+    validationConnected: Boolean,
+    validationAvailable: Boolean,
+    onOpenValidation: () -> Unit,
+) {
+    SettingsRow(
+        title = stringResource(R.string.validation_title),
+        detail = stringResource(
+            when {
+                validationConnected -> R.string.validation_detail_connected
+                validationAvailable -> R.string.validation_detail
+                else -> R.string.settings_coming_soon
+            },
+        ),
+        enabled = validationAvailable,
+        onClick = { if (validationAvailable) onOpenValidation() },
+    )
+}
+
+@Composable
+private fun PairingSettingsRow(
+    pairingAvailable: Boolean,
+    pairing: PairingSummary,
+    onOpenPairing: () -> Unit,
+) {
+    SettingsRow(
+        title = stringResource(R.string.pairing_title),
+        detail = if (pairingAvailable) {
+            pairingSettingsDetail(pairing)
+        } else {
+            stringResource(R.string.settings_coming_soon)
+        },
+        enabled = pairingAvailable,
+        onClick = { if (pairingAvailable) onOpenPairing() },
+    )
+}
+
+@Composable
+private fun DisplaySettingsRow(displayId: String?, onOpenDisplay: () -> Unit) {
+    SettingsRow(
+        title = stringResource(R.string.display_title),
+        detail = if (displayId != null) {
+            stringResource(R.string.display_settings_paired, displayId)
+        } else {
+            stringResource(R.string.display_settings_unpaired)
+        },
+        onClick = onOpenDisplay,
+    )
 }
 
 private fun formatDayStartHour(hour: Int): String =
