@@ -933,20 +933,20 @@ private fun ConnectedSummaryCard(
                     text = stringResource(R.string.validation_connected),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = QrLibreColors.OnLime,
+                    color = QrLibreColors.OnLimeSoft,
                 )
             }
             if (label.isNotBlank()) {
                 Text(
                     text = stringResource(R.string.validation_device_label, label),
                     style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.OnLime,
+                    color = QrLibreColors.OnLimeSoft,
                 )
             }
             Text(
                 text = stringResource(R.string.validation_connected_hint),
                 style = MaterialTheme.typography.bodySmall,
-                color = QrLibreColors.OnLime,
+                color = QrLibreColors.OnLimeSoft,
             )
             OutlinedButton(
                 onClick = onSync,
@@ -954,9 +954,9 @@ private fun ConnectedSummaryCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
-                border = BorderStroke(1.dp, QrLibreColors.OnLime),
+                border = BorderStroke(1.dp, QrLibreColors.OnLimeSoft),
                 colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                    contentColor = QrLibreColors.OnLime,
+                    contentColor = QrLibreColors.OnLimeSoft,
                 ),
             ) {
                 Text(
@@ -1219,7 +1219,7 @@ private fun ValidationStepCard(number: Int, step: ValidationStep) {
                     Text(
                         text = number.toString(),
                         style = MaterialTheme.typography.labelLarge,
-                        color = QrLibreColors.OnLime,
+                        color = QrLibreColors.OnLimeSoft,
                     )
                 }
                 Spacer(Modifier.width(10.dp))

@@ -81,6 +81,8 @@ internal fun QrLibreApp(
     onDismissCrash: () -> Unit = {},
     onboardingSeen: Boolean = true,
     onOnboardingSeen: () -> Unit = {},
+    darkTheme: Boolean = false,
+    onDarkThemeChange: (Boolean) -> Unit = {},
 ) {
     var dest by rememberSaveable { mutableStateOf(Dest.HISTORY) }
     // Where back from Validación lands: Settings when it was opened there,
@@ -405,6 +407,8 @@ internal fun QrLibreApp(
                             dest = Dest.LEGAL
                         },
                         onBack = { backDestination(Dest.SETTINGS)?.let { dest = it } },
+                        darkTheme = darkTheme,
+                        onDarkThemeChange = onDarkThemeChange,
                         loadCaptures = {
                             withContext(Dispatchers.IO) {
                                 CapturesDb.get(context).recentCaptures()

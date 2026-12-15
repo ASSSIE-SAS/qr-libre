@@ -26,6 +26,7 @@ import android.util.Log
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.PairedPeer
 import co.asssie.qrlibre.data.preferences.PairingStore
+import co.asssie.qrlibre.data.preferences.SpeakerTotalStore
 import co.asssie.qrlibre.pairing.CaptureFrame
 import co.asssie.qrlibre.pairing.SpeakerConnection
 import co.asssie.qrlibre.pairing.SpeakerEvent
@@ -67,6 +68,7 @@ class CaptureReceiver private constructor(context: Context) {
 
     private val appContext = context.applicationContext
     private val store = PairingStore(appContext)
+    private val totals = SpeakerTotalStore(appContext)
     private val manager =
         appContext.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
     private val handler = Handler(Looper.getMainLooper())
@@ -460,6 +462,13 @@ class CaptureReceiver private constructor(context: Context) {
             if (frame == null || !store.acceptFrameCounter(frame.counter)) {
                 _state.update { it.copy(droppedFrames = it.droppedFrames + 1) }
                 return
+            }
+            frame.amountMinor?.takeIf { it > 0L }?.let { amount ->
+                try {
+                    totals.record(frame.epochMs, amount)
+                } catch (_: Exception) {
+                    // A ledger write failure must not suppress the live notice.
+                }
             }
             _state.update {
                 it.copy(

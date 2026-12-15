@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
@@ -21,6 +23,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,6 +49,7 @@ import co.asssie.qrlibre.R
 import co.asssie.qrlibre.domain.Capture
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.data.persistence.CapturesDb
+import co.asssie.qrlibre.data.preferences.DayCutoffStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.preferences.LegalStore
@@ -59,6 +63,7 @@ import co.asssie.qrlibre.data.transfer.parseImport
 import co.asssie.qrlibre.data.transfer.readImportText
 import co.asssie.qrlibre.pairing.pairingSummary
 import co.asssie.qrlibre.speaker.SpeakerService
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -81,6 +86,8 @@ internal fun SettingsScreen(
     onOpenPrivacy: () -> Unit,
     onOpenLegal: () -> Unit,
     onBack: () -> Unit,
+    darkTheme: Boolean = false,
+    onDarkThemeChange: (Boolean) -> Unit = {},
     loadCaptures: suspend () -> List<Capture>,
 ) {
     val context = LocalContext.current
@@ -91,6 +98,11 @@ internal fun SettingsScreen(
     val validationStore = remember(context) { DeviceTokenStore(context) }
     val validationConnected = remember(validationStore) { validationStore.hasToken() }
     val pairingStore = remember(context) { PairingStore(context) }
+    val cutoffStore = remember(context) { DayCutoffStore(context) }
+    var dayStartHour by remember(cutoffStore) {
+        mutableStateOf(cutoffStore.startHour())
+    }
+    var showDayStartDialog by remember { mutableStateOf(false) }
     val pairing = remember(pairingStore) {
         pairingSummary(pairingStore.role(), pairingStore.peer())
     }
@@ -347,6 +359,23 @@ internal fun SettingsScreen(
                 },
             )
             SettingsDivider()
+            SettingsToggleRow(
+                title = stringResource(R.string.settings_theme_title),
+                detail = stringResource(R.string.settings_theme_detail),
+                checked = darkTheme,
+                enabled = true,
+                onCheckedChange = onDarkThemeChange,
+            )
+            SettingsDivider()
+            SettingsRow(
+                title = stringResource(R.string.settings_day_start_title),
+                detail = stringResource(
+                    R.string.settings_day_start_detail,
+                    formatDayStartHour(dayStartHour),
+                ),
+                onClick = { showDayStartDialog = true },
+            )
+            SettingsDivider()
             // The document is built from the rows loaded on entry. The system
             // picker owns the destination; no storage permission and no share
             // sheet are involved.
@@ -492,7 +521,57 @@ internal fun SettingsScreen(
             },
         )
     }
+    if (showDayStartDialog) {
+        AlertDialog(
+            onDismissRequest = { showDayStartDialog = false },
+            title = { Text(stringResource(R.string.settings_day_start_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_day_start_dialog_body),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
+                        items((0..23).toList()) { hour ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        cutoffStore.setStartHour(hour)
+                                        dayStartHour = hour
+                                        showDayStartDialog = false
+                                    }
+                                    .padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(
+                                    selected = hour == dayStartHour,
+                                    onClick = null,
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = formatDayStartHour(hour),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showDayStartDialog = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
+    }
 }
+
+
+private fun formatDayStartHour(hour: Int): String =
+    String.format(Locale.ROOT, "%02d:00", hour)
 
 private enum class ExportFeedback { DONE, FAILED }
 

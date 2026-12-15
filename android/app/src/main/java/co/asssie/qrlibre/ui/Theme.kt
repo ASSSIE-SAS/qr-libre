@@ -4,8 +4,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -54,24 +58,141 @@ internal object QrLibreColorValues {
     const val CodeText = 0xFF3D3D3DL
 }
 
+/**
+ * Dark palette tokens. The lime accent stays an accent, while page, cards and
+ * surfaces become near-black so the same hierarchy reads clearly at night.
+ * Text, muted, success and danger pairs were checked for 4.5:1 contrast by
+ * [DarkThemeContrastTest].
+ */
+internal object QrLibreDarkColorValues {
+    const val Page = 0xFF0F1110L
+    const val Card = 0xFF171B18L
+    const val Elevated = 0xFF222823L
+    const val Divider = 0xFF343B35L
+    const val Lime = 0xFFCFFF2EL
+    const val OnLime = 0xFF121212L
+    const val OnLimeSoft = 0xFFF0F3EFL
+    const val Green = 0xFF5CD68AL
+    const val Warning = 0xFFF0B24AL
+    const val Danger = 0xFFFF6B6BL
+    const val DangerText = 0xFFFF8A8AL
+    const val Text = 0xFFF0F3EFL
+    const val Muted = 0xFFA8B0AAL
+    const val SwitchOff = 0xFF3B443DL
+    const val LimeSoft = 0xFF253014L
+    const val HeroSurface = Card
+    const val HeroInk = Text
+    const val CodeText = 0xFFD0D7D1L
+    const val ErrorContainer = 0xFF3A1717L
+    const val OnErrorContainer = 0xFFFFC9C9L
+}
+
+internal data class QrLibrePalette(
+    val page: Color,
+    val card: Color,
+    val elevated: Color,
+    val divider: Color,
+    val lime: Color,
+    val onLime: Color,
+    val onLimeSoft: Color,
+    val green: Color,
+    val warning: Color,
+    val danger: Color,
+    val dangerText: Color,
+    val text: Color,
+    val muted: Color,
+    val switchOff: Color,
+    val codeText: Color,
+    val limeSoft: Color,
+    val heroSurface: Color,
+    val heroInk: Color,
+)
+
+private val LightPalette = QrLibrePalette(
+    page = Color(QrLibreColorValues.Page),
+    card = Color(QrLibreColorValues.Card),
+    elevated = Color(QrLibreColorValues.Elevated),
+    divider = Color(QrLibreColorValues.Divider),
+    lime = Color(QrLibreColorValues.Lime),
+    onLime = Color(QrLibreColorValues.OnLime),
+    onLimeSoft = Color(QrLibreColorValues.OnLime),
+    green = Color(QrLibreColorValues.Green),
+    warning = Color(QrLibreColorValues.Warning),
+    danger = Color(QrLibreColorValues.Danger),
+    dangerText = Color(QrLibreColorValues.DangerText),
+    text = Color(QrLibreColorValues.Text),
+    muted = Color(QrLibreColorValues.Muted),
+    switchOff = Color(QrLibreColorValues.SwitchOff),
+    codeText = Color(QrLibreColorValues.CodeText),
+    limeSoft = Color(QrLibreColorValues.LimeSoft),
+    heroSurface = Color(QrLibreColorValues.HeroSurface),
+    heroInk = Color(QrLibreColorValues.HeroInk),
+)
+
+private val DarkPalette = QrLibrePalette(
+    page = Color(QrLibreDarkColorValues.Page),
+    card = Color(QrLibreDarkColorValues.Card),
+    elevated = Color(QrLibreDarkColorValues.Elevated),
+    divider = Color(QrLibreDarkColorValues.Divider),
+    lime = Color(QrLibreDarkColorValues.Lime),
+    onLime = Color(QrLibreDarkColorValues.OnLime),
+    onLimeSoft = Color(QrLibreDarkColorValues.OnLimeSoft),
+    green = Color(QrLibreDarkColorValues.Green),
+    warning = Color(QrLibreDarkColorValues.Warning),
+    danger = Color(QrLibreDarkColorValues.Danger),
+    dangerText = Color(QrLibreDarkColorValues.DangerText),
+    text = Color(QrLibreDarkColorValues.Text),
+    muted = Color(QrLibreDarkColorValues.Muted),
+    switchOff = Color(QrLibreDarkColorValues.SwitchOff),
+    codeText = Color(QrLibreDarkColorValues.CodeText),
+    limeSoft = Color(QrLibreDarkColorValues.LimeSoft),
+    heroSurface = Color(QrLibreDarkColorValues.HeroSurface),
+    heroInk = Color(QrLibreDarkColorValues.HeroInk),
+)
+
+private val LocalQrLibrePalette = staticCompositionLocalOf { LightPalette }
+
+/**
+ * Palette tokens that follow the active theme. Every screen reads these names,
+ * so one switch repaints the whole app without per-screen colour branches.
+ */
 internal object QrLibreColors {
-    val Page = Color(QrLibreColorValues.Page)
-    val Card = Color(QrLibreColorValues.Card)
-    val Elevated = Color(QrLibreColorValues.Elevated)
-    val Divider = Color(QrLibreColorValues.Divider)
-    val Lime = Color(QrLibreColorValues.Lime)
-    val OnLime = Color(QrLibreColorValues.OnLime)
-    val Green = Color(QrLibreColorValues.Green)
-    val Warning = Color(QrLibreColorValues.Warning)
-    val Danger = Color(QrLibreColorValues.Danger)
-    val DangerText = Color(QrLibreColorValues.DangerText)
-    val Text = Color(QrLibreColorValues.Text)
-    val Muted = Color(QrLibreColorValues.Muted)
-    val SwitchOff = Color(QrLibreColorValues.SwitchOff)
-    val CodeText = Color(QrLibreColorValues.CodeText)
-    val LimeSoft = Color(QrLibreColorValues.LimeSoft)
-    val HeroSurface = Color(QrLibreColorValues.HeroSurface)
-    val HeroInk = Color(QrLibreColorValues.HeroInk)
+    val Page: Color
+        @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.page
+    val Card: Color
+        @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.card
+    val Elevated: Color
+        @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.elevated
+    val Divider: Color
+        @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.divider
+    val Lime: Color
+        @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.lime
+    val OnLime: Color
+        @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.onLime
+    val OnLimeSoft: Color
+        @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.onLimeSoft
+    val Green: Color
+        @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.green
+    val Warning: Color
+        @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.warning
+    val Danger: Color
+        @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.danger
+    val DangerText: Color
+        @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.dangerText
+    val Text: Color
+        @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.text
+    val Muted: Color
+        @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.muted
+    val SwitchOff: Color
+        @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.switchOff
+    val CodeText: Color
+        @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.codeText
+    val LimeSoft: Color
+        @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.limeSoft
+    val HeroSurface: Color
+        @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.heroSurface
+    val HeroInk: Color
+        @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.heroInk
 }
 
 internal val GeistMonoFamily = FontFamily(
@@ -85,41 +206,80 @@ private val GeistFamily = FontFamily(
 )
 
 internal val QrLibreLightColors = lightColorScheme(
-    primary = QrLibreColors.Lime,
-    onPrimary = QrLibreColors.OnLime,
-    primaryContainer = QrLibreColors.Lime,
-    onPrimaryContainer = QrLibreColors.OnLime,
-    inversePrimary = QrLibreColors.Lime,
-    secondary = QrLibreColors.Green,
-    onSecondary = QrLibreColors.Card,
-    secondaryContainer = QrLibreColors.Elevated,
-    onSecondaryContainer = QrLibreColors.Text,
-    tertiary = QrLibreColors.Warning,
-    onTertiary = QrLibreColors.Card,
-    tertiaryContainer = QrLibreColors.Elevated,
-    onTertiaryContainer = QrLibreColors.Warning,
-    background = QrLibreColors.Page,
-    onBackground = QrLibreColors.Text,
-    surface = QrLibreColors.Card,
-    onSurface = QrLibreColors.Text,
-    surfaceVariant = QrLibreColors.Elevated,
-    onSurfaceVariant = QrLibreColors.Muted,
-    surfaceTint = QrLibreColors.Card,
-    surfaceBright = QrLibreColors.Card,
-    surfaceDim = QrLibreColors.Page,
-    surfaceContainerLowest = QrLibreColors.Card,
-    surfaceContainerLow = QrLibreColors.Card,
-    surfaceContainer = QrLibreColors.Card,
-    surfaceContainerHigh = QrLibreColors.Page,
-    surfaceContainerHighest = QrLibreColors.Divider,
-    inverseSurface = QrLibreColors.Text,
-    inverseOnSurface = QrLibreColors.Card,
-    error = QrLibreColors.Danger,
-    onError = QrLibreColors.Card,
+    primary = Color(QrLibreColorValues.Lime),
+    onPrimary = Color(QrLibreColorValues.OnLime),
+    primaryContainer = Color(QrLibreColorValues.Lime),
+    onPrimaryContainer = Color(QrLibreColorValues.OnLime),
+    inversePrimary = Color(QrLibreColorValues.Lime),
+    secondary = Color(QrLibreColorValues.Green),
+    onSecondary = Color(QrLibreColorValues.Card),
+    secondaryContainer = Color(QrLibreColorValues.Elevated),
+    onSecondaryContainer = Color(QrLibreColorValues.Text),
+    tertiary = Color(QrLibreColorValues.Warning),
+    onTertiary = Color(QrLibreColorValues.Card),
+    tertiaryContainer = Color(QrLibreColorValues.Elevated),
+    onTertiaryContainer = Color(QrLibreColorValues.Warning),
+    background = Color(QrLibreColorValues.Page),
+    onBackground = Color(QrLibreColorValues.Text),
+    surface = Color(QrLibreColorValues.Card),
+    onSurface = Color(QrLibreColorValues.Text),
+    surfaceVariant = Color(QrLibreColorValues.Elevated),
+    onSurfaceVariant = Color(QrLibreColorValues.Muted),
+    surfaceTint = Color(QrLibreColorValues.Card),
+    surfaceBright = Color(QrLibreColorValues.Card),
+    surfaceDim = Color(QrLibreColorValues.Page),
+    surfaceContainerLowest = Color(QrLibreColorValues.Card),
+    surfaceContainerLow = Color(QrLibreColorValues.Card),
+    surfaceContainer = Color(QrLibreColorValues.Card),
+    surfaceContainerHigh = Color(QrLibreColorValues.Page),
+    surfaceContainerHighest = Color(QrLibreColorValues.Divider),
+    inverseSurface = Color(QrLibreColorValues.Text),
+    inverseOnSurface = Color(QrLibreColorValues.Card),
+    error = Color(QrLibreColorValues.Danger),
+    onError = Color(QrLibreColorValues.Card),
     errorContainer = Color(0xFFFCEEEE),
-    onErrorContainer = QrLibreColors.DangerText,
-    outline = QrLibreColors.SwitchOff,
-    outlineVariant = QrLibreColors.Divider,
+    onErrorContainer = Color(QrLibreColorValues.DangerText),
+    outline = Color(QrLibreColorValues.SwitchOff),
+    outlineVariant = Color(QrLibreColorValues.Divider),
+    scrim = Color.Black,
+)
+
+internal val QrLibreDarkColors = darkColorScheme(
+    primary = Color(QrLibreDarkColorValues.Lime),
+    onPrimary = Color(QrLibreDarkColorValues.OnLime),
+    primaryContainer = Color(QrLibreDarkColorValues.Lime),
+    onPrimaryContainer = Color(QrLibreDarkColorValues.OnLime),
+    inversePrimary = Color(QrLibreDarkColorValues.Lime),
+    secondary = Color(QrLibreDarkColorValues.Green),
+    onSecondary = Color(QrLibreDarkColorValues.Page),
+    secondaryContainer = Color(QrLibreDarkColorValues.Elevated),
+    onSecondaryContainer = Color(QrLibreDarkColorValues.Text),
+    tertiary = Color(QrLibreDarkColorValues.Warning),
+    onTertiary = Color(QrLibreDarkColorValues.OnLime),
+    tertiaryContainer = Color(QrLibreDarkColorValues.Elevated),
+    onTertiaryContainer = Color(QrLibreDarkColorValues.Warning),
+    background = Color(QrLibreDarkColorValues.Page),
+    onBackground = Color(QrLibreDarkColorValues.Text),
+    surface = Color(QrLibreDarkColorValues.Card),
+    onSurface = Color(QrLibreDarkColorValues.Text),
+    surfaceVariant = Color(QrLibreDarkColorValues.Elevated),
+    onSurfaceVariant = Color(QrLibreDarkColorValues.Muted),
+    surfaceTint = Color(QrLibreDarkColorValues.Card),
+    surfaceBright = Color(QrLibreDarkColorValues.Card),
+    surfaceDim = Color(QrLibreDarkColorValues.Page),
+    surfaceContainerLowest = Color(QrLibreDarkColorValues.Card),
+    surfaceContainerLow = Color(QrLibreDarkColorValues.Card),
+    surfaceContainer = Color(QrLibreDarkColorValues.Card),
+    surfaceContainerHigh = Color(QrLibreDarkColorValues.Elevated),
+    surfaceContainerHighest = Color(QrLibreDarkColorValues.Divider),
+    inverseSurface = Color(QrLibreDarkColorValues.Text),
+    inverseOnSurface = Color(QrLibreDarkColorValues.Card),
+    error = Color(QrLibreDarkColorValues.Danger),
+    onError = Color(QrLibreDarkColorValues.OnLime),
+    errorContainer = Color(QrLibreDarkColorValues.ErrorContainer),
+    onErrorContainer = Color(QrLibreDarkColorValues.OnErrorContainer),
+    outline = Color(QrLibreDarkColorValues.SwitchOff),
+    outlineVariant = Color(QrLibreDarkColorValues.Divider),
     scrim = Color.Black,
 )
 
@@ -250,12 +410,22 @@ internal val MonoBody = TextStyle(
     letterSpacing = 0.sp,
 )
 
+/** Page colour for the system bar scrim in the selected theme. */
+internal fun qrLibreScrim(darkTheme: Boolean): Int =
+    if (darkTheme) QrLibreDarkColorValues.Page.toInt() else QrLibreColorValues.Page.toInt()
+
 @Composable
-fun QrLibreTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = QrLibreLightColors,
-        typography = QrLibreTypography,
-        shapes = QrLibreShapes,
-        content = content,
-    )
+fun QrLibreTheme(
+    darkTheme: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    val palette = if (darkTheme) DarkPalette else LightPalette
+    CompositionLocalProvider(LocalQrLibrePalette provides palette) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) QrLibreDarkColors else QrLibreLightColors,
+            typography = QrLibreTypography,
+            shapes = QrLibreShapes,
+            content = content,
+        )
+    }
 }
