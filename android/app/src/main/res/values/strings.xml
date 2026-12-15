@@ -99,7 +99,9 @@
     <string name="settings_import_failed">No se pudo importar. Intenta de nuevo.</string>
     <string name="announce_local_title">Anunciar en este teléfono</string>
     <string name="announce_local_delegated">Los avisos se envían al teléfono que suena.</string>
+    <string name="announce_local_delegated_fallback">Los avisos se envían al teléfono que suena. Si no está conectado, suenan aquí.</string>
     <string name="announce_local_display">Los avisos se muestran en la pantalla emparejada.</string>
+    <string name="announce_local_display_fallback">Los avisos se muestran en la pantalla emparejada. Si no está conectada, suenan aquí.</string>
 
     <string name="display_title">Pantalla externa</string>
     <string name="display_settings_unpaired">Sin emparejar.</string>
@@ -233,6 +235,7 @@
     <string name="privacy_reads_body">Solo el título y el texto de las notificaciones de las apps que tú elijas. Ignora las demás.</string>
     <string name="privacy_stays_title">Dónde queda</string>
     <string name="privacy_stays_body">En tu teléfono. Los avisos se guardan ahí y no se envían a ningún servidor. Si activas la validación por correo, la app solo lee tus observaciones con un token revocable; el texto de las notificaciones nunca sale del teléfono. Si emparejas un segundo teléfono o una pantalla, solo el monto del pago y la app de origen salen por Bluetooth, cifrados.</string>
+    <string name="privacy_stays_body_phones">En tu teléfono. Los avisos se guardan ahí y no se envían a ningún servidor. Si activas la validación por correo, la app solo lee tus observaciones con un token revocable; el texto de las notificaciones nunca sale del teléfono. Si emparejas un segundo teléfono, solo el monto del pago y la app de origen salen por Bluetooth, cifrados.</string>
     <string name="privacy_email_title">Validación por correo (opcional)</string>
     <string name="privacy_email_body">La validación es opcional. Para vincular el teléfono, la app envía el correo del comercio al backend; el backend te manda un código de 6 dígitos y la app lo valida. Después solo lee tus observaciones con un token revocable. No sube el texto de tus notificaciones. Si no la activas, la app funciona igual.</string>
     <string name="privacy_delete_title">Puedes borrarlo</string>
@@ -262,7 +265,9 @@
     <string name="onboarding_access_granted">Acceso concedido.</string>
     <string name="onboarding_access_button">Abrir ajustes</string>
     <string name="onboarding_pair_title">Dos teléfonos o una pantalla</string>
+    <string name="onboarding_pair_title_phones">Dos teléfonos</string>
     <string name="onboarding_pair_body">Puedes emparejar un segundo teléfono o la pantalla para que suene en el mostrador. Es opcional.</string>
+    <string name="onboarding_pair_body_phones">Puedes emparejar un segundo teléfono para que suene en el mostrador. Es opcional.</string>
     <string name="onboarding_pair_button">Emparejar ahora</string>
     <string name="onboarding_pair_skip">Después</string>
     <string name="history_search_hint">Buscar por app, monto o fecha</string>

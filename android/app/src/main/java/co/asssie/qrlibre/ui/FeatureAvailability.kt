@@ -11,6 +11,14 @@ internal fun emailAvailable(lite: Boolean, enabled: Boolean, linked: Boolean): B
     lite || enabled || linked
 
 /**
+ * Whether the app may name or offer the external display. It is an optional
+ * accessory: a build that does not sell it never mentions it, and a phone that
+ * already bonded one keeps its screen in every build, so it can be forgotten.
+ */
+internal fun displayAvailable(lite: Boolean, enabled: Boolean, bonded: Boolean): Boolean =
+    !lite && (enabled || bonded)
+
+/**
  * Whether the two-phone pairing can be opened. A phone that already has a peer
  * or the speaker role keeps the screen in every build, so it can always unpair
  * or go back to capturing.
