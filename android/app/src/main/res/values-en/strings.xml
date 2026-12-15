@@ -457,4 +457,11 @@
     <string name="settings_follows_parent_value">%1$s · Controlled by %2$s</string>
     <string name="settings_theme_on">On</string>
     <string name="settings_theme_off">Off</string>
+    <string name="settings_data_row_title">Export and import notices</string>
+    <string name="settings_data_row_detail">Choose where to save or restore from</string>
+    <string name="data_intro">Your history stays on this phone. Export a backup or import it on another phone.</string>
+    <string name="data_loading">Reading notices…</string>
+    <string name="data_export_count">Notices saved on this phone: %1$d</string>
+    <string name="data_exporting">Exporting…</string>
+    <string name="data_importing">Importing…</string>
 </resources>

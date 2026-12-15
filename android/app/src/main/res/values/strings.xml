@@ -465,4 +465,11 @@
     <string name="settings_follows_parent_value">%1$s · Lo controla %2$s</string>
     <string name="settings_theme_on">Activado</string>
     <string name="settings_theme_off">Desactivado</string>
+    <string name="settings_data_row_title">Exportar e importar avisos</string>
+    <string name="settings_data_row_detail">Elige dónde guardar o desde dónde recuperar</string>
+    <string name="data_intro">Tu historial se guarda en este teléfono. Exporta un respaldo o impórtalo en otro teléfono.</string>
+    <string name="data_loading">Leyendo avisos…</string>
+    <string name="data_export_count">Avisos guardados en este teléfono: %1$d</string>
+    <string name="data_exporting">Exportando…</string>
+    <string name="data_importing">Importando…</string>
 </resources>
