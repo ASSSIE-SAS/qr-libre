@@ -94,6 +94,12 @@
     <string name="settings_import_hint">Reads an exported JSON. It does not delete what you already have.</string>
     <string name="settings_import_done">Imported %1$d. Already present %2$d. Unreadable %3$d.</string>
     <string name="settings_import_failed">Could not import. Try again.</string>
+    <string name="settings_check_updates">Check for updates</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_update_checking">Checking…</string>
+    <string name="settings_update_up_to_date">You are on the latest version (%1$s).</string>
+    <string name="settings_update_failed">Could not check. Try again.</string>
+    <string name="settings_update_offline">Accept the terms to check for updates.</string>
     <string name="announce_local_title">Announce on this phone</string>
     <string name="announce_local_delegated">Notices are sent to the phone that announces.</string>
     <string name="announce_local_delegated_fallback">Notices are sent to the phone that announces. If it is not connected, they sound here.</string>

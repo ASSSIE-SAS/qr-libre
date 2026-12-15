@@ -134,4 +134,22 @@ class VersionCheckTest {
     fun acceptingTheLegalVersionEnablesTheUpdateCheck() {
         assertTrue(shouldCheckForUpdates(LegalGate.LEGAL_VERSION))
     }
+
+    @Test
+    fun aDismissedUpdateComesBackAfterADay() {
+        val now = 1_000_000_000L
+        assertTrue(promptDue(dismissedVersion = null, dismissedAtMs = 0L, latest = "0.8.13", nowMs = now))
+        assertTrue(promptDue(dismissedVersion = "0.8.12", dismissedAtMs = now, latest = "0.8.13", nowMs = now))
+        assertFalse(promptDue(dismissedVersion = "0.8.13", dismissedAtMs = now, latest = "0.8.13", nowMs = now))
+        assertTrue(
+            promptDue(
+                dismissedVersion = "0.8.13",
+                dismissedAtMs = now - UPDATE_PROMPT_REPEAT_MS,
+                latest = "0.8.13",
+                nowMs = now,
+            ),
+        )
+        // Old installs that stored only the version are prompted again.
+        assertTrue(promptDue(dismissedVersion = "0.8.13", dismissedAtMs = 0L, latest = "0.8.13", nowMs = now))
+    }
 }

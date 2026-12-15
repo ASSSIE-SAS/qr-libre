@@ -97,6 +97,12 @@
     <string name="settings_import_hint">Se lee un JSON exportado. No borra lo que ya tienes.</string>
     <string name="settings_import_done">Importados %1$d. Ya estaban %2$d. Sin leer %3$d.</string>
     <string name="settings_import_failed">No se pudo importar. Intenta de nuevo.</string>
+    <string name="settings_check_updates">Buscar actualizaciones</string>
+    <string name="settings_version">Versión %1$s</string>
+    <string name="settings_update_checking">Buscando…</string>
+    <string name="settings_update_up_to_date">Estás en la última versión (%1$s).</string>
+    <string name="settings_update_failed">No se pudo comprobar. Intenta de nuevo.</string>
+    <string name="settings_update_offline">Acepta los términos para buscar actualizaciones.</string>
     <string name="announce_local_title">Anunciar en este teléfono</string>
     <string name="announce_local_delegated">Los avisos se envían al teléfono que suena.</string>
     <string name="announce_local_delegated_fallback">Los avisos se envían al teléfono que suena. Si no está conectado, suenan aquí.</string>

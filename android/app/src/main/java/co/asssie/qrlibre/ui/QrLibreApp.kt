@@ -1,8 +1,5 @@
 package co.asssie.qrlibre.ui
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -192,7 +189,7 @@ internal fun QrLibreApp(
             ?: return@LaunchedEffect
         if (!isNewerVersion(info.latest, BuildConfig.VERSION_NAME)) return@LaunchedEffect
         val forced = isNewerVersion(info.minimum, BuildConfig.VERSION_NAME)
-        if (!forced && UpdatePromptStore(context).dismissedVersion() == info.latest) {
+        if (!forced && !UpdatePromptStore(context).shouldPrompt(info.latest)) {
             return@LaunchedEffect
         }
         updateInfo = info
@@ -632,15 +629,6 @@ internal fun QrLibreApp(
             },
             dismissButton = laterButton,
         )
-    }
-}
-
-private fun openUpdate(context: android.content.Context, url: String) {
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    try {
-        context.startActivity(intent)
-    } catch (_: ActivityNotFoundException) {
     }
 }
 
