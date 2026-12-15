@@ -16,12 +16,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,6 +48,9 @@ import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.data.persistence.CapturesDb
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
+import co.asssie.qrlibre.data.preferences.LegalStore
+import co.asssie.qrlibre.data.network.BackendClient
+import co.asssie.qrlibre.data.network.AppVersionInfo
 import co.asssie.qrlibre.data.transfer.ImportSummary
 import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.data.transfer.exportCaptures
@@ -57,6 +62,14 @@ import co.asssie.qrlibre.speaker.SpeakerService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private sealed interface UpdateCheckState {
+    data object Idle : UpdateCheckState
+    data object Checking : UpdateCheckState
+    data object UpToDate : UpdateCheckState
+    data object Failed : UpdateCheckState
+    data object Offline : UpdateCheckState
+}
 
 @Composable
 internal fun SettingsScreen(
@@ -100,6 +113,8 @@ internal fun SettingsScreen(
     // the snapshot the button described even if the table changes while the
     // system dialog is open.
     var pendingExport by remember { mutableStateOf<List<Capture>?>(null) }
+    var updateCheck by remember { mutableStateOf<UpdateCheckState>(UpdateCheckState.Idle) }
+    var availableUpdate by remember { mutableStateOf<AppVersionInfo?>(null) }
 
     LaunchedEffect(version) {
         captures = try {
@@ -290,6 +305,48 @@ internal fun SettingsScreen(
                 onClick = onOpenLegal,
             )
             SettingsDivider()
+            SettingsRow(
+                title = stringResource(R.string.settings_check_updates),
+                detail = when (updateCheck) {
+                    UpdateCheckState.Idle ->
+                        stringResource(R.string.settings_version, BuildConfig.VERSION_NAME)
+                    UpdateCheckState.Checking ->
+                        stringResource(R.string.settings_update_checking)
+                    UpdateCheckState.UpToDate ->
+                        stringResource(R.string.settings_update_up_to_date, BuildConfig.VERSION_NAME)
+                    UpdateCheckState.Failed ->
+                        stringResource(R.string.settings_update_failed)
+                    UpdateCheckState.Offline ->
+                        stringResource(R.string.settings_update_offline)
+                },
+                enabled = updateCheck != UpdateCheckState.Checking,
+                onClick = {
+                    val legalVersion = LegalStore(context).acceptedVersion()
+                    if (!shouldCheckForUpdates(legalVersion)) {
+                        updateCheck = UpdateCheckState.Offline
+                    } else {
+                        updateCheck = UpdateCheckState.Checking
+                        scope.launch {
+                            val info = withContext(Dispatchers.IO) {
+                                try {
+                                    BackendClient().appVersion()
+                                } catch (_: Exception) {
+                                    null
+                                }
+                            }
+                            if (info == null) {
+                                updateCheck = UpdateCheckState.Failed
+                            } else if (isNewerVersion(info.latest, BuildConfig.VERSION_NAME)) {
+                                updateCheck = UpdateCheckState.Idle
+                                availableUpdate = info
+                            } else {
+                                updateCheck = UpdateCheckState.UpToDate
+                            }
+                        }
+                    }
+                },
+            )
+            SettingsDivider()
             // The document is built from the rows loaded on entry. The system
             // picker owns the destination; no storage permission and no share
             // sheet are involved.
@@ -400,6 +457,40 @@ internal fun SettingsScreen(
                 }
             }
         }
+    }
+
+    availableUpdate?.let { info ->
+        val forced = isNewerVersion(info.minimum, BuildConfig.VERSION_NAME)
+        AlertDialog(
+            onDismissRequest = { if (!forced) availableUpdate = null },
+            title = { Text(stringResource(R.string.update_title)) },
+            text = {
+                Text(
+                    info.message.ifBlank {
+                        stringResource(R.string.update_body, info.latest)
+                    },
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        openUpdate(context, updateUrl(info, BuildConfig.LITE))
+                        if (!forced) availableUpdate = null
+                    },
+                ) {
+                    Text(stringResource(R.string.update_download))
+                }
+            },
+            dismissButton = if (forced) {
+                null
+            } else {
+                {
+                    TextButton(onClick = { availableUpdate = null }) {
+                        Text(stringResource(R.string.update_later))
+                    }
+                }
+            },
+        )
     }
 }
 

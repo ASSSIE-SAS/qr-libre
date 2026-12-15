@@ -37,6 +37,29 @@ internal fun isNewerVersion(latest: String, current: String): Boolean {
 internal fun shouldCheckForUpdates(acceptedLegalVersion: Int): Boolean =
     LegalGate.canUseDataFeatures(acceptedLegalVersion)
 
+/** Re-show a dismissed optional update after a day, so it is never lost. */
+internal const val UPDATE_PROMPT_REPEAT_MS = 24 * 60 * 60 * 1000L
+
+internal fun promptDue(
+    dismissedVersion: String?,
+    dismissedAtMs: Long,
+    latest: String,
+    nowMs: Long,
+): Boolean {
+    if (dismissedVersion != latest) return true
+    return dismissedAtMs <= 0L || nowMs - dismissedAtMs >= UPDATE_PROMPT_REPEAT_MS
+}
+
+/** Opens the validated release page; no other URL is ever opened. */
+internal fun openUpdate(context: android.content.Context, url: String) {
+    val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
+        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+    try {
+        context.startActivity(intent)
+    } catch (_: android.content.ActivityNotFoundException) {
+    }
+}
+
 /**
  * Where to send the owner to download the new build.
  *
