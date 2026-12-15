@@ -451,4 +451,11 @@
     <string name="settings_follows_parent_value">%1$s · 由 %2$s 控制</string>
     <string name="settings_theme_on">已开启</string>
     <string name="settings_theme_off">已关闭</string>
+    <string name="settings_data_row_title">导出和导入通知</string>
+    <string name="settings_data_row_detail">选择保存位置或恢复来源</string>
+    <string name="data_intro">历史记录保存在本机。你可以导出备份，或在另一台手机上导入。</string>
+    <string name="data_loading">正在读取通知…</string>
+    <string name="data_export_count">本机保存的通知：%1$d</string>
+    <string name="data_exporting">正在导出…</string>
+    <string name="data_importing">正在导入…</string>
 </resources>

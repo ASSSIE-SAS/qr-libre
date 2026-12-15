@@ -406,14 +406,14 @@ internal fun QrLibreApp(
                             pendingValidation = false
                             dest = Dest.LEGAL
                         },
+                        onOpenData = { dest = Dest.DATA },
                         onBack = { backDestination(Dest.SETTINGS)?.let { dest = it } },
                         darkTheme = darkTheme,
                         onDarkThemeChange = onDarkThemeChange,
-                        loadCaptures = {
-                            withContext(Dispatchers.IO) {
-                                CapturesDb.get(context).recentCaptures()
-                            }
-                        },
+                    )
+
+                    Dest.DATA -> DataScreen(
+                        onBack = { backDestination(Dest.DATA)?.let { dest = it } },
                     )
 
                     Dest.PAIRING -> PairingScreen(

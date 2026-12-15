@@ -1,7 +1,5 @@
 package co.asssie.qrlibre.ui
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -49,22 +47,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
-import co.asssie.qrlibre.domain.Capture
-import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.data.events.ConfigEvents
-import co.asssie.qrlibre.data.persistence.CapturesDb
 import co.asssie.qrlibre.data.preferences.DayCutoffStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.preferences.LegalStore
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.network.AppVersionInfo
-import co.asssie.qrlibre.data.transfer.ImportSummary
 import co.asssie.qrlibre.data.preferences.PairingStore
-import co.asssie.qrlibre.data.transfer.exportCaptures
-import co.asssie.qrlibre.data.transfer.exportFileName
-import co.asssie.qrlibre.data.transfer.parseImport
-import co.asssie.qrlibre.data.transfer.readImportText
 import co.asssie.qrlibre.pairing.PairingSummary
 import co.asssie.qrlibre.pairing.pairingSummary
 import co.asssie.qrlibre.speaker.SpeakerService
@@ -90,14 +80,13 @@ internal fun SettingsScreen(
     onOpenValidation: () -> Unit,
     onOpenPrivacy: () -> Unit,
     onOpenLegal: () -> Unit,
+    onOpenData: () -> Unit,
     onBack: () -> Unit,
     darkTheme: Boolean = false,
     onDarkThemeChange: (Boolean) -> Unit = {},
-    loadCaptures: suspend () -> List<Capture>,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val version by CaptureEvents.version.collectAsStateWithLifecycle()
     val configVersion by ConfigEvents.version.collectAsStateWithLifecycle()
     // Read on entry, so returning from Emparejamiento shows the current role
     // and peer. Leaving Settings drops this state with the composition.
@@ -159,87 +148,8 @@ internal fun SettingsScreen(
     // reads off even while the stored preference stays on for a later unpair.
     var announceLocal by remember(pairingStore) { mutableStateOf(pairingStore.announceLocal()) }
     val announceAvailable = pairing.peerName == null && !displayBonded
-    // Read on entry and whenever the table changes, so the action never offers
-    // a stale list. Leaving Settings drops this state with the composition.
-    var captures by remember { mutableStateOf<List<Capture>?>(null) }
-    var exporting by remember { mutableStateOf(false) }
-    var feedback by remember { mutableStateOf<ExportFeedback?>(null) }
-    // The rows the user confirmed in the picker, so the written file is exactly
-    // the snapshot the button described even if the table changes while the
-    // system dialog is open.
-    var pendingExport by remember { mutableStateOf<List<Capture>?>(null) }
     var updateCheck by remember { mutableStateOf<UpdateCheckState>(UpdateCheckState.Idle) }
     var availableUpdate by remember { mutableStateOf<AppVersionInfo?>(null) }
-
-    LaunchedEffect(version) {
-        captures = try {
-            loadCaptures()
-        } catch (_: Exception) {
-            // A failed read is unknown, not an empty history. The action stays
-            // disabled rather than claiming there is nothing to export.
-            null
-        }
-    }
-
-    val createDocument = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("text/plain"),
-    ) { uri ->
-        val rows = pendingExport
-        pendingExport = null
-        if (uri == null || rows == null) {
-            // Cancelled in the system picker: no success and no error message.
-            exporting = false
-            return@rememberLauncherForActivityResult
-        }
-        scope.launch {
-            val written = withContext(Dispatchers.IO) {
-                try {
-                    val document = exportCaptures(rows).toByteArray(Charsets.UTF_8)
-                    context.contentResolver.openOutputStream(uri)?.use { out ->
-                        out.write(document)
-                        out.flush()
-                    } != null
-                } catch (_: Exception) {
-                    false
-                }
-            }
-            exporting = false
-            feedback = if (written) ExportFeedback.DONE else ExportFeedback.FAILED
-        }
-    }
-
-    val rows = captures
-
-    var importing by remember { mutableStateOf(false) }
-    var importFeedback by remember { mutableStateOf<ImportFeedback?>(null) }
-    val openDocument = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument(),
-    ) { uri ->
-        if (uri == null) {
-            importing = false
-            return@rememberLauncherForActivityResult
-        }
-        scope.launch {
-            val result = withContext(Dispatchers.IO) {
-                try {
-                    // The stream is read through the bounded reader: an
-                    // oversized file fails with the friendly message instead
-                    // of building an unbounded string in memory.
-                    val parsed = context.contentResolver.openInputStream(uri)?.use { input ->
-                        readImportText(input)?.let(::parseImport)
-                    } ?: return@withContext null
-                    CapturesDb.get(context)
-                        .importCaptures(parsed.captures)
-                        .copy(invalid = parsed.invalid)
-                } catch (_: Exception) {
-                    null
-                }
-            }
-            importing = false
-            importFeedback = result?.let { ImportFeedback.Done(it) } ?: ImportFeedback.Failed
-            if (result != null) CaptureEvents.notifyChanged()
-        }
-    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         BackHeader(
@@ -446,115 +356,12 @@ internal fun SettingsScreen(
             SettingsDivider()
 
             SettingsSection(stringResource(R.string.settings_section_data))
-            // The document is built from the rows loaded on entry. The system
-            // picker owns the destination; no storage permission and no share
-            // sheet are involved.
-            Column(
-                modifier = Modifier.padding(top = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(
-                    onClick = {
-                        val snapshot = rows
-                        if (!snapshot.isNullOrEmpty()) {
-                            feedback = null
-                            pendingExport = snapshot
-                            exporting = true
-                            try {
-                                createDocument.launch(
-                                    exportFileName(System.currentTimeMillis()),
-                                )
-                            } catch (_: Exception) {
-                                // No document provider to handle the request.
-                                pendingExport = null
-                                exporting = false
-                                feedback = ExportFeedback.FAILED
-                            }
-                        }
-                    },
-                    enabled = !rows.isNullOrEmpty() && !exporting,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_export),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-                when {
-                    feedback == ExportFeedback.DONE -> Text(
-                        text = stringResource(R.string.settings_export_done),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = QrLibreColors.Green,
-                    )
-
-                    feedback == ExportFeedback.FAILED -> Text(
-                        text = stringResource(R.string.settings_export_failed),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = QrLibreColors.DangerText,
-                    )
-
-                    rows != null && rows.isEmpty() -> Text(
-                        text = stringResource(R.string.settings_export_empty),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-
-                    rows != null -> Text(
-                        text = stringResource(R.string.settings_export_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
-            Column(
-                modifier = Modifier.padding(top = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(
-                    onClick = {
-                        importFeedback = null
-                        importing = true
-                        try {
-                            openDocument.launch(arrayOf("*/*"))
-                        } catch (_: Exception) {
-                            importing = false
-                            importFeedback = ImportFeedback.Failed
-                        }
-                    },
-                    enabled = !importing,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_import),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-                when (val result = importFeedback) {
-                    is ImportFeedback.Done -> Text(
-                        text = stringResource(
-                            R.string.settings_import_done,
-                            result.summary.imported,
-                            result.summary.skipped,
-                            result.summary.invalid,
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = QrLibreColors.Green,
-                    )
-
-                    ImportFeedback.Failed -> Text(
-                        text = stringResource(R.string.settings_import_failed),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = QrLibreColors.DangerText,
-                    )
-
-                    null -> Text(
-                        text = stringResource(R.string.settings_import_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            SettingsRow(
+                title = stringResource(R.string.settings_data_row_title),
+                detail = stringResource(R.string.settings_data_row_detail),
+                onClick = onOpenData,
+            )
+            SettingsDivider()
         }
     }
 
@@ -764,12 +571,6 @@ private fun DisplaySettingsRow(displayId: String?, onOpenDisplay: () -> Unit) {
 private fun formatDayStartHour(hour: Int): String =
     String.format(Locale.ROOT, "%02d:00", hour)
 
-private enum class ExportFeedback { DONE, FAILED }
-
-private sealed interface ImportFeedback {
-    data class Done(val summary: ImportSummary) : ImportFeedback
-    data object Failed : ImportFeedback
-}
 
 @Composable
 private fun SettingsRow(
