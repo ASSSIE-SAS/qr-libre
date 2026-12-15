@@ -90,6 +90,12 @@
     <string name="settings_import_hint">读取导出的 JSON，不会删除已有内容。</string>
     <string name="settings_import_done">已导入 %1$d。已存在 %2$d。无法读取 %3$d。</string>
     <string name="settings_import_failed">无法导入，请重试。</string>
+    <string name="settings_check_updates">检查更新</string>
+    <string name="settings_version">版本 %1$s</string>
+    <string name="settings_update_checking">正在检查…</string>
+    <string name="settings_update_up_to_date">已是最新版本（%1$s）。</string>
+    <string name="settings_update_failed">无法检查，请重试。</string>
+    <string name="settings_update_offline">接受条款后才能检查更新。</string>
     <string name="announce_local_title">在这部手机播报</string>
     <string name="announce_local_delegated">通知会发送到负责播报的手机。</string>
     <string name="announce_local_delegated_fallback">通知会发送到负责播报的手机。如果未连接，则在此手机播报。</string>
