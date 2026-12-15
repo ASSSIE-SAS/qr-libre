@@ -449,8 +449,12 @@
     <string name="legal_withdraw_no_email">Este comercio no tiene correo registrado, así que el retiro no se puede confirmar desde la app. Escribe a soporte para retirarlo, o desconecta este teléfono en Validación.</string>
     <string name="settings_theme_title">Tema oscuro</string>
     <string name="settings_theme_detail">Fondo oscuro en toda la app.</string>
-    <string name="settings_day_start_title">Inicio del día</string>
-    <string name="settings_day_start_detail">Los totales cambian de día a las %1$s</string>
-    <string name="settings_day_start_dialog_body">Elige la hora en que empieza el día para los totales de Inicio e Historial.</string>
+    <string name="settings_day_schedule_title">Horario del día</string>
+    <string name="settings_day_schedule_full">Día completo desde las %1$s</string>
+    <string name="settings_day_schedule_range">De %1$s a %2$s</string>
+    <string name="settings_day_schedule_dialog_body">Elige la hora de inicio y de final. Si son iguales, el día dura 24 h.</string>
+    <string name="settings_day_start_label">Inicio</string>
+    <string name="settings_day_end_label">Final</string>
+    <string name="settings_day_schedule_confirm">Listo</string>
     <string name="hero_week_summary">Esta semana: %1$s · %2$s</string>
 </resources>

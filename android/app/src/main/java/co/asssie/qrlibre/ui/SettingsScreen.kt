@@ -13,17 +13,19 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -102,7 +104,21 @@ internal fun SettingsScreen(
     var dayStartHour by remember(cutoffStore) {
         mutableStateOf(cutoffStore.startHour())
     }
+    var dayEndHour by remember(cutoffStore) {
+        mutableStateOf(cutoffStore.endHour())
+    }
+    var pickStart by remember { mutableStateOf(dayStartHour) }
+    var pickEnd by remember { mutableStateOf(dayEndHour) }
     var showDayStartDialog by remember { mutableStateOf(false) }
+    val scheduleDetail = if (dayStartHour == dayEndHour) {
+        stringResource(R.string.settings_day_schedule_full, formatDayStartHour(dayStartHour))
+    } else {
+        stringResource(
+            R.string.settings_day_schedule_range,
+            formatDayStartHour(dayStartHour),
+            formatDayStartHour(dayEndHour),
+        )
+    }
     val pairing = remember(pairingStore) {
         pairingSummary(pairingStore.role(), pairingStore.peer())
     }
@@ -368,12 +384,13 @@ internal fun SettingsScreen(
             )
             SettingsDivider()
             SettingsRow(
-                title = stringResource(R.string.settings_day_start_title),
-                detail = stringResource(
-                    R.string.settings_day_start_detail,
-                    formatDayStartHour(dayStartHour),
-                ),
-                onClick = { showDayStartDialog = true },
+                title = stringResource(R.string.settings_day_schedule_title),
+                detail = scheduleDetail,
+                onClick = {
+                    pickStart = dayStartHour
+                    pickEnd = dayEndHour
+                    showDayStartDialog = true
+                },
             )
             SettingsDivider()
             // The document is built from the rows loaded on entry. The system
@@ -524,44 +541,53 @@ internal fun SettingsScreen(
     if (showDayStartDialog) {
         AlertDialog(
             onDismissRequest = { showDayStartDialog = false },
-            title = { Text(stringResource(R.string.settings_day_start_title)) },
+            title = { Text(stringResource(R.string.settings_day_schedule_title)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = stringResource(R.string.settings_day_start_dialog_body),
+                        text = stringResource(R.string.settings_day_schedule_dialog_body),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
-                        items((0..23).toList()) { hour ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        cutoffStore.setStartHour(hour)
-                                        dayStartHour = hour
-                                        showDayStartDialog = false
-                                    }
-                                    .padding(vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                RadioButton(
-                                    selected = hour == dayStartHour,
-                                    onClick = null,
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(
-                                    text = formatDayStartHour(hour),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
-                        }
-                    }
+                    Text(
+                        text = stringResource(R.string.settings_day_start_label),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    HourChipRow(
+                        selected = pickStart,
+                        onSelect = { pickStart = it },
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_day_end_label),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    HourChipRow(
+                        selected = pickEnd,
+                        onSelect = { pickEnd = it },
+                    )
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showDayStartDialog = false }) {
+                Button(
+                    onClick = {
+                        cutoffStore.setSchedule(pickStart, pickEnd)
+                        dayStartHour = pickStart
+                        dayEndHour = pickEnd
+                        showDayStartDialog = false
+                    },
+                ) {
+                    Text(stringResource(R.string.settings_day_schedule_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showDayStartDialog = false },
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                ) {
                     Text(stringResource(R.string.action_cancel))
                 }
             },
@@ -569,6 +595,24 @@ internal fun SettingsScreen(
     }
 }
 
+@Composable
+private fun HourChipRow(selected: Int, onSelect: (Int) -> Unit) {
+    val state = rememberLazyListState(
+        initialFirstVisibleItemIndex = (selected - 4).coerceAtLeast(0),
+    )
+    LazyRow(
+        state = state,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        items((0..23).toList()) { hour ->
+            FilterChip(
+                selected = hour == selected,
+                onClick = { onSelect(hour) },
+                label = { Text(formatDayStartHour(hour)) },
+            )
+        }
+    }
+}
 
 private fun formatDayStartHour(hour: Int): String =
     String.format(Locale.ROOT, "%02d:00", hour)
