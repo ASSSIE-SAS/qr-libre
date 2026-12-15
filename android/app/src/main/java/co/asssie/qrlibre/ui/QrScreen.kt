@@ -263,7 +263,7 @@ internal fun QrScreen(
                         Icon(
                             painter = painterResource(R.drawable.ic_qr),
                             contentDescription = null,
-                            tint = QrLibreColors.OnLime,
+                            tint = QrLibreColors.OnLimeSoft,
                             modifier = Modifier.size(44.dp),
                         )
                     }

@@ -21,8 +21,11 @@ import android.content.IntentFilter
 import android.os.Build
 import android.os.ParcelUuid
 import android.util.Log
+import co.asssie.qrlibre.data.preferences.DayCutoffStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.PairingStore
+import co.asssie.qrlibre.data.preferences.ThemeStore
+import co.asssie.qrlibre.pairing.CaptureConfig
 import co.asssie.qrlibre.pairing.CaptureFrame
 import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.pairing.encodeBase64Url
@@ -31,6 +34,7 @@ import co.asssie.qrlibre.pairing.isAllowedSubscriber
 import co.asssie.qrlibre.pairing.isStoredDisplay
 import co.asssie.qrlibre.pairing.peerOnFirstConnection
 import co.asssie.qrlibre.pairing.refreshedPeerName
+import co.asssie.qrlibre.pairing.sealConfig
 import co.asssie.qrlibre.pairing.sealFrame
 import co.asssie.qrlibre.pairing.shouldAdvertise
 import co.asssie.qrlibre.pairing.shouldBroadcast
@@ -91,6 +95,40 @@ class CaptureBroadcaster private constructor(context: Context) {
     /** Starts or reconciles the emitter side with the persisted role and peer. */
     fun start() {
         synchronized(lock) { startLocked() }
+    }
+
+    /**
+     * Sends the capture phone's theme and day window to the paired speaker.
+     * Displays are skipped: they only consume payment frames. Called after a
+     * subscription and whenever the owner changes either setting.
+     */
+    fun notifyConfigChanged() {
+        synchronized(lock) {
+            try {
+                if (store.role() != DeviceRole.CAPTURE) return
+                val payload = store.localPayload() ?: return
+                val server = server ?: return
+                val characteristic = characteristic ?: return
+                val targets = subscribers.filter { device ->
+                    !isStoredDisplay(remoteAddressOf(device), store.displayAddress())
+                }
+                if (targets.isEmpty()) return
+                val cutoff = DayCutoffStore(appContext)
+                val config = CaptureConfig(
+                    darkTheme = ThemeStore(appContext).isDark(),
+                    dayStartHour = cutoff.startHour(),
+                    dayEndHour = cutoff.endHour(),
+                )
+                val sealed = sealConfig(config, payload.secret).toByteArray(Charsets.UTF_8)
+                var sent = 0
+                for (device in targets) {
+                    if (notify(server, characteristic, device, sealed)) sent++
+                }
+                debug("config sent to $sent subscriber(s)")
+            } catch (error: Exception) {
+                debug("config send failed: ${error.javaClass.simpleName}")
+            }
+        }
     }
 
     /**
@@ -296,6 +334,7 @@ class CaptureBroadcaster private constructor(context: Context) {
                         value.contentEquals(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE) ||
                             value.contentEquals(BluetoothGattDescriptor.ENABLE_INDICATION_VALUE)
                         )
+                var sendConfig = false
                 if (descriptor?.uuid == CLIENT_CONFIG_UUID && device != null) {
                     val allowed = isAllowedSubscriber(
                         remoteAddress = remoteAddressOf(device),
@@ -324,6 +363,7 @@ class CaptureBroadcaster private constructor(context: Context) {
                     } else {
                         BluetoothGattDescriptor.DISABLE_NOTIFICATION_VALUE
                     }
+                    sendConfig = enabled && allowed
                     debug("subscription ${if (enabled) "on" else "off"}")
                 }
                 if (responseNeeded) {
@@ -335,6 +375,7 @@ class CaptureBroadcaster private constructor(context: Context) {
                         null,
                     )
                 }
+                if (sendConfig) notifyConfigChanged()
             }
 
             override fun onCharacteristicWriteRequest(

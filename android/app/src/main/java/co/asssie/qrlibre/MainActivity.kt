@@ -8,16 +8,21 @@ import android.provider.Settings
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
 import co.asssie.qrlibre.crash.CrashReport
 import co.asssie.qrlibre.crash.CrashStore
 import co.asssie.qrlibre.crash.crashFile
+import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.data.preferences.OnboardingStore
+import co.asssie.qrlibre.data.preferences.ThemeStore
 import co.asssie.qrlibre.data.image.decodeQrFromImage
 import co.asssie.qrlibre.notifications.ListenerConnection
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
@@ -32,6 +37,7 @@ import co.asssie.qrlibre.ui.BreBShareOutcome
 import co.asssie.qrlibre.ui.QrLibreApp
 import co.asssie.qrlibre.ui.breBShareOutcome
 import co.asssie.qrlibre.ui.QrLibreTheme
+import co.asssie.qrlibre.ui.qrLibreScrim
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -46,21 +52,32 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
     private var breBShare by mutableStateOf<BreBShare?>(null)
     private var shareSequence = 0L
 
+    private fun applySystemBars(darkTheme: Boolean) {
+        val scrim = qrLibreScrim(darkTheme)
+        val style = if (darkTheme) {
+            SystemBarStyle.dark(scrim)
+        } else {
+            SystemBarStyle.light(scrim, scrim)
+        }
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The app is light only, so both system bars keep dark icons. The scrim
-        // matches the page so devices that respect it do not show a mismatched
-        // band and the first frame never flashes white-on-white.
-        val pageScrim = 0xFFF7F7F7.toInt()
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(pageScrim, pageScrim),
-            navigationBarStyle = SystemBarStyle.light(pageScrim, pageScrim),
-        )
+        val themeStore = ThemeStore(this)
+        // Match the selected page so the system bars and the first frame never
+        // flash the opposite theme before composition.
+        applySystemBars(themeStore.isDark())
         val crashStore = CrashStore(crashFile(filesDir))
         crashReport = crashStore.read()
         val onboardingStore = OnboardingStore(this)
         setContent {
-            QrLibreTheme {
+            val store = remember { ThemeStore(this) }
+            var darkTheme by remember { mutableStateOf(store.isDark()) }
+            val configVersion by ConfigEvents.version.collectAsStateWithLifecycle()
+            LaunchedEffect(configVersion) { darkTheme = store.isDark() }
+            LaunchedEffect(darkTheme) { applySystemBars(darkTheme) }
+            QrLibreTheme(darkTheme = darkTheme) {
                 val listenerConnected by
                     ListenerConnection.connected.collectAsStateWithLifecycle()
                 // The speaker link and its voice belong to SpeakerService. The
@@ -84,6 +101,14 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     },
                     onboardingSeen = onboardingStore.seen(),
                     onOnboardingSeen = onboardingStore::markSeen,
+                    darkTheme = darkTheme,
+                    onDarkThemeChange = { enabled ->
+                        if (store.isDark() != enabled) {
+                            store.setDark(enabled)
+                            darkTheme = enabled
+                            CaptureBroadcaster.get(this).notifyConfigChanged()
+                        }
+                    },
                 )
             }
         }

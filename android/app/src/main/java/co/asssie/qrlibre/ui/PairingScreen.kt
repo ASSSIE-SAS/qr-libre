@@ -56,6 +56,7 @@ import co.asssie.qrlibre.bluetooth.hasBluetoothSendPermissions
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.PairedPeer
 import co.asssie.qrlibre.data.preferences.PairingStore
+import co.asssie.qrlibre.data.preferences.SpeakerTotalStore
 import co.asssie.qrlibre.pairing.CaptureFrame
 import co.asssie.qrlibre.pairing.PairingPayload
 import co.asssie.qrlibre.pairing.PairingStatus
@@ -148,6 +149,7 @@ internal fun PairingScreen(onBack: () -> Unit) {
                 // Drop the previous pairing's message and hand the new peer to
                 // the service, which is the only owner of the link.
                 SpeakerService.forgetLastMessage(context)
+                SpeakerTotalStore(context).clear()
                 SpeakerService.reconcile(context)
             }
         }
@@ -204,6 +206,7 @@ internal fun PairingScreen(onBack: () -> Unit) {
                     if (role != DeviceRole.CAPTURE) {
                         role = DeviceRole.CAPTURE
                         store.setRole(DeviceRole.CAPTURE)
+                        SpeakerTotalStore(context).clear()
                         // A role change forgets a peer made for the other direction.
                         peer = store.peer()
                         reconcileBluetooth(context)
@@ -220,6 +223,7 @@ internal fun PairingScreen(onBack: () -> Unit) {
                     if (role != DeviceRole.SPEAKER) {
                         role = DeviceRole.SPEAKER
                         store.setRole(DeviceRole.SPEAKER)
+                        SpeakerTotalStore(context).clear()
                         peer = store.peer()
                         reconcileBluetooth(context)
                         SpeakerService.reconcile(context)
@@ -235,6 +239,7 @@ internal fun PairingScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(20.dp))
             val onUnpair = {
                 store.clearPeer()
+                SpeakerTotalStore(context).clear()
                 if (role == DeviceRole.CAPTURE && store.rotateLocalPayload()) {
                     // A photographed QR must stop working once the peer is
                     // forgotten. The next capture use mints a new identity.
