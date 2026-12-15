@@ -19,6 +19,7 @@ import co.asssie.qrlibre.data.events.SelectionEvents
 import co.asssie.qrlibre.domain.parsePaymentNotice
 import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.speaker.AndroidCueSink
+import co.asssie.qrlibre.speaker.AnnouncementGate
 import co.asssie.qrlibre.speaker.LocalAnnouncer
 import co.asssie.qrlibre.speaker.shouldAnnounceAsFallback
 import co.asssie.qrlibre.speaker.shouldAnnounceLocally
@@ -201,14 +202,23 @@ class QrLibreNotificationListener : NotificationListenerService() {
                 packageName = sourcePackage,
                 providerVerified = providerVerified,
             )
-            val delivered = broadcastCapture(message)
+            // The cross-channel gate runs once, before any sound or Bluetooth
+            // frame, so a payment also announced by email stays silent on
+            // whichever phone would have played it.
+            val announceAllowed = providerVerified && amountMinor != null &&
+                AnnouncementGate.shouldAnnounce(
+                    amountMinor,
+                    AnnouncementGate.Source.NOTIFICATION,
+                    System.currentTimeMillis(),
+                )
+            val delivered = if (announceAllowed) broadcastCapture(message) else false
             // Only a row that exists reaches the local voice, and only after
             // the Bluetooth send. The decision comes from the pairing snapshot
             // refreshed on every change, so the worker does not re-read the
             // store for each notice. A paired speaker or display that did not
             // get this notice leaves it to this phone, so it is never lost.
-            val speakHere = announceHere || (announceIfUndelivered && !delivered)
-            if (speakHere && providerVerified) {
+            val speakHere = announceAllowed && (announceHere || (announceIfUndelivered && !delivered))
+            if (speakHere) {
                 announceLocally(sourcePackage, message)
             }
         } catch (cancelled: CancellationException) {
