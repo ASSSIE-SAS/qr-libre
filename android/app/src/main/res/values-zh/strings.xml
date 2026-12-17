@@ -337,7 +337,6 @@
     <string name="validation_syncing">正在同步…</string>
     <string name="validation_disconnect">断开并撤销令牌</string>
     <string name="validation_delete_local">仅从这台手机删除</string>
-    <string name="validation_observations_title">通过邮件观察到的付款</string>
     <string name="validation_empty">还没有邮件收款。</string>
     <string name="validation_note">这些收款来自邮件，不是银行确认。</string>
     <string name="validation_direction_received">转入</string>

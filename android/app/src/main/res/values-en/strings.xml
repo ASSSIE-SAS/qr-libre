@@ -346,7 +346,6 @@
     <string name="validation_syncing">Syncing…</string>
     <string name="validation_disconnect">Disconnect and revoke the token</string>
     <string name="validation_delete_local">Delete from this phone only</string>
-    <string name="validation_observations_title">Payments observed by email</string>
     <string name="validation_empty">No email payments yet.</string>
     <string name="validation_note">These payments arrived by email; they are not a bank confirmation.</string>
     <string name="validation_direction_received">Received</string>
