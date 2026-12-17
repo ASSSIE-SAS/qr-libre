@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -37,6 +38,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.first
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -318,7 +320,10 @@ internal fun QrLibreApp(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
     ) {
-        Column(
+        // A Box, not a Column: the three root tabs scroll edge to edge and
+        // the floating bar overlays them, so content flows under the pill and
+        // dissolves into the page instead of ending with a hard cut above it.
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
@@ -334,8 +339,7 @@ internal fun QrLibreApp(
             AnimatedContent(
                 targetState = dest,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
+                    .fillMaxSize()
                     // The page background is opaque under the navigation bar and
                     // the activity draws edge to edge, so a pushed screen must
                     // keep its last row (an action button, a note) above that
@@ -675,11 +679,14 @@ internal fun QrLibreApp(
             }
 
             // The bar belongs to the three roots only: pushed screens keep
-            // their own back header and never show it.
+            // their own back header and never show it. It floats over the
+            // content, which scrolls under it and fades into the page.
             if (dest == Dest.HISTORY) {
+                FloatingBarOverflow(Modifier.matchParentSize())
                 QrLibreBottomBar(
                     selected = rootTab,
                     onSelect = { rootTab = it },
+                    modifier = Modifier.align(Alignment.BottomCenter),
                 )
             }
         }
