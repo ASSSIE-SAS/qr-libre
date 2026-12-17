@@ -448,6 +448,10 @@ internal fun QrLibreApp(
                         HorizontalPager(
                             state = pagerState,
                             modifier = Modifier.fillMaxSize(),
+                            // Inicio and Portafolio stay composed next to each
+                            // other so switching tabs never reloads from the DB
+                            // (that reload painted a blank frame first).
+                            beyondViewportPageCount = 1,
                             // The default snap spring crawls on this device's
                             // vendor scale; a short emphasized tween makes the
                             // release settle crisp instead of drifting.

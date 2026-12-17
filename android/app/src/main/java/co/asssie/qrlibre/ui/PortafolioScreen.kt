@@ -80,6 +80,11 @@ private data class PortafolioState(
     val debits: List<RadarDebit>,
 )
 
+/** Last loaded snapshot so a returning tab paints data on its first frame. */
+private object PortafolioCache {
+    var state: PortafolioState? = null
+}
+
 private val productOptions = listOf(
     AccountProduct.AHORRO,
     AccountProduct.CORRIENTE,
@@ -98,18 +103,19 @@ internal fun PortafolioScreen(
 ) {
     val context = LocalContext.current
     val store = remember(context) { RadarStore(context) }
-    val rise = remember { Animatable(0f) }
     val risePx = with(LocalDensity.current) { 96.dp.toPx() }
+    // Created at the offset on the key change so the first frame is already
+    // raised: creating it at 0 and snapping later painted a flash at rest.
+    val rise = remember(riseKey) { Animatable(if (riseKey > 0) risePx else 0f) }
     LaunchedEffect(riseKey) {
         if (riseKey > 0) {
-            rise.snapTo(risePx)
             rise.animateTo(0f, tween(durationMillis = 220, easing = EmphasizedDecelerate))
         }
     }
     val captureVersion by CaptureEvents.version.collectAsStateWithLifecycle()
     val configVersion by ConfigEvents.version.collectAsStateWithLifecycle()
 
-    var state by remember { mutableStateOf<PortafolioState?>(null) }
+    var state by remember { mutableStateOf(PortafolioCache.state) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var showHow by rememberSaveable { mutableStateOf(false) }
 
@@ -123,6 +129,7 @@ internal fun PortafolioScreen(
             val rule = GmfRules.forYear(year)
             val summary = rule?.let { summarize(accounts, debits, now, it) }
             PortafolioState(accounts = accounts, summary = summary, debits = debits)
+                .also { PortafolioCache.state = it }
         }
     }
 

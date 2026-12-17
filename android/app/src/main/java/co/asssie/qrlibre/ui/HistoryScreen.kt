@@ -137,11 +137,12 @@ internal fun HistoryScreen(
     val context = LocalContext.current
     val db = remember { CapturesDb.get(context) }
     // Lemon-style tab switch: the entering page's content rises into place.
-    val rise = remember { Animatable(0f) }
     val risePx = with(LocalDensity.current) { 96.dp.toPx() }
+    // Created at the offset on the key change so the first frame is already
+    // raised: creating it at 0 and snapping later painted a flash at rest.
+    val rise = remember(riseKey) { Animatable(if (riseKey > 0) risePx else 0f) }
     LaunchedEffect(riseKey) {
         if (riseKey > 0) {
-            rise.snapTo(risePx)
             rise.animateTo(0f, tween(durationMillis = 220, easing = EmphasizedDecelerate))
         }
     }
