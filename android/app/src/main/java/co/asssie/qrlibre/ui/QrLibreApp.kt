@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +36,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -364,45 +366,60 @@ internal fun QrLibreApp(
                         // A settle only speaks for the user when the shell is
                         // not itself driving the pager: during (or right
                         // after) a programmatic scroll toward target T, an
-                        // arriving settle is a stale event of the cancelled
-                        // animation and must not revert the selection.
+                        // arriving target change is a stale event of the
+                        // cancelled animation and must not revert the
+                        // selection.
                         val programmaticTarget = remember { mutableStateOf<Int?>(null) }
                         LaunchedEffect(pagerState) {
-                            snapshotFlow { pagerState.settledPage }.collect { page ->
+                            // targetPage, not settledPage: the bar must answer
+                            // the finger the moment the pager commits to a
+                            // page (mid-drag crossing or right at release).
+                            // settledPage only flips after the whole settle
+                            // animation ends, which on slow settles read as
+                            // the selection lagging ~2s behind the screen.
+                            snapshotFlow { pagerState.targetPage }.collect { page ->
                                 if (programmaticTarget.value == null) {
-                                    val settled = RootTab.entries[page]
-                                    if (settled != rootTab) rootTab = settled
+                                    val targeted = RootTab.entries[page]
+                                    if (targeted != rootTab) rootTab = targeted
                                 }
                             }
                         }
                         LaunchedEffect(rootTab) {
                             val target = rootTab.ordinal
                             if (pagerState.settledPage != target) {
-                                programmaticTarget.value = target
-                                try {
-                                    // The pager's default scroll spec is a slow
-                                    // spring that also walks through the middle
-                                    // page, so a bar tap took seconds to land.
-                                    // A short emphasized tween keeps the arrival
-                                    // visible but quick; with system animations
-                                    // off the page snaps instead of crawling.
-                                    if (motionEnabled) {
-                                        pagerState.animateScrollToPage(
-                                            target,
-                                            animationSpec = tween(
-                                                durationMillis = 280,
-                                                easing = EmphasizedDecelerate,
-                                            ),
-                                        )
-                                    } else {
-                                        pagerState.scrollToPage(target)
-                                    }
-                                } finally {
-                                    // Only this scroll's own finally may clear
-                                    // its target: a newer scroll may already
-                                    // have replaced the value.
-                                    if (programmaticTarget.value == target) {
-                                        programmaticTarget.value = null
+                                // A user gesture owns the pager until it
+                                // settles: the shell never fights the finger.
+                                // Once idle, re-check: the gesture may have
+                                // landed exactly where rootTab already
+                                // wanted, and no scroll is needed.
+                                snapshotFlow { pagerState.isScrollInProgress }.first { !it }
+                                if (pagerState.settledPage != target) {
+                                    programmaticTarget.value = target
+                                    try {
+                                        // The pager's default scroll spec is a slow
+                                        // spring that also walks through the middle
+                                        // page, so a bar tap took seconds to land.
+                                        // A short emphasized tween keeps the arrival
+                                        // visible but quick; with system animations
+                                        // off the page snaps instead of crawling.
+                                        if (motionEnabled) {
+                                            pagerState.animateScrollToPage(
+                                                target,
+                                                animationSpec = tween(
+                                                    durationMillis = 280,
+                                                    easing = EmphasizedDecelerate,
+                                                ),
+                                            )
+                                        } else {
+                                            pagerState.scrollToPage(target)
+                                        }
+                                    } finally {
+                                        // Only this scroll's own finally may clear
+                                        // its target: a newer scroll may already
+                                        // have replaced the value.
+                                        if (programmaticTarget.value == target) {
+                                            programmaticTarget.value = null
+                                        }
                                     }
                                 }
                             }
@@ -410,6 +427,16 @@ internal fun QrLibreApp(
                         HorizontalPager(
                             state = pagerState,
                             modifier = Modifier.fillMaxSize(),
+                            // The default snap spring crawls on this device's
+                            // vendor scale; a short emphasized tween makes the
+                            // release settle crisp instead of drifting.
+                            flingBehavior = PagerDefaults.flingBehavior(
+                                pagerState,
+                                snapAnimationSpec = tween(
+                                    durationMillis = 260,
+                                    easing = EmphasizedDecelerate,
+                                ),
+                            ),
                         ) { page ->
                             val tab = RootTab.entries[page]
                             when (tab) {
