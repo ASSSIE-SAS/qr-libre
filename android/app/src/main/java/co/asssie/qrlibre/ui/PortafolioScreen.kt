@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -128,47 +129,56 @@ internal fun PortafolioScreen(
     LaunchedEffect(role, captureVersion, configVersion) {
         state = withContext(Dispatchers.IO) {
             val now = System.currentTimeMillis()
-            // Existing installs keep credits from before accounts were listed;
-            // backfill from the saved history and email observations first.
-            val capturesDb = CapturesDb.get(context)
-            val recentCaptures = capturesDb.recentCaptures()
-            store.ensureAccountsFromCaptures(recentCaptures)
-            store.backfillDebitsFromCaptures(recentCaptures)
-            store.ensureAccountsFromObservations(EmailObservationsDb.get(context).recent())
-            store.keepOnlyLatestMarked()
-            val accounts = store.accounts()
+            val speakerRole = role == DeviceRole.SPEAKER
             val window = monthWindow(now)
             val monthRange = LocalDayRange(window.startMs, window.endExclusiveMs)
-            val speakerRole = role == DeviceRole.SPEAKER
-            val monthCaptures = if (speakerRole) {
-                emptyList()
+            if (speakerRole) {
+                // Accounts, outflows and the 4x1000 live on the capturing
+                // phone; the speaker only shows the synced month received.
+                val monthCredits = runCatching {
+                    historyWindowTotals(
+                        role,
+                        emptyList(),
+                        SpeakerTotalStore(context).entries(now),
+                        monthRange,
+                    )
+                }.getOrNull()
+                PortafolioState(
+                    accounts = emptyList(),
+                    summary = null,
+                    debits = emptyList(),
+                    monthCredits = monthCredits,
+                    creditsByAccount = emptyMap(),
+                ).also { PortafolioCache.state = it }
             } else {
-                capturesDb.capturesBetween(monthRange.startMs, monthRange.endMs)
+                // Existing installs keep credits from before accounts were listed;
+                // backfill from the saved history and email observations first.
+                val capturesDb = CapturesDb.get(context)
+                val recentCaptures = capturesDb.recentCaptures()
+                store.ensureAccountsFromCaptures(recentCaptures)
+                store.backfillDebitsFromCaptures(recentCaptures)
+                store.ensureAccountsFromObservations(EmailObservationsDb.get(context).recent())
+                store.keepOnlyLatestMarked()
+                val accounts = store.accounts()
+                val monthCaptures = capturesDb.capturesBetween(monthRange.startMs, monthRange.endMs)
+                val monthCredits = runCatching {
+                    historyWindowTotals(role, monthCaptures, emptyList(), monthRange)
+                }.getOrNull()
+                val creditsByAccount = runCatching {
+                    monthCreditsByAccount(monthCaptures)
+                }.getOrDefault(emptyMap())
+                val debits = store.debitsBetween(window.startMs, window.endExclusiveMs)
+                val year = Instant.ofEpochMilli(now).atZone(ZoneId.of("America/Bogota")).year
+                val rule = GmfRules.forYear(year)
+                val summary = rule?.let { summarize(accounts, debits, now, it) }
+                PortafolioState(
+                    accounts = accounts,
+                    summary = summary,
+                    debits = debits,
+                    monthCredits = monthCredits,
+                    creditsByAccount = creditsByAccount,
+                ).also { PortafolioCache.state = it }
             }
-            val monthCredits = runCatching {
-                historyWindowTotals(
-                    role,
-                    monthCaptures,
-                    if (speakerRole) SpeakerTotalStore(context).entries(now) else emptyList(),
-                    monthRange,
-                )
-            }.getOrNull()
-            val creditsByAccount = if (speakerRole) {
-                emptyMap()
-            } else {
-                runCatching { monthCreditsByAccount(monthCaptures) }.getOrDefault(emptyMap())
-            }
-            val debits = store.debitsBetween(window.startMs, window.endExclusiveMs)
-            val year = Instant.ofEpochMilli(now).atZone(ZoneId.of("America/Bogota")).year
-            val rule = GmfRules.forYear(year)
-            val summary = rule?.let { summarize(accounts, debits, now, it) }
-            PortafolioState(
-                accounts = accounts,
-                summary = summary,
-                debits = debits,
-                monthCredits = monthCredits,
-                creditsByAccount = creditsByAccount,
-            ).also { PortafolioCache.state = it }
         }
     }
 
@@ -178,7 +188,8 @@ internal fun PortafolioScreen(
     } else {
         Modifier
     }
-    val selectedKey = selected
+    val speakerRole = role == DeviceRole.SPEAKER
+    val selectedKey = if (speakerRole) null else selected
     val selectedAccount = selectedKey?.let { key ->
         loaded.accounts.firstOrNull { it.entityKey == key }
     }
@@ -249,7 +260,7 @@ internal fun PortafolioScreen(
                 }
             }
         }
-        if (BuildConfig.LITE) {
+        if (BuildConfig.LITE && !speakerRole) {
             item(key = "lite-note") {
                 Text(
                     text = stringResource(R.string.portfolio_lite_note),
@@ -262,7 +273,7 @@ internal fun PortafolioScreen(
                 )
             }
         }
-        if (showCoverageNote) {
+        if (showCoverageNote && !speakerRole) {
             item(key = "coverage-note") {
                 Text(
                     text = stringResource(R.string.portfolio_coverage_note),
@@ -275,7 +286,13 @@ internal fun PortafolioScreen(
                 )
             }
         }
-        if (loaded.accounts.isEmpty()) {
+        if (speakerRole) {
+            item(key = "speaker-note") {
+                Box(modifier = riseModifier) {
+                    SpeakerPortfolioNote()
+                }
+            }
+        } else if (loaded.accounts.isEmpty()) {
             item(key = "empty") {
                 Box(modifier = riseModifier) {
                     EmptyCard(stringResource(R.string.portfolio_empty))
@@ -309,6 +326,49 @@ internal fun PortafolioScreen(
                         Spacer(Modifier.weight(1f))
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SpeakerPortfolioNote() {
+    FlatCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(QrLibreColors.LimeSoft),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_portfolio),
+                    contentDescription = null,
+                    tint = QrLibreColors.OnLimeSoft,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.portfolio_speaker_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.portfolio_speaker_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

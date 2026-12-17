@@ -523,6 +523,8 @@
     <string name="portfolio_gmf_label">4×1000</string>
     <string name="portfolio_account_gmf">4×1000：%1$s</string>
     <string name="portfolio_empty">收到收款或转账通知后，账户会显示在这里。</string>
+    <string name="portfolio_speaker_title">在主手机上查看</string>
+    <string name="portfolio_speaker_body">账户、支出和 4×1000 在负责捕获的手机上查看。本手机只接收付款。</string>
     <string name="portfolio_action_cuentas">账户</string>
     <string name="portfolio_action_como">如何计算</string>
     <string name="portfolio_lite_note">此版本只看到通过邮件到达的通知。</string>
