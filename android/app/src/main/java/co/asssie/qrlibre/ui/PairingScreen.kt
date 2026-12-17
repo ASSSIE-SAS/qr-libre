@@ -17,12 +17,14 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -33,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,8 +50,10 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
 import co.asssie.qrlibre.bluetooth.bluetoothReceivePermissions
@@ -96,6 +101,8 @@ internal fun PairingScreen(onBack: () -> Unit) {
     var showSetup by remember {
         mutableStateOf(role != DeviceRole.CAPTURE || peer != null)
     }
+    var announceLocal by remember { mutableStateOf(store.announceLocal()) }
+    val displayBonded = store.displayAddress() != null
     // Android 12+ asks for Bluetooth at runtime. Capture still works without
     // it; only the forward to the speaker stays off.
     var bluetoothGranted by remember { mutableStateOf(hasBluetoothSendPermissions(context)) }
@@ -182,6 +189,12 @@ internal fun PairingScreen(onBack: () -> Unit) {
         )
     }
 
+    val updateAnnounceLocal: (Boolean) -> Unit = { enabled ->
+        store.setAnnounceLocal(enabled)
+        announceLocal = enabled
+        SpeakerService.reconcile(context)
+    }
+
     val chooseRole: (DeviceRole) -> Unit = { newRole ->
         if (role != newRole) {
             role = newRole
@@ -218,7 +231,20 @@ internal fun PairingScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(20.dp))
 
             if (!setupVisible) {
-                DefaultSinglePhoneCard(onConfigure = { showSetup = true })
+                DefaultSinglePhoneCard(
+                    showAnnounceToggle = !BuildConfig.LITE,
+                    announceLocal = announceLocal,
+                    onAnnounceLocalChange = updateAnnounceLocal,
+                    toggleTitle = stringResource(
+                        if (displayBonded) R.string.announce_local_fallback_display_title
+                        else R.string.announce_local_title,
+                    ),
+                    toggleDetail = stringResource(
+                        if (displayBonded) R.string.announce_local_display_fallback
+                        else R.string.announce_local_local_detail,
+                    ),
+                    onConfigure = { showSetup = true },
+                )
                 return@Column
             }
 
@@ -289,6 +315,24 @@ internal fun PairingScreen(onBack: () -> Unit) {
                     onRequestBluetooth = {
                         requestBluetooth.launch(bluetoothPermissions.toTypedArray())
                     },
+                    announcementToggle = if (!BuildConfig.LITE && (summary.paired || displayBonded)) {
+                        {
+                            LocalAnnounceToggle(
+                                title = stringResource(
+                                    if (displayBonded) R.string.announce_local_fallback_display_title
+                                    else R.string.announce_local_fallback_title,
+                                ),
+                                detail = stringResource(
+                                    if (displayBonded) R.string.announce_local_display_fallback
+                                    else R.string.announce_local_delegated_fallback,
+                                ),
+                                checked = announceLocal,
+                                onCheckedChange = updateAnnounceLocal,
+                            )
+                        }
+                    } else {
+                        null
+                    },
                 )
 
                 DeviceRole.SPEAKER -> SpeakerSection(
@@ -347,7 +391,14 @@ internal fun PairingScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun DefaultSinglePhoneCard(onConfigure: () -> Unit) {
+private fun DefaultSinglePhoneCard(
+    showAnnounceToggle: Boolean,
+    announceLocal: Boolean,
+    onAnnounceLocalChange: (Boolean) -> Unit,
+    toggleTitle: String,
+    toggleDetail: String,
+    onConfigure: () -> Unit,
+) {
     FlatCard {
         Column(
             modifier = Modifier
@@ -379,6 +430,14 @@ private fun DefaultSinglePhoneCard(onConfigure: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (showAnnounceToggle) {
+                LocalAnnounceToggle(
+                    title = toggleTitle,
+                    detail = toggleDetail,
+                    checked = announceLocal,
+                    onCheckedChange = onAnnounceLocalChange,
+                )
+            }
             SecondaryActionButton(
                 text = stringResource(R.string.pairing_configure_action),
                 onClick = onConfigure,
@@ -389,6 +448,49 @@ private fun DefaultSinglePhoneCard(onConfigure: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+@Composable
+private fun LocalAnnounceToggle(
+    title: String,
+    detail: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .toggleable(
+                value = checked,
+                role = Role.Switch,
+                onValueChange = onCheckedChange,
+            )
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = detail,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+        )
     }
 }
 
@@ -484,8 +586,13 @@ private fun CaptureSection(
     onUnpair: () -> Unit,
     bluetoothNeedsPermission: Boolean,
     onRequestBluetooth: () -> Unit,
+    announcementToggle: (@Composable () -> Unit)? = null,
 ) {
     PairingStatusLine(summary)
+    if (announcementToggle != null) {
+        Spacer(Modifier.height(10.dp))
+        announcementToggle()
+    }
     if (summary.canUnpair) {
         Spacer(Modifier.height(10.dp))
         UnpairButton(onUnpair)
