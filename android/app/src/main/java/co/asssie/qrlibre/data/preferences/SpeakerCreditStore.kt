@@ -14,6 +14,9 @@ data class SpeakerCredit(
     val amountMinor: Long,
 )
 
+/** Result of trying to add one credit to the speaker ledger. */
+enum class CreditRecordOutcome { RECORDED, DUPLICATE, REJECTED }
+
 /** Stable credit identity; old senders without `uid` fall back to shape+time. */
 fun cryptoUid(frame: CaptureFrame): String = frame.uid.ifBlank {
     "x:${frame.id}:${frame.epochMs}:${frame.amountMinor ?: 0}"
@@ -71,21 +74,23 @@ class SpeakerCreditStore(context: Context) {
             .sortedByDescending { it.epochMs }
     }
 
-    /** Returns false when [credit] was already recorded or is unusable. */
+    /** Adds a new credit once; a repeated uid reports duplicate. */
     fun record(
         credit: SpeakerCredit,
         nowMs: Long = System.currentTimeMillis(),
-    ): Boolean {
-        if (credit.uid.isBlank() || credit.epochMs <= 0L || credit.amountMinor <= 0L) return false
+    ): CreditRecordOutcome {
+        if (credit.uid.isBlank() || credit.epochMs <= 0L || credit.amountMinor <= 0L) {
+            return CreditRecordOutcome.REJECTED
+        }
         val existing = entries(nowMs)
-        if (existing.any { it.uid == credit.uid }) return false
+        if (existing.any { it.uid == credit.uid }) return CreditRecordOutcome.DUPLICATE
         val updated = (existing + credit)
             .sortedBy { it.epochMs }
             .takeLast(MAX_ENTRIES)
         prefs.edit()
             .putString(KEY_ENTRIES, encodeSpeakerCredits(updated))
             .apply()
-        return true
+        return CreditRecordOutcome.RECORDED
     }
 
     fun clear() {

@@ -97,7 +97,7 @@ class CaptureBroadcaster private constructor(context: Context) {
         val backfill: Boolean,
     )
 
-    private data class Outbound(val device: BluetoothDevice?, val frame: PendingFrame)
+    private data class Outbound(val device: BluetoothDevice, val frame: PendingFrame)
 
     private val handler = Handler(Looper.getMainLooper())
     private val outbound = ArrayDeque<Outbound>()
@@ -236,27 +236,21 @@ class CaptureBroadcaster private constructor(context: Context) {
                     amountMinor = checkNotNull(amountMinor),
                     backfill = false,
                 )
-                if (outbound.isEmpty() && !drainScheduled) {
-                    val server = server ?: return false
-                    val characteristic = characteristic ?: return false
-                    val sent = notifyFrameLocked(
-                        server = server,
-                        characteristic = characteristic,
-                        targets = subscribers.toList(),
-                        pending = pending,
-                        secret = payload.secret,
-                    )
-                    debug("frame sent to $sent subscriber(s)")
-                    return sent > 0
-                }
-                // A live payment must not wait behind a paced backfill.
-                outbound.addFirst(Outbound(device = null, frame = pending))
-                if (drainScheduled) {
-                    handler.removeCallbacks(drainRunnable)
-                    drainScheduled = false
-                }
-                scheduleDrainLocked(0L)
-                true
+                // A live payment is sent right away with the next counter, ahead
+                // of any paced backfill still queued; the lock keeps send order
+                // and counter order identical. Returning the real notify result
+                // lets the caller fall back to local speech when delivery fails.
+                val server = server ?: return false
+                val characteristic = characteristic ?: return false
+                val sent = notifyFrameLocked(
+                    server = server,
+                    characteristic = characteristic,
+                    targets = subscribers.toList(),
+                    pending = pending,
+                    secret = payload.secret,
+                )
+                debug("frame sent to $sent subscriber(s)")
+                sent > 0
             } catch (error: Exception) {
                 // A Bluetooth problem must never propagate into the capture path.
                 debug("send failed: ${error.javaClass.simpleName}")
@@ -673,11 +667,7 @@ class CaptureBroadcaster private constructor(context: Context) {
         if (payload != null && server != null && characteristic != null &&
             store.role() == DeviceRole.CAPTURE
         ) {
-            val targets = when {
-                item.device == null -> subscribers.toList()
-                item.device in subscribers -> listOf(item.device)
-                else -> emptyList()
-            }
+            val targets = if (item.device in subscribers) listOf(item.device) else emptyList()
             if (targets.isNotEmpty()) {
                 val sent = notifyFrameLocked(
                     server = server,
@@ -696,7 +686,8 @@ class CaptureBroadcaster private constructor(context: Context) {
             }
         }
         if (outbound.isNotEmpty()) {
-            scheduleDrainLocked(if (item.frame.backfill) BACKFILL_INTERVAL_MS else 0L)
+            val nextIsBackfill = outbound.firstOrNull()?.frame?.backfill == true
+            scheduleDrainLocked(if (nextIsBackfill) BACKFILL_INTERVAL_MS else 0L)
         }
     }
 
