@@ -125,15 +125,15 @@
     <string name="display_permission_action">Allow Bluetooth</string>
 
     <string name="pairing_title">Pairing</string>
-    <string name="pairing_intro">Two phones in the same shop: one captures notices and the other announces.</string>
-    <string name="pairing_role_question">What does this phone do?</string>
-    <string name="pairing_role_capture_title">This phone captures</string>
+    <string name="pairing_intro">By default, this phone captures notices and announces them here. Pair another phone only if you want it to announce somewhere else.</string>
+    <string name="pairing_role_question">How do you want to use the two phones?</string>
+    <string name="pairing_role_capture_title">This phone captures and sends</string>
     <string name="pairing_role_capture_body">It saves notices from the apps you choose and sends them to the phone that announces.</string>
     <string name="pairing_role_speaker_title">This phone announces</string>
-    <string name="pairing_role_speaker_body">It stays in the shop and reads incoming notices aloud.</string>
-    <string name="pairing_role_change_note">Changing roles unpairs the phone.</string>
+    <string name="pairing_role_speaker_body">It receives notices from the other phone and reads them aloud here.</string>
+    <string name="pairing_role_change_note">Changing the option unpairs the phones.</string>
 
-    <string name="pairing_status_capture_unpaired">Unpaired. Show this code to the phone that announces.</string>
+    <string name="pairing_status_capture_unpaired">Unpaired. Scan this code on the other phone.</string>
     <string name="pairing_status_capture_paired">Paired with %1$s.</string>
     <string name="pairing_status_speaker_unpaired">Unpaired. Scan the code on the capture phone.</string>
     <string name="pairing_status_speaker_paired">Paired with %1$s.</string>
@@ -155,7 +155,7 @@
 
     <string name="pairing_qr_label">Pairing QR code</string>
     <string name="pairing_qr_name">Name in the code: %1$s</string>
-    <string name="pairing_qr_hint">The other phone scans it once. The code is only shown on this screen and is not sent to any server.</string>
+    <string name="pairing_qr_hint">On the other phone, open QR Libre, go to Pairing, choose “This phone announces” and scan this code. The code is only shown here and is not sent to any server.</string>
     <string name="pairing_scan">Scan QR</string>
     <string name="pairing_scan_hint">Point at the code on the capture phone. You only need to scan it once.</string>
     <string name="pairing_scan_invalid">That code is not from QR Libre. Nothing was saved.</string>
@@ -464,4 +464,15 @@
     <string name="data_export_count">Notices saved on this phone: %1$d</string>
     <string name="data_exporting">Exporting…</string>
     <string name="data_importing">Importing…</string>
+    <string name="pairing_two_phones_intro">Two phones in the same shop: one captures notices and the other announces.</string>
+    <string name="pairing_default_label">Normal use on this phone</string>
+    <string name="pairing_default_title">This phone announces</string>
+    <string name="pairing_default_body">It captures notices from your apps and reads them aloud here. Nothing needs to be paired.</string>
+    <string name="pairing_configure_action">Set up two phones</string>
+    <string name="pairing_configure_hint">This phone captures and another announces, or this phone announces for another that captures.</string>
+    <string name="pairing_configure_title">Set up two phones</string>
+    <string name="pairing_configure_cancel">Cancel setup</string>
+    <string name="pairing_use_single_action">Use only this phone</string>
+    <string name="pairing_use_single_hint">If you do not want two phones, QR Libre can capture and announce right here.</string>
+    <string name="pairing_two_phones_title">Two phones paired</string>
 </resources>
