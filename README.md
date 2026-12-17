@@ -17,9 +17,9 @@ Un proyecto de [ASSSIE SAS](https://www.asssie.co) · [asssie.co/qr-libre](https
 Hay dos ediciones y se instalan al lado, porque tienen paquetes distintos.
 
 - **Full** (`co.asssie.qrlibre`): la caja que escucha las notificaciones del teléfono y, si la activas, también anuncia los pagos que llegan por correo.
-  **[Descargar QR Libre 0.8.13](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.13-android/QR-Libre-0.8.13-signed.apk)**
+  **[Descargar QR Libre 0.8.14](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.14-android/QR-Libre-0.8.14-signed.apk)**
 - **Lite** (`co.asssie.qrlibre.lite`): solo pagos por correo. **No lee notificaciones** ni declara ese acceso, así que no muestra el aviso de acceso a datos sensibles.
-  **[Descargar QR Libre Lite 0.8.13](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.13-lite-android/QR-Libre-Lite-0.8.13-signed.apk)**
+  **[Descargar QR Libre Lite 0.8.14](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.14-lite-android/QR-Libre-Lite-0.8.14-signed.apk)**
 
 [Todas las versiones](https://github.com/ASSSIE-SAS/qr-libre/releases)
 
