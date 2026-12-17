@@ -63,6 +63,7 @@ import co.asssie.qrlibre.data.network.ConsentResult
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.data.persistence.EmailObservationsDb
+import co.asssie.qrlibre.data.persistence.RadarStore
 import co.asssie.qrlibre.domain.LegalGate
 import co.asssie.qrlibre.data.preferences.LegalStore
 import co.asssie.qrlibre.data.network.ObservationsResult
@@ -684,6 +685,7 @@ private suspend fun syncObservations(
     val result = client.observations(device.token, tokenStore.lastSeq())
     if (result is ObservationsResult.Success) {
         observationsDb.upsert(result.observations)
+        RadarStore(context).recordEmailObservations(result.observations)
         mirrorEmailObservationsToHistory(context, result.observations)
         val newest = result.observations.maxOfOrNull { it.seq } ?: 0L
         if (newest > 0) tokenStore.setLastSeq(newest)
