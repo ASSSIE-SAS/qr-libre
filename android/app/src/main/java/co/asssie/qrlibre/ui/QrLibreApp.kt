@@ -500,9 +500,15 @@ internal fun QrLibreApp(
                                     onShareConsumed = onShareConsumed,
                                 )
 
-                                RootTab.PORTAFOLIO -> PortafolioScreen(
-                                    onSelectTab = { rootTab = it },
-                                )
+                                RootTab.PORTAFOLIO -> Column(modifier = Modifier.fillMaxSize()) {
+                                    if (devBannerVisible(BuildConfig.DEV_BUILD)) {
+                                        DevBanner()
+                                    }
+                                    PortafolioScreen(
+                                        onSelectTab = { rootTab = it },
+                                        onOpenSettings = { dest = gearDestination(target) },
+                                    )
+                                }
                             }
                         }
                     }
