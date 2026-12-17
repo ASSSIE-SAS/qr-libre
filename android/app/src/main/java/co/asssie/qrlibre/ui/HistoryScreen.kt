@@ -111,6 +111,7 @@ internal fun HistoryScreen(
     speakerLinked: Boolean = false,
     displayBonded: Boolean = false,
     displayLinked: Boolean = false,
+    connectingGraceExpired: Boolean = false,
     localFallbackEnabled: Boolean = false,
     selectedApps: Int,
     emailOnly: Boolean = false,
@@ -488,6 +489,7 @@ internal fun HistoryScreen(
                         },
                         onOpenApps = onOpenApps,
                         onOpenNotificationSettings = onOpenNotificationSettings,
+                        connectingGraceExpired = connectingGraceExpired,
                     )
                 }
             }
@@ -615,7 +617,7 @@ private fun SpeakerHero(
     hideBalance: Boolean,
     onToggleHideBalance: () -> Unit,
 ) {
-    FlatCard {
+    FlatCard(containerColor = QrLibreColors.HeroSurface) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -628,22 +630,22 @@ private fun SpeakerHero(
                         .size(8.dp)
                         .clip(CircleShape)
                         .background(
-                            if (connection == SpeakerConnection.CONNECTED) QrLibreColors.Green
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            if (connection == SpeakerConnection.CONNECTED) QrLibreColors.HeroInk
+                            else QrLibreColors.HeroMuted,
                         ),
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = stringResource(R.string.hero_speaker_title),
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = QrLibreColors.HeroInk,
                 )
             }
             if (!peerName.isNullOrBlank()) {
                 Text(
                     text = peerName,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = QrLibreColors.HeroInk,
                 )
             }
             SpeakerLinkLine(connection = connection, peerName = peerName)
@@ -660,7 +662,7 @@ private fun SpeakerHero(
                     Text(
                         text = stringResource(R.string.history_label_today),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = QrLibreColors.HeroMuted,
                     )
                     Text(
                         text = todayTotal?.let { heroAmountText(it, hideBalance) } ?: "—",
@@ -676,7 +678,7 @@ private fun SpeakerHero(
                             stringResource(R.string.hero_today_pending)
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = QrLibreColors.HeroMuted,
                     )
                 }
                 val toggleLabel = stringResource(
@@ -691,7 +693,7 @@ private fun SpeakerHero(
                             if (hideBalance) R.drawable.ic_eye_off else R.drawable.ic_eye,
                         ),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = QrLibreColors.HeroMuted,
                         modifier = Modifier.size(24.dp),
                     )
                 }
@@ -706,12 +708,12 @@ private fun SpeakerHero(
             Text(
                 text = stringResource(R.string.hero_week_summary, weekAmount, weekPaymentsText),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = QrLibreColors.HeroMuted,
             )
             Text(
                 text = stringResource(R.string.hero_speaker_note),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = QrLibreColors.HeroMuted,
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
@@ -746,12 +748,12 @@ private fun SpeakerLinkLine(connection: SpeakerConnection, peerName: String?) {
         text = text,
         style = MaterialTheme.typography.bodySmall,
         color = when (connection) {
-            // A dark green keeps the linked state readable on the light card.
-            SpeakerConnection.CONNECTED -> QrLibreColors.Green
+            // Ink keeps the linked state readable on the lime hero.
+            SpeakerConnection.CONNECTED -> QrLibreColors.HeroInk
             SpeakerConnection.CONNECTING,
             SpeakerConnection.DISCONNECTED,
             SpeakerConnection.IDLE,
-            -> MaterialTheme.colorScheme.onSurfaceVariant
+            -> QrLibreColors.HeroMuted
         },
     )
 }
@@ -776,6 +778,7 @@ private fun HeroCard(
     onToggleHideBalance: () -> Unit,
     onOpenApps: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
+    connectingGraceExpired: Boolean = false,
 ) {
     // The lite edition has no listener to set up: its money arrives through
     // the email watch, so the panel is always the money summary.
@@ -811,12 +814,26 @@ private fun HeroCard(
             onAction = onOpenApps,
         )
 
-        ListenerUiState.CONNECTING -> StatusCard(
-            title = stringResource(R.string.hero_connecting),
-            body = stringResource(R.string.hero_connecting_body),
-            actionLabel = stringResource(R.string.hero_connecting_action),
-            onAction = onOpenNotificationSettings,
-        )
+        ListenerUiState.CONNECTING -> if (showsConnectingRecovery(connectingGraceExpired)) {
+            StatusCard(
+                title = stringResource(R.string.hero_connecting),
+                body = stringResource(R.string.hero_connecting_body),
+                actionLabel = stringResource(R.string.hero_connecting_action),
+                onAction = onOpenNotificationSettings,
+            )
+        } else {
+            // A fresh install binds the listener on the system's clock; a
+            // plain quiet line keeps that wait calm instead of alarming.
+            Text(
+                text = stringResource(R.string.hero_connecting),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 20.dp),
+            )
+        }
 
         ListenerUiState.ACTIVE -> ActiveSummary(
             todayTotal = todayTotal,
@@ -1007,17 +1024,12 @@ private fun ActiveSummary(
     }
     val weekText = stringResource(R.string.hero_week_summary, weekAmount, weekPaymentsText)
     val ink = QrLibreColors.HeroInk
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val muted = QrLibreColors.HeroMuted
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
-            .background(
-                Brush.linearGradient(
-                    listOf(QrLibreColors.LimeSoft, MaterialTheme.colorScheme.surface),
-                ),
-            )
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large),
+            .background(QrLibreColors.HeroSurface),
     ) {
         Column(
             modifier = Modifier
@@ -1035,13 +1047,13 @@ private fun ActiveSummary(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(QrLibreColors.Lime)
+                        .background(QrLibreColors.HeroInk)
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 ) {
                     Text(
                         text = stringResource(R.string.history_label_today),
                         style = MaterialTheme.typography.labelSmall,
-                        color = QrLibreColors.OnLime,
+                        color = QrLibreColors.Lime,
                     )
                 }
                 Spacer(Modifier.weight(1f))

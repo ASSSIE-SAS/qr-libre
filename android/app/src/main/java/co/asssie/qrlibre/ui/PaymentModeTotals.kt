@@ -33,6 +33,13 @@ internal fun historyWindowTotals(
 internal fun showsSinglePhoneRecovery(role: DeviceRole, peerName: String?): Boolean =
     role == DeviceRole.SPEAKER && peerName.isNullOrBlank()
 
+/**
+ * CONNECTING is normal right after an install or update: the system binds the
+ * listener on its own clock. The alarming recovery card (with its re-enable
+ * action) is only honest once that grace window has failed.
+ */
+internal fun showsConnectingRecovery(graceExpired: Boolean): Boolean = graceExpired
+
 /** Date-only label, used for windows where clocks would read as noise. */
 internal fun formatLocalDate(epochMs: Long, zone: ZoneId = ZoneId.systemDefault()): String =
     DateTimeFormatter.ofPattern("d/MM", Locale.ROOT).withZone(zone)

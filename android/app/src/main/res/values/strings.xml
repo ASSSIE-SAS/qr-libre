@@ -17,7 +17,7 @@
     <string name="hero_connecting">Conectando con el sistema…</string>
     <string name="hero_connecting_body">El permiso está activo, pero el sistema no ha conectado el servicio. Desactívalo y vuelve a activarlo en la pantalla que se abre.</string>
     <string name="hero_connecting_action">Abrir el acceso a notificaciones</string>
-    <string name="hero_active_summary">%1$s. %2$s. %3$s. %4$s.</string>
+    <string name="hero_active_summary">%1$s. %2$s, %3$s, %4$s.</string>
     <string name="hero_announcing_local">Anunciando en este teléfono</string>
     <string name="hero_sending_to_speaker">Enviando al teléfono que suena</string>
     <string name="hero_status_line">%1$s · %2$s</string>
@@ -372,7 +372,7 @@
     <string name="email_watch_detail">Consulta cada 5 s enchufado (o cada 15 s con batería) y avisa en voz alta los pagos nuevos.</string>
     <string name="hero_email_watch_on">Anunciando pagos por correo</string>
     <string name="hero_email_watch_off">Anuncio por correo desactivado</string>
-    <string name="hero_active_summary_email">%1$s. %2$s. %3$s.</string>
+    <string name="hero_active_summary_email">%1$s. %2$s, %3$s.</string>
     <string name="lite_onboarding_value_title">Los pagos por correo, en voz alta</string>
     <string name="lite_onboarding_value_body">Nequi y Bancolombia mandan un correo por cada pago. QR Libre consulta esos correos y los dice en el mostrador.</string>
     <string name="lite_onboarding_link_title">Vincula el teléfono con tu correo</string>
@@ -401,7 +401,7 @@
     <string name="update_body">Ya está disponible QR Libre %1$s. Actualiza para seguir recibiendo avisos.</string>
     <string name="update_download">Descargar</string>
     <string name="update_later">Después</string>
-    <string name="dev_build_banner">Versión en desarrollo: puede fallar. Verifica cada pago en tu banco.</string>
+    <string name="dev_build_banner">Versión en desarrollo: puede fallar.</string>
 
     <!-- Textos legales. El cuerpo en español vive en res/raw; estas cadenas son
          solo los rótulos de la pantalla y se traducen como el resto de la UI. -->

@@ -17,7 +17,7 @@
     <string name="hero_connecting">Connecting to the system…</string>
     <string name="hero_connecting_body">The permission is on, but the system has not connected the service. Turn it off and on again on the screen that opens.</string>
     <string name="hero_connecting_action">Open notification access</string>
-    <string name="hero_active_summary">%1$s. %2$s. %3$s. %4$s.</string>
+    <string name="hero_active_summary">%1$s. %2$s, %3$s, %4$s.</string>
     <string name="hero_announcing_local">Announcing on this phone</string>
     <string name="hero_sending_to_speaker">Sending to the phone that announces</string>
     <string name="hero_status_line">%1$s · %2$s</string>
@@ -366,7 +366,7 @@
     <string name="email_watch_detail">Checks every 5 s while plugged in (15 s on battery) and speaks new payments out loud.</string>
     <string name="hero_email_watch_on">Announcing email payments</string>
     <string name="hero_email_watch_off">Email announcing is off</string>
-    <string name="hero_active_summary_email">%1$s. %2$s. %3$s.</string>
+    <string name="hero_active_summary_email">%1$s. %2$s, %3$s.</string>
     <string name="lite_onboarding_value_title">Email payments, out loud</string>
     <string name="lite_onboarding_value_body">Nequi and Bancolombia send an email for every payment. QR Libre reads those emails and says them at the counter.</string>
     <string name="lite_onboarding_link_title">Link the phone to your email</string>
@@ -395,7 +395,7 @@
     <string name="update_body">QR Libre %1$s is available. Update to keep hearing your payments.</string>
     <string name="update_download">Download</string>
     <string name="update_later">Later</string>
-    <string name="dev_build_banner">Development version: it may fail. Verify every payment in your bank.</string>
+    <string name="dev_build_banner">Development version: it may fail.</string>
 
     <string name="legal_title">Legal</string>
     <string name="legal_aviso">Privacy notice</string>

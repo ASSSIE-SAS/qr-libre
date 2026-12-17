@@ -43,12 +43,15 @@ internal object QrLibreColorValues {
     const val SwitchOff = 0xFFDEDEDEL
 
     /**
-     * The active daily-total card is no longer lime: it is a white card with a
-     * hairline border, so both tokens point at the neutral pair.
+     * The hero cards are drenched in the brand lime, like the reference
+     * fintech look the product follows: ink stays near-black on lime, and
+     * secondary hero text uses the darker olive [HeroMuted] so the accent
+     * carries the surface without losing readable body copy.
      */
     const val LimeSoft = 0xFFF1FFC4L
-    const val HeroSurface = Card
-    const val HeroInk = Text
+    const val HeroSurface = Lime
+    const val HeroInk = OnLime
+    const val HeroMuted = 0xFF4A4A00L
 
     /**
      * Technical text (notification bodies, package names). Lime is an accent,
@@ -80,8 +83,9 @@ internal object QrLibreDarkColorValues {
     const val Muted = 0xFFA8B0AAL
     const val SwitchOff = 0xFF3B443DL
     const val LimeSoft = 0xFF253014L
-    const val HeroSurface = Card
-    const val HeroInk = Text
+    const val HeroSurface = Lime
+    const val HeroInk = OnLime
+    const val HeroMuted = 0xFF4A4A00L
     const val CodeText = 0xFFD0D7D1L
     const val ErrorContainer = 0xFF3A1717L
     const val OnErrorContainer = 0xFFFFC9C9L
@@ -106,6 +110,7 @@ internal data class QrLibrePalette(
     val limeSoft: Color,
     val heroSurface: Color,
     val heroInk: Color,
+    val heroMuted: Color,
 )
 
 private val LightPalette = QrLibrePalette(
@@ -127,6 +132,7 @@ private val LightPalette = QrLibrePalette(
     limeSoft = Color(QrLibreColorValues.LimeSoft),
     heroSurface = Color(QrLibreColorValues.HeroSurface),
     heroInk = Color(QrLibreColorValues.HeroInk),
+    heroMuted = Color(QrLibreColorValues.HeroMuted),
 )
 
 private val DarkPalette = QrLibrePalette(
@@ -148,6 +154,7 @@ private val DarkPalette = QrLibrePalette(
     limeSoft = Color(QrLibreDarkColorValues.LimeSoft),
     heroSurface = Color(QrLibreDarkColorValues.HeroSurface),
     heroInk = Color(QrLibreDarkColorValues.HeroInk),
+    heroMuted = Color(QrLibreDarkColorValues.HeroMuted),
 )
 
 private val LocalQrLibrePalette = staticCompositionLocalOf { LightPalette }
@@ -193,6 +200,8 @@ internal object QrLibreColors {
         @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.heroSurface
     val HeroInk: Color
         @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.heroInk
+    val HeroMuted: Color
+        @Composable @ReadOnlyComposable get() = LocalQrLibrePalette.current.heroMuted
 }
 
 internal val GeistMonoFamily = FontFamily(
