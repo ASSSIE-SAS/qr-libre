@@ -12,11 +12,13 @@ import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.domain.CaptureSource
 import co.asssie.qrlibre.data.persistence.CapturesDb
+import co.asssie.qrlibre.data.persistence.RadarStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.data.preferences.SelectedApps
 import co.asssie.qrlibre.data.events.SelectionEvents
 import co.asssie.qrlibre.domain.parsePaymentNotice
+import co.asssie.qrlibre.domain.radarRecordForNotification
 import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.speaker.AndroidCueSink
 import co.asssie.qrlibre.speaker.AnnouncementGate
@@ -190,6 +192,13 @@ class QrLibreNotificationListener : NotificationListenerService() {
                 parsePaymentNotice(sourcePackage, title, body)?.amountMinor
             } else {
                 null
+            }
+            // Verified outgoing debits feed the 4x1000 radar; unverified
+            // lookalikes and non-debit notices never reach the store.
+            radarRecordForNotification(sourcePackage, title, body, epochMs, providerVerified)?.let { record ->
+                val radar = RadarStore(this)
+                radar.ensureAccount(record.entityKey, record.displayName)
+                radar.recordDebit(record.entityKey, record.amountMinor, record.occurredAtMs, record.source)
             }
             val message = CaptureMessage(
                 id = rowId,
