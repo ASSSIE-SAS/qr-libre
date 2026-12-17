@@ -318,10 +318,12 @@ internal fun HistoryScreen(
     }
     val listState = rememberLazyListState()
     var openCapture by remember { mutableStateOf<Capture?>(null) }
+    var openHomeDetails by remember { mutableStateOf(false) }
     // System back closes the detail first; only an already-open list lets the
     // activity handle back and exit. The selected tab is untouched, so back
     // lands on the same half the capture was opened from.
     BackHandler(enabled = openCapture != null) { openCapture = null }
+    BackHandler(enabled = openHomeDetails) { openHomeDetails = false }
     val opened = openCapture
     if (opened != null) {
         CaptureDetailScreen(
@@ -336,6 +338,30 @@ internal fun HistoryScreen(
                     CaptureEvents.notifyChanged()
                 }
             },
+        )
+        return
+    }
+    if (openHomeDetails) {
+        HomeDetailsScreen(
+            role = role,
+            todayTotal = todayTotal,
+            todayCount = todayCount,
+            weekTotal = weekTotal,
+            weekCount = weekCount,
+            selectedApps = selectedApps,
+            announcingLocally = announcingLocally,
+            peerName = peerName,
+            speakerLinked = speakerLinked,
+            displayBonded = displayBonded,
+            displayLinked = displayLinked,
+            localFallbackEnabled = localFallbackEnabled,
+            hideBalance = hideBalance,
+            emailOnly = emailOnly,
+            emailWatch = emailWatch,
+            dayRange = totalRanges?.first,
+            weekRange = totalRanges?.second,
+            latestEpochMs = todayCredits?.maxOfOrNull { it.epochMs },
+            onBack = { openHomeDetails = false },
         )
         return
     }
@@ -503,6 +529,7 @@ internal fun HistoryScreen(
                         onSelectTab = onSelectTab,
                         onOpenSettings = onOpenSettings,
                         rise = rise,
+                        onOpenDetails = { openHomeDetails = true },
                     )
 
                     HistoryHero.CAPTURE -> HeroCard(
@@ -532,6 +559,7 @@ internal fun HistoryScreen(
                         onSelectTab = onSelectTab,
                         onOpenSettings = onOpenSettings,
                         rise = rise,
+                        onOpenDetails = { openHomeDetails = true },
                     )
                 }
                 }
@@ -547,42 +575,6 @@ internal fun HistoryScreen(
                         body = stringResource(R.string.hero_speaker_recovery_body),
                         actionLabel = stringResource(R.string.hero_speaker_recovery_action),
                         onAction = onOpenPairing,
-                    )
-                }
-            }
-            item {
-                // The data-freshness label lives here now, right-aligned in
-                // the quiet row: one metadata line instead of a header stack.
-                val latest = todayCredits?.maxOfOrNull { it.epochMs }
-                val freshnessLabel = when (
-                    val fresh = freshness(latest, System.currentTimeMillis())
-                ) {
-                    Freshness.None -> null
-                    Freshness.JustNow -> stringResource(R.string.history_freshness_now)
-                    is Freshness.Minutes -> pluralStringResource(
-                        R.plurals.history_freshness_minutes,
-                        fresh.value.toInt(),
-                        fresh.value,
-                    )
-                    is Freshness.Hours -> pluralStringResource(
-                        R.plurals.history_freshness_hours,
-                        fresh.value.toInt(),
-                        fresh.value,
-                    )
-                    is Freshness.Days -> pluralStringResource(
-                        R.plurals.history_freshness_days,
-                        fresh.value.toInt(),
-                        fresh.value,
-                    )
-                }
-                Box(
-                    modifier = Modifier.graphicsLayer { translationY = rise.value },
-                ) {
-                    TotalCalculationDetails(
-                        role = role,
-                        dayRange = totalRanges?.first,
-                        weekRange = totalRanges?.second,
-                        freshnessLabel = freshnessLabel,
                     )
                 }
             }
@@ -673,6 +665,7 @@ private fun SpeakerHero(
     onSelectTab: ((RootTab) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
     rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
+    onOpenDetails: () -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -741,24 +734,6 @@ private fun SpeakerHero(
                         color = QrLibreColors.Text,
                         maxLines = 1,
                     )
-                    val quantity = todayCount?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt()
-                    if (showsTodayCount(quantity, hideBalance)) {
-                        Text(
-                            text = when {
-                                hideBalance && quantity != null ->
-                                    pluralStringResource(
-                                        R.plurals.hero_today_payments_spoken_hidden,
-                                        quantity,
-                                    )
-                                quantity == 0 -> stringResource(R.string.hero_today_zero)
-                                quantity != null ->
-                                    pluralStringResource(R.plurals.hero_today_payments, quantity, todayCount)
-                                else -> stringResource(R.string.hero_today_pending)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = QrLibreColors.Muted,
-                        )
-                    }
                 }
                 val toggleLabel = stringResource(
                     if (hideBalance) R.string.hero_show_balance else R.string.hero_hide_balance,
@@ -777,26 +752,7 @@ private fun SpeakerHero(
                     )
                 }
             }
-            val weekAmount = weekTotal?.let { heroAmountText(it, hideBalance) } ?: "—"
-            val weekQuantity = weekCount?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt()
-            val weekPaymentsText = if (weekQuantity != null) {
-                pluralStringResource(R.plurals.hero_today_payments, weekQuantity, weekCount)
-            } else {
-                stringResource(R.string.hero_today_pending)
-            }
-            if (showsWeekSummary(weekCount)) {
-                Text(
-                    text = stringResource(R.string.hero_week_summary, weekAmount, weekPaymentsText),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.Muted,
-                )
-            }
-            Text(
-                text = stringResource(R.string.hero_speaker_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = QrLibreColors.Muted,
-                modifier = Modifier.padding(top = 4.dp),
-            )
+            DetailsLink(onClick = onOpenDetails)
             if (onSelectTab != null) {
                 HeroActionRow(onSelectTab = onSelectTab, onOpenSettings = onOpenSettings)
             }
@@ -866,6 +822,7 @@ private fun HeroCard(
     onSelectTab: ((RootTab) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
     rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
+    onOpenDetails: () -> Unit = {},
 ) {
     // The lite edition has no listener to set up: its money arrives through
     // the email watch, so the panel is always the money summary.
@@ -890,6 +847,7 @@ private fun HeroCard(
             onSelectTab = onSelectTab,
             onOpenSettings = onOpenSettings,
             rise = rise,
+            onOpenDetails = onOpenDetails,
         )
         return
     }
@@ -936,6 +894,7 @@ private fun HeroCard(
                 onSelectTab = onSelectTab,
                 onOpenSettings = onOpenSettings,
                 rise = rise,
+                onOpenDetails = onOpenDetails,
             )
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -967,6 +926,7 @@ private fun HeroCard(
             onSelectTab = onSelectTab,
             onOpenSettings = onOpenSettings,
             rise = rise,
+            onOpenDetails = onOpenDetails,
         )
     }
 }
@@ -1065,6 +1025,7 @@ private fun ActiveSummary(
     onSelectTab: ((RootTab) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
     rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
+    onOpenDetails: () -> Unit = {},
 ) {
     // An em dash means "not known yet": neither the total nor the count is
     // reported as a confirmed zero before the SQL read. A known total goes
@@ -1224,32 +1185,37 @@ private fun ActiveSummary(
                     color = QrLibreColors.Text,
                     maxLines = 1,
                 )
-                if (showsTodayCount(quantity, hideBalance)) {
-                    Text(
-                        text = paymentsText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = QrLibreColors.Muted,
-                    )
-                }
-                Text(
-                    text = statusLine,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.Muted,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
             }
-            if (showsWeekSummary(weekCount)) {
-                Text(
-                    text = weekText,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.Muted,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
+            DetailsLink(onClick = onOpenDetails)
             if (onSelectTab != null) {
                 HeroActionRow(onSelectTab = onSelectTab, onOpenSettings = onOpenSettings)
             }
         }
+    }
+}
+
+@Composable
+private fun DetailsLink(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.extraSmall)
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.home_details_action),
+            style = MaterialTheme.typography.labelMedium,
+            color = QrLibreColors.Muted,
+        )
+        Icon(
+            painter = painterResource(R.drawable.ic_chevron_right),
+            contentDescription = null,
+            tint = QrLibreColors.Muted,
+            modifier = Modifier.size(14.dp),
+        )
     }
 }
 
@@ -1281,13 +1247,14 @@ private fun HeroActionRow(
  * the total stays the only protagonist of "Hoy".
  */
 @Composable
-private fun TotalCalculationDetails(
+internal fun TotalCalculationDetails(
     role: DeviceRole,
     dayRange: LocalDayRange?,
     weekRange: LocalDayRange?,
     freshnessLabel: String? = null,
+    initiallyExpanded: Boolean = false,
 ) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
     Column {
         Row(
             modifier = Modifier
