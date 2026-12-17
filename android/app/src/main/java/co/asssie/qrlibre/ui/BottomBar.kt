@@ -95,7 +95,7 @@ internal fun FloatingBarOverflow(modifier: Modifier = Modifier) {
 }
 @Composable
 internal fun QrLibreBottomBar(
-    selected: RootTab,
+    selected: () -> RootTab,
     onSelect: (RootTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -105,6 +105,7 @@ internal fun QrLibreBottomBar(
             .navigationBarsPadding()
             .padding(horizontal = 20.dp, vertical = 10.dp),
     ) {
+        val current = selected()
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -119,7 +120,7 @@ internal fun QrLibreBottomBar(
             RootTab.entries.forEach { tab ->
                 BottomBarItem(
                     tab = tab,
-                    selected = tab == selected,
+                    selected = tab == current,
                     onClick = { onSelect(tab) },
                 )
             }
