@@ -6,13 +6,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -308,6 +312,8 @@ private fun PortafolioDetail(
         }
     }
     val movements = debits.filter { it.entityKey == account.entityKey }
+    val spent = spentFor(usage, movements)
+    val activeUsage = usage?.takeIf { it.configured }
     val navigationBottom = WindowInsets.navigationBars
         .asPaddingValues()
         .calculateBottomPadding()
@@ -325,7 +331,9 @@ private fun PortafolioDetail(
     ) {
         item(key = "top-bar") {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(
@@ -343,46 +351,124 @@ private fun PortafolioDetail(
                 }
                 Text(
                     text = account.displayName,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = QrLibreColors.Text,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(start = 4.dp),
                 )
             }
         }
-        item(key = "detail-header") {
+        item(key = "summary") {
             FlatCard(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        text = stringResource(
-                            R.string.portfolio_account_spent,
-                            formatCop(spentFor(usage, movements)),
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = QrLibreColors.Muted,
-                    )
-                    when {
-                        usage == null -> Text(
-                            text = stringResource(R.string.portfolio_hero_no_rule),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = QrLibreColors.Muted,
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Min)
+                            .padding(horizontal = 20.dp, vertical = 18.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Box(
+                                modifier = Modifier.height(36.dp),
+                                contentAlignment = Alignment.CenterStart,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.portfolio_stat_outflows),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = formatCop(spent),
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontFeatureSettings = "tnum",
+                                ),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp)
+                                .width(1.dp)
+                                .fillMaxHeight()
+                                .background(MaterialTheme.colorScheme.outlineVariant),
                         )
-                        usage.configured -> Text(
+                        Column(modifier = Modifier.weight(1f)) {
+                            Row(
+                                modifier = Modifier.height(36.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.portfolio_gmf_label),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                InfoTooltip(
+                                    title = stringResource(R.string.portfolio_how_title),
+                                    buttonSize = 36.dp,
+                                    iconSize = 18.dp,
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.portfolio_how_body),
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(2.dp))
+                            if (activeUsage != null) {
+                                Text(
+                                    text = formatCop(activeUsage.gmfMinor),
+                                    style = MaterialTheme.typography.titleLarge.copy(
+                                        fontFeatureSettings = "tnum",
+                                    ),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                )
+                                when (cupoStatus(activeUsage)) {
+                                    CupoStatus.REMAINING -> Text(
+                                        text = stringResource(
+                                            R.string.portfolio_remaining_short,
+                                            formatCop(activeUsage.remainingMinor ?: 0L),
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    CupoStatus.EXHAUSTED -> Text(
+                                        text = stringResource(R.string.portfolio_exhausted_short),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    CupoStatus.NO_EXEMPTION -> Text(
+                                        text = stringResource(R.string.portfolio_no_exemption),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    CupoStatus.NOT_CONFIGURED -> Unit
+                                }
+                            } else {
+                                Text(
+                                    text = "—",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                    if (usage == null || !usage.configured) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Text(
                             text = stringResource(
-                                R.string.portfolio_account_gmf,
-                                formatCop(usage.gmfMinor),
+                                if (usage == null) R.string.portfolio_hero_no_rule
+                                else R.string.portfolio_unconfigured,
                             ),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = QrLibreColors.Text,
-                        )
-                        else -> Text(
-                            text = stringResource(R.string.portfolio_unconfigured),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = QrLibreColors.Muted,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 12.dp),
                         )
                     }
                 }
@@ -393,13 +479,13 @@ private fun PortafolioDetail(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                        .padding(horizontal = 20.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
                         text = stringResource(R.string.portfolio_product_label),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = QrLibreColors.Muted,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(productOptions, key = { it.name }) { product ->
@@ -422,7 +508,7 @@ private fun PortafolioDetail(
                             Text(
                                 text = stringResource(R.string.portfolio_marked_label),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = QrLibreColors.Text,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.weight(1f),
                             )
                             Switch(
@@ -436,32 +522,12 @@ private fun PortafolioDetail(
                 }
             }
         }
-        item(key = "how") {
-            FlatCard(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.portfolio_how_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = QrLibreColors.Text,
-                    )
-                    Text(
-                        text = stringResource(R.string.portfolio_how_body),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = QrLibreColors.Muted,
-                    )
-                }
-            }
-        }
         item(key = "movements-title") {
             Text(
                 text = stringResource(R.string.portfolio_detail_movements),
                 style = MaterialTheme.typography.titleMedium,
-                color = QrLibreColors.Text,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = 4.dp),
             )
         }
         if (movements.isEmpty()) {

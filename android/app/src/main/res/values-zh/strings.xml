@@ -507,6 +507,8 @@
     <string name="portfolio_unconfigured">请告知账户类型以估算 4×1000。</string>
     <string name="portfolio_unconfigured_short">未配置</string>
     <string name="portfolio_account_spent">支出：%1$s</string>
+    <string name="portfolio_stat_outflows">支出</string>
+    <string name="portfolio_gmf_label">4×1000</string>
     <string name="portfolio_account_gmf">4×1000：%1$s</string>
     <string name="portfolio_empty">收到收款或转账通知后，账户会显示在这里。</string>
     <string name="portfolio_action_cuentas">账户</string>

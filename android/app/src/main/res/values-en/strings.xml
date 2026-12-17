@@ -515,6 +515,8 @@
     <string name="portfolio_unconfigured">Tell us this account\'s type to estimate its 4×1000.</string>
     <string name="portfolio_unconfigured_short">Not configured</string>
     <string name="portfolio_account_spent">Out: %1$s</string>
+    <string name="portfolio_stat_outflows">Outflows</string>
+    <string name="portfolio_gmf_label">4×1000</string>
     <string name="portfolio_account_gmf">4×1000: %1$s</string>
     <string name="portfolio_empty">When a payment or send notice arrives, the account shows up here.</string>
     <string name="portfolio_action_cuentas">Accounts</string>
