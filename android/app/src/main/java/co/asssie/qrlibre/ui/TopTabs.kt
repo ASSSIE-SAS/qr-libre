@@ -40,10 +40,10 @@ import androidx.compose.ui.unit.dp
 internal val InicioPortafolioTabs = listOf(RootTab.INICIO, RootTab.PORTAFOLIO)
 
 /** Height of the tab pills; the card overlaps their lower part Lemon-style. */
-internal val TabsPillHeight = 64.dp
+internal val TabsPillHeight = 69.dp
 
 /** How far the card top sits below the pills' top: the overlap height. */
-internal val TabsCardOverlap = 46.dp
+internal val TabsCardOverlap = 44.dp
 
 @Composable
 internal fun InicioPortafolioTabRow(
@@ -63,10 +63,21 @@ internal fun InicioPortafolioTabRow(
             // Lemon fused-tab shape: the current tab is the same surface as
             // the card and only rounds its top corners, so it reads as the
             // card extending upward; the other half is a rounded lime pill.
-            val shape = if (active) {
-                RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-            } else {
-                RoundedCornerShape(28.dp)
+            val shape = when {
+                active -> RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+                // The inactive lime pill keeps its outer side flush with the
+                // card edge (square outer bottom corner): only its inner side
+                // and top are rounded, and the card's rounded corner cuts it.
+                tab == RootTab.INICIO -> RoundedCornerShape(
+                    topStart = 28.dp,
+                    topEnd = 28.dp,
+                    bottomEnd = 28.dp,
+                )
+                else -> RoundedCornerShape(
+                    topStart = 28.dp,
+                    topEnd = 28.dp,
+                    bottomStart = 28.dp,
+                )
             }
             Box(
                 modifier = Modifier
