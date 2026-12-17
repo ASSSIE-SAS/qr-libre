@@ -318,12 +318,11 @@ internal fun HistoryScreen(
     }
     val listState = rememberLazyListState()
     var openCapture by remember { mutableStateOf<Capture?>(null) }
-    var openHomeDetails by remember { mutableStateOf(false) }
+    var homeDetailsExpanded by rememberSaveable { mutableStateOf(false) }
     // System back closes the detail first; only an already-open list lets the
     // activity handle back and exit. The selected tab is untouched, so back
     // lands on the same half the capture was opened from.
     BackHandler(enabled = openCapture != null) { openCapture = null }
-    BackHandler(enabled = openHomeDetails) { openHomeDetails = false }
     val opened = openCapture
     if (opened != null) {
         CaptureDetailScreen(
@@ -338,30 +337,6 @@ internal fun HistoryScreen(
                     CaptureEvents.notifyChanged()
                 }
             },
-        )
-        return
-    }
-    if (openHomeDetails) {
-        HomeDetailsScreen(
-            role = role,
-            todayTotal = todayTotal,
-            todayCount = todayCount,
-            weekTotal = weekTotal,
-            weekCount = weekCount,
-            selectedApps = selectedApps,
-            announcingLocally = announcingLocally,
-            peerName = peerName,
-            speakerLinked = speakerLinked,
-            displayBonded = displayBonded,
-            displayLinked = displayLinked,
-            localFallbackEnabled = localFallbackEnabled,
-            hideBalance = hideBalance,
-            emailOnly = emailOnly,
-            emailWatch = emailWatch,
-            dayRange = totalRanges?.first,
-            weekRange = totalRanges?.second,
-            latestEpochMs = todayCredits?.maxOfOrNull { it.epochMs },
-            onBack = { openHomeDetails = false },
         )
         return
     }
@@ -529,7 +504,8 @@ internal fun HistoryScreen(
                         onSelectTab = onSelectTab,
                         onOpenSettings = onOpenSettings,
                         rise = rise,
-                        onOpenDetails = { openHomeDetails = true },
+                        detailsExpanded = homeDetailsExpanded,
+                        onOpenDetails = { homeDetailsExpanded = !homeDetailsExpanded },
                     )
 
                     HistoryHero.CAPTURE -> HeroCard(
@@ -559,11 +535,37 @@ internal fun HistoryScreen(
                         onSelectTab = onSelectTab,
                         onOpenSettings = onOpenSettings,
                         rise = rise,
-                        onOpenDetails = { openHomeDetails = true },
+                        detailsExpanded = homeDetailsExpanded,
+                        onOpenDetails = { homeDetailsExpanded = !homeDetailsExpanded },
                     )
                 }
                 }
                 }
+            }
+        }
+
+        if (tab == HistoryTab.TODAY && homeDetailsExpanded) {
+            item(key = "home-details") {
+                HomeDetailsCard(
+                    role = role,
+                    todayTotal = todayTotal,
+                    todayCount = todayCount,
+                    weekTotal = weekTotal,
+                    weekCount = weekCount,
+                    selectedApps = selectedApps,
+                    announcingLocally = announcingLocally,
+                    peerName = peerName,
+                    speakerLinked = speakerLinked,
+                    displayBonded = displayBonded,
+                    displayLinked = displayLinked,
+                    localFallbackEnabled = localFallbackEnabled,
+                    hideBalance = hideBalance,
+                    emailOnly = emailOnly,
+                    emailWatch = emailWatch,
+                    dayRange = totalRanges?.first,
+                    weekRange = totalRanges?.second,
+                    latestEpochMs = todayCredits?.maxOfOrNull { it.epochMs },
+                )
             }
         }
 
@@ -665,6 +667,7 @@ private fun SpeakerHero(
     onSelectTab: ((RootTab) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
     rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
+    detailsExpanded: Boolean = false,
     onOpenDetails: () -> Unit = {},
 ) {
     Column(
@@ -752,7 +755,7 @@ private fun SpeakerHero(
                     )
                 }
             }
-            DetailsLink(onClick = onOpenDetails)
+            DetailsLink(onClick = onOpenDetails, expanded = detailsExpanded)
         }
     }
 }
@@ -819,6 +822,7 @@ private fun HeroCard(
     onSelectTab: ((RootTab) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
     rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
+    detailsExpanded: Boolean = false,
     onOpenDetails: () -> Unit = {},
 ) {
     // The lite edition has no listener to set up: its money arrives through
@@ -844,6 +848,7 @@ private fun HeroCard(
             onSelectTab = onSelectTab,
             onOpenSettings = onOpenSettings,
             rise = rise,
+            detailsExpanded = detailsExpanded,
             onOpenDetails = onOpenDetails,
         )
         return
@@ -891,6 +896,7 @@ private fun HeroCard(
                 onSelectTab = onSelectTab,
                 onOpenSettings = onOpenSettings,
                 rise = rise,
+                detailsExpanded = detailsExpanded,
                 onOpenDetails = onOpenDetails,
             )
         } else {
@@ -923,6 +929,7 @@ private fun HeroCard(
             onSelectTab = onSelectTab,
             onOpenSettings = onOpenSettings,
             rise = rise,
+            detailsExpanded = detailsExpanded,
             onOpenDetails = onOpenDetails,
         )
     }
@@ -1022,6 +1029,7 @@ private fun ActiveSummary(
     onSelectTab: ((RootTab) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
     rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
+    detailsExpanded: Boolean = false,
     onOpenDetails: () -> Unit = {},
 ) {
     // An em dash means "not known yet": neither the total nor the count is
@@ -1183,13 +1191,13 @@ private fun ActiveSummary(
                     maxLines = 1,
                 )
             }
-            DetailsLink(onClick = onOpenDetails)
+            DetailsLink(onClick = onOpenDetails, expanded = detailsExpanded)
         }
     }
 }
 
 @Composable
-private fun DetailsLink(onClick: () -> Unit) {
+private fun DetailsLink(onClick: () -> Unit, expanded: Boolean = false) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1208,7 +1216,9 @@ private fun DetailsLink(onClick: () -> Unit) {
             painter = painterResource(R.drawable.ic_chevron_right),
             contentDescription = null,
             tint = QrLibreColors.Muted,
-            modifier = Modifier.size(16.dp),
+            modifier = Modifier
+                .size(16.dp)
+                .rotate(if (expanded) 90f else 0f),
         )
     }
 }
