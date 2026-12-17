@@ -408,7 +408,6 @@
     <string name="validation_connected_hint">手机已绑定，只读取你的收款。</string>
     <string name="validation_email_returning">如果该商户之前已绑定，此验证码可恢复你的收款。</string>
     <string name="validation_step_of">第 %1$d 步，共 %2$d 步</string>
-    <string name="lite_onboarding_step">第 %1$d 步，共 %2$d 步</string>
     <string name="lite_onboarding_link_hint">绑定后，应用会显示用于转发银行邮件的地址。</string>
     <string name="update_title">有新版本可用</string>
     <string name="update_body">QR Libre %1$s 已发布。请更新以继续接收播报。</string>
