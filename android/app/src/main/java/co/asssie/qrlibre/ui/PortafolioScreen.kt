@@ -343,17 +343,13 @@ private fun PortafolioDetail(
     val backLabel = stringResource(R.string.portfolio_back)
     var configExpanded by rememberSaveable(account.entityKey) { mutableStateOf(false) }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = 20.dp,
-            end = 20.dp,
-            top = 0.dp,
-            bottom = FloatingBarClearance + navigationBottom,
-        ),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item(key = "top-bar") {
+    Column(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -400,8 +396,6 @@ private fun PortafolioDetail(
                     )
                 }
             }
-        }
-        item(key = "summary") {
             FlatCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Column(
@@ -566,8 +560,6 @@ private fun PortafolioDetail(
                     }
                 }
             }
-        }
-        item(key = "product-config") {
             val productText = if (account.product == AccountProduct.DESCONOCIDO) {
                 stringResource(R.string.portfolio_unconfigured_short)
             } else {
@@ -669,6 +661,18 @@ private fun PortafolioDetail(
                 }
             }
         }
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentPadding = PaddingValues(
+                start = 20.dp,
+                end = 20.dp,
+                top = 12.dp,
+                bottom = FloatingBarClearance + navigationBottom,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
         item(key = "movements-title") {
             Text(
                 text = stringResource(R.string.portfolio_detail_movements),
@@ -685,6 +689,7 @@ private fun PortafolioDetail(
             items(movements) { debit ->
                 MovementRow(debit, hideBalance)
             }
+        }
         }
     }
 }
