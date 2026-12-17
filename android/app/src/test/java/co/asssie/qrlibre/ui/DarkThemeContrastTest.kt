@@ -98,6 +98,22 @@ class DarkThemeContrastTest {
     }
 
     @Test
+    fun onboardingProgressSegmentsMeetNonTextContrastOnDarkPage() {
+        val page = QrLibreDarkColorValues.Page
+        listOf(
+            "active" to QrLibreDarkColorValues.Green,
+            "inactive" to QrLibreDarkColorValues.Muted,
+        ).forEach { (label, color) ->
+            val ratio = contrastRatio(color, page)
+            assertTrue(
+                "onboarding $label segment must be at least 3:1 on dark page, was " +
+                    "${"%.2f".format(Locale.US, ratio)}:1",
+                ratio >= 3.0,
+            )
+        }
+    }
+
+    @Test
     fun darkTokensMapToTheDarkScheme() {
         assertEquals(QrLibreDarkColorValues.Page, QrLibreDarkColors.background.argbLong())
         assertEquals(QrLibreDarkColorValues.Card, QrLibreDarkColors.surface.argbLong())
