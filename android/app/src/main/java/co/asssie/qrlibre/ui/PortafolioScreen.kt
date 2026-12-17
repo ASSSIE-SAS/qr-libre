@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -116,7 +115,6 @@ internal fun PortafolioScreen(
 
     var state by remember { mutableStateOf(PortafolioCache.state) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
-    var showHow by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(role, captureVersion, configVersion) {
         state = withContext(Dispatchers.IO) {
@@ -224,11 +222,7 @@ internal fun PortafolioScreen(
                         .fillMaxWidth()
                         .padding(top = TabsCardOverlap),
                 ) {
-                    PortafolioHero(
-                        credits = loaded.monthCredits,
-                        showHow = showHow,
-                        onToggleHow = { showHow = !showHow },
-                    )
+                    PortafolioHero(credits = loaded.monthCredits)
                 }
             }
         }
@@ -365,12 +359,31 @@ private fun PortafolioDetail(
                             .fillMaxWidth()
                             .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 16.dp),
                     ) {
-                        Text(
-                            text = stringResource(R.string.portfolio_hero_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.height(4.dp))
+                        Row(
+                            modifier = Modifier.height(36.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.portfolio_hero_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            InfoTooltip(
+                                title = stringResource(R.string.portfolio_hero_title),
+                                buttonSize = 36.dp,
+                                iconSize = 18.dp,
+                            ) {
+                                Text(
+                                    text = receivedCountText(credits),
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                                Text(
+                                    text = stringResource(R.string.portfolio_received_how_body),
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(2.dp))
                         Text(
                             text = formatCop(credits.totalMinor),
                             style = MaterialTheme.typography.headlineMedium.copy(
@@ -378,12 +391,6 @@ private fun PortafolioDetail(
                             ),
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = receivedCountText(credits),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -615,14 +622,10 @@ private fun productLabel(product: AccountProduct): Int = when (product) {
 }
 
 @Composable
-private fun PortafolioHero(
-    credits: TodayVerifiedTotals?,
-    showHow: Boolean,
-    onToggleHow: () -> Unit,
-) {
+private fun PortafolioHero(credits: TodayVerifiedTotals?) {
     // Lemon-style card: the month's incoming total sits in ink on a white
-    // card and the explanation hides behind the info glyph.
-    val howLabel = stringResource(R.string.portfolio_action_como)
+    // card; the count and the explanation live in the info tooltip.
+    val title = stringResource(R.string.portfolio_hero_title)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -643,22 +646,24 @@ private fun PortafolioHero(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(R.string.portfolio_hero_title),
+                text = title,
                 style = MaterialTheme.typography.titleSmall,
                 color = QrLibreColors.Muted,
             )
-            Spacer(Modifier.width(2.dp))
-            IconButton(
-                onClick = onToggleHow,
-                modifier = Modifier
-                    .size(36.dp)
-                    .semantics { contentDescription = howLabel },
+            InfoTooltip(
+                title = title,
+                buttonSize = 36.dp,
+                iconSize = 18.dp,
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_info),
-                    contentDescription = null,
-                    tint = QrLibreColors.Muted,
-                    modifier = Modifier.size(18.dp),
+                credits?.let {
+                    Text(
+                        text = receivedCountText(it),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.portfolio_received_how_body),
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
@@ -667,21 +672,6 @@ private fun PortafolioHero(
             style = MaterialTheme.typography.displayMedium,
             color = QrLibreColors.Text,
         )
-        credits?.let {
-            Text(
-                text = receivedCountText(it),
-                style = MaterialTheme.typography.bodyMedium,
-                color = QrLibreColors.Muted,
-            )
-        }
-        if (showHow) {
-            Text(
-                text = stringResource(R.string.portfolio_received_how_body),
-                style = MaterialTheme.typography.bodySmall,
-                color = QrLibreColors.Muted,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-        }
     }
 }
 
@@ -723,20 +713,6 @@ private fun PortafolioAccountCard(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(QrLibreColors.LimeSoft),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = account.displayName.take(1).uppercase(),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            Spacer(Modifier.width(8.dp))
             Text(
                 text = account.displayName,
                 style = MaterialTheme.typography.titleMedium,
@@ -752,7 +728,7 @@ private fun PortafolioAccountCard(
                 modifier = Modifier.size(16.dp),
             )
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
         Text(
             text = stringResource(R.string.portfolio_received_label),
             style = MaterialTheme.typography.bodySmall,
@@ -766,14 +742,6 @@ private fun PortafolioAccountCard(
             ),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
-        )
-        Spacer(Modifier.height(2.dp))
-        Text(
-            text = receivedCountText(credits),
-            style = MaterialTheme.typography.bodySmall,
-            color = muted,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(10.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
