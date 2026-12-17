@@ -2,8 +2,11 @@ package co.asssie.qrlibre.data
 
 import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.data.network.ObservationStatus
+import co.asssie.qrlibre.domain.EMAIL_MIRROR_PACKAGE
 import co.asssie.qrlibre.domain.NEQUI_PACKAGE
 import co.asssie.qrlibre.domain.RadarRecord
+import co.asssie.qrlibre.domain.radarAccountForObservation
+import co.asssie.qrlibre.domain.radarAccountForPaymentNotice
 import co.asssie.qrlibre.domain.radarRecordForNotification
 import co.asssie.qrlibre.domain.radarRecordForObservation
 import org.junit.Assert.assertEquals
@@ -93,6 +96,56 @@ class RadarNoticeTest {
             radarRecordForObservation(
                 emailObservation(provider = "Davivienda"),
                 1_766_000_000_000L,
+            ),
+        )
+    }
+
+    @Test fun verifiedNequiIncomingNoticeRegistersAccount() {
+        val account = radarAccountForPaymentNotice(
+            NEQUI_PACKAGE,
+            "Bre-B",
+            "Te enviaron \$500.",
+            true,
+        )!!
+        assertEquals("nequi", account.entityKey)
+        assertEquals("Nequi", account.displayName)
+    }
+
+    @Test fun mirroredEmailCreditCaptureRegistersBankAccount() {
+        val account = radarAccountForPaymentNotice(
+            EMAIL_MIRROR_PACKAGE,
+            "Bancolombia",
+            "Te enviaron \$500.",
+            true,
+        )!!
+        assertEquals("bancolombia", account.entityKey)
+        assertEquals("Bancolombia", account.displayName)
+    }
+
+    @Test fun unverifiedOrDebitNoticeDoesNotRegisterIncomingAccount() {
+        assertNull(
+            radarAccountForPaymentNotice(NEQUI_PACKAGE, "Bre-B", "Te enviaron \$500.", false),
+        )
+        assertNull(
+            radarAccountForPaymentNotice(NEQUI_PACKAGE, "Envío de plata exitoso", body, true),
+        )
+    }
+
+    @Test fun verifiedEmailCreditRegistersAccount() {
+        val account = radarAccountForObservation(emailObservation(direction = "credit"))!!
+        assertEquals("bancolombia", account.entityKey)
+        assertEquals("Bancolombia", account.displayName)
+    }
+
+    @Test fun unverifiedOrUnknownBankEmailCreditDoesNotRegisterAccount() {
+        assertNull(
+            radarAccountForObservation(
+                emailObservation(direction = "credit", status = ObservationStatus.UNVERIFIED),
+            ),
+        )
+        assertNull(
+            radarAccountForObservation(
+                emailObservation(provider = "Davivienda", direction = "credit"),
             ),
         )
     }

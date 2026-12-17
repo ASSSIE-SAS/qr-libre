@@ -12,6 +12,9 @@ import co.asssie.qrlibre.domain.gmf.DEBIT_DEDUPE_WINDOW_MS
 import co.asssie.qrlibre.domain.gmf.RadarAccount
 import co.asssie.qrlibre.domain.gmf.RadarDebit
 import co.asssie.qrlibre.domain.gmf.isDuplicateDebit
+import co.asssie.qrlibre.domain.Capture
+import co.asssie.qrlibre.domain.radarAccountForObservation
+import co.asssie.qrlibre.domain.radarAccountForPaymentNotice
 import co.asssie.qrlibre.domain.radarRecordForObservation
 
 /**
@@ -23,7 +26,7 @@ internal class RadarStore(context: Context) {
     private val db: SQLiteDatabase = CapturesDb.get(context).writableDatabase
 
     /** Creates the account with default configuration if it does not exist. */
-    fun ensureAccount(entityKey: String, displayName: String) {
+    fun ensureAccount(entityKey: String, displayName: String): Boolean {
         val now = System.currentTimeMillis()
         val values = ContentValues().apply {
             put("entity_key", entityKey)
@@ -32,7 +35,33 @@ internal class RadarStore(context: Context) {
             put("marked", 0)
             put("updated_at", now)
         }
-        db.insertWithOnConflict("radar_accounts", null, values, SQLiteDatabase.CONFLICT_IGNORE)
+        return db.insertWithOnConflict(
+            "radar_accounts",
+            null,
+            values,
+            SQLiteDatabase.CONFLICT_IGNORE,
+        ) != -1L
+    }
+
+    /** Backfills accounts seen in credits already saved in the history. */
+    fun ensureAccountsFromCaptures(captures: List<Capture>) {
+        captures.forEach { capture ->
+            radarAccountForPaymentNotice(
+                packageName = capture.packageName,
+                title = capture.title,
+                body = capture.body,
+                providerVerified = capture.verified,
+            )?.let { ensureAccount(it.entityKey, it.displayName) }
+        }
+    }
+
+    /** Backfills accounts seen in verified email observations already saved. */
+    fun ensureAccountsFromObservations(observations: List<EmailObservation>) {
+        observations.forEach { observation ->
+            radarAccountForObservation(observation)?.let {
+                ensureAccount(it.entityKey, it.displayName)
+            }
+        }
     }
 
     fun accounts(): List<RadarAccount> {
@@ -115,17 +144,26 @@ internal class RadarStore(context: Context) {
      */
     internal fun recordEmailObservations(observations: List<EmailObservation>): Int {
         var inserted = 0
+        var accountsChanged = false
         observations.forEach { observation ->
             val occurredAtMs = parseOccurredAtMs(
                 observation.occurredAt,
                 System.currentTimeMillis(),
             )
-            val record = radarRecordForObservation(observation, occurredAtMs) ?: return@forEach
-            ensureAccount(record.entityKey, record.displayName)
-            if (recordDebit(record.entityKey, record.amountMinor, record.occurredAtMs, record.source)) {
-                inserted += 1
+            // A verified credit creates the account entry even though it never
+            // counts as an outgoing debit for the 4x1000.
+            radarAccountForObservation(observation)?.let {
+                if (ensureAccount(it.entityKey, it.displayName)) accountsChanged = true
+            }
+            val record = radarRecordForObservation(observation, occurredAtMs)
+            if (record != null) {
+                if (ensureAccount(record.entityKey, record.displayName)) accountsChanged = true
+                if (recordDebit(record.entityKey, record.amountMinor, record.occurredAtMs, record.source)) {
+                    inserted += 1
+                }
             }
         }
+        if (accountsChanged) CaptureEvents.notifyChanged()
         return inserted
     }
 

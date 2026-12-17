@@ -8,7 +8,7 @@
     <string name="nav_home">首页</string>
     <string name="nav_qr">QR</string>
     <string name="nav_history">历史</string>
-    <string name="nav_portfolio">投资组合</string>
+    <string name="nav_portfolio">账户</string>
 
     <string name="history_label_today">今天</string>
     <string name="history_headline">你的通知</string>
@@ -505,14 +505,15 @@
     <string name="portfolio_exhausted_short">免税额已用完</string>
     <string name="portfolio_no_exemption">无免税</string>
     <string name="portfolio_unconfigured">请告知账户类型以估算 4×1000。</string>
+    <string name="portfolio_unconfigured_short">未配置</string>
     <string name="portfolio_account_spent">支出：%1$s</string>
     <string name="portfolio_account_gmf">4×1000：%1$s</string>
-    <string name="portfolio_empty">收到转账通知后，账户会显示在这里。</string>
+    <string name="portfolio_empty">收到收款或转账通知后，账户会显示在这里。</string>
     <string name="portfolio_action_cuentas">账户</string>
     <string name="portfolio_action_como">如何计算</string>
     <string name="portfolio_estimated_note">这是估算，不是银行的证明。</string>
-    <string name="portfolio_lite_note">此版本只看到通过邮件到达的支出。</string>
-    <string name="portfolio_coverage_note">覆盖不完整：未验证邮件时只能看到 Nequi 和 Daviplata 的支出。</string>
+    <string name="portfolio_lite_note">此版本只看到通过邮件到达的通知。</string>
+    <string name="portfolio_coverage_note">覆盖不完整：未验证邮件时只能看到从通知中识别出的账户。</string>
     <string name="portfolio_back">返回</string>
     <string name="portfolio_product_label">账户类型</string>
     <string name="portfolio_product_ahorro">储蓄</string>

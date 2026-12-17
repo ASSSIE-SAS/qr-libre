@@ -8,7 +8,7 @@
     <string name="nav_home">Home</string>
     <string name="nav_qr">QR</string>
     <string name="nav_history">History</string>
-    <string name="nav_portfolio">Portfolio</string>
+    <string name="nav_portfolio">Accounts</string>
 
     <string name="history_label_today">TODAY</string>
     <string name="history_headline">Your notices</string>
@@ -513,14 +513,15 @@
     <string name="portfolio_exhausted_short">Allowance used up</string>
     <string name="portfolio_no_exemption">No exemption</string>
     <string name="portfolio_unconfigured">Tell us this account\'s type to estimate its 4×1000.</string>
+    <string name="portfolio_unconfigured_short">Not configured</string>
     <string name="portfolio_account_spent">Out: %1$s</string>
     <string name="portfolio_account_gmf">4×1000: %1$s</string>
-    <string name="portfolio_empty">When a send notice arrives, the account shows up here.</string>
+    <string name="portfolio_empty">When a payment or send notice arrives, the account shows up here.</string>
     <string name="portfolio_action_cuentas">Accounts</string>
     <string name="portfolio_action_como">How it\'s calculated</string>
     <string name="portfolio_estimated_note">An estimate, not a bank certification.</string>
-    <string name="portfolio_lite_note">This edition only sees outflows that arrive by email.</string>
-    <string name="portfolio_coverage_note">Partial coverage: without email validation only Nequi and Daviplata outflows are visible.</string>
+    <string name="portfolio_lite_note">This edition only sees notices that arrive by email.</string>
+    <string name="portfolio_coverage_note">Partial coverage: without email validation only accounts detected in notifications are visible.</string>
     <string name="portfolio_back">Back</string>
     <string name="portfolio_product_label">Account type</string>
     <string name="portfolio_product_ahorro">Savings</string>
