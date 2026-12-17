@@ -511,6 +511,7 @@
     <string name="portfolio_action_como">Cómo se calcula</string>
     <string name="portfolio_estimated_note">Es una estimación, no una certificación del banco.</string>
     <string name="portfolio_lite_note">Esta edición solo ve salidas que llegan por correo.</string>
+    <string name="portfolio_coverage_note">Cobertura parcial: sin validación por correo solo se ven salidas de Nequi y Daviplata.</string>
     <string name="portfolio_back">Volver</string>
     <string name="portfolio_product_label">Tipo de cuenta</string>
     <string name="portfolio_product_ahorro">Ahorro</string>

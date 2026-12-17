@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.ui
 
 import co.asssie.qrlibre.domain.gmf.AccountUsage
+import co.asssie.qrlibre.domain.gmf.RadarDebit
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -33,5 +34,24 @@ class PortafolioPresentationTest {
 
     @Test fun movementStampReadsInBogotaTime() {
         assertEquals("15/12 12:00", formatMovementStamp(1_797_354_000_000L, ZoneId.of("America/Bogota")))
+    }
+
+    @Test fun emailCoverageNoteShowsWithoutValidatedEmailInFullEdition() {
+        assertTrue(showsEmailCoverageNote(lite = false, emailEnabled = false, hasToken = false))
+        assertTrue(showsEmailCoverageNote(lite = false, emailEnabled = true, hasToken = false))
+        assertFalse(showsEmailCoverageNote(lite = false, emailEnabled = true, hasToken = true))
+        assertFalse(showsEmailCoverageNote(lite = true, emailEnabled = false, hasToken = false))
+        assertFalse(showsEmailCoverageNote(lite = true, emailEnabled = true, hasToken = true))
+    }
+
+    @Test fun spentForUsesUsageOrSumsMovements() {
+        val configured = AccountUsage("a", 500L, null, null, 10L, true)
+        val movements = listOf(
+            RadarDebit("a", 120L, 1L),
+            RadarDebit("a", 280L, 2L),
+        )
+        assertEquals(500L, spentFor(configured, movements))
+        assertEquals(400L, spentFor(null, movements))
+        assertEquals(0L, spentFor(null, emptyList()))
     }
 }

@@ -503,6 +503,7 @@
     <string name="portfolio_action_como">How it\'s calculated</string>
     <string name="portfolio_estimated_note">An estimate, not a bank certification.</string>
     <string name="portfolio_lite_note">This edition only sees outflows that arrive by email.</string>
+    <string name="portfolio_coverage_note">Partial coverage: without email validation only Nequi and Daviplata outflows are visible.</string>
     <string name="portfolio_back">Back</string>
     <string name="portfolio_product_label">Account type</string>
     <string name="portfolio_product_ahorro">Savings</string>
