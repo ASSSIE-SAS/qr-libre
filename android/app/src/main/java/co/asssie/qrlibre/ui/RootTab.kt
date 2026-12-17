@@ -15,7 +15,7 @@ internal enum class RootTab(
     @DrawableRes val iconRes: Int,
 ) {
     INICIO(R.string.nav_home, R.drawable.ic_home),
+    PORTAFOLIO(R.string.nav_portfolio, R.drawable.ic_portfolio),
     QR(R.string.nav_qr, R.drawable.ic_qr),
     HISTORIAL(R.string.nav_history, R.drawable.ic_list),
-    PORTAFOLIO(R.string.nav_portfolio, R.drawable.ic_portfolio),
 }
