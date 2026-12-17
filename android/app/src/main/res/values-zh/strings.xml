@@ -526,6 +526,8 @@
     <string name="portfolio_product_corriente">活期</string>
     <string name="portfolio_product_bajo_monto">小额存款</string>
     <string name="portfolio_marked_label">已标记 350 UVT 免税</string>
+    <string name="portfolio_marked_short">4×1000 免税</string>
+    <string name="portfolio_marked_single_hint">只能将一个账户标记为 4×1000 免税账户。</string>
     <string name="portfolio_detail_movements">本月支出</string>
     <string name="portfolio_detail_empty">本月没有支出。</string>
     <string name="portfolio_source_app">App</string>

@@ -84,13 +84,52 @@ internal class RadarStore(context: Context) {
     }
 
     fun setAccountConfig(entityKey: String, product: AccountProduct, marked: Boolean) {
-        val values = ContentValues().apply {
-            put("product", product.name)
-            put("marked", if (marked) 1 else 0)
-            put("updated_at", System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        val effectiveMarked = marked && product == AccountProduct.AHORRO
+        // The 4x1000 exemption marks one account at a time: marking this one
+        // clears the previous marked account in the same transaction.
+        db.beginTransaction()
+        try {
+            if (effectiveMarked) {
+                val clear = ContentValues().apply {
+                    put("marked", 0)
+                    put("updated_at", now)
+                }
+                db.update(
+                    "radar_accounts",
+                    clear,
+                    "entity_key != ? AND marked != 0",
+                    arrayOf(entityKey),
+                )
+            }
+            val values = ContentValues().apply {
+                put("product", product.name)
+                put("marked", if (effectiveMarked) 1 else 0)
+                put("updated_at", now)
+            }
+            db.update("radar_accounts", values, "entity_key = ?", arrayOf(entityKey))
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
         }
-        db.update("radar_accounts", values, "entity_key = ?", arrayOf(entityKey))
         ConfigEvents.notifyChanged()
+    }
+
+    /**
+     * Older data could keep several marked accounts or a marked non-savings
+     * account. Keeps only the most recently marked savings account.
+     */
+    fun keepOnlyLatestMarked() {
+        db.execSQL(
+            "UPDATE radar_accounts SET marked = 0 " +
+                "WHERE marked != 0 AND product != 'AHORRO'",
+        )
+        db.execSQL(
+            "UPDATE radar_accounts SET marked = 0 " +
+                "WHERE marked != 0 AND entity_key != (" +
+                "SELECT entity_key FROM radar_accounts WHERE marked != 0 " +
+                "ORDER BY updated_at DESC, entity_key ASC LIMIT 1)",
+        )
     }
 
     /**

@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -124,6 +126,7 @@ internal fun PortafolioScreen(
             val capturesDb = CapturesDb.get(context)
             store.ensureAccountsFromCaptures(capturesDb.recentCaptures())
             store.ensureAccountsFromObservations(EmailObservationsDb.get(context).recent())
+            store.keepOnlyLatestMarked()
             val accounts = store.accounts()
             val window = monthWindow(now)
             val monthRange = LocalDayRange(window.startMs, window.endExclusiveMs)
@@ -312,6 +315,7 @@ private fun PortafolioDetail(
         .asPaddingValues()
         .calculateBottomPadding()
     val backLabel = stringResource(R.string.portfolio_back)
+    var configExpanded by rememberSaveable(account.entityKey) { mutableStateOf(false) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -509,48 +513,102 @@ private fun PortafolioDetail(
             }
         }
         item(key = "product-config") {
+            val productText = if (account.product == AccountProduct.DESCONOCIDO) {
+                stringResource(R.string.portfolio_unconfigured_short)
+            } else {
+                stringResource(productLabel(account.product))
+            }
+            val configSummary = if (account.marked && account.product == AccountProduct.AHORRO) {
+                productText + " · " + stringResource(R.string.portfolio_marked_short)
+            } else {
+                productText
+            }
             FlatCard(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.portfolio_product_label),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(productOptions, key = { it.name }) { product ->
-                            FilterChip(
-                                selected = account.product == product,
-                                onClick = {
-                                    if (account.product != product) {
-                                        saveConfig(product, account.marked)
-                                    }
-                                },
-                                label = { Text(stringResource(productLabel(product))) },
-                            )
-                        }
-                    }
-                    if (showsMarkedQuestion(account.entityKey)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { configExpanded = !configExpanded }
+                            .padding(horizontal = 20.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             Text(
-                                text = stringResource(R.string.portfolio_marked_label),
+                                text = stringResource(R.string.portfolio_product_label),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                text = configSummary,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.weight(1f),
                             )
-                            Switch(
-                                checked = account.marked,
-                                onCheckedChange = { checked ->
-                                    saveConfig(account.product, checked)
-                                },
-                            )
+                        }
+                        Icon(
+                            painter = painterResource(R.drawable.ic_chevron_right),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier
+                                .size(18.dp)
+                                .rotate(if (configExpanded) 90f else 0f),
+                        )
+                    }
+                    AnimatedVisibility(visible = configExpanded) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(productOptions, key = { it.name }) { product ->
+                                    FilterChip(
+                                        selected = account.product == product,
+                                        onClick = {
+                                            if (account.product != product) {
+                                                saveConfig(
+                                                    product,
+                                                    if (product == AccountProduct.AHORRO) {
+                                                        account.marked
+                                                    } else {
+                                                        false
+                                                    },
+                                                )
+                                            }
+                                        },
+                                        label = { Text(stringResource(productLabel(product))) },
+                                    )
+                                }
+                            }
+                            if (account.product == AccountProduct.AHORRO &&
+                                showsMarkedQuestion(account.entityKey)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.portfolio_marked_label),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    Switch(
+                                        checked = account.marked,
+                                        onCheckedChange = { checked ->
+                                            saveConfig(account.product, checked)
+                                        },
+                                    )
+                                }
+                                Text(
+                                    text = stringResource(R.string.portfolio_marked_single_hint),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }
