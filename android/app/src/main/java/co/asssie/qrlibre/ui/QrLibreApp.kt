@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -32,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -350,27 +353,64 @@ internal fun QrLibreApp(
                 label = "dest-content",
             ) { target ->
                 when (target) {
-                    Dest.HISTORY -> AnimatedContent(
-                        targetState = rootTab,
-                        modifier = Modifier.fillMaxSize(),
-                        transitionSpec = {
-                            val direction =
-                                if (targetState.ordinal > initialState.ordinal) 1 else -1
-                            sectionTransition(direction, motionEnabled)
-                        },
-                        label = "root-tab-content",
-                    ) { tab ->
-                        when (tab) {
-                            // "Inicio" is the day's answer: the hero alone,
-                            // with the capture states and the quiet empty line.
-                            // The development banner belongs to Inicio only.
-                            RootTab.INICIO -> Column(modifier = Modifier.fillMaxSize()) {
-                                if (devBannerVisible(BuildConfig.DEV_BUILD)) {
-                                    DevBanner()
+                    Dest.HISTORY -> {
+                        // One finger walks the whole strip: the pager follows
+                        // the drag and settles on a page, while rootTab stays
+                        // the single source of truth for the bar, the shell
+                        // (share redirects, back handling) and this state.
+                        val pagerState = rememberPagerState(initialPage = rootTab.ordinal) {
+                            RootTab.entries.size
+                        }
+                        LaunchedEffect(pagerState) {
+                            snapshotFlow { pagerState.settledPage }.collect { page ->
+                                val settled = RootTab.entries[page]
+                                if (settled != rootTab) rootTab = settled
+                            }
+                        }
+                        LaunchedEffect(rootTab) {
+                            if (pagerState.settledPage != rootTab.ordinal) {
+                                pagerState.animateScrollToPage(rootTab.ordinal)
+                            }
+                        }
+                        HorizontalPager(
+                            state = pagerState,
+                            modifier = Modifier.fillMaxSize(),
+                        ) { page ->
+                            val tab = RootTab.entries[page]
+                            when (tab) {
+                                // "Inicio" is the day's answer: the hero alone,
+                                // with the capture states and the quiet empty line.
+                                // The development banner belongs to Inicio only.
+                                RootTab.INICIO -> Column(modifier = Modifier.fillMaxSize()) {
+                                    if (devBannerVisible(BuildConfig.DEV_BUILD)) {
+                                        DevBanner()
+                                    }
+                                    HistoryScreen(
+                                        status = listenerStatus,
+                                        tab = HistoryTab.TODAY,
+                                        role = role,
+                                        speakerState = speakerState,
+                                        peerName = peerName,
+                                        announcingLocally = announcingLocally,
+                                        speakerLinked = speakerLinked,
+                                        displayBonded = displayBonded,
+                                        displayLinked = displayLinked,
+                                        connectingGraceExpired = accessSettingsOpened,
+                                        localFallbackEnabled = localFallbackEnabled,
+                                        selectedApps = selectedApps,
+                                        emailOnly = BuildConfig.LITE,
+                                        onOpenNotificationSettings = onOpenNotificationSettings,
+                                        onOpenApps = { dest = Dest.APPS },
+                                        onOpenSettings = { dest = gearDestination(target) },
+                                        onOpenPairing = { dest = Dest.PAIRING },
+                                    )
                                 }
-                                HistoryScreen(
+
+                                // "Historial" lists incoming payments, newest
+                                // first, with detail on tap.
+                                RootTab.HISTORIAL -> HistoryScreen(
                                     status = listenerStatus,
-                                    tab = HistoryTab.TODAY,
+                                    tab = HistoryTab.ALL,
                                     role = role,
                                     speakerState = speakerState,
                                     peerName = peerName,
@@ -381,40 +421,18 @@ internal fun QrLibreApp(
                                     connectingGraceExpired = accessSettingsOpened,
                                     localFallbackEnabled = localFallbackEnabled,
                                     selectedApps = selectedApps,
-                                    emailOnly = BuildConfig.LITE,
                                     onOpenNotificationSettings = onOpenNotificationSettings,
                                     onOpenApps = { dest = Dest.APPS },
                                     onOpenSettings = { dest = gearDestination(target) },
                                     onOpenPairing = { dest = Dest.PAIRING },
                                 )
+
+                                RootTab.QR -> QrScreen(
+                                    onOpenSettings = { dest = gearDestination(target) },
+                                    share = breBShare,
+                                    onShareConsumed = onShareConsumed,
+                                )
                             }
-
-                            // "Historial" lists incoming payments, newest
-                            // first, with detail on tap.
-                            RootTab.HISTORIAL -> HistoryScreen(
-                                status = listenerStatus,
-                                tab = HistoryTab.ALL,
-                                role = role,
-                                speakerState = speakerState,
-                                peerName = peerName,
-                                announcingLocally = announcingLocally,
-                                speakerLinked = speakerLinked,
-                                displayBonded = displayBonded,
-                                displayLinked = displayLinked,
-                                connectingGraceExpired = accessSettingsOpened,
-                                localFallbackEnabled = localFallbackEnabled,
-                                selectedApps = selectedApps,
-                                onOpenNotificationSettings = onOpenNotificationSettings,
-                                onOpenApps = { dest = Dest.APPS },
-                                onOpenSettings = { dest = gearDestination(target) },
-                                onOpenPairing = { dest = Dest.PAIRING },
-                            )
-
-                            RootTab.QR -> QrScreen(
-                                onOpenSettings = { dest = gearDestination(target) },
-                                share = breBShare,
-                                onShareConsumed = onShareConsumed,
-                            )
                         }
                     }
 
