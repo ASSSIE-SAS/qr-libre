@@ -124,7 +124,9 @@ internal fun PortafolioScreen(
             // Existing installs keep credits from before accounts were listed;
             // backfill from the saved history and email observations first.
             val capturesDb = CapturesDb.get(context)
-            store.ensureAccountsFromCaptures(capturesDb.recentCaptures())
+            val recentCaptures = capturesDb.recentCaptures()
+            store.ensureAccountsFromCaptures(recentCaptures)
+            store.backfillDebitsFromCaptures(recentCaptures)
             store.ensureAccountsFromObservations(EmailObservationsDb.get(context).recent())
             store.keepOnlyLatestMarked()
             val accounts = store.accounts()

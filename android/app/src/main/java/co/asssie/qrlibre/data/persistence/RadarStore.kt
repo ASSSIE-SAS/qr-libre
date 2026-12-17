@@ -15,6 +15,7 @@ import co.asssie.qrlibre.domain.gmf.isDuplicateDebit
 import co.asssie.qrlibre.domain.Capture
 import co.asssie.qrlibre.domain.radarAccountForObservation
 import co.asssie.qrlibre.domain.radarAccountForPaymentNotice
+import co.asssie.qrlibre.domain.radarRecordForNotification
 import co.asssie.qrlibre.domain.radarRecordForObservation
 
 /**
@@ -52,6 +53,29 @@ internal class RadarStore(context: Context) {
                 body = capture.body,
                 providerVerified = capture.verified,
             )?.let { ensureAccount(it.entityKey, it.displayName) }
+        }
+    }
+
+    /**
+     * Backfills outgoing notification debits already saved in the history:
+     * older builds captured the row before the radar store existed.
+     */
+    fun backfillDebitsFromCaptures(captures: List<Capture>) {
+        captures.forEach { capture ->
+            val record = radarRecordForNotification(
+                packageName = capture.packageName,
+                title = capture.title,
+                body = capture.body,
+                occurredAtMs = capture.epochMs,
+                providerVerified = capture.verified,
+            ) ?: return@forEach
+            ensureAccount(record.entityKey, record.displayName)
+            insertDebitIfNew(
+                record.entityKey,
+                record.amountMinor,
+                record.occurredAtMs,
+                record.source,
+            )
         }
     }
 
@@ -142,6 +166,17 @@ internal class RadarStore(context: Context) {
         occurredAtMs: Long,
         source: String = "notification",
     ): Boolean {
+        val inserted = insertDebitIfNew(entityKey, amountMinor, occurredAtMs, source)
+        if (inserted) CaptureEvents.notifyChanged()
+        return inserted
+    }
+
+    private fun insertDebitIfNew(
+        entityKey: String,
+        amountMinor: Long,
+        occurredAtMs: Long,
+        source: String,
+    ): Boolean {
         val existing = mutableListOf<RadarDebit>()
         db.rawQuery(
             "SELECT entity_key, amount_minor, occurred_at_ms, source FROM radar_movements " +
@@ -173,7 +208,6 @@ internal class RadarStore(context: Context) {
             put("created_at", System.currentTimeMillis())
         }
         db.insert("radar_movements", null, values)
-        CaptureEvents.notifyChanged()
         return true
     }
 
