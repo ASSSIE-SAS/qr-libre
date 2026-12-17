@@ -222,17 +222,14 @@ internal fun LegalScreen(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                 )
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextButton(onClick = onBack, enabled = !revoking) {
-                    Text(stringResource(R.string.legal_back))
-                }
-                if (hasLinkedAccount) {
-                    Spacer(Modifier.weight(1f))
+            if (hasLinkedAccount) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     TextButton(
                         enabled = !revoking,
                         onClick = {
