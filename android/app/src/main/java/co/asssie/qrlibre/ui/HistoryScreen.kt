@@ -332,48 +332,18 @@ internal fun HistoryScreen(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text(
-                        text = stringResource(
-                            if (tab == HistoryTab.ALL) {
-                                R.string.history_headline_history
-                            } else {
-                                R.string.history_headline
-                            },
-                        ),
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
+                    // "Inicio" is one answer per screen: the hero already says
+                    // it, so only "Historial" carries a big headline here.
+                    if (tab == HistoryTab.ALL) {
+                        Text(
+                            text = stringResource(R.string.history_headline_history),
+                            style = MaterialTheme.typography.headlineLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                     // The disclaimer is one compact lime chip, not a long
                     // gray sentence: a glance reads it and moves on.
                     HistoryNoteChip()
-                    if (tab == HistoryTab.TODAY) {
-                        val latest = todayCredits?.maxOfOrNull { it.epochMs }
-                        val label = when (val fresh = freshness(latest, System.currentTimeMillis())) {
-                            Freshness.None -> stringResource(R.string.history_freshness_none)
-                            Freshness.JustNow -> stringResource(R.string.history_freshness_now)
-                            is Freshness.Minutes -> pluralStringResource(
-                                R.plurals.history_freshness_minutes,
-                                fresh.value.toInt(),
-                                fresh.value,
-                            )
-                            is Freshness.Hours -> pluralStringResource(
-                                R.plurals.history_freshness_hours,
-                                fresh.value.toInt(),
-                                fresh.value,
-                            )
-                            is Freshness.Days -> pluralStringResource(
-                                R.plurals.history_freshness_days,
-                                fresh.value.toInt(),
-                                fresh.value,
-                            )
-                        }
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
                 }
                 if (tab == HistoryTab.ALL && !list.isNullOrEmpty()) {
                     val clearLabel = stringResource(R.string.history_clear)
@@ -504,10 +474,35 @@ internal fun HistoryScreen(
                 }
             }
             item {
+                // The data-freshness label lives here now, right-aligned in
+                // the quiet row: one metadata line instead of a header stack.
+                val latest = todayCredits?.maxOfOrNull { it.epochMs }
+                val freshnessLabel = when (
+                    val fresh = freshness(latest, System.currentTimeMillis())
+                ) {
+                    Freshness.None -> null
+                    Freshness.JustNow -> stringResource(R.string.history_freshness_now)
+                    is Freshness.Minutes -> pluralStringResource(
+                        R.plurals.history_freshness_minutes,
+                        fresh.value.toInt(),
+                        fresh.value,
+                    )
+                    is Freshness.Hours -> pluralStringResource(
+                        R.plurals.history_freshness_hours,
+                        fresh.value.toInt(),
+                        fresh.value,
+                    )
+                    is Freshness.Days -> pluralStringResource(
+                        R.plurals.history_freshness_days,
+                        fresh.value.toInt(),
+                        fresh.value,
+                    )
+                }
                 TotalCalculationDetails(
                     role = role,
                     dayRange = totalRanges?.first,
                     weekRange = totalRanges?.second,
+                    freshnessLabel = freshnessLabel,
                 )
             }
         }
@@ -1120,6 +1115,7 @@ private fun TotalCalculationDetails(
     role: DeviceRole,
     dayRange: LocalDayRange?,
     weekRange: LocalDayRange?,
+    freshnessLabel: String? = null,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     Column {
@@ -1145,6 +1141,15 @@ private fun TotalCalculationDetails(
                     .size(14.dp)
                     .rotate(if (expanded) 90f else 0f),
             )
+            freshnessLabel?.let {
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         AnimatedVisibility(visible = expanded) {
             Column(
