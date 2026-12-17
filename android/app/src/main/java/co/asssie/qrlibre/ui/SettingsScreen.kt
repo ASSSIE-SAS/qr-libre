@@ -174,152 +174,187 @@ internal fun SettingsScreen(
                 bonded = displayId != null,
             )
 
-            SettingsSection(stringResource(R.string.settings_section_daily))
-
-            if (isLite) {
-                ValidationSettingsRow(
-                    validationConnected = validationConnected,
-                    validationAvailable = validationAvailable,
-                    onOpenValidation = onOpenValidation,
-                )
-                SettingsDivider()
+            val dailyRows = buildList<@Composable () -> Unit> {
+                if (isLite) {
+                    add {
+                        ValidationSettingsRow(
+                            validationConnected = validationConnected,
+                            validationAvailable = validationAvailable,
+                            onOpenValidation = onOpenValidation,
+                        )
+                    }
+                }
+                if (!isLite && isCapture) {
+                    add {
+                        SettingsRow(
+                            title = stringResource(R.string.apps_headline),
+                            detail = pluralStringResource(
+                                R.plurals.apps_selected_summary,
+                                selectedApps,
+                                selectedApps,
+                            ),
+                            onClick = onOpenApps,
+                        )
+                    }
+                }
+                if (isSpeaker) {
+                    add {
+                        PairingSettingsRow(
+                            pairingAvailable = pairingAvailable,
+                            pairing = pairing,
+                            onOpenPairing = onOpenPairing,
+                        )
+                    }
+                }
+                if (followsParent) {
+                    add {
+                        SettingsReadOnlyRow(
+                            title = stringResource(R.string.settings_day_schedule_title),
+                            detail = scheduleRowDetail,
+                        )
+                    }
+                    add {
+                        SettingsReadOnlyRow(
+                            title = stringResource(R.string.settings_theme_title),
+                            detail = themeRowDetail,
+                        )
+                    }
+                } else {
+                    add {
+                        SettingsRow(
+                            title = stringResource(R.string.settings_day_schedule_title),
+                            detail = scheduleDetail,
+                            onClick = {
+                                pickStart = dayStartHour
+                                pickEnd = dayEndHour
+                                showDayStartDialog = true
+                            },
+                        )
+                    }
+                    add {
+                        SettingsToggleRow(
+                            title = stringResource(R.string.settings_theme_title),
+                            detail = themeRowDetail,
+                            checked = darkTheme,
+                            enabled = true,
+                            onCheckedChange = onDarkThemeChange,
+                        )
+                    }
+                }
             }
-            if (!isLite && isCapture) {
-                SettingsRow(
-                    title = stringResource(R.string.apps_headline),
-                    detail = pluralStringResource(
-                        R.plurals.apps_selected_summary,
-                        selectedApps,
-                        selectedApps,
-                    ),
-                    onClick = onOpenApps,
-                )
-                SettingsDivider()
-            }
-            if (isSpeaker) {
-                PairingSettingsRow(
-                    pairingAvailable = pairingAvailable,
-                    pairing = pairing,
-                    onOpenPairing = onOpenPairing,
-                )
-                SettingsDivider()
-            }
-
-            if (followsParent) {
-                SettingsReadOnlyRow(
-                    title = stringResource(R.string.settings_day_schedule_title),
-                    detail = scheduleRowDetail,
-                )
-                SettingsDivider()
-                SettingsReadOnlyRow(
-                    title = stringResource(R.string.settings_theme_title),
-                    detail = themeRowDetail,
-                )
-                SettingsDivider()
-            } else {
-                SettingsRow(
-                    title = stringResource(R.string.settings_day_schedule_title),
-                    detail = scheduleDetail,
-                    onClick = {
-                        pickStart = dayStartHour
-                        pickEnd = dayEndHour
-                        showDayStartDialog = true
-                    },
-                )
-                SettingsDivider()
-                SettingsToggleRow(
-                    title = stringResource(R.string.settings_theme_title),
-                    detail = themeRowDetail,
-                    checked = darkTheme,
-                    enabled = true,
-                    onCheckedChange = onDarkThemeChange,
-                )
-                SettingsDivider()
-            }
+            SettingsSectionCard(
+                title = stringResource(R.string.settings_section_daily),
+                rows = dailyRows,
+            )
 
             if (!isLite) {
-                SettingsSection(stringResource(R.string.settings_section_devices))
-                if (isCapture) {
-                    PairingSettingsRow(
-                        pairingAvailable = pairingAvailable,
-                        pairing = pairing,
-                        onOpenPairing = onOpenPairing,
-                    )
-                    SettingsDivider()
-                }
-                if (displayAvailableNow) {
-                    DisplaySettingsRow(displayId = displayId, onOpenDisplay = onOpenDisplay)
-                    SettingsDivider()
-                }
-                ValidationSettingsRow(
-                    validationConnected = validationConnected,
-                    validationAvailable = validationAvailable,
-                    onOpenValidation = onOpenValidation,
-                )
-                SettingsDivider()
-            }
-
-            SettingsSection(stringResource(R.string.settings_section_legal))
-            SettingsRow(
-                title = stringResource(R.string.settings_check_updates),
-                detail = when (updateCheck) {
-                    UpdateCheckState.Idle ->
-                        stringResource(R.string.settings_version, BuildConfig.VERSION_NAME)
-                    UpdateCheckState.Checking ->
-                        stringResource(R.string.settings_update_checking)
-                    UpdateCheckState.UpToDate ->
-                        stringResource(R.string.settings_update_up_to_date, BuildConfig.VERSION_NAME)
-                    UpdateCheckState.Failed ->
-                        stringResource(R.string.settings_update_failed)
-                    UpdateCheckState.Offline ->
-                        stringResource(R.string.settings_update_offline)
-                },
-                enabled = updateCheck != UpdateCheckState.Checking,
-                onClick = {
-                    val legalVersion = LegalStore(context).acceptedVersion()
-                    if (!shouldCheckForUpdates(legalVersion)) {
-                        updateCheck = UpdateCheckState.Offline
-                    } else {
-                        updateCheck = UpdateCheckState.Checking
-                        scope.launch {
-                            val info = withContext(Dispatchers.IO) {
-                                try {
-                                    BackendClient().appVersion()
-                                } catch (_: Exception) {
-                                    null
-                                }
-                            }
-                            if (info == null) {
-                                updateCheck = UpdateCheckState.Failed
-                            } else if (isNewerVersion(info.latest, BuildConfig.VERSION_NAME)) {
-                                updateCheck = UpdateCheckState.Idle
-                                availableUpdate = info
-                            } else {
-                                updateCheck = UpdateCheckState.UpToDate
-                            }
+                val deviceRows = buildList<@Composable () -> Unit> {
+                    if (isCapture) {
+                        add {
+                            PairingSettingsRow(
+                                pairingAvailable = pairingAvailable,
+                                pairing = pairing,
+                                onOpenPairing = onOpenPairing,
+                            )
                         }
                     }
-                },
-            )
-            SettingsDivider()
-            SettingsRow(
-                title = stringResource(R.string.privacy_headline),
-                onClick = onOpenPrivacy,
-            )
-            SettingsDivider()
-            SettingsRow(
-                title = stringResource(R.string.legal_title),
-                onClick = onOpenLegal,
-            )
-            SettingsDivider()
+                    if (displayAvailableNow) {
+                        add {
+                            DisplaySettingsRow(displayId = displayId, onOpenDisplay = onOpenDisplay)
+                        }
+                    }
+                    add {
+                        ValidationSettingsRow(
+                            validationConnected = validationConnected,
+                            validationAvailable = validationAvailable,
+                            onOpenValidation = onOpenValidation,
+                        )
+                    }
+                }
+                SettingsSectionCard(
+                    title = stringResource(R.string.settings_section_devices),
+                    rows = deviceRows,
+                )
+            }
 
-            SettingsSection(stringResource(R.string.settings_section_data))
-            SettingsRow(
-                title = stringResource(R.string.settings_data_row_title),
-                detail = stringResource(R.string.settings_data_row_detail),
-                onClick = onOpenData,
+            val legalRows = buildList<@Composable () -> Unit> {
+                add {
+                    SettingsRow(
+                        title = stringResource(R.string.settings_check_updates),
+                        detail = when (updateCheck) {
+                            UpdateCheckState.Idle ->
+                                stringResource(R.string.settings_version, BuildConfig.VERSION_NAME)
+                            UpdateCheckState.Checking ->
+                                stringResource(R.string.settings_update_checking)
+                            UpdateCheckState.UpToDate ->
+                                stringResource(
+                                    R.string.settings_update_up_to_date,
+                                    BuildConfig.VERSION_NAME,
+                                )
+                            UpdateCheckState.Failed ->
+                                stringResource(R.string.settings_update_failed)
+                            UpdateCheckState.Offline ->
+                                stringResource(R.string.settings_update_offline)
+                        },
+                        enabled = updateCheck != UpdateCheckState.Checking,
+                        onClick = {
+                            val legalVersion = LegalStore(context).acceptedVersion()
+                            if (!shouldCheckForUpdates(legalVersion)) {
+                                updateCheck = UpdateCheckState.Offline
+                            } else {
+                                updateCheck = UpdateCheckState.Checking
+                                scope.launch {
+                                    val info = withContext(Dispatchers.IO) {
+                                        try {
+                                            BackendClient().appVersion()
+                                        } catch (_: Exception) {
+                                            null
+                                        }
+                                    }
+                                    if (info == null) {
+                                        updateCheck = UpdateCheckState.Failed
+                                    } else if (isNewerVersion(info.latest, BuildConfig.VERSION_NAME)) {
+                                        updateCheck = UpdateCheckState.Idle
+                                        availableUpdate = info
+                                    } else {
+                                        updateCheck = UpdateCheckState.UpToDate
+                                    }
+                                }
+                            }
+                        },
+                    )
+                }
+                add {
+                    SettingsRow(
+                        title = stringResource(R.string.privacy_headline),
+                        onClick = onOpenPrivacy,
+                    )
+                }
+                add {
+                    SettingsRow(
+                        title = stringResource(R.string.legal_title),
+                        onClick = onOpenLegal,
+                    )
+                }
+            }
+            SettingsSectionCard(
+                title = stringResource(R.string.settings_section_legal),
+                rows = legalRows,
             )
-            SettingsDivider()
+
+            val dataRows = buildList<@Composable () -> Unit> {
+                add {
+                    SettingsRow(
+                        title = stringResource(R.string.settings_data_row_title),
+                        detail = stringResource(R.string.settings_data_row_detail),
+                        onClick = onOpenData,
+                    )
+                }
+            }
+            SettingsSectionCard(
+                title = stringResource(R.string.settings_section_data),
+                rows = dataRows,
+            )
         }
     }
 
@@ -434,14 +469,25 @@ private fun HourChipRow(selected: Int, onSelect: (Int) -> Unit) {
 }
 
 @Composable
-private fun SettingsSection(title: String) {
+private fun SettingsSectionCard(
+    title: String,
+    rows: List<@Composable () -> Unit>,
+) {
     Text(
         text = title,
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 14.dp, bottom = 4.dp),
+        modifier = Modifier.padding(start = 4.dp, top = 18.dp, bottom = 8.dp),
     )
+    FlatCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            rows.forEachIndexed { index, row ->
+                row()
+                if (index < rows.lastIndex) SettingsDivider()
+            }
+        }
+    }
 }
 
 /** A value that comes from the paired capture phone and cannot be edited here. */
@@ -451,7 +497,7 @@ private fun SettingsReadOnlyRow(title: String, detail: String?) {
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .padding(vertical = 14.dp),
+            .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
@@ -543,7 +589,7 @@ private fun SettingsRow(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(vertical = 14.dp),
+            .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
@@ -592,7 +638,7 @@ private fun SettingsToggleRow(
                 role = Role.Switch,
                 onValueChange = onCheckedChange,
             )
-            .padding(vertical = 14.dp),
+            .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
@@ -626,5 +672,8 @@ private fun SettingsToggleRow(
 
 @Composable
 private fun SettingsDivider() {
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = 20.dp),
+        color = MaterialTheme.colorScheme.outlineVariant,
+    )
 }
