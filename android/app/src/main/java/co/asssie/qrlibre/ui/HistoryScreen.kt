@@ -8,7 +8,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.AnimationVector1D
@@ -549,7 +548,6 @@ internal fun HistoryScreen(
             item(key = "home-details") {
                 HomeDetailsCard(
                     role = role,
-                    todayTotal = todayTotal,
                     todayCount = todayCount,
                     weekTotal = weekTotal,
                     weekCount = weekCount,
@@ -1115,14 +1113,6 @@ private fun ActiveSummary(
             spokenApps,
         )
     }
-    val weekAmount = weekTotal?.let { heroAmountText(it, hideBalance) } ?: "—"
-    val weekQuantity = weekCount?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt()
-    val weekPaymentsText = if (weekQuantity != null) {
-        pluralStringResource(R.plurals.hero_today_payments, weekQuantity, weekCount)
-    } else {
-        stringResource(R.string.hero_today_pending)
-    }
-    val weekText = stringResource(R.string.hero_week_summary, weekAmount, weekPaymentsText)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -1227,102 +1217,6 @@ private fun DetailsLink(onClick: () -> Unit, expanded: Boolean = false) {
                 .size(16.dp)
                 .rotate(if (expanded) 90f else 0f),
         )
-    }
-}
-
-/**
- * One quiet line under the hero. The long explanations stay behind a tap so
- * the total stays the only protagonist of "Hoy".
- */
-@Composable
-internal fun TotalCalculationDetails(
-    role: DeviceRole,
-    dayRange: LocalDayRange?,
-    weekRange: LocalDayRange?,
-    freshnessLabel: String? = null,
-    expandable: Boolean = true,
-) {
-    var expanded by rememberSaveable { mutableStateOf(!expandable) }
-    Column {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(
-                    if (expandable) {
-                        Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { expanded = !expanded }
-                    } else {
-                        Modifier
-                    },
-                )
-                .padding(vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(R.string.hero_calculation_details),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (expandable) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_chevron_right),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .size(14.dp)
-                        .rotate(if (expanded) 90f else 0f),
-                )
-            }
-            freshnessLabel?.let {
-                Spacer(Modifier.weight(1f))
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        AnimatedVisibility(visible = expanded) {
-            Column(
-                modifier = Modifier.padding(bottom = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = stringResource(
-                        if (role == DeviceRole.SPEAKER) R.string.hero_total_source_speaker
-                        else R.string.hero_total_source_local,
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                dayRange?.let {
-                    Text(
-                        text = if (isFullLocalDay(it, ZoneId.systemDefault())) {
-                            stringResource(R.string.hero_day_period_full, formatLocalDate(it.startMs))
-                        } else {
-                            stringResource(R.string.hero_day_period, formatTotalPeriod(it))
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                weekRange?.let {
-                    Text(
-                        text = stringResource(R.string.hero_week_period, formatTotalPeriod(it)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.hero_week_scope),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
     }
 }
 

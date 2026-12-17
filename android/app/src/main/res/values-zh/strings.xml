@@ -211,6 +211,16 @@
     <string name="history_cancel">取消</string>
     <string name="history_open_detail">打开完整通知</string>
     <string name="home_details_action">查看更多详情</string>
+    <string name="home_details_this_week">本周</string>
+    <string name="home_details_day_label">日期</string>
+    <string name="home_details_week_label">周范围</string>
+    <string name="home_details_day_full">%1$s · 全天</string>
+    <plurals name="home_details_payments_count">
+        <item quantity="other">%1$d 笔付款</item>
+    </plurals>
+    <plurals name="home_details_payments_hidden">
+        <item quantity="other">若干笔付款</item>
+    </plurals>
     <string name="history_label_unverified">未验证</string>
     <string name="history_label_email">通过邮件</string>
     <string name="history_label_imported">已导入</string>

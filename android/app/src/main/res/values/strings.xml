@@ -222,6 +222,18 @@
     <string name="history_cancel">Cancelar</string>
     <string name="history_open_detail">Abrir el aviso completo</string>
     <string name="home_details_action">Ver más detalles</string>
+    <string name="home_details_this_week">Esta semana</string>
+    <string name="home_details_day_label">Día</string>
+    <string name="home_details_week_label">Semana</string>
+    <string name="home_details_day_full">%1$s · todo el día</string>
+    <plurals name="home_details_payments_count">
+        <item quantity="one">%1$d pago</item>
+        <item quantity="other">%1$d pagos</item>
+    </plurals>
+    <plurals name="home_details_payments_hidden">
+        <item quantity="one">un pago</item>
+        <item quantity="other">varios pagos</item>
+    </plurals>
     <string name="history_label_unverified">Sin verificar</string>
     <string name="history_label_email">Por correo</string>
     <string name="history_label_imported">Importado</string>

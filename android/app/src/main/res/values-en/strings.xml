@@ -216,6 +216,18 @@
     <string name="history_cancel">Cancel</string>
     <string name="history_open_detail">Open the full notice</string>
     <string name="home_details_action">See more details</string>
+    <string name="home_details_this_week">This week</string>
+    <string name="home_details_day_label">Day</string>
+    <string name="home_details_week_label">Week</string>
+    <string name="home_details_day_full">%1$s · all day</string>
+    <plurals name="home_details_payments_count">
+        <item quantity="one">%1$d payment</item>
+        <item quantity="other">%1$d payments</item>
+    </plurals>
+    <plurals name="home_details_payments_hidden">
+        <item quantity="one">one payment</item>
+        <item quantity="other">several payments</item>
+    </plurals>
     <string name="history_label_unverified">Unverified</string>
     <string name="history_label_email">Via email</string>
     <string name="history_label_imported">Imported</string>
