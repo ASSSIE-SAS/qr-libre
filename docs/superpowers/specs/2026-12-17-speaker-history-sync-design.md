@@ -175,6 +175,15 @@ historial de pagos recibidos con monto, hora y app; nunca el texto del aviso.
     `SpeakerTotalStore` local (no toca al capturador), con la misma
     confirmación.
   - `SpeakerHero` no cambia; los totales ya salen de `SpeakerTotalStore`.
+- `PortafolioScreen` (Cuentas) con `role == SPEAKER`:
+  - Mantiene el hero "Recibido este mes" con los créditos sincronizados.
+  - Reemplaza la grilla/vacío de cuentas por una `FlatCard` informativa con
+    ícono en círculo `LimeSoft`: título `portfolio_speaker_title` ("Se ve en el
+    celular principal") y cuerpo `portfolio_speaker_body` ("Las cuentas, las
+    salidas y el 4×1000 se ven en el teléfono que captura. Este teléfono solo
+    recibe los pagos."), en es/en/zh.
+  - No muestra tarjetas de cuentas, detalle ni nota de cobertura en el
+    parlante.
 
 ## Pruebas
 
@@ -189,7 +198,8 @@ historial de pagos recibidos con monto, hora y app; nunca el texto del aviso.
   dedupe por `uid`, retención, cap, `clear`.
 - Nuevo test de migración de `SpeakerTotalStore`: `record` no duplica una
   entrada vieja con mismo (`epochMs`, `amountMinor`).
-- Strings es/en/zh (`ResourceStringsTest`).
+- Strings es/en/zh (`ResourceStringsTest`) para `history_speaker_empty`,
+  `portfolio_speaker_title`, `portfolio_speaker_body`.
 - Verificación en dispositivo: con POCO capturando y OPPO parlante, el OPPO
   muestra hoy $ 2.950 / 7 pagos e Historial con los pagos; reconectar no
   duplica ni anuncia pagos viejos.
@@ -202,7 +212,7 @@ historial de pagos recibidos con monto, hora y app; nunca el texto del aviso.
   `domain/Capture.kt`, `data/persistence/CapturesDb.kt`,
   `notifications/QrLibreNotificationListener.kt` (solo si hace falta marcar
   source), `ui/HistoryScreen.kt`, `ui/HistoryPresentation.kt` (o helper puro),
-  `ui/PairingScreen.kt`, `res/values*/strings.xml`.
+  `ui/PortafolioScreen.kt`, `ui/PairingScreen.kt`, `res/values*/strings.xml`.
 - Crear: `data/preferences/SpeakerCreditStore.kt`,
   `pairing/SyncCredits.kt` (o `domain/`), tests nuevos.
 
