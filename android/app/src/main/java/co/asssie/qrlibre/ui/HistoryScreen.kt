@@ -493,8 +493,6 @@ internal fun HistoryScreen(
                         onToggleHideBalance = onToggleHideBalance,
                         onSelectTab = onSelectTab,
                         onOpenSettings = onOpenSettings,
-                        rise = rise,
-                        riseActive = riseActive,
                         detailsExpanded = homeDetailsExpanded,
                         onOpenDetails = { homeDetailsExpanded = !homeDetailsExpanded },
                     )
@@ -521,8 +519,6 @@ internal fun HistoryScreen(
                         connectingGraceExpired = connectingGraceExpired,
                         onSelectTab = onSelectTab,
                         onOpenSettings = onOpenSettings,
-                        rise = rise,
-                        riseActive = riseActive,
                         detailsExpanded = homeDetailsExpanded,
                         onOpenDetails = { homeDetailsExpanded = !homeDetailsExpanded },
                     )
@@ -669,8 +665,6 @@ private fun SpeakerHero(
     topTabs: (@Composable () -> Unit)? = null,
     onSelectTab: ((RootTab) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
-    rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
-    riseActive: Boolean = false,
     detailsExpanded: Boolean = false,
     onOpenDetails: () -> Unit = {},
 ) {
@@ -691,15 +685,7 @@ private fun SpeakerHero(
     ) {
         topTabs?.invoke()
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(
-                    if (riseActive) {
-                        Modifier.graphicsLayer { translationY = rise.value }
-                    } else {
-                        Modifier
-                    },
-                ),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -832,8 +818,6 @@ private fun HeroCard(
     topTabs: (@Composable () -> Unit)? = null,
     onSelectTab: ((RootTab) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
-    rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
-    riseActive: Boolean = false,
     detailsExpanded: Boolean = false,
     onOpenDetails: () -> Unit = {},
 ) {
@@ -859,8 +843,6 @@ private fun HeroCard(
             topTabs = topTabs,
             onSelectTab = onSelectTab,
             onOpenSettings = onOpenSettings,
-            rise = rise,
-            riseActive = riseActive,
             detailsExpanded = detailsExpanded,
             onOpenDetails = onOpenDetails,
         )
@@ -908,8 +890,6 @@ private fun HeroCard(
                 topTabs = topTabs,
                 onSelectTab = onSelectTab,
                 onOpenSettings = onOpenSettings,
-                rise = rise,
-                riseActive = riseActive,
                 detailsExpanded = detailsExpanded,
                 onOpenDetails = onOpenDetails,
             )
@@ -942,8 +922,6 @@ private fun HeroCard(
             topTabs = topTabs,
             onSelectTab = onSelectTab,
             onOpenSettings = onOpenSettings,
-            rise = rise,
-            riseActive = riseActive,
             detailsExpanded = detailsExpanded,
             onOpenDetails = onOpenDetails,
         )
@@ -1043,8 +1021,6 @@ private fun ActiveSummary(
     topTabs: (@Composable () -> Unit)? = null,
     onSelectTab: ((RootTab) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
-    rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
-    riseActive: Boolean = false,
     detailsExpanded: Boolean = false,
     onOpenDetails: () -> Unit = {},
 ) {
@@ -1147,15 +1123,7 @@ private fun ActiveSummary(
     ) {
         topTabs?.invoke()
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(
-                    if (riseActive) {
-                        Modifier.graphicsLayer { translationY = rise.value }
-                    } else {
-                        Modifier
-                    },
-                ),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(
@@ -1469,6 +1437,8 @@ private fun CaptureListRow(
                 text = formatTimestamp(capture.epochMs),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Text(
@@ -1485,6 +1455,8 @@ private fun CaptureListRow(
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
