@@ -128,15 +128,15 @@
     <string name="display_permission_action">Permitir Bluetooth</string>
 
     <string name="pairing_title">Emparejamiento</string>
-    <string name="pairing_intro">Dos teléfonos en el mismo local: uno captura los avisos y el otro suena.</string>
-    <string name="pairing_role_question">¿Qué hace este teléfono?</string>
-    <string name="pairing_role_capture_title">Este teléfono captura</string>
+    <string name="pairing_intro">Por defecto, este teléfono captura los avisos y suena aquí. Empareja otro teléfono solo si quieres que suene en otro lugar.</string>
+    <string name="pairing_role_question">¿Cómo quieres usar los dos teléfonos?</string>
+    <string name="pairing_role_capture_title">Este teléfono captura y envía</string>
     <string name="pairing_role_capture_body">Guarda los avisos de las apps que elijas y los manda al teléfono que suena.</string>
     <string name="pairing_role_speaker_title">Este teléfono suena</string>
-    <string name="pairing_role_speaker_body">Se queda en el local y avisa en voz alta lo que llegue.</string>
-    <string name="pairing_role_change_note">Cambiar de rol desempareja el teléfono.</string>
+    <string name="pairing_role_speaker_body">Recibe los avisos del otro teléfono y los dice en voz alta aquí.</string>
+    <string name="pairing_role_change_note">Cambiar de opción desempareja los teléfonos.</string>
 
-    <string name="pairing_status_capture_unpaired">Sin emparejar. Muestra este código al teléfono que suena.</string>
+    <string name="pairing_status_capture_unpaired">Sin emparejar. En el otro teléfono escanea este código.</string>
     <string name="pairing_status_capture_paired">Emparejado con %1$s.</string>
     <string name="pairing_status_speaker_unpaired">Sin emparejar. Escanea el código del teléfono que captura.</string>
     <string name="pairing_status_speaker_paired">Emparejado con %1$s.</string>
@@ -158,7 +158,7 @@
 
     <string name="pairing_qr_label">Código QR de emparejamiento</string>
     <string name="pairing_qr_name">Nombre en el código: %1$s</string>
-    <string name="pairing_qr_hint">El otro teléfono lo escanea una vez. El código solo se muestra en esta pantalla y no se envía a ningún servidor.</string>
+    <string name="pairing_qr_hint">En el otro teléfono abre QR Libre, entra a Emparejamiento, elige “Este teléfono suena” y escanea este código. El código solo se muestra aquí y no se envía a ningún servidor.</string>
     <string name="pairing_scan">Escanear QR</string>
     <string name="pairing_scan_hint">Apunta al código del teléfono que captura. Solo necesitas escanearlo una vez.</string>
     <string name="pairing_scan_invalid">Ese código no es de QR Libre. No se guardó nada.</string>
@@ -472,4 +472,15 @@
     <string name="data_export_count">Avisos guardados en este teléfono: %1$d</string>
     <string name="data_exporting">Exportando…</string>
     <string name="data_importing">Importando…</string>
+    <string name="pairing_two_phones_intro">Dos teléfonos en el mismo local: uno captura los avisos y el otro suena.</string>
+    <string name="pairing_default_label">Uso normal en este teléfono</string>
+    <string name="pairing_default_title">Este teléfono suena</string>
+    <string name="pairing_default_body">Captura los avisos de tus apps y los dice en voz alta aquí. No hace falta emparejar nada.</string>
+    <string name="pairing_configure_action">Configurar dos teléfonos</string>
+    <string name="pairing_configure_hint">Que este teléfono capture y otro suene, o que este suene con otro que captura.</string>
+    <string name="pairing_configure_title">Configurar dos teléfonos</string>
+    <string name="pairing_configure_cancel">Cancelar configuración</string>
+    <string name="pairing_use_single_action">Usar solo este teléfono</string>
+    <string name="pairing_use_single_hint">Si no quieres usar dos teléfonos, QR Libre puede capturar y sonar aquí mismo.</string>
+    <string name="pairing_two_phones_title">Dos teléfonos emparejados</string>
 </resources>
