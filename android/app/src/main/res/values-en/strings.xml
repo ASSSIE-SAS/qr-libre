@@ -101,6 +101,9 @@
     <string name="settings_update_failed">Could not check. Try again.</string>
     <string name="settings_update_offline">Accept the terms to check for updates.</string>
     <string name="announce_local_title">Announce on this phone</string>
+    <string name="announce_local_local_detail">Notices from your apps are read aloud here. If you turn this off, they are only saved.</string>
+    <string name="announce_local_fallback_title">Announce here if the other phone is not connected</string>
+    <string name="announce_local_fallback_display_title">Announce here if the display is not connected</string>
     <string name="announce_local_delegated">Notices are sent to the phone that announces.</string>
     <string name="announce_local_delegated_fallback">Notices are sent to the phone that announces. If it is not connected, they sound here.</string>
     <string name="announce_local_display">Notices are shown on the paired display.</string>

@@ -97,6 +97,9 @@
     <string name="settings_update_failed">无法检查，请重试。</string>
     <string name="settings_update_offline">接受条款后才能检查更新。</string>
     <string name="announce_local_title">在这部手机播报</string>
+    <string name="announce_local_local_detail">所选应用的通知会在这里大声播报。关闭后只会保存，不播报。</string>
+    <string name="announce_local_fallback_title">另一部手机未连接时在此播报</string>
+    <string name="announce_local_fallback_display_title">显示屏未连接时在此播报</string>
     <string name="announce_local_delegated">通知会发送到负责播报的手机。</string>
     <string name="announce_local_delegated_fallback">通知会发送到负责播报的手机。如果未连接，则在此手机播报。</string>
     <string name="announce_local_display">通知会显示在已配对的显示屏上。</string>

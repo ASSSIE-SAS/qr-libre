@@ -104,6 +104,9 @@
     <string name="settings_update_failed">No se pudo comprobar. Intenta de nuevo.</string>
     <string name="settings_update_offline">Acepta los términos para buscar actualizaciones.</string>
     <string name="announce_local_title">Anunciar en este teléfono</string>
+    <string name="announce_local_local_detail">Los avisos de tus apps se dicen en voz alta aquí. Si lo desactivas, solo se guardan.</string>
+    <string name="announce_local_fallback_title">Anunciar aquí si el otro teléfono no está conectado</string>
+    <string name="announce_local_fallback_display_title">Anunciar aquí si la pantalla no está conectada</string>
     <string name="announce_local_delegated">Los avisos se envían al teléfono que suena.</string>
     <string name="announce_local_delegated_fallback">Los avisos se envían al teléfono que suena. Si no está conectado, suenan aquí.</string>
     <string name="announce_local_display">Los avisos se muestran en la pantalla emparejada.</string>
