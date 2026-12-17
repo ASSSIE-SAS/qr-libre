@@ -1276,7 +1276,7 @@ internal fun HistoryTitleRow(
                 Icon(
                     painter = painterResource(R.drawable.ic_trash),
                     contentDescription = null,
-                    tint = QrLibreColors.DangerText,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(24.dp),
                 )
             }
