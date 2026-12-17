@@ -1,0 +1,135 @@
+package co.asssie.qrlibre.data.persistence
+
+import android.content.ContentValues
+import android.content.Context
+import android.database.Cursor
+import android.database.sqlite.SQLiteDatabase
+import co.asssie.qrlibre.data.events.CaptureEvents
+import co.asssie.qrlibre.data.events.ConfigEvents
+import co.asssie.qrlibre.domain.gmf.AccountProduct
+import co.asssie.qrlibre.domain.gmf.DEBIT_DEDUPE_WINDOW_MS
+import co.asssie.qrlibre.domain.gmf.RadarAccount
+import co.asssie.qrlibre.domain.gmf.RadarDebit
+import co.asssie.qrlibre.domain.gmf.isDuplicateDebit
+
+/**
+ * Persists the radar accounts the owner tracks and the outgoing debits
+ * detected from notifications and email observations.
+ */
+internal class RadarStore(context: Context) {
+
+    private val db: SQLiteDatabase = CapturesDb.get(context).writableDatabase
+
+    /** Creates the account with default configuration if it does not exist. */
+    fun ensureAccount(entityKey: String, displayName: String) {
+        val now = System.currentTimeMillis()
+        val values = ContentValues().apply {
+            put("entity_key", entityKey)
+            put("display_name", displayName)
+            put("product", AccountProduct.DESCONOCIDO.name)
+            put("marked", 0)
+            put("updated_at", now)
+        }
+        db.insertWithOnConflict("radar_accounts", null, values, SQLiteDatabase.CONFLICT_IGNORE)
+    }
+
+    fun accounts(): List<RadarAccount> {
+        val accounts = mutableListOf<RadarAccount>()
+        db.rawQuery(
+            "SELECT entity_key, display_name, product, marked FROM radar_accounts " +
+                "ORDER BY entity_key ASC",
+            null,
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                accounts += RadarAccount(
+                    entityKey = cursor.getString(0),
+                    displayName = cursor.getString(1),
+                    product = parseProduct(cursor.getString(2)),
+                    marked = cursor.getInt(3) != 0,
+                )
+            }
+        }
+        return accounts
+    }
+
+    fun setAccountConfig(entityKey: String, product: AccountProduct, marked: Boolean) {
+        val values = ContentValues().apply {
+            put("product", product.name)
+            put("marked", if (marked) 1 else 0)
+            put("updated_at", System.currentTimeMillis())
+        }
+        db.update("radar_accounts", values, "entity_key = ?", arrayOf(entityKey))
+        ConfigEvents.notifyChanged()
+    }
+
+    /**
+     * Stores a debit unless an equivalent one already exists within the dedupe
+     * window. Returns true when a new row was inserted.
+     */
+    fun recordDebit(
+        entityKey: String,
+        amountMinor: Long,
+        occurredAtMs: Long,
+        source: String = "notification",
+    ): Boolean {
+        val existing = mutableListOf<RadarDebit>()
+        db.rawQuery(
+            "SELECT entity_key, amount_minor, occurred_at_ms, source FROM radar_movements " +
+                "WHERE entity_key = ? AND amount_minor = ? " +
+                "AND occurred_at_ms BETWEEN ? AND ?",
+            arrayOf(
+                entityKey,
+                amountMinor.toString(),
+                (occurredAtMs - DEBIT_DEDUPE_WINDOW_MS).toString(),
+                (occurredAtMs + DEBIT_DEDUPE_WINDOW_MS).toString(),
+            ),
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                existing += cursor.toRadarDebit()
+            }
+        }
+        val candidate = RadarDebit(
+            entityKey = entityKey,
+            amountMinor = amountMinor,
+            occurredAtMs = occurredAtMs,
+            source = source,
+        )
+        if (isDuplicateDebit(existing, candidate)) return false
+        val values = ContentValues().apply {
+            put("entity_key", entityKey)
+            put("amount_minor", amountMinor)
+            put("occurred_at_ms", occurredAtMs)
+            put("source", source)
+            put("created_at", System.currentTimeMillis())
+        }
+        db.insert("radar_movements", null, values)
+        CaptureEvents.notifyChanged()
+        return true
+    }
+
+    fun debitsBetween(fromMs: Long, toMsExclusive: Long): List<RadarDebit> {
+        val debits = mutableListOf<RadarDebit>()
+        db.rawQuery(
+            "SELECT entity_key, amount_minor, occurred_at_ms, source FROM radar_movements " +
+                "WHERE occurred_at_ms >= ? AND occurred_at_ms < ? " +
+                "ORDER BY occurred_at_ms ASC",
+            arrayOf(fromMs.toString(), toMsExclusive.toString()),
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                debits += cursor.toRadarDebit()
+            }
+        }
+        return debits
+    }
+}
+
+private fun parseProduct(raw: String?): AccountProduct =
+    runCatching { AccountProduct.valueOf(raw.orEmpty()) }
+        .getOrDefault(AccountProduct.DESCONOCIDO)
+
+private fun Cursor.toRadarDebit(): RadarDebit = RadarDebit(
+    entityKey = getString(0),
+    amountMinor = getLong(1),
+    occurredAtMs = getLong(2),
+    source = getString(3),
+)
