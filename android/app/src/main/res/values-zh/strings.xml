@@ -484,4 +484,18 @@
     <string name="hero_week_period">统计周：%1$s</string>
     <string name="hero_week_scope">每周统计也包含每日营业时间以外的收款。</string>
     <string name="hero_showing_on_display">正在关联的显示屏上显示</string>
+    <string name="portfolio_hero_title">本月 4×1000</string>
+    <string name="portfolio_hero_no_rule">本年无 GMF 规则</string>
+    <string name="portfolio_remaining">%1$s 是距离 %2$s 开始收取 4×1000 还差的金额</string>
+    <string name="portfolio_exhausted">%1$s 的免税额已用完：开始估算 4×1000</string>
+    <string name="portfolio_no_exemption">无免税</string>
+    <string name="portfolio_unconfigured">请告知账户类型以估算 4×1000。</string>
+    <string name="portfolio_account_spent">支出：%1$s</string>
+    <string name="portfolio_account_gmf">4×1000：%1$s</string>
+    <string name="portfolio_empty">收到转账通知后，账户会显示在这里。</string>
+    <string name="portfolio_action_cuentas">账户</string>
+    <string name="portfolio_action_como">如何计算</string>
+    <string name="portfolio_estimated_note">这是估算，不是银行的证明。</string>
+    <string name="portfolio_lite_note">此版本只看到通过邮件到达的支出。</string>
+    <string name="portfolio_how_body">4×1000（0.4%）按本月超出免税额的支出估算：储蓄账户已标记则为 350 UVT，小额存款为 65 UVT。活期账户和未标记的储蓄账户从第一比索起缴纳。</string>
 </resources>

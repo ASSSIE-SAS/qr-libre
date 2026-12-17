@@ -498,4 +498,18 @@
     <string name="hero_week_period">Semana: %1$s</string>
     <string name="hero_week_scope">La semana incluye también los abonos fuera del horario diario.</string>
     <string name="hero_showing_on_display">Mostrando en la pantalla vinculada</string>
+    <string name="portfolio_hero_title">4×1000 del mes</string>
+    <string name="portfolio_hero_no_rule">Sin regla GMF para este año</string>
+    <string name="portfolio_remaining">Te faltan %1$s para que empiece el 4×1000 en %2$s</string>
+    <string name="portfolio_exhausted">Cupo agotado en %1$s: ya se estima 4×1000</string>
+    <string name="portfolio_no_exemption">Sin exención</string>
+    <string name="portfolio_unconfigured">Decinos qué tipo de cuenta es para estimar su 4×1000.</string>
+    <string name="portfolio_account_spent">Salidas: %1$s</string>
+    <string name="portfolio_account_gmf">4×1000: %1$s</string>
+    <string name="portfolio_empty">Cuando llegue un aviso de envío, la cuenta aparece acá.</string>
+    <string name="portfolio_action_cuentas">Cuentas</string>
+    <string name="portfolio_action_como">Cómo se calcula</string>
+    <string name="portfolio_estimated_note">Es una estimación, no una certificación del banco.</string>
+    <string name="portfolio_lite_note">Esta edición solo ve salidas que llegan por correo.</string>
+    <string name="portfolio_how_body">Se estima el 4×1000 (0,4 %) sobre las salidas del mes que superan el cupo exento: 350 UVT si la cuenta de ahorro está marcada o 65 UVT en un depósito de bajo monto. Las cuentas corrientes y las de ahorro sin marcar pagan desde el primer peso.</string>
 </resources>
