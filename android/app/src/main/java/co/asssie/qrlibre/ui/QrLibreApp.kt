@@ -248,6 +248,7 @@ internal fun QrLibreApp(
     val speakerState by SpeakerService.state.collectAsStateWithLifecycle()
     val captureBroadcaster = remember(context) { CaptureBroadcaster.get(context) }
     val speakerLinked by captureBroadcaster.speakerLinked.collectAsStateWithLifecycle()
+    val displayLinked by captureBroadcaster.displayLinked.collectAsStateWithLifecycle()
 
     // A granted-but-unbound listener is not something the user can wait out.
     // Once a capture phone sits on Inicio in CONNECTING for the grace period,
@@ -375,12 +376,15 @@ internal fun QrLibreApp(
                                     peerName = peerName,
                                     announcingLocally = announcingLocally,
                                     speakerLinked = speakerLinked,
+                                    displayBonded = displayBonded,
+                                    displayLinked = displayLinked,
                                     localFallbackEnabled = localFallbackEnabled,
                                     selectedApps = selectedApps,
                                     emailOnly = BuildConfig.LITE,
                                     onOpenNotificationSettings = onOpenNotificationSettings,
                                     onOpenApps = { dest = Dest.APPS },
                                     onOpenSettings = { dest = gearDestination(target) },
+                                    onOpenPairing = { dest = Dest.PAIRING },
                                 )
                             }
 
@@ -394,11 +398,14 @@ internal fun QrLibreApp(
                                 peerName = peerName,
                                 announcingLocally = announcingLocally,
                                 speakerLinked = speakerLinked,
+                                displayBonded = displayBonded,
+                                displayLinked = displayLinked,
                                 localFallbackEnabled = localFallbackEnabled,
                                 selectedApps = selectedApps,
                                 onOpenNotificationSettings = onOpenNotificationSettings,
                                 onOpenApps = { dest = Dest.APPS },
                                 onOpenSettings = { dest = gearDestination(target) },
+                                onOpenPairing = { dest = Dest.PAIRING },
                             )
 
                             RootTab.QR -> QrScreen(
