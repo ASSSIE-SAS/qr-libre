@@ -523,6 +523,8 @@
     <string name="portfolio_unconfigured">Decinos qué tipo de cuenta es para estimar su 4×1000.</string>
     <string name="portfolio_unconfigured_short">Sin configurar</string>
     <string name="portfolio_account_spent">Salidas: %1$s</string>
+    <string name="portfolio_stat_outflows">Salidas</string>
+    <string name="portfolio_gmf_label">4×1000</string>
     <string name="portfolio_account_gmf">4×1000: %1$s</string>
     <string name="portfolio_empty">Cuando llegue un aviso de pago o de envío, la cuenta aparece acá.</string>
     <string name="portfolio_action_cuentas">Cuentas</string>
