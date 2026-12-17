@@ -78,6 +78,7 @@ import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.email.EmailWatchSetting
 import co.asssie.qrlibre.email.correctEmailHistory
 import co.asssie.qrlibre.email.emailBankLabel
+import co.asssie.qrlibre.email.isCreditObservation
 import co.asssie.qrlibre.email.mirrorEmailObservationsToHistory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -1129,6 +1130,7 @@ private fun ObservationsSection(observations: List<EmailObservation>) {
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         observations.forEach { observation ->
+            val received = isCreditObservation(observation)
             FlatCard {
                 Row(
                     modifier = Modifier.padding(16.dp),
@@ -1147,6 +1149,18 @@ private fun ObservationsSection(observations: List<EmailObservation>) {
                         Text(
                             text = displayDate(observation.occurredAt),
                             style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = stringResource(
+                                if (received) {
+                                    R.string.validation_direction_received
+                                } else {
+                                    R.string.validation_direction_sent
+                                },
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         ObservationStatusTag(observation.status)

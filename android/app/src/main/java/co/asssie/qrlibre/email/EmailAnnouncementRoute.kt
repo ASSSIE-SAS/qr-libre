@@ -45,6 +45,7 @@ internal fun shouldSpeakEmailHere(
  */
 internal fun emailCaptureMessage(observation: EmailObservation, epochMs: Long): CaptureMessage {
     val row = emailHistoryRow(observation)
+        ?: error("Only credit observations are announced")
     return CaptureMessage(
         id = observation.seq,
         app = row.app,
