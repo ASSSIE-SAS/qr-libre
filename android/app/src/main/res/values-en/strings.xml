@@ -216,7 +216,6 @@
     <string name="history_cancel">Cancel</string>
     <string name="history_open_detail">Open the full notice</string>
     <string name="home_details_action">See more details</string>
-    <string name="home_details_title">Balance details</string>
     <string name="history_label_unverified">Unverified</string>
     <string name="history_label_email">Via email</string>
     <string name="history_label_imported">Imported</string>

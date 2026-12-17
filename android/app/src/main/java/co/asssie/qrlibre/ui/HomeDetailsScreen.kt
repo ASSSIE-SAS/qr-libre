@@ -43,7 +43,6 @@ internal fun HomeDetailsCard(
     weekRange: LocalDayRange?,
     latestEpochMs: Long?,
 ) {
-    val totalText = todayTotal?.let { heroAmountText(it, hideBalance) } ?: "—"
     val quantity = todayCount?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt()
     val paymentsText = when {
         hideBalance && quantity != null ->
@@ -116,21 +115,11 @@ internal fun HomeDetailsCard(
                     .padding(horizontal = 18.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(
-                    text = stringResource(R.string.history_label_today),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = totalText,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
                 if (showsTodayCount(quantity, hideBalance)) {
                     Text(
                         text = paymentsText,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 Text(
@@ -155,7 +144,7 @@ internal fun HomeDetailsCard(
             dayRange = dayRange,
             weekRange = weekRange,
             freshnessLabel = freshnessLabel,
-            initiallyExpanded = true,
+            expandable = false,
         )
     }
 }
