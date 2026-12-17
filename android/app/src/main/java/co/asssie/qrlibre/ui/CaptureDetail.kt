@@ -244,11 +244,6 @@ internal fun CaptureDetailScreen(
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }
-                Text(
-                    text = stringResource(R.string.capture_detail_copy_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
                 if (copied) {
                     Text(
                         text = stringResource(R.string.capture_detail_copied),
