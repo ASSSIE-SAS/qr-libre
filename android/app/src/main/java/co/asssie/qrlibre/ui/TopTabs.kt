@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,12 +53,14 @@ internal fun InicioPortafolioTabRow(
     ) {
         InicioPortafolioTabs.forEach { tab ->
             val active = tab == selected
+            val pill = RoundedCornerShape(50)
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(50))
-                    .background(if (active) Color.Transparent else QrLibreColors.Lime)
+                    .clip(pill)
+                    .background(if (active) MaterialTheme.colorScheme.surface else QrLibreColors.Lime)
+                    .border(1.dp, if (active) QrLibreColors.Divider else Color.Transparent, pill)
                     .selectable(
                         selected = active,
                         role = Role.Tab,

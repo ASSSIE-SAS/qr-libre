@@ -467,14 +467,19 @@ internal fun HistoryScreen(
             item { NequiLookalikeWarning() }
         }
 
+        // The two tab pills sit on the page, above the balance card: Lemon
+        // marks the current half with a white pill and the other with lime.
+        if (tab == HistoryTab.TODAY && onSelectTab != null) {
+            item(key = "inicio-top-tabs") {
+                InicioPortafolioTabRow(
+                    selected = RootTab.INICIO,
+                    onSelect = onSelectTab,
+                )
+            }
+        }
+
         if (tab == HistoryTab.TODAY) {
             item {
-                val tabs: (@Composable () -> Unit)? = onSelectTab?.let { select ->
-                    val row: @Composable () -> Unit = {
-                        InicioPortafolioTabRow(selected = RootTab.INICIO, onSelect = select)
-                    }
-                    row
-                }
                 when (hero) {
                     HistoryHero.SPEAKER -> SpeakerHero(
                         connection = speakerState.connection,
@@ -489,7 +494,6 @@ internal fun HistoryScreen(
                             hideBalance = hidden
                             pairingStore.setHideBalance(hidden)
                         },
-                        topTabs = tabs,
                         onSelectTab = onSelectTab,
                         onOpenSettings = onOpenSettings,
                         rise = rise,
@@ -519,7 +523,6 @@ internal fun HistoryScreen(
                         onOpenApps = onOpenApps,
                         onOpenNotificationSettings = onOpenNotificationSettings,
                         connectingGraceExpired = connectingGraceExpired,
-                        topTabs = tabs,
                         onSelectTab = onSelectTab,
                         onOpenSettings = onOpenSettings,
                         rise = rise,
@@ -666,6 +669,7 @@ private fun SpeakerHero(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .graphicsLayer { translationY = rise.value }
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 20.dp, vertical = 14.dp),
@@ -674,8 +678,7 @@ private fun SpeakerHero(
         topTabs?.invoke()
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .graphicsLayer { translationY = rise.value },
+                .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1142,6 +1145,7 @@ private fun ActiveSummary(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .graphicsLayer { translationY = rise.value }
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 20.dp, vertical = 14.dp),
@@ -1150,8 +1154,7 @@ private fun ActiveSummary(
         topTabs?.invoke()
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .graphicsLayer { translationY = rise.value },
+                .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(
