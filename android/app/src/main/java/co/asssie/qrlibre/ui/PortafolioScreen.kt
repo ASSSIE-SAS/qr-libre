@@ -523,16 +523,22 @@ private fun PortafolioDetail(
                                         ),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                     CupoStatus.EXHAUSTED -> Text(
                                         text = stringResource(R.string.portfolio_exhausted_short),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                     CupoStatus.NO_EXEMPTION -> Text(
                                         text = stringResource(R.string.portfolio_no_exemption),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                     CupoStatus.NOT_CONFIGURED -> Unit
                                 }
@@ -707,13 +713,15 @@ private fun MovementRow(debit: RadarDebit, hideBalance: Boolean) {
                     text = formatMovementStamp(debit.occurredAtMs),
                     style = MaterialTheme.typography.bodyMedium,
                     color = QrLibreColors.Text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 debit.counterparty?.takeIf { it.isNotBlank() }?.let { recipient ->
                     Text(
                         text = stringResource(R.string.portfolio_movement_to, recipient),
                         style = MaterialTheme.typography.bodyMedium,
                         color = QrLibreColors.Text,
-                        maxLines = 2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -721,12 +729,16 @@ private fun MovementRow(debit: RadarDebit, hideBalance: Boolean) {
                     text = sourceLabel,
                     style = MaterialTheme.typography.bodySmall,
                     color = QrLibreColors.Muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
+            Spacer(Modifier.width(12.dp))
             Text(
                 text = heroAmountText(debit.amountMinor, hideBalance),
                 style = MaterialTheme.typography.titleMedium,
                 color = QrLibreColors.Text,
+                maxLines = 1,
             )
         }
     }
