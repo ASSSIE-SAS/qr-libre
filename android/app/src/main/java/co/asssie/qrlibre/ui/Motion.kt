@@ -45,7 +45,7 @@ internal fun rememberMotionEnabled(): Boolean {
  * never look like they fight, and both travel a real distance (a tenth of
  * the width) without crossing the whole screen.
  */
-private val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+internal val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 
 internal fun sectionTransition(direction: Int, motionEnabled: Boolean): ContentTransform {
     if (!motionEnabled) return EnterTransition.None togetherWith ExitTransition.None
