@@ -61,6 +61,7 @@ internal data class RadarDebit(
     val amountMinor: Long,
     val occurredAtMs: Long,
     val source: String = "notification",
+    val counterparty: String? = null,
 )
 
 internal data class AccountUsage(

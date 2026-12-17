@@ -659,6 +659,15 @@ private fun MovementRow(debit: RadarDebit) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = QrLibreColors.Text,
                 )
+                debit.counterparty?.takeIf { it.isNotBlank() }?.let { recipient ->
+                    Text(
+                        text = stringResource(R.string.portfolio_movement_to, recipient),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = QrLibreColors.Text,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Text(
                     text = sourceLabel,
                     style = MaterialTheme.typography.bodySmall,

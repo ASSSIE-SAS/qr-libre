@@ -165,8 +165,15 @@ internal class RadarStore(context: Context) {
         amountMinor: Long,
         occurredAtMs: Long,
         source: String = "notification",
+        counterparty: String? = null,
     ): Boolean {
-        val inserted = insertDebitIfNew(entityKey, amountMinor, occurredAtMs, source)
+        val inserted = insertDebitIfNew(
+            entityKey,
+            amountMinor,
+            occurredAtMs,
+            source,
+            counterparty,
+        )
         if (inserted) CaptureEvents.notifyChanged()
         return inserted
     }
@@ -176,10 +183,12 @@ internal class RadarStore(context: Context) {
         amountMinor: Long,
         occurredAtMs: Long,
         source: String,
+        counterparty: String? = null,
     ): Boolean {
         val existing = mutableListOf<RadarDebit>()
         db.rawQuery(
-            "SELECT entity_key, amount_minor, occurred_at_ms, source FROM radar_movements " +
+            "SELECT entity_key, amount_minor, occurred_at_ms, source, counterparty " +
+                "FROM radar_movements " +
                 "WHERE entity_key = ? AND amount_minor = ? " +
                 "AND occurred_at_ms BETWEEN ? AND ?",
             arrayOf(
@@ -198,6 +207,7 @@ internal class RadarStore(context: Context) {
             amountMinor = amountMinor,
             occurredAtMs = occurredAtMs,
             source = source,
+            counterparty = counterparty,
         )
         if (isDuplicateDebit(existing, candidate)) return false
         val values = ContentValues().apply {
@@ -205,6 +215,7 @@ internal class RadarStore(context: Context) {
             put("amount_minor", amountMinor)
             put("occurred_at_ms", occurredAtMs)
             put("source", source)
+            if (counterparty == null) putNull("counterparty") else put("counterparty", counterparty)
             put("created_at", System.currentTimeMillis())
         }
         db.insert("radar_movements", null, values)
@@ -231,8 +242,16 @@ internal class RadarStore(context: Context) {
             val record = radarRecordForObservation(observation, occurredAtMs)
             if (record != null) {
                 if (ensureAccount(record.entityKey, record.displayName)) accountsChanged = true
-                if (recordDebit(record.entityKey, record.amountMinor, record.occurredAtMs, record.source)) {
+                if (insertDebitIfNew(
+                        record.entityKey,
+                        record.amountMinor,
+                        record.occurredAtMs,
+                        record.source,
+                        record.counterparty,
+                    )
+                ) {
                     inserted += 1
+                    accountsChanged = true
                 }
             }
         }
@@ -243,7 +262,8 @@ internal class RadarStore(context: Context) {
     fun debitsBetween(fromMs: Long, toMsExclusive: Long): List<RadarDebit> {
         val debits = mutableListOf<RadarDebit>()
         db.rawQuery(
-            "SELECT entity_key, amount_minor, occurred_at_ms, source FROM radar_movements " +
+            "SELECT entity_key, amount_minor, occurred_at_ms, source, counterparty " +
+                "FROM radar_movements " +
                 "WHERE occurred_at_ms >= ? AND occurred_at_ms < ? " +
                 "ORDER BY occurred_at_ms ASC",
             arrayOf(fromMs.toString(), toMsExclusive.toString()),
@@ -276,4 +296,5 @@ private fun Cursor.toRadarDebit(): RadarDebit = RadarDebit(
     amountMinor = getLong(1),
     occurredAtMs = getLong(2),
     source = getString(3),
+    counterparty = if (isNull(4)) null else getString(4),
 )

@@ -13,6 +13,7 @@ internal data class RadarRecord(
     val amountMinor: Long,
     val occurredAtMs: Long,
     val source: String,
+    val counterparty: String? = null,
 )
 
 
@@ -93,5 +94,6 @@ internal fun radarRecordForObservation(
         amountMinor = observation.amountMinor,
         occurredAtMs = occurredAtMs,
         source = "email",
+        counterparty = observation.counterparty,
     )
 }
