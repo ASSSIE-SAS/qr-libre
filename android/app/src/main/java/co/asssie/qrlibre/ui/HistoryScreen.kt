@@ -13,6 +13,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -1198,11 +1199,17 @@ private fun ActiveSummary(
 
 @Composable
 private fun DetailsLink(onClick: () -> Unit, expanded: Boolean = false) {
+    // No ripple: tapping only toggles the inline details, a gray press
+    // highlight over the card read as a glitch.
+    val interaction = remember { MutableInteractionSource() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.extraSmall)
-            .clickable(onClick = onClick)
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                onClick = onClick,
+            )
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -1233,15 +1240,22 @@ internal fun TotalCalculationDetails(
     dayRange: LocalDayRange?,
     weekRange: LocalDayRange?,
     freshnessLabel: String? = null,
-    initiallyExpanded: Boolean = false,
+    expandable: Boolean = true,
 ) {
-    var expanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
+    var expanded by rememberSaveable { mutableStateOf(!expandable) }
     Column {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .clickable { expanded = !expanded }
+                .then(
+                    if (expandable) {
+                        Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { expanded = !expanded }
+                    } else {
+                        Modifier
+                    },
+                )
                 .padding(vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -1251,14 +1265,16 @@ internal fun TotalCalculationDetails(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Icon(
-                painter = painterResource(R.drawable.ic_chevron_right),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .size(14.dp)
-                    .rotate(if (expanded) 90f else 0f),
-            )
+            if (expandable) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_chevron_right),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .size(14.dp)
+                        .rotate(if (expanded) 90f else 0f),
+                )
+            }
             freshnessLabel?.let {
                 Spacer(Modifier.weight(1f))
                 Text(
