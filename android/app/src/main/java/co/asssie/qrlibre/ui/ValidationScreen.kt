@@ -61,7 +61,6 @@ import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.network.ConsentResult
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
-import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.data.persistence.EmailObservationsDb
 import co.asssie.qrlibre.data.persistence.RadarStore
 import co.asssie.qrlibre.domain.LegalGate
@@ -77,8 +76,6 @@ import co.asssie.qrlibre.data.network.normalizePairingCode
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.email.EmailWatchSetting
 import co.asssie.qrlibre.email.correctEmailHistory
-import co.asssie.qrlibre.email.emailBankLabel
-import co.asssie.qrlibre.email.isCreditObservation
 import co.asssie.qrlibre.email.mirrorEmailObservationsToHistory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -120,7 +117,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
     val client = remember { BackendClient() }
 
     var device by remember { mutableStateOf(tokenStore.load()) }
-    var observations by remember { mutableStateOf<List<EmailObservation>>(emptyList()) }
     var code by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var otp by remember { mutableStateOf("") }
@@ -139,7 +135,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
     var confirmLocalDelete by remember { mutableStateOf(false) }
 
     LaunchedEffect(device) {
-        observations = withContext(Dispatchers.IO) { observationsDb.recent() }
         ingestAddress = device?.let { stored ->
             withContext(Dispatchers.IO) { client.ingestAddress(stored.token) }
         }
@@ -149,12 +144,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
         if (resendRemaining > 0) {
             delay(1_000)
             resendRemaining -= 1
-        }
-    }
-
-    fun refresh() {
-        scope.launch {
-            observations = withContext(Dispatchers.IO) { observationsDb.recent() }
         }
     }
 
@@ -177,7 +166,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
             busy = false
             when (result) {
                 is ObservationsResult.Success -> {
-                    refresh()
                     feedback = context.getString(
                         if (result.observations.isEmpty()) {
                             R.string.validation_no_new
@@ -191,7 +179,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     tokenStore.clear()
                     EmailWatchSetting.resetCursor(context)
                     observationsDb.clear()
-                    observations = emptyList()
                     device = null
                     error = context.getString(R.string.validation_revoked)
                 }
@@ -303,7 +290,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     }
                     busy = false
                     if (synced is ObservationsResult.Success) {
-                        refresh()
                         feedback = context.getString(R.string.validation_synced)
                     } else {
                         error = context.getString(R.string.validation_network)
@@ -396,7 +382,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     }
                     busy = false
                     if (synced is ObservationsResult.Success) {
-                        refresh()
                         feedback = context.getString(R.string.validation_synced)
                     } else {
                         error = context.getString(R.string.validation_network)
@@ -444,7 +429,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     tokenStore.clear()
                     EmailWatchSetting.resetCursor(context)
                     observationsDb.clear()
-                    observations = emptyList()
                     device = null
                     feedback = context.getString(R.string.validation_disconnected)
                 }
@@ -464,7 +448,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
         tokenStore.clear()
         EmailWatchSetting.resetCursor(context)
         observationsDb.clear()
-        observations = emptyList()
         device = null
         error = null
         feedback = context.getString(R.string.validation_local_deleted)
@@ -601,7 +584,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                         tokenStore.clear()
                         EmailWatchSetting.resetCursor(context)
                         observationsDb.clear()
-                        observations = emptyList()
                         device = null
                         error = context.getString(R.string.validation_revoked)
                     },
@@ -612,8 +594,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     onDisconnect = ::disconnect,
                     onDeleteLocal = { confirmLocalDelete = true },
                 )
-                Spacer(Modifier.height(18.dp))
-                ObservationsSection(observations)
             }
 
             Spacer(Modifier.height(8.dp))
@@ -1104,21 +1084,22 @@ private fun DangerActions(
     onDisconnect: () -> Unit,
     onDeleteLocal: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        HorizontalDivider(
-            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
-            color = QrLibreColors.Divider,
-        )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(
             onClick = onDisconnect,
             enabled = !busy,
-            modifier = Modifier.fillMaxWidth(),
-            border = BorderStroke(1.dp, QrLibreColors.Danger.copy(alpha = 0.45f)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = QrLibreColors.DangerText,
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ),
         ) {
-            Text(stringResource(R.string.validation_disconnect))
+            Text(
+                text = stringResource(R.string.validation_disconnect),
+                style = MaterialTheme.typography.labelLarge,
+            )
         }
         TextButton(
             onClick = onDeleteLocal,
@@ -1127,101 +1108,9 @@ private fun DangerActions(
         ) {
             Text(
                 text = stringResource(R.string.validation_delete_local),
-                color = QrLibreColors.DangerText,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelLarge,
             )
-        }
-    }
-}
-
-@Composable
-private fun ObservationsSection(observations: List<EmailObservation>) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-            text = stringResource(R.string.validation_observations_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-            text = stringResource(R.string.validation_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (observations.isEmpty()) {
-            EmptyCard(stringResource(R.string.validation_empty))
-            return@Column
-        }
-        observations.forEach { observation ->
-            val received = isCreditObservation(observation)
-            val bank = emailBankLabel(observation.provider)
-            FlatCard {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 18.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(QrLibreColors.LimeSoft),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = bank.trim().take(1).uppercase().ifEmpty { "?" },
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        Text(
-                            text = bank,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            Text(
-                                text = displayDate(observation.occurredAt),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                            )
-                            Text(
-                                text = stringResource(
-                                    if (received) {
-                                        R.string.validation_direction_received
-                                    } else {
-                                        R.string.validation_direction_sent
-                                    },
-                                ),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                            )
-                        }
-                        ObservationStatusTag(observation.status)
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        text = formatCop(observation.amountMinor),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                    )
-                }
-            }
         }
     }
 }
@@ -1321,10 +1210,4 @@ private fun ValidationStepCard(number: Int, step: ValidationStep) {
             )
         }
     }
-}
-
-private fun displayDate(occurredAt: String?): String {
-    val date = occurredAt?.take(10) ?: return ""
-    val parts = date.split("-")
-    return if (parts.size == 3) "${parts[2]}/${parts[1]}/${parts[0]}" else date
 }
