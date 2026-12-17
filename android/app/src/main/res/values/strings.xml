@@ -31,6 +31,12 @@
         <item quantity="one">en %1$d pago</item>
         <item quantity="other">en %1$d pagos</item>
     </plurals>
+    <plurals name="portfolio_received_count">
+        <item quantity="one">%1$d pago recibido</item>
+        <item quantity="other">%1$d pagos recibidos</item>
+    </plurals>
+    <string name="portfolio_received_none">Sin pagos recibidos</string>
+    <string name="portfolio_received_label">Recibido</string>
     <plurals name="hero_apps_count">
         <item quantity="one">%1$d app</item>
         <item quantity="other">%1$d apps</item>
@@ -529,7 +535,6 @@
     <string name="portfolio_empty">Cuando llegue un aviso de pago o de envío, la cuenta aparece acá.</string>
     <string name="portfolio_action_cuentas">Cuentas</string>
     <string name="portfolio_action_como">Cómo se calcula</string>
-    <string name="portfolio_estimated_note">Es una estimación, no una certificación del banco.</string>
     <string name="portfolio_lite_note">Esta edición solo ve avisos que llegan por correo.</string>
     <string name="portfolio_coverage_note">Cobertura parcial: sin validación por correo solo se ven las cuentas detectadas en las notificaciones.</string>
     <string name="portfolio_back">Volver</string>

@@ -1,5 +1,9 @@
 package co.asssie.qrlibre.ui
 
+import co.asssie.qrlibre.domain.Capture
+import co.asssie.qrlibre.domain.CaptureSource
+import co.asssie.qrlibre.domain.EMAIL_MIRROR_PACKAGE
+import co.asssie.qrlibre.domain.NEQUI_PACKAGE
 import co.asssie.qrlibre.domain.gmf.AccountUsage
 import co.asssie.qrlibre.domain.gmf.RadarDebit
 import java.time.ZoneId
@@ -53,5 +57,46 @@ class PortafolioPresentationTest {
         assertEquals(500L, spentFor(configured, movements))
         assertEquals(400L, spentFor(null, movements))
         assertEquals(0L, spentFor(null, emptyList()))
+    }
+
+    @Test fun monthCreditsByAccountSumsVerifiedCreditsPerBank() {
+        val rows = listOf(
+            Capture(
+                id = 1,
+                packageName = NEQUI_PACKAGE,
+                app = "Nequi",
+                title = "Bre-B",
+                body = "Te enviaron \$1.000.",
+                epochMs = 1_000L,
+                verified = true,
+            ),
+            Capture(
+                id = 2,
+                packageName = EMAIL_MIRROR_PACKAGE,
+                app = "Bancolombia",
+                title = "Bancolombia",
+                body = "Te enviaron \$500.",
+                epochMs = 2_000L,
+                source = CaptureSource.EMAIL,
+                verified = true,
+            ),
+            Capture(
+                id = 3,
+                packageName = EMAIL_MIRROR_PACKAGE,
+                app = "Bancolombia",
+                title = "Bancolombia",
+                body = "Te enviaron \$700.",
+                epochMs = 3_000L,
+                source = CaptureSource.EMAIL,
+                verified = false,
+            ),
+        )
+
+        val byAccount = monthCreditsByAccount(rows)
+
+        assertEquals(100_000L, byAccount.getValue("nequi").totalMinor)
+        assertEquals(1L, byAccount.getValue("nequi").count)
+        assertEquals(50_000L, byAccount.getValue("bancolombia").totalMinor)
+        assertEquals(1L, byAccount.getValue("bancolombia").count)
     }
 }
