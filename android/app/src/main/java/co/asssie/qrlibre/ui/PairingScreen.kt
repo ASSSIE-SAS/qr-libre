@@ -63,6 +63,7 @@ import co.asssie.qrlibre.bluetooth.hasBluetoothSendPermissions
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.PairedPeer
 import co.asssie.qrlibre.data.preferences.PairingStore
+import co.asssie.qrlibre.data.preferences.SpeakerCreditStore
 import co.asssie.qrlibre.data.preferences.SpeakerTotalStore
 import co.asssie.qrlibre.pairing.CaptureFrame
 import co.asssie.qrlibre.pairing.PairingPayload
@@ -167,6 +168,7 @@ internal fun PairingScreen(onBack: () -> Unit) {
                 // the service, which is the only owner of the link.
                 SpeakerService.forgetLastMessage(context)
                 SpeakerTotalStore(context).clear()
+                SpeakerCreditStore(context).clear()
                 SpeakerService.reconcile(context)
             }
         }
@@ -202,6 +204,7 @@ internal fun PairingScreen(onBack: () -> Unit) {
             role = newRole
             store.setRole(newRole)
             SpeakerTotalStore(context).clear()
+            SpeakerCreditStore(context).clear()
             // A role change forgets a peer made for the other direction.
             peer = store.peer()
             reconcileBluetooth(context)
@@ -302,6 +305,7 @@ internal fun PairingScreen(onBack: () -> Unit) {
             val onUnpair = {
                 store.clearPeer()
                 SpeakerTotalStore(context).clear()
+                SpeakerCreditStore(context).clear()
                 if (role == DeviceRole.CAPTURE && store.rotateLocalPayload()) {
                     // A photographed QR must stop working once the peer is
                     // forgotten. The next capture use mints a new identity.
