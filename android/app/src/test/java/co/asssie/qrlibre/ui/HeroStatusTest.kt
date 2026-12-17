@@ -1,0 +1,98 @@
+package co.asssie.qrlibre.ui
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/**
+ * The status line on Hoy must describe where notices actually go right now.
+ * A stored speaker that is not connected is not a destination, so the phone
+ * falls back to its local voice when that fallback is enabled.
+ */
+class HeroStatusTest {
+
+    @Test
+    fun unpairedLocalAnnouncerShowsLocal() {
+        assertEquals(
+            HeroStatus.ANNOUNCING_LOCAL,
+            heroStatus(
+                emailOnly = false,
+                emailWatch = false,
+                announcingLocally = true,
+                peerPaired = false,
+                speakerConnected = false,
+                localFallbackEnabled = false,
+            ),
+        )
+    }
+
+    @Test
+    fun pairedAndConnectedShowsSendingToSpeaker() {
+        assertEquals(
+            HeroStatus.SENDING_TO_SPEAKER,
+            heroStatus(
+                emailOnly = false,
+                emailWatch = false,
+                announcingLocally = false,
+                peerPaired = true,
+                speakerConnected = true,
+                localFallbackEnabled = true,
+            ),
+        )
+    }
+
+    @Test
+    fun pairedButDisconnectedWithFallbackShowsLocal() {
+        assertEquals(
+            HeroStatus.ANNOUNCING_LOCAL,
+            heroStatus(
+                emailOnly = false,
+                emailWatch = false,
+                announcingLocally = false,
+                peerPaired = true,
+                speakerConnected = false,
+                localFallbackEnabled = true,
+            ),
+        )
+    }
+
+    @Test
+    fun pairedButDisconnectedWithoutFallbackStaysQuiet() {
+        assertEquals(
+            HeroStatus.LISTENING,
+            heroStatus(
+                emailOnly = false,
+                emailWatch = false,
+                announcingLocally = false,
+                peerPaired = true,
+                speakerConnected = false,
+                localFallbackEnabled = false,
+            ),
+        )
+    }
+
+    @Test
+    fun emailOnlyKeepsItsOwnStatus() {
+        assertEquals(
+            HeroStatus.EMAIL_WATCH_ON,
+            heroStatus(
+                emailOnly = true,
+                emailWatch = true,
+                announcingLocally = false,
+                peerPaired = false,
+                speakerConnected = false,
+                localFallbackEnabled = false,
+            ),
+        )
+        assertEquals(
+            HeroStatus.EMAIL_WATCH_OFF,
+            heroStatus(
+                emailOnly = true,
+                emailWatch = false,
+                announcingLocally = false,
+                peerPaired = false,
+                speakerConnected = false,
+                localFallbackEnabled = false,
+            ),
+        )
+    }
+}

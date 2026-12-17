@@ -40,6 +40,9 @@ import co.asssie.qrlibre.pairing.shouldAdvertise
 import co.asssie.qrlibre.pairing.shouldBroadcast
 import co.asssie.qrlibre.pairing.shouldSend
 import java.util.UUID
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * The emitter side of the Bluetooth link: a GATT server that announces the
@@ -73,6 +76,14 @@ class CaptureBroadcaster private constructor(context: Context) {
     private var advertising = false
     private val connectedDevices = mutableSetOf<BluetoothDevice>()
     private val subscribers = mutableSetOf<BluetoothDevice>()
+    private val _speakerLinked = MutableStateFlow(false)
+
+    /**
+     * Whether a speaker phone (never the display) currently subscribed to
+     * notifications. A stored peer that is off or out of range is not linked,
+     * so the capture screen can show its local fallback instead.
+     */
+    val speakerLinked: StateFlow<Boolean> = _speakerLinked.asStateFlow()
 
     private val adapterReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -307,6 +318,7 @@ class CaptureBroadcaster private constructor(context: Context) {
                                 connectedDevices -= device
                                 subscribers -= device
                             }
+                            publishLinkLocked()
                             debug("peer disconnected")
                             // Re-read the role and permissions: the phone may
                             // have been unpaired, switched to speaker or lost
@@ -356,6 +368,7 @@ class CaptureBroadcaster private constructor(context: Context) {
                     }
                     synchronized(lock) {
                         if (enabled) subscribers += device else subscribers -= device
+                        publishLinkLocked()
                     }
                     @Suppress("DEPRECATION")
                     descriptor.value = if (enabled) {
@@ -562,6 +575,14 @@ class CaptureBroadcaster private constructor(context: Context) {
         }
     }
 
+    /** Recomputes [speakerLinked] from the currently subscribed devices. */
+    private fun publishLinkLocked() {
+        val displayAddress = store.displayAddress()
+        _speakerLinked.value = subscribers.any { device ->
+            !isStoredDisplay(remoteAddressOf(device), displayAddress)
+        }
+    }
+
     private fun stopAdvertisingLocked() {
         val advertiser = advertiser
         val callback = advertiseCallback
@@ -593,6 +614,7 @@ class CaptureBroadcaster private constructor(context: Context) {
         }
         connectedDevices.clear()
         subscribers.clear()
+        publishLinkLocked()
         try {
             server?.close()
         } catch (_: Exception) {
