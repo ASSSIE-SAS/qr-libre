@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -23,6 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -54,16 +58,24 @@ internal val TabsCardOverlap = 44.dp
 /** Inner bottom rounding of the inactive lime pill at the merge line. */
 private val TabsInnerCorner = 16.dp
 
+/** Inner top corner radius: tighter than the outer one, like the reference. */
+private val TabsInnerTopCorner = 20.dp
+
 @Composable
 internal fun InicioPortafolioTabRow(
     selected: RootTab,
     onSelect: (RootTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    val surface = MaterialTheme.colorScheme.surface
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(TabsCardOverlap + TabsCorner)
+            .height(TabsCardOverlap + TabsCorner),
+    ) {
+    Row(
+        modifier = Modifier
+            .fillMaxSize()
             .selectableGroup(),
         verticalAlignment = Alignment.Top,
     ) {
@@ -93,14 +105,21 @@ internal fun InicioPortafolioTabRow(
                     )
                 }
                 val pillShape = when {
-                    active -> RoundedCornerShape(topStart = TabsCorner, topEnd = TabsCorner)
+                    active && isLeft -> RoundedCornerShape(
+                        topStart = TabsCorner,
+                        topEnd = TabsInnerTopCorner,
+                    )
+                    active -> RoundedCornerShape(
+                        topStart = TabsInnerTopCorner,
+                        topEnd = TabsCorner,
+                    )
                     isLeft -> RoundedCornerShape(
                         topStart = TabsCorner,
-                        topEnd = TabsCorner,
+                        topEnd = TabsInnerTopCorner,
                         bottomEnd = TabsInnerCorner,
                     )
                     else -> RoundedCornerShape(
-                        topStart = TabsCorner,
+                        topStart = TabsInnerTopCorner,
                         topEnd = TabsCorner,
                         bottomStart = TabsInnerCorner,
                     )
@@ -130,6 +149,27 @@ internal fun InicioPortafolioTabRow(
                 }
             }
         }
+    }
+    // The active (white) pill follows the inactive pill's inner curve down to
+    // the card line, so the gap between the two pills closes into a white
+    // wedge instead of leaving a page-colored hole, like the reference app.
+    Canvas(modifier = Modifier.matchParentSize()) {
+        val x = size.width / 2f
+        val h = TabsCardOverlap.toPx()
+        val r = TabsInnerCorner.toPx()
+        val path = Path()
+        if (selected == RootTab.INICIO) {
+            path.moveTo(x, h - r)
+            path.arcTo(Rect(x, h - 2 * r, x + 2 * r, h), 180f, -90f, false)
+            path.lineTo(x, h)
+        } else {
+            path.moveTo(x, h - r)
+            path.arcTo(Rect(x - 2 * r, h - 2 * r, x, h), 0f, 90f, false)
+            path.lineTo(x, h)
+        }
+        path.close()
+        drawPath(path, color = surface)
+    }
     }
 }
 
