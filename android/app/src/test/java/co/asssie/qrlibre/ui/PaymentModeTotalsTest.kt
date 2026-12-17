@@ -69,18 +69,30 @@ class PaymentModeTotalsTest {
 
     @Test
     fun displayedPeriodsDescribeTheExactQueriedBoundariesIncludingOvernightDates() {
-        assertEquals("16/12/2026 06:00 → 16/12/2026 16:00", formatTotalPeriod(day, zone))
-        assertEquals("14/12/2026 06:00 → 21/12/2026 06:00", formatTotalPeriod(week, zone))
+        assertEquals("16/12, 06:00 → 16:00", formatTotalPeriod(day, zone))
+        assertEquals("14/12 06:00 → 21/12 06:00", formatTotalPeriod(week, zone))
         val overnight = localDayRange(now, zone, 20, 4)
-        assertEquals("16/12/2026 20:00 → 17/12/2026 04:00", formatTotalPeriod(overnight, zone))
+        assertEquals("16/12 20:00 → 17/12 04:00", formatTotalPeriod(overnight, zone))
+    }
+
+    @Test
+    fun fullDayScheduleShowsAllDayInsteadOfMidnightToMidnight() {
+        val full = localDayRange(now, zone, 0, 0)
+        assertTrue(isFullLocalDay(full, zone))
+        assertFalse(isFullLocalDay(day, zone))
+        assertFalse(isFullLocalDay(localDayRange(now, zone, 20, 4), zone))
+        assertEquals("16/12", formatLocalDate(full.startMs, zone))
+        // Midnight-to-midnight windows drop the redundant 00:00 clocks.
+        assertEquals("16/12 → 17/12", formatTotalPeriod(full, zone))
+        assertEquals("14/12 → 21/12", formatTotalPeriod(localWeekRange(now, zone, 0), zone))
     }
 
     @Test
     fun periodsKeepMondayAndYearRolloverBoundaries() {
         val previous = localWeekRange(at("2026-12-21T05:59:59.999"), zone, startHour = 6)
         val next = localWeekRange(at("2026-12-21T06:00:00"), zone, startHour = 6)
-        assertEquals("14/12/2026 06:00 → 21/12/2026 06:00", formatTotalPeriod(previous, zone))
-        assertEquals("21/12/2026 06:00 → 28/12/2026 06:00", formatTotalPeriod(next, zone))
+        assertEquals("14/12 06:00 → 21/12 06:00", formatTotalPeriod(previous, zone))
+        assertEquals("21/12 06:00 → 28/12 06:00", formatTotalPeriod(next, zone))
         assertEquals(previous.endMs, next.startMs)
         val overnight = localDayRange(at("2027-01-01T01:00:00"), zone, 20, 4)
         assertEquals("31/12/2026 20:00 → 01/01/2027 04:00", formatTotalPeriod(overnight, zone))
