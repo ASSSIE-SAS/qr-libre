@@ -515,15 +515,10 @@ internal fun HistoryScreen(
         }
 
         if (list == null) {
-            item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 24.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-                }
+            // A mirror of the rows that are coming: the layout holds its
+            // room and the pulse says "loading" without a bare spinner.
+            items(skeletonRowCount(tab)) {
+                CaptureListSkeletonRow()
             }
         } else if (showsPaymentCards(tab)) {
             // "Historial": the stored evidence list, newest first, detail on
