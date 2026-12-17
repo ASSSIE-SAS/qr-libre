@@ -18,6 +18,7 @@ import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.data.preferences.SelectedApps
 import co.asssie.qrlibre.data.events.SelectionEvents
 import co.asssie.qrlibre.domain.parsePaymentNotice
+import co.asssie.qrlibre.domain.radarAccountForPaymentNotice
 import co.asssie.qrlibre.domain.radarRecordForNotification
 import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.speaker.AndroidCueSink
@@ -193,10 +194,14 @@ class QrLibreNotificationListener : NotificationListenerService() {
             } else {
                 null
             }
-            // Verified outgoing debits feed the 4x1000 radar; unverified
-            // lookalikes and non-debit notices never reach the store.
+            // Verified incoming payments register their account, and verified
+            // outgoing debits feed the 4x1000 radar; unverified lookalikes and
+            // unrecognised notices never reach the store.
+            val radar = RadarStore(this)
+            radarAccountForPaymentNotice(sourcePackage, title, body, providerVerified)?.let { account ->
+                radar.ensureAccount(account.entityKey, account.displayName)
+            }
             radarRecordForNotification(sourcePackage, title, body, epochMs, providerVerified)?.let { record ->
-                val radar = RadarStore(this)
                 radar.ensureAccount(record.entityKey, record.displayName)
                 radar.recordDebit(record.entityKey, record.amountMinor, record.occurredAtMs, record.source)
             }

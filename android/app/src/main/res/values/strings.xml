@@ -8,7 +8,7 @@
     <string name="nav_home">Inicio</string>
     <string name="nav_qr">QR</string>
     <string name="nav_history">Historial</string>
-    <string name="nav_portfolio">Portafolio</string>
+    <string name="nav_portfolio">Cuentas</string>
 
     <string name="history_label_today">HOY</string>
     <string name="history_headline">Tus avisos</string>
@@ -521,14 +521,15 @@
     <string name="portfolio_exhausted_short">Cupo agotado</string>
     <string name="portfolio_no_exemption">Sin exención</string>
     <string name="portfolio_unconfigured">Decinos qué tipo de cuenta es para estimar su 4×1000.</string>
+    <string name="portfolio_unconfigured_short">Sin configurar</string>
     <string name="portfolio_account_spent">Salidas: %1$s</string>
     <string name="portfolio_account_gmf">4×1000: %1$s</string>
-    <string name="portfolio_empty">Cuando llegue un aviso de envío, la cuenta aparece acá.</string>
+    <string name="portfolio_empty">Cuando llegue un aviso de pago o de envío, la cuenta aparece acá.</string>
     <string name="portfolio_action_cuentas">Cuentas</string>
     <string name="portfolio_action_como">Cómo se calcula</string>
     <string name="portfolio_estimated_note">Es una estimación, no una certificación del banco.</string>
-    <string name="portfolio_lite_note">Esta edición solo ve salidas que llegan por correo.</string>
-    <string name="portfolio_coverage_note">Cobertura parcial: sin validación por correo solo se ven salidas de Nequi y Daviplata.</string>
+    <string name="portfolio_lite_note">Esta edición solo ve avisos que llegan por correo.</string>
+    <string name="portfolio_coverage_note">Cobertura parcial: sin validación por correo solo se ven las cuentas detectadas en las notificaciones.</string>
     <string name="portfolio_back">Volver</string>
     <string name="portfolio_product_label">Tipo de cuenta</string>
     <string name="portfolio_product_ahorro">Ahorro</string>

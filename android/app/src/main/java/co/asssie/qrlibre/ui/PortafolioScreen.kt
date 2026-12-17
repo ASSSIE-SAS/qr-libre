@@ -52,6 +52,8 @@ import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.data.events.ConfigEvents
+import co.asssie.qrlibre.data.persistence.CapturesDb
+import co.asssie.qrlibre.data.persistence.EmailObservationsDb
 import co.asssie.qrlibre.data.persistence.RadarStore
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.domain.gmf.AccountProduct
@@ -107,6 +109,10 @@ internal fun PortafolioScreen(
     LaunchedEffect(captureVersion, configVersion) {
         state = withContext(Dispatchers.IO) {
             val now = System.currentTimeMillis()
+            // Existing installs keep credits from before accounts were listed;
+            // backfill from the saved history and email observations first.
+            store.ensureAccountsFromCaptures(CapturesDb.get(context).recentCaptures())
+            store.ensureAccountsFromObservations(EmailObservationsDb.get(context).recent())
             val accounts = store.accounts()
             val window = monthWindow(now)
             val debits = store.debitsBetween(window.startMs, window.endExclusiveMs)
@@ -665,7 +671,7 @@ private fun PortafolioAccountCard(
                     color = QrLibreColors.Muted,
                 )
                 CupoStatus.NOT_CONFIGURED -> Text(
-                    text = stringResource(R.string.portfolio_unconfigured),
+                    text = stringResource(R.string.portfolio_unconfigured_short),
                     style = MaterialTheme.typography.bodySmall,
                     color = QrLibreColors.Muted,
                 )
