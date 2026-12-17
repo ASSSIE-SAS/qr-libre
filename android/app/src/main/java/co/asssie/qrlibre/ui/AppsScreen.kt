@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -129,13 +128,35 @@ private fun AppsContent(
 
         val loaded = apps
         when {
-            loaded == null -> Box(
+            loaded == null -> Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
-                contentAlignment = Alignment.Center,
+                    .weight(1f)
+                    .padding(horizontal = 16.dp),
             ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                // Mirrors of the app rows that are coming: icon block, label,
+                // and the switch slot on the right, breathing while it loads.
+                repeat(7) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        SkeletonBlock(
+                            height = 40.dp,
+                            modifier = Modifier.size(40.dp),
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        SkeletonBlock(
+                            height = 16.dp,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 64.dp),
+                        )
+                    }
+                }
             }
 
             loaded.isEmpty() -> Box(

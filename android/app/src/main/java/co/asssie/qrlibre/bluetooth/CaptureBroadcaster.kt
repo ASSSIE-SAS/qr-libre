@@ -84,6 +84,10 @@ class CaptureBroadcaster private constructor(context: Context) {
      * so the capture screen can show its local fallback instead.
      */
     val speakerLinked: StateFlow<Boolean> = _speakerLinked.asStateFlow()
+    private val _displayLinked = MutableStateFlow(false)
+
+    /** The stored display has subscribed; a bond alone is not a live link. */
+    val displayLinked: StateFlow<Boolean> = _displayLinked.asStateFlow()
 
     private val adapterReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -580,6 +584,9 @@ class CaptureBroadcaster private constructor(context: Context) {
         val displayAddress = store.displayAddress()
         _speakerLinked.value = subscribers.any { device ->
             !isStoredDisplay(remoteAddressOf(device), displayAddress)
+        }
+        _displayLinked.value = subscribers.any { device ->
+            isStoredDisplay(remoteAddressOf(device), displayAddress)
         }
     }
 

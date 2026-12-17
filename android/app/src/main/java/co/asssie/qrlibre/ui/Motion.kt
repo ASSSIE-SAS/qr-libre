@@ -4,7 +4,8 @@ import android.provider.Settings
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -35,22 +36,26 @@ internal fun rememberMotionEnabled(): Boolean {
 }
 
 /**
- * Screen change used by the shell: the outgoing screen fades out a little
- * faster than the incoming one fades and slides in, so the two never look like
- * they fight. [direction] is -1 going back, 1 going forward.
+ * Screen change used by the shell for pushed screens. [direction] is -1 going
+ * back, 1 going forward.
  *
- * A short distance (a twentieth of the width) keeps the motion perceptible
- * without making the content travel across the screen.
+ * The curve is Material's emphasized decelerate: it launches quickly and
+ * settles slowly, so the incoming screen reads as arriving instead of
+ * blinking. The outgoing screen keeps a shorter, calmer fade so the two
+ * never look like they fight, and both travel a real distance (a tenth of
+ * the width) without crossing the whole screen.
  */
+internal val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+
 internal fun sectionTransition(direction: Int, motionEnabled: Boolean): ContentTransform {
     if (!motionEnabled) return EnterTransition.None togetherWith ExitTransition.None
-    val enter = fadeIn(tween(durationMillis = 220, easing = FastOutSlowInEasing)) +
+    val enter = fadeIn(tween(durationMillis = 260, easing = EmphasizedDecelerate)) +
         slideInHorizontally(
-            animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
-        ) { width -> direction * width / 20 }
-    val exit = fadeOut(tween(durationMillis = 130, easing = FastOutSlowInEasing)) +
+            animationSpec = tween(durationMillis = 340, easing = EmphasizedDecelerate),
+        ) { width -> direction * width / 10 }
+    val exit = fadeOut(tween(durationMillis = 200, easing = LinearOutSlowInEasing)) +
         slideOutHorizontally(
-            animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
-        ) { width -> -direction * width / 28 }
+            animationSpec = tween(durationMillis = 340, easing = EmphasizedDecelerate),
+        ) { width -> -direction * width / 20 }
     return enter togetherWith exit
 }

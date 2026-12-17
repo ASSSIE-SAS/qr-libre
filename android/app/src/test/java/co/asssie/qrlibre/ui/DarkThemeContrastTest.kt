@@ -76,6 +76,11 @@ class DarkThemeContrastTest {
             foreground = QrLibreDarkColorValues.HeroInk,
             background = QrLibreDarkColorValues.HeroSurface,
         )
+        assertContrast(
+            label = "HeroMuted on HeroSurface",
+            foreground = QrLibreDarkColorValues.HeroMuted,
+            background = QrLibreDarkColorValues.HeroSurface,
+        )
     }
 
     @Test

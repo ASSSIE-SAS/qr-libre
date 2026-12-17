@@ -4,13 +4,20 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
@@ -36,6 +43,56 @@ import androidx.compose.ui.unit.dp
  * glued to the screen edge.
  */
 private val FloatingShape = RoundedCornerShape(30.dp)
+
+/**
+ * How much vertical room a scrollable root needs below its last row so the
+ * content clears the floating bar entirely: the pill (60dp) + its wrapper
+ * padding (10dp) + the overflow fade band (64dp) + breathing room (24dp).
+ * The navigation inset is added on top at the call site, because only the
+ * screen knows its own inset context.
+ */
+internal val FloatingBarClearance = 158.dp
+
+/**
+ * The overflow dissolve behind the floating bar. The three root tabs scroll
+ * edge to edge, so their content flows under the pill: this band fades the
+ * content into the page color above the bar and keeps the bar's own strip
+ * clean. Content visibly dissolving near the bottom edge reads as "there is
+ * more below" — the reference fintech look — instead of a hard cut.
+ */
+@Composable
+internal fun FloatingBarOverflow(modifier: Modifier = Modifier) {
+    val pageColor = MaterialTheme.colorScheme.background
+    val navigationBottom = WindowInsets.navigationBars
+        .asPaddingValues()
+        .calculateBottomPadding()
+    Box(
+        modifier
+            .drawWithCache {
+                // The pill's top edge measured from this box's bottom: the
+                // wrapper adds the navigation inset and 10dp of padding, and
+                // the pill itself is 60dp tall.
+                val solidTop = size.height -
+                    with(density) { (navigationBottom + 70.dp).toPx() }
+                val fadeTop = solidTop - with(density) { 64.dp.toPx() }
+                val fade = Brush.verticalGradient(
+                    colors = listOf(Color.Transparent, pageColor),
+                    startY = fadeTop,
+                    endY = solidTop,
+                )
+                onDrawBehind {
+                    drawRect(fade)
+                    // Below the pill's top the strip stays page-colored so
+                    // nothing peeks through the 20dp margins beside the pill.
+                    drawRect(
+                        color = pageColor,
+                        topLeft = Offset(x = 0f, y = solidTop),
+                        size = Size(size.width, size.height - solidTop),
+                    )
+                }
+            },
+    )
+}
 @Composable
 internal fun QrLibreBottomBar(
     selected: RootTab,

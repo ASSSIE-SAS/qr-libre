@@ -4,6 +4,9 @@ import android.content.Intent
 import androidx.core.content.ContextCompat
 import co.asssie.qrlibre.email.EMAIL_WATCH_ACTION_PUSH
 import co.asssie.qrlibre.email.EmailWatchService
+import co.asssie.qrlibre.email.EmailWatchSetting
+import co.asssie.qrlibre.email.shouldWakeWatchOnPush
+import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 
@@ -24,10 +27,21 @@ class QrLibreMessagingService : FirebaseMessagingService() {
 
     /**
      * A content-less message arrived: poll now instead of waiting for the next
-     * interval. If the system refuses the foreground start (background
-     * restrictions), the scheduled poll covers the notice, so nothing is lost.
+     * interval. When the watch is off or no device is linked the push has
+     * nothing to wake, so the service is never started: a foreground service
+     * that would only take its early exit once left the startForeground()
+     * contract unfulfilled and crashed the app. If the system refuses the
+     * foreground start (background restrictions), the scheduled poll covers
+     * the notice, so nothing is lost.
      */
     override fun onMessageReceived(message: RemoteMessage) {
+        if (!shouldWakeWatchOnPush(
+                watchEnabled = EmailWatchSetting.isEnabled(this),
+                hasDevice = DeviceTokenStore(this).load() != null,
+            )
+        ) {
+            return
+        }
         val intent = Intent(this, EmailWatchService::class.java)
             .setAction(EMAIL_WATCH_ACTION_PUSH)
         runCatching { ContextCompat.startForegroundService(this, intent) }
