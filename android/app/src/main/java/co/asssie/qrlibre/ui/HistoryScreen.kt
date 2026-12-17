@@ -257,11 +257,16 @@ internal fun HistoryScreen(
     val lookalike = remember(list) { list?.let(::hasNequiLookalike) == true }
     var query by rememberSaveable { mutableStateOf("") }
     var appFilter by rememberSaveable { mutableStateOf("") }
-    val filtered = remember(list, query, appFilter) {
-        list?.let { rows -> filterCaptures(rows, HistoryFilter(query, appFilter.ifBlank { null })) }
+    val historyCredits = remember(list) {
+        list?.let { rows -> visibleTabCaptures(rows, HistoryTab.ALL, ::classifyCapture) }
     }
-    val apps = remember(list) {
-        list?.map { capture -> capture.app }?.distinct()?.sorted().orEmpty()
+    val filtered = remember(historyCredits, query, appFilter) {
+        historyCredits?.let { rows ->
+            filterCaptures(rows, HistoryFilter(query, appFilter.ifBlank { null }))
+        }
+    }
+    val apps = remember(historyCredits) {
+        historyCredits?.map { capture -> capture.app }?.distinct()?.sorted().orEmpty()
     }
     // The stored rows stay untouched; the selected tab only decides what this
     // screen paints. Export, the detail view and the clear action still use

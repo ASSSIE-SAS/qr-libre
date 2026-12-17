@@ -9,9 +9,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The segmented control has two tabs over one stored list. "Hoy" keeps the
- * soundbox rule (only incoming money); "Historial" is the raw evidence list.
- * Neither tab may reorder, duplicate or invent rows.
+ * The segmented control has two tabs over one stored list. Both keep the
+ * soundbox rule: only incoming money, so an outgoing transfer or a marketing
+ * push stays stored but is never listed. Neither tab may reorder, duplicate
+ * or invent rows.
  */
 class HistoryTabTest {
 
@@ -62,10 +63,10 @@ class HistoryTabTest {
     }
 
     @Test
-    fun theAllTabShowsEveryStoredKindInStoredOrder() {
+    fun theAllTabShowsOnlyCreditsInStoredOrder() {
         val visible = visibleTabCaptures(rows, HistoryTab.ALL, classify)
 
-        assertEquals(listOf(1L, 2L, 3L, 4L, 5L), visible.map { it.id })
+        assertEquals(listOf(2L, 4L), visible.map { it.id })
     }
 
     @Test
@@ -77,9 +78,9 @@ class HistoryTabTest {
     }
 
     @Test
-    fun theAllTabPaintsTheStoredRowsAsCards() {
+    fun theAllTabPaintsTheVisibleRowsAsCards() {
         assertTrue(
-            "Historial still paints every stored row",
+            "Historial still paints its incoming rows as cards",
             showsPaymentCards(HistoryTab.ALL),
         )
     }
