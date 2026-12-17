@@ -30,12 +30,15 @@ tests + debug/release builds, landing `npm run verify`.
 ## Tasks
 
 - T1 | S1 | done | capturas reales tomadas; sin datos personales; `poco-account-detail` descartada por nombre personal.
-- T2 | S4,S5 | inline | versionCode 25 / 0.8.15; README y AGENTS actualizados; pendiente re-capturar Ajustes con 0.8.15.
-- T3 | S2 | pending | PR de feature, PR de release, build firmado, releases, backend.
-- T4 | S3 | pending | landing: capturas, contenido, FAQ, verify, PR/merge y deploy.
+- T2 | S4,S5 | done | versionCode 25 / 0.8.15; README y AGENTS actualizados; Ajustes re-capturado con 0.8.15.
+- T3 | S2 | done | feature PR #263 mergeado (2150ccc); build firmado full/lite; auditorías de release verdes; releases v0.8.15-android y v0.8.15-lite-android; backend LATEST_APP_VERSION=0.8.15.
+- T4 | S3 | done | landing PR #21 mergeado (a943d65); deploy público verificado; `npm run verify` verde.
 
 ## Log
 
 - L1: User request: "procede con fotos de las nuevas funcionalidades aactuliza la lading priblica la version arregla el .md del repo actuliza todo".
 - L2: Landing repo at `/Users/erik/Desktop/notifications-pay` (ASSSIE-LANDING, Astro); screenshots captured on OPPO (speaker connected) and POCO (capture); temporary debug build without dev banner used for clean captures and reverted.
 - L3: README fixed for 0.8.15; old broken literal `\n>` and 0.8.10 header fixed; screenshots updated.
+- L4: `./gradlew --offline test assembleDebug` verde en full y lite; build firmado `test assembleFullRelease assembleLiteRelease -Pqrlibre.stable=true -Pqrlibre.email=true -Pqrlibre.speaker=true` verde; permisos de ambos APK coinciden con `.github/release-permissions.txt`; continuidad de firma contra 0.8.14 verificada.
+- L5: Evidencia: feature CI `android`, `release-r8` y `linked-issue` verdes en PR #263; release audits verdes para full y lite; API devuelve latest_version 0.8.15 con mínimo 0.0.0.
+- L6: Landing: `npx astro build` + `npm run verify` verdes; en vivo `https://www.asssie.co/qr-libre` muestra 0.8.15, capturas y Radar 4×1000; PNG de capturas responde 200.
