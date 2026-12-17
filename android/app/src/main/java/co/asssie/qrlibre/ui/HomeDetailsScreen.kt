@@ -2,15 +2,11 @@ package co.asssie.qrlibre.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -23,11 +19,11 @@ import co.asssie.qrlibre.domain.LocalDayRange
 /**
  * Everything the home hero used to print under the figure: the day's count,
  * the week line, the announcement status and the "how the balance is
- * calculated" explanation, moved to its own screen so the hero stays a single
- * answer like the reference wallet.
+ * calculated" explanation, shown inline below the hero when the owner taps
+ * "Ver más detalles".
  */
 @Composable
-internal fun HomeDetailsScreen(
+internal fun HomeDetailsCard(
     role: DeviceRole,
     todayTotal: Long?,
     todayCount: Long?,
@@ -46,7 +42,6 @@ internal fun HomeDetailsScreen(
     dayRange: LocalDayRange?,
     weekRange: LocalDayRange?,
     latestEpochMs: Long?,
-    onBack: () -> Unit,
 ) {
     val totalText = todayTotal?.let { heroAmountText(it, hideBalance) } ?: "—"
     val quantity = todayCount?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt()
@@ -111,25 +106,9 @@ internal fun HomeDetailsScreen(
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TextButton(
-            onClick = onBack,
-            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-        ) {
-            Text(stringResource(R.string.capture_detail_back))
-        }
-
-        Text(
-            text = stringResource(R.string.home_details_title),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-
         FlatCard {
             Column(
                 modifier = Modifier
