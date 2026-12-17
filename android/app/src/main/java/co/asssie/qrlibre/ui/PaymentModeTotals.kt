@@ -47,6 +47,14 @@ internal fun showsConnectingRecovery(graceExpired: Boolean): Boolean = graceExpi
  */
 internal fun skeletonRowCount(@Suppress("UNUSED_PARAMETER") tab: HistoryTab): Int = 6
 
+/**
+ * A known-zero week stays quiet: "$ 0" plus the empty-day line already say
+ * it, and a third "Esta semana: $ 0 · en 0 pagos" is noise. An unknown week
+ * (still counting) and a non-zero week both earn their line.
+ */
+internal fun showsWeekSummary(weekCount: Long?): Boolean =
+    weekCount == null || weekCount > 0
+
 /** Date-only label, used for windows where clocks would read as noise. */
 internal fun formatLocalDate(epochMs: Long, zone: ZoneId = ZoneId.systemDefault()): String =
     DateTimeFormatter.ofPattern("d/MM", Locale.ROOT).withZone(zone)

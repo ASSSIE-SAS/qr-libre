@@ -148,4 +148,14 @@ class HeroStatusTest {
         assertEquals(6, skeletonRowCount(HistoryTab.TODAY))
         assertTrue(skeletonRowCount(HistoryTab.ALL) > 2)
     }
+
+    @Test
+    fun aKnownZeroWeekDoesNotRepeatItselfOnTheHero() {
+        // "Esta semana: $ 0 · en 0 pagos" under "$ 0" says nothing the
+        // empty-day line does not: a known-zero week stays quiet. An
+        // unknown week (still counting) and a non-zero week both paint.
+        assertFalse(showsWeekSummary(weekCount = 0L))
+        assertTrue(showsWeekSummary(weekCount = null))
+        assertTrue(showsWeekSummary(weekCount = 9L))
+    }
 }

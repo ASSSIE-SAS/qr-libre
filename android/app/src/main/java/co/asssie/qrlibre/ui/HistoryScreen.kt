@@ -554,9 +554,10 @@ internal fun HistoryScreen(
             }
         } else {
             // "Hoy" is the hero alone: the day's total and the state of the
-            // listener. A day without credits gets one quiet line instead of
-            // cards; the hero already explains any unfinished setup.
-            if (presentation.showEmptyHistory) {
+            // listener. With the balance visible the hero's count line
+            // already says "Todavía sin pagos"; the quiet line only carries
+            // that message again when the masked hero cannot.
+            if (presentation.showEmptyHistory && hideBalance) {
                 item { TodayQuietLine() }
             }
         }
@@ -659,10 +660,12 @@ private fun SpeakerHero(
                     )
                     val quantity = todayCount?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt()
                     Text(
-                        text = if (quantity != null) {
-                            pluralStringResource(R.plurals.hero_today_payments, quantity, todayCount)
-                        } else {
-                            stringResource(R.string.hero_today_pending)
+                        text = when {
+                            quantity == 0 && !hideBalance ->
+                                stringResource(R.string.hero_today_zero)
+                            quantity != null ->
+                                pluralStringResource(R.plurals.hero_today_payments, quantity, todayCount)
+                            else -> stringResource(R.string.hero_today_pending)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = QrLibreColors.HeroMuted,
@@ -692,11 +695,13 @@ private fun SpeakerHero(
             } else {
                 stringResource(R.string.hero_today_pending)
             }
-            Text(
-                text = stringResource(R.string.hero_week_summary, weekAmount, weekPaymentsText),
-                style = MaterialTheme.typography.bodySmall,
-                color = QrLibreColors.HeroMuted,
-            )
+            if (showsWeekSummary(weekCount)) {
+                Text(
+                    text = stringResource(R.string.hero_week_summary, weekAmount, weekPaymentsText),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = QrLibreColors.HeroMuted,
+                )
+            }
             Text(
                 text = stringResource(R.string.hero_speaker_note),
                 style = MaterialTheme.typography.bodySmall,
@@ -936,10 +941,12 @@ private fun ActiveSummary(
     // one can never disagree about the mask.
     val totalText = todayTotal?.let { heroAmountText(it, hideBalance) } ?: "—"
     val quantity = todayCount?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt()
-    val paymentsText = if (quantity != null) {
-        pluralStringResource(R.plurals.hero_today_payments, quantity, todayCount)
-    } else {
-        stringResource(R.string.hero_today_pending)
+    val paymentsText = when {
+        // A known-zero day reads as "nothing yet", not "$ 0 ... en 0 pagos":
+        // one calm phrase instead of two zeros stacked.
+        quantity == 0 && !hideBalance -> stringResource(R.string.hero_today_zero)
+        quantity != null -> pluralStringResource(R.plurals.hero_today_payments, quantity, todayCount)
+        else -> stringResource(R.string.hero_today_pending)
     }
     val appsText = pluralStringResource(R.plurals.hero_apps_count, selectedApps, selectedApps)
     // Where this phone's notices go right now: out loud here, to the speaker
@@ -1096,12 +1103,16 @@ private fun ActiveSummary(
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
-            Text(
-                text = weekText,
-                style = MaterialTheme.typography.bodySmall,
-                color = muted,
-                modifier = Modifier.padding(top = 4.dp),
-            )
+            // A known-zero week is quiet: the "$ 0" figure and the empty-day
+            // line below already carry that answer without a third zero.
+            if (showsWeekSummary(weekCount)) {
+                Text(
+                    text = weekText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = muted,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
         }
     }
 }

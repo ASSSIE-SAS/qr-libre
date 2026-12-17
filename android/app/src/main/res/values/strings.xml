@@ -22,6 +22,7 @@
     <string name="hero_sending_to_speaker">Enviando al teléfono que suena</string>
     <string name="hero_status_line">%1$s · %2$s</string>
     <string name="hero_today_pending">contando los pagos</string>
+    <string name="hero_today_zero">Todavía sin pagos</string>
     <string name="hero_amount_pending">Saldo pendiente</string>
     <string name="hero_hide_balance">Ocultar saldo</string>
     <string name="hero_show_balance">Mostrar saldo</string>
