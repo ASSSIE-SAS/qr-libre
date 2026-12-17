@@ -498,6 +498,8 @@ internal fun QrLibreApp(
                                     share = breBShare,
                                     onShareConsumed = onShareConsumed,
                                 )
+
+                                RootTab.PORTAFOLIO -> PortafolioScreen()
                             }
                         }
                     }

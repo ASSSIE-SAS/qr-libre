@@ -8,6 +8,7 @@
     <string name="nav_home">首页</string>
     <string name="nav_qr">QR</string>
     <string name="nav_history">历史</string>
+    <string name="nav_portfolio">投资组合</string>
 
     <string name="history_label_today">今天</string>
     <string name="history_headline">你的通知</string>

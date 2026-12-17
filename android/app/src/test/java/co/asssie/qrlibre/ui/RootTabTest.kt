@@ -12,11 +12,11 @@ import org.junit.Test
 class RootTabTest {
 
     @Test
-    fun tabsAreOrderedHomeQrHistory() {
+    fun tabsAreOrderedHomeQrHistoryPortfolio() {
         // A finger dragged from left to right walks the strip in this exact
         // order; page N of the pager must be entries[N].
         assertEquals(
-            listOf(RootTab.INICIO, RootTab.QR, RootTab.HISTORIAL),
+            listOf(RootTab.INICIO, RootTab.QR, RootTab.HISTORIAL, RootTab.PORTAFOLIO),
             RootTab.entries.toList(),
         )
     }
@@ -28,7 +28,8 @@ class RootTabTest {
         assertEquals(0, RootTab.INICIO.ordinal)
         assertEquals(1, RootTab.QR.ordinal)
         assertEquals(2, RootTab.HISTORIAL.ordinal)
-        assertEquals(3, RootTab.entries.size)
+        assertEquals(3, RootTab.PORTAFOLIO.ordinal)
+        assertEquals(4, RootTab.entries.size)
         assertTrue(RootTab.entries.zipWithNext().all { (a, b) -> b.ordinal == a.ordinal + 1 })
     }
 }
