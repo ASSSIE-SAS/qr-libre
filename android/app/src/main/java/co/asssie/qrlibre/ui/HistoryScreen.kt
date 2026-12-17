@@ -677,7 +677,6 @@ private fun SpeakerHero(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .graphicsLayer { translationY = rise.value }
             .clip(
                 RoundedCornerShape(
                     topStart = 0.dp,
@@ -1160,7 +1159,6 @@ private fun ActiveSummary(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .graphicsLayer { translationY = rise.value }
             .clip(
                 RoundedCornerShape(
                     topStart = 0.dp,
