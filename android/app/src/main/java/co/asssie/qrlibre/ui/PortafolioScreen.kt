@@ -83,7 +83,10 @@ private val productOptions = listOf(
  * per detected account. Tapping an account selects it for the detail screen.
  */
 @Composable
-internal fun PortafolioScreen(onSelectTab: (RootTab) -> Unit) {
+internal fun PortafolioScreen(
+    onSelectTab: (RootTab) -> Unit,
+    onOpenSettings: () -> Unit,
+) {
     val context = LocalContext.current
     val store = remember(context) { RadarStore(context) }
     val captureVersion by CaptureEvents.version.collectAsStateWithLifecycle()
@@ -150,11 +153,12 @@ internal fun PortafolioScreen(onSelectTab: (RootTab) -> Unit) {
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item(key = "top-tabs") {
-            InicioPortafolioTabRow(
-                selected = RootTab.PORTAFOLIO,
-                onSelect = onSelectTab,
-                modifier = Modifier.padding(top = 12.dp),
+        item(key = "header") {
+            HistoryTitleRow(
+                tab = HistoryTab.TODAY,
+                hasList = false,
+                onOpenSettings = onOpenSettings,
+                onClearRequested = {},
             )
         }
         item(key = "hero") {
@@ -162,6 +166,7 @@ internal fun PortafolioScreen(onSelectTab: (RootTab) -> Unit) {
                 summary = loaded.summary,
                 names = names,
                 showHow = showHow,
+                onSelectTab = onSelectTab,
                 onOpenCuentas = {
                     scope.launch { listState.animateScrollToItem(accountsStartIndex) }
                 },
@@ -458,19 +463,27 @@ private fun PortafolioHero(
     summary: RadarSummary?,
     names: Map<String, String>,
     showHow: Boolean,
+    onSelectTab: (RootTab) -> Unit,
     onOpenCuentas: () -> Unit,
     onToggleHow: () -> Unit,
 ) {
     // Lemon-style card: a clean surface on the page, the product's figure in
-    // ink and a row of round ink buttons with lime glyphs and a caption.
+    // ink and a row of round ink buttons with lime glyphs and a caption. The
+    // Inicio | Portafolio strip lives inside the card so its background runs
+    // continuously from the tabs into the figure, like the reference app's.
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surface)
-            .padding(horizontal = 20.dp, vertical = 18.dp),
+            .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        InicioPortafolioTabRow(
+            selected = RootTab.PORTAFOLIO,
+            onSelect = onSelectTab,
+            modifier = Modifier.padding(bottom = 6.dp),
+        )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,

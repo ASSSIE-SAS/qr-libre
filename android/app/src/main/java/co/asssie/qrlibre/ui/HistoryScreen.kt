@@ -1269,7 +1269,7 @@ private fun TotalCalculationDetails(
  * the whole header stays still while only the rows move.
  */
 @Composable
-private fun HistoryTitleRow(
+internal fun HistoryTitleRow(
     tab: HistoryTab,
     hasList: Boolean,
     onOpenSettings: () -> Unit,
