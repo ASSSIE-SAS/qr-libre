@@ -1484,7 +1484,7 @@ private fun CaptureListRow(
 }
 
 @Composable
-private fun CaptureLabelPill(text: String) {
+internal fun CaptureLabelPill(text: String) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
@@ -1502,7 +1502,7 @@ private fun CaptureLabelPill(text: String) {
 }
 
 @androidx.compose.runtime.Composable
-private fun captureLabelText(label: CaptureLabel): Int = when (label) {
+internal fun captureLabelText(label: CaptureLabel): Int = when (label) {
     CaptureLabel.UNVERIFIED -> R.string.history_label_unverified
     CaptureLabel.EMAIL -> R.string.history_label_email
     CaptureLabel.IMPORTED -> R.string.history_label_imported

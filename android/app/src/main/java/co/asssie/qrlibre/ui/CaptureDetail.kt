@@ -4,33 +4,44 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.domain.Capture
@@ -66,6 +77,8 @@ internal fun CaptureDetailScreen(
         )
     }
     var copied by remember(capture.id) { mutableStateOf(false) }
+    val backLabel = stringResource(R.string.capture_detail_back)
+    val sourceLabel = captureLabel(capture)
 
     Column(
         modifier = Modifier
@@ -74,110 +87,178 @@ internal fun CaptureDetailScreen(
             .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        TextButton(
-            onClick = onBack,
-            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(stringResource(R.string.capture_detail_back))
-        }
-
-        SelectionContainer {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = capture.app,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = timestamp,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = capture.packageName,
-                        style = MonoBody,
-                        color = QrLibreColors.CodeText,
-                    )
-                }
-                if (capture.title.isNotEmpty()) {
-                    Text(
-                        text = capture.title,
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            fontWeight = FontWeight.Medium,
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-                if (capture.body.isNotEmpty()) {
-                    Text(
-                        text = capture.body,
-                        style = MonoBody,
-                        color = QrLibreColors.CodeText,
-                    )
-                }
-            }
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = stringResource(R.string.capture_verdict_label),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier
+                    .size(48.dp)
+                    .semantics { contentDescription = backLabel },
             ) {
-                VerdictToggle(
-                    label = stringResource(R.string.capture_verdict_payment),
-                    isSelected = capture.verdict == Verdict.PAYMENT,
-                    onClick = {
-                        onSetVerdict(
-                            if (capture.verdict == Verdict.PAYMENT) null else Verdict.PAYMENT,
-                        )
-                    },
-                )
-                VerdictToggle(
-                    label = stringResource(R.string.capture_verdict_not_payment),
-                    isSelected = capture.verdict == Verdict.NOT_PAYMENT,
-                    onClick = {
-                        onSetVerdict(
-                            if (capture.verdict == Verdict.NOT_PAYMENT) null else Verdict.NOT_PAYMENT,
-                        )
-                    },
+                Icon(
+                    painter = painterResource(R.drawable.ic_arrow_back),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(24.dp),
                 )
             }
             Text(
-                text = stringResource(R.string.capture_verdict_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = capture.app,
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 4.dp),
             )
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
-                onClick = {
-                    clipboard.setText(AnnotatedString(copyText))
-                    copied = true
-                },
+        FlatCard(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(stringResource(R.string.capture_detail_copy))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = timestamp,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = capture.packageName,
+                            style = MonoBody,
+                            color = QrLibreColors.CodeText,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    if (sourceLabel != CaptureLabel.NONE) {
+                        Spacer(Modifier.width(8.dp))
+                        CaptureLabelPill(stringResource(captureLabelText(sourceLabel)))
+                    }
+                }
+                SelectionContainer {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (capture.title.isNotEmpty()) {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Text(
+                                text = capture.title,
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontWeight = FontWeight.Medium,
+                                ),
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                        if (capture.body.isNotEmpty()) {
+                            Text(
+                                text = capture.body,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+                }
             }
-            Text(
-                text = stringResource(R.string.capture_detail_copy_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (copied) {
+        }
+
+        FlatCard(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 Text(
-                    text = stringResource(R.string.capture_detail_copied),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.Green,
-                    modifier = Modifier.semantics {
-                        liveRegion = LiveRegionMode.Polite
-                    },
+                    text = stringResource(R.string.capture_verdict_label),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    VerdictToggle(
+                        label = stringResource(R.string.capture_verdict_payment),
+                        isSelected = capture.verdict == Verdict.PAYMENT,
+                        onClick = {
+                            onSetVerdict(
+                                if (capture.verdict == Verdict.PAYMENT) null else Verdict.PAYMENT,
+                            )
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                    VerdictToggle(
+                        label = stringResource(R.string.capture_verdict_not_payment),
+                        isSelected = capture.verdict == Verdict.NOT_PAYMENT,
+                        onClick = {
+                            onSetVerdict(
+                                if (capture.verdict == Verdict.NOT_PAYMENT) null else Verdict.NOT_PAYMENT,
+                            )
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.capture_verdict_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        FlatCard(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Button(
+                    onClick = {
+                        clipboard.setText(AnnotatedString(copyText))
+                        copied = true
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_clipboard),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.capture_detail_copy),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.capture_detail_copy_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (copied) {
+                    Text(
+                        text = stringResource(R.string.capture_detail_copied),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = QrLibreColors.Green,
+                        modifier = Modifier.semantics {
+                            liveRegion = LiveRegionMode.Polite
+                        },
+                    )
+                }
             }
         }
     }
@@ -193,8 +274,11 @@ private fun VerdictToggle(
     label: String,
     isSelected: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val selection = Modifier.semantics { selected = isSelected }
+    val selection = modifier
+        .heightIn(min = 48.dp)
+        .semantics { selected = isSelected }
     if (isSelected) {
         Button(
             onClick = onClick,
@@ -203,9 +287,14 @@ private fun VerdictToggle(
                 containerColor = QrLibreColors.Lime,
                 contentColor = QrLibreColors.OnLime,
             ),
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 0.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
         ) {
-            Text(text = label, style = MaterialTheme.typography.labelLarge)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     } else {
         OutlinedButton(
@@ -215,9 +304,14 @@ private fun VerdictToggle(
             colors = ButtonDefaults.outlinedButtonColors(
                 contentColor = MaterialTheme.colorScheme.onSurface,
             ),
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 0.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
         ) {
-            Text(text = label, style = MaterialTheme.typography.labelLarge)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
