@@ -173,12 +173,17 @@ internal fun PortafolioScreen(
                 onClearRequested = {},
             )
         }
+        item(key = "hero-tabs") {
+            InicioPortafolioTabRow(
+                selected = RootTab.PORTAFOLIO,
+                onSelect = onSelectTab,
+            )
+        }
         item(key = "hero") {
             PortafolioHero(
                 summary = loaded.summary,
                 names = names,
                 showHow = showHow,
-                onSelectTab = onSelectTab,
                 onToggleHow = { showHow = !showHow },
                 rise = rise,
             )
@@ -492,29 +497,24 @@ private fun PortafolioHero(
     summary: RadarSummary?,
     names: Map<String, String>,
     showHow: Boolean,
-    onSelectTab: (RootTab) -> Unit,
     onToggleHow: () -> Unit,
     rise: Animatable<Float, AnimationVector1D>,
 ) {
-    // Lemon-style card: the two tabs live in the card's top, the month's
-    // figure sits in ink and the explanation hides behind the info glyph.
+    // Lemon-style card: the month's figure sits in ink on a white card and
+    // the explanation hides behind the info glyph, like the reference wallet.
     val howLabel = stringResource(R.string.portfolio_action_como)
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .graphicsLayer { translationY = rise.value }
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        InicioPortafolioTabRow(
-            selected = RootTab.PORTAFOLIO,
-            onSelect = onSelectTab,
-        )
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .graphicsLayer { translationY = rise.value },
+                .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(
