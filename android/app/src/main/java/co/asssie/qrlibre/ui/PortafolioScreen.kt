@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -173,20 +174,30 @@ internal fun PortafolioScreen(
                 onClearRequested = {},
             )
         }
-        item(key = "hero-tabs") {
-            InicioPortafolioTabRow(
-                selected = RootTab.PORTAFOLIO,
-                onSelect = onSelectTab,
-            )
-        }
         item(key = "hero") {
-            PortafolioHero(
-                summary = loaded.summary,
-                names = names,
-                showHow = showHow,
-                onToggleHow = { showHow = !showHow },
-                rise = rise,
-            )
+            // Tabs fused on top of the card, Lemon style: the pills are tall
+            // and the card, drawn on top, rounds its corner over the inactive
+            // half while merging with the active one.
+            Box(modifier = Modifier.fillMaxWidth()) {
+                InicioPortafolioTabRow(
+                    selected = RootTab.PORTAFOLIO,
+                    onSelect = onSelectTab,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = TabsCardOverlap),
+                ) {
+                    PortafolioHero(
+                        summary = loaded.summary,
+                        names = names,
+                        showHow = showHow,
+                        onToggleHow = { showHow = !showHow },
+                        rise = rise,
+                    )
+                }
+            }
         }
         if (BuildConfig.LITE) {
             item(key = "lite-note") {
@@ -507,7 +518,14 @@ private fun PortafolioHero(
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer { translationY = rise.value }
-            .clip(MaterialTheme.shapes.large)
+            .clip(
+                RoundedCornerShape(
+                    topStart = 28.dp,
+                    topEnd = 0.dp,
+                    bottomStart = 24.dp,
+                    bottomEnd = 24.dp,
+                ),
+            )
             .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),

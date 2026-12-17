@@ -467,19 +467,24 @@ internal fun HistoryScreen(
             item { NequiLookalikeWarning() }
         }
 
-        // The two tab pills sit on the page, above the balance card: Lemon
-        // marks the current half with a white pill and the other with lime.
-        if (tab == HistoryTab.TODAY && onSelectTab != null) {
-            item(key = "inicio-top-tabs") {
-                InicioPortafolioTabRow(
-                    selected = RootTab.INICIO,
-                    onSelect = onSelectTab,
-                )
-            }
-        }
-
         if (tab == HistoryTab.TODAY) {
             item {
+                // Tabs fused on top of the hero card, Lemon style: the pills
+                // are tall and the card, drawn on top, rounds its corner over
+                // the inactive half while merging with the active one.
+                Box(modifier = Modifier.fillMaxWidth()) {
+                if (onSelectTab != null) {
+                    InicioPortafolioTabRow(
+                        selected = RootTab.INICIO,
+                        onSelect = onSelectTab,
+                        modifier = Modifier.align(Alignment.TopCenter),
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = if (onSelectTab != null) TabsCardOverlap else 0.dp),
+                ) {
                 when (hero) {
                     HistoryHero.SPEAKER -> SpeakerHero(
                         connection = speakerState.connection,
@@ -527,6 +532,8 @@ internal fun HistoryScreen(
                         onOpenSettings = onOpenSettings,
                         rise = rise,
                     )
+                }
+                }
                 }
             }
         }
@@ -670,7 +677,14 @@ private fun SpeakerHero(
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer { translationY = rise.value }
-            .clip(MaterialTheme.shapes.large)
+            .clip(
+                RoundedCornerShape(
+                    topStart = 0.dp,
+                    topEnd = 28.dp,
+                    bottomStart = 24.dp,
+                    bottomEnd = 24.dp,
+                ),
+            )
             .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -1146,7 +1160,14 @@ private fun ActiveSummary(
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer { translationY = rise.value }
-            .clip(MaterialTheme.shapes.large)
+            .clip(
+                RoundedCornerShape(
+                    topStart = 0.dp,
+                    topEnd = 28.dp,
+                    bottomStart = 24.dp,
+                    bottomEnd = 24.dp,
+                ),
+            )
             .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
