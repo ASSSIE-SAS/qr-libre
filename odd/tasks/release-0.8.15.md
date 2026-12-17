@@ -40,5 +40,5 @@ tests + debug/release builds, landing `npm run verify`.
 - L2: Landing repo at `/Users/erik/Desktop/notifications-pay` (ASSSIE-LANDING, Astro); screenshots captured on OPPO (speaker connected) and POCO (capture); temporary debug build without dev banner used for clean captures and reverted.
 - L3: README fixed for 0.8.15; old broken literal `\n>` and 0.8.10 header fixed; screenshots updated.
 - L4: `./gradlew --offline test assembleDebug` verde en full y lite; build firmado `test assembleFullRelease assembleLiteRelease -Pqrlibre.stable=true -Pqrlibre.email=true -Pqrlibre.speaker=true` verde; permisos de ambos APK coinciden con `.github/release-permissions.txt`; continuidad de firma contra 0.8.14 verificada.
-- L5: Price: feature CI `android`, `release-r8` y `linked-issue` verdes en PR #263; release audits verdes para full y lite; API devuelve latest_version 0.8.15 con mínimo 0.0.0.
+- L5: Evidencia: feature CI `android`, `release-r8` y `linked-issue` verdes en PR #263; release audits verdes para full y lite; API devuelve latest_version 0.8.15 con mínimo 0.0.0.
 - L6: Landing: `npx astro build` + `npm run verify` verdes; en vivo `https://www.asssie.co/qr-libre` muestra 0.8.15, capturas y Radar 4×1000; PNG de capturas responde 200.
