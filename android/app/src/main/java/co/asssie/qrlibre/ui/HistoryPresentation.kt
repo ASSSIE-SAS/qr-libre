@@ -3,9 +3,13 @@ package co.asssie.qrlibre.ui
 import co.asssie.qrlibre.domain.Capture
 import co.asssie.qrlibre.domain.CaptureSource
 import co.asssie.qrlibre.data.preferences.DeviceRole
+import co.asssie.qrlibre.data.preferences.SpeakerCredit
 import co.asssie.qrlibre.domain.NoticeKind
 import co.asssie.qrlibre.domain.creditNotices
 import co.asssie.qrlibre.notifications.ListenerUiState
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * Which hero the Historial screen paints for this phone's role.
@@ -154,4 +158,24 @@ fun heroStatus(
     peerPaired && speakerConnected -> HeroStatus.SENDING_TO_SPEAKER
     peerPaired && localFallbackEnabled -> HeroStatus.ANNOUNCING_LOCAL
     else -> HeroStatus.LISTENING
+}
+
+/** Search and app filter for the speaker's synced credit rows. */
+fun filterSpeakerCredits(
+    credits: List<SpeakerCredit>,
+    filter: HistoryFilter,
+): List<SpeakerCredit> {
+    val query = filter.query.trim().lowercase(Locale.ROOT)
+    return credits.filter { credit ->
+        (filter.app == null || credit.app.equals(filter.app, ignoreCase = true)) &&
+            speakerMatches(credit, query)
+    }
+}
+
+private fun speakerMatches(credit: SpeakerCredit, query: String): Boolean {
+    if (query.isEmpty()) return true
+    if (credit.app.lowercase(Locale.ROOT).contains(query)) return true
+    if (formatCop(credit.amountMinor).lowercase(Locale.ROOT).contains(query)) return true
+    val date = SimpleDateFormat("HH:mm dd/MM/yyyy", Locale.ROOT).format(Date(credit.epochMs))
+    return date.contains(query)
 }

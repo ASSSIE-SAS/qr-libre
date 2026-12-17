@@ -60,6 +60,7 @@
     <string name="permission_missing_headline">A permission is missing</string>
     <string name="permission_grant_action">Give access</string>
     <string name="history_all_empty">No notices captured yet.</string>
+    <string name="history_speaker_empty">No payments from the other phone yet.</string>
 
     <string name="breb_qr_headline">Your QR to get paid</string>
     <string name="breb_qr_empty">Save the Bre-B QR from your bank here to show it when someone is about to pay you.</string>
