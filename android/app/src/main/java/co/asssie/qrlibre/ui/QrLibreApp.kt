@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
+import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
 import co.asssie.qrlibre.data.network.AppVersionInfo
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.persistence.CapturesDb
@@ -63,6 +64,7 @@ import co.asssie.qrlibre.notifications.ListenerUiState
 import co.asssie.qrlibre.notifications.resolveListenerUiState
 import co.asssie.qrlibre.notifications.shouldOpenAccessSettings
 import co.asssie.qrlibre.speaker.SpeakerService
+import co.asssie.qrlibre.speaker.shouldAnnounceAsFallback
 import co.asssie.qrlibre.speaker.shouldAnnounceLocally
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -225,14 +227,27 @@ internal fun QrLibreApp(
     val peerName = peer?.name
     // Local announcing is a persisted choice, so it is re-read with the role
     // and peer whenever the destination changes.
+    val announceLocalEnabled = remember(dest) { pairingStore.announceLocal() }
+    val displayBonded = remember(dest) { pairingStore.displayAddress() != null }
     val announcingLocally = shouldAnnounceLocally(
         role = role,
         peer = peer,
-        enabled = remember(dest) { pairingStore.announceLocal() },
-        displayBonded = remember(dest) { pairingStore.displayAddress() != null },
+        enabled = announceLocalEnabled,
+        displayBonded = displayBonded,
+    )
+    // A paired speaker that is not connected receives nothing; with the local
+    // fallback on, this phone announces the notice itself.
+    val localFallbackEnabled = shouldAnnounceAsFallback(
+        role = role,
+        peer = peer,
+        enabled = announceLocalEnabled,
+        displayBonded = displayBonded,
+        delivered = false,
     )
     // The service owns the link; the screen only paints its published state.
     val speakerState by SpeakerService.state.collectAsStateWithLifecycle()
+    val captureBroadcaster = remember(context) { CaptureBroadcaster.get(context) }
+    val speakerLinked by captureBroadcaster.speakerLinked.collectAsStateWithLifecycle()
 
     // A granted-but-unbound listener is not something the user can wait out.
     // Once a capture phone sits on Inicio in CONNECTING for the grace period,
@@ -359,6 +374,8 @@ internal fun QrLibreApp(
                                     speakerState = speakerState,
                                     peerName = peerName,
                                     announcingLocally = announcingLocally,
+                                    speakerLinked = speakerLinked,
+                                    localFallbackEnabled = localFallbackEnabled,
                                     selectedApps = selectedApps,
                                     emailOnly = BuildConfig.LITE,
                                     onOpenNotificationSettings = onOpenNotificationSettings,
@@ -367,8 +384,8 @@ internal fun QrLibreApp(
                                 )
                             }
 
-                            // "Historial" is the stored evidence list, every
-                            // kind, with detail on tap.
+                            // "Historial" lists incoming payments, newest
+                            // first, with detail on tap.
                             RootTab.HISTORIAL -> HistoryScreen(
                                 status = listenerStatus,
                                 tab = HistoryTab.ALL,
@@ -376,6 +393,8 @@ internal fun QrLibreApp(
                                 speakerState = speakerState,
                                 peerName = peerName,
                                 announcingLocally = announcingLocally,
+                                speakerLinked = speakerLinked,
+                                localFallbackEnabled = localFallbackEnabled,
                                 selectedApps = selectedApps,
                                 onOpenNotificationSettings = onOpenNotificationSettings,
                                 onOpenApps = { dest = Dest.APPS },

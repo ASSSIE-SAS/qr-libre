@@ -118,9 +118,7 @@ class SpeakerService : Service() {
     override fun onCreate() {
         super.onCreate()
         createChannel()
-        initTextToSpeech()
         store.observe(storeListener)
-        applyModes()
     }
 
     /**
@@ -135,37 +133,59 @@ class SpeakerService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // A role change or a settings toggle can arrive while the service is
-        // already running, so the mode is re-read before deciding to stay.
-        applyModes()
+        // Every startForegroundService() call must be answered with
+        // startForeground() before this service can stop. A pairing change can
+        // arrive between reconcile() and this callback (for example an old
+        // speaker reconnecting while the role flips back to capture), so the
+        // foreground notification is entered BEFORE applying modes or deciding
+        // to stop. Stopping first makes Android kill the app with
+        // ForegroundServiceDidNotStartInTimeException.
         val role = store.role()
         val peer = store.peer()
-        val displayBonded = store.displayAddress() != null
-        if (!shouldRunVoiceService(role, peer, store.announceLocal(), displayBonded)) {
+        val wantSpeaker = shouldRunSpeakerService(role, peer)
+        if (!enterForeground(wantSpeaker)) {
             stopSelf()
             return START_NOT_STICKY
         }
 
-        val strings = notificationStrings()
-        val text = notificationText(strings)
-        val type = if (speakerMode) {
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
-        } else {
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-        }
-        try {
-            ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(text, strings), type)
-            inForeground = true
-        } catch (error: Exception) {
-            // Missing prerequisite permission or a refused foreground start:
-            // leave the phone quiet rather than crash it.
-            Log.d(TAG, "foreground start refused: ${error.javaClass.simpleName}")
+        // A role change or a settings toggle can arrive while the service is
+        // already running, so the mode is re-read before deciding to stay.
+        applyModes()
+        val displayBonded = store.displayAddress() != null
+        if (!shouldRunVoiceService(
+                store.role(),
+                store.peer(),
+                store.announceLocal(),
+                displayBonded,
+            )
+        ) {
             stopSelf()
             return START_NOT_STICKY
         }
 
         if (speakerMode) receiver.start()
+        updateNotification()
         return START_STICKY
+    }
+
+    private fun enterForeground(speaker: Boolean): Boolean {
+        val strings = notificationStrings()
+        val text = notificationText(strings)
+        val type = if (speaker) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+        } else {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+        }
+        return try {
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(text, strings), type)
+            inForeground = true
+            true
+        } catch (error: Exception) {
+            // Missing prerequisite permission or a refused foreground start:
+            // leave the phone quiet rather than crash it.
+            Log.d(TAG, "foreground start refused: ${error.javaClass.simpleName}")
+            false
+        }
     }
 
     override fun onDestroy() {
@@ -198,6 +218,10 @@ class SpeakerService : Service() {
      * notices, so the stale local mode cannot double the voice.
      */
     private fun onStoreChanged() {
+        // onCreate/onStartCommand will read the latest store state before the
+        // service is foreground; stopping here would leave a
+        // startForegroundService() request unanswered.
+        if (!inForeground) return
         applyModes()
         val role = store.role()
         val peer = store.peer()
@@ -251,6 +275,7 @@ class SpeakerService : Service() {
     }
 
     private fun startSpeakerMode() {
+        if (tts == null) initTextToSpeech()
         // The process may already hold a verified message when the service
         // starts. It was shown by the app, not received by this service, so it
         // is never spoken on start; only frames that arrive now are.

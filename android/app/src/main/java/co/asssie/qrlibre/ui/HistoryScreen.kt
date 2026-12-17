@@ -108,6 +108,8 @@ internal fun HistoryScreen(
     speakerState: SpeakerUiState,
     peerName: String?,
     announcingLocally: Boolean,
+    speakerLinked: Boolean = false,
+    localFallbackEnabled: Boolean = false,
     selectedApps: Int,
     emailOnly: Boolean = false,
     onOpenNotificationSettings: () -> Unit,
@@ -259,11 +261,16 @@ internal fun HistoryScreen(
     val lookalike = remember(list) { list?.let(::hasNequiLookalike) == true }
     var query by rememberSaveable { mutableStateOf("") }
     var appFilter by rememberSaveable { mutableStateOf("") }
-    val filtered = remember(list, query, appFilter) {
-        list?.let { rows -> filterCaptures(rows, HistoryFilter(query, appFilter.ifBlank { null })) }
+    val historyCredits = remember(list) {
+        list?.let { rows -> visibleTabCaptures(rows, HistoryTab.ALL, ::classifyCapture) }
     }
-    val apps = remember(list) {
-        list?.map { capture -> capture.app }?.distinct()?.sorted().orEmpty()
+    val filtered = remember(historyCredits, query, appFilter) {
+        historyCredits?.let { rows ->
+            filterCaptures(rows, HistoryFilter(query, appFilter.ifBlank { null }))
+        }
+    }
+    val apps = remember(historyCredits) {
+        historyCredits?.map { capture -> capture.app }?.distinct()?.sorted().orEmpty()
     }
     // The stored rows stay untouched; the selected tab only decides what this
     // screen paints. Export, the detail view and the clear action still use
@@ -467,6 +474,8 @@ internal fun HistoryScreen(
                         selectedApps = selectedApps,
                         announcingLocally = announcingLocally,
                         peerName = peerName,
+                        speakerLinked = speakerLinked,
+                        localFallbackEnabled = localFallbackEnabled,
                         hideBalance = hideBalance,
                         onToggleHideBalance = {
                             val hidden = !hideBalance
@@ -732,6 +741,8 @@ private fun HeroCard(
     selectedApps: Int,
     announcingLocally: Boolean,
     peerName: String?,
+    speakerLinked: Boolean,
+    localFallbackEnabled: Boolean,
     hideBalance: Boolean,
     onToggleHideBalance: () -> Unit,
     onOpenApps: () -> Unit,
@@ -748,6 +759,8 @@ private fun HeroCard(
             selectedApps = selectedApps,
             announcingLocally = announcingLocally,
             peerName = peerName,
+            speakerLinked = speakerLinked,
+            localFallbackEnabled = localFallbackEnabled,
             hideBalance = hideBalance,
             onToggleHideBalance = onToggleHideBalance,
             emailOnly = true,
@@ -782,6 +795,8 @@ private fun HeroCard(
             selectedApps = selectedApps,
             announcingLocally = announcingLocally,
             peerName = peerName,
+            speakerLinked = speakerLinked,
+            localFallbackEnabled = localFallbackEnabled,
             hideBalance = hideBalance,
             onToggleHideBalance = onToggleHideBalance,
         )
@@ -869,6 +884,8 @@ private fun ActiveSummary(
     selectedApps: Int,
     announcingLocally: Boolean,
     peerName: String?,
+    speakerLinked: Boolean,
+    localFallbackEnabled: Boolean,
     hideBalance: Boolean,
     onToggleHideBalance: () -> Unit,
     emailOnly: Boolean = false,
@@ -889,16 +906,28 @@ private fun ActiveSummary(
     val context = LocalContext.current
     val offlineSince by EmailWatchStatus.offlineSince.collectAsStateWithLifecycle()
     val lostSince = offlineSince
-    // Where this phone's notices go: out loud here, to the paired speaker, or
-    // nowhere yet while it is still unpaired.
-    val statusText = when {
-        emailOnly && emailWatch && lostSince != null ->
+    // Where this phone's notices go right now: out loud here, to the speaker
+    // only while that link is up, or nowhere while it waits for one.
+    val statusText = when (
+        heroStatus(
+            emailOnly = emailOnly,
+            emailWatch = emailWatch,
+            announcingLocally = announcingLocally,
+            peerPaired = !peerName.isNullOrBlank(),
+            speakerConnected = speakerLinked,
+            localFallbackEnabled = localFallbackEnabled,
+        )
+    ) {
+        // Watching but cut off from the server: say since when (#102).
+        HeroStatus.EMAIL_WATCH_ON -> if (lostSince != null) {
             stringResource(R.string.email_watch_offline_since, clockTime(context, lostSince))
-        emailOnly && emailWatch -> stringResource(R.string.hero_email_watch_on)
-        emailOnly -> stringResource(R.string.hero_email_watch_off)
-        announcingLocally -> stringResource(R.string.hero_announcing_local)
-        !peerName.isNullOrBlank() -> stringResource(R.string.hero_sending_to_speaker)
-        else -> stringResource(R.string.hero_listening)
+        } else {
+            stringResource(R.string.hero_email_watch_on)
+        }
+        HeroStatus.EMAIL_WATCH_OFF -> stringResource(R.string.hero_email_watch_off)
+        HeroStatus.ANNOUNCING_LOCAL -> stringResource(R.string.hero_announcing_local)
+        HeroStatus.SENDING_TO_SPEAKER -> stringResource(R.string.hero_sending_to_speaker)
+        HeroStatus.LISTENING -> stringResource(R.string.hero_listening)
     }
     val statusLine = if (emailOnly) {
         statusText
