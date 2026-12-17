@@ -8,6 +8,7 @@
     <string name="nav_home">Home</string>
     <string name="nav_qr">QR</string>
     <string name="nav_history">History</string>
+    <string name="nav_portfolio">Portfolio</string>
 
     <string name="history_label_today">TODAY</string>
     <string name="history_headline">Your notices</string>

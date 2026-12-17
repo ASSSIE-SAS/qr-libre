@@ -113,7 +113,7 @@ internal fun QrLibreBottomBar(
                 .background(MaterialTheme.colorScheme.surface, FloatingShape)
                 .border(1.dp, QrLibreColors.Divider, FloatingShape)
                 .selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(54.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             RootTab.entries.forEach { tab ->
