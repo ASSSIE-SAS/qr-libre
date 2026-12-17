@@ -352,6 +352,7 @@
     <string name="validation_syncing">Sincronizando…</string>
     <string name="validation_disconnect">Desconectar y revocar el token</string>
     <string name="validation_delete_local">Borrar solo de este teléfono</string>
+    <string name="validation_observations_title">Pagos observados por correo</string>
     <string name="validation_empty">Todavía no hay pagos observados por correo.</string>
     <string name="validation_note">Estos pagos llegaron por correo; no son una confirmación del banco.</string>
     <string name="validation_direction_received">Recibido</string>
