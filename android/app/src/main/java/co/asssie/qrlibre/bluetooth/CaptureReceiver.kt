@@ -24,6 +24,7 @@ import android.os.Looper
 import android.os.ParcelUuid
 import android.util.Log
 import co.asssie.qrlibre.data.events.CaptureEvents
+import co.asssie.qrlibre.data.preferences.CreditRecordOutcome
 import co.asssie.qrlibre.data.preferences.DayCutoffStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.PairedPeer
@@ -519,23 +520,26 @@ class CaptureReceiver private constructor(context: Context) {
                     epochMs = frame.epochMs,
                     amountMinor = amount,
                 )
-                val recorded = try {
+                val outcome = try {
                     credits.record(credit)
                 } catch (_: Exception) {
-                    false
+                    // A ledger write failure must not suppress the live notice.
+                    null
                 }
                 // A repeated backfill after reconnecting carries the same uid
                 // and must not double-count totals or rows.
-                if (!recorded) return
+                if (outcome == CreditRecordOutcome.DUPLICATE) return
                 try {
                     totals.record(frame.epochMs, amount)
                 } catch (_: Exception) {
                     // A ledger write failure must not suppress the live notice.
                 }
-                try {
-                    CaptureEvents.notifyChanged()
-                } catch (_: Exception) {
-                    // UI refresh is best effort.
+                if (outcome != null) {
+                    try {
+                        CaptureEvents.notifyChanged()
+                    } catch (_: Exception) {
+                        // UI refresh is best effort.
+                    }
                 }
             }
             // Backfilled credits update the books and history only; they are
