@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -53,7 +54,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -419,13 +423,22 @@ internal fun HistoryScreen(
             // scroll beneath them. One pinned block (search + count) so no
             // gap between two headers can leak scrolling rows.
             stickyHeader(key = "history-toolbar") {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.background)
-                        .padding(bottom = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
+                // The pinned block is two zones: an opaque floor for the
+                // search field, chips and count band, then a trailing fade
+                // strip with NO background of its own. Rows scroll beneath
+                // the sticky header, so the strip lets them show through
+                // while a pageColor-to-transparent gradient dissolves them
+                // gradually; a single opaque background sliced rows with a
+                // hard one-pixel edge at the toolbar bottom.
+                val pageColor = MaterialTheme.colorScheme.background
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(pageColor)
+                            .padding(bottom = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = query,
@@ -468,6 +481,23 @@ internal fun HistoryScreen(
                             )
                         }
                     }
+                    }
+                    // Fade strip: no background here — the gradient must sit
+                    // over the scrolling rows, not over an opaque floor.
+                    // pageColor at the top (rows fully hidden) fading to
+                    // transparent at the bottom (rows fully visible), the
+                    // same dissolve the floating bar uses at its edges.
+                    Spacer(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(20.dp)
+                            .drawWithCache {
+                                val fade = Brush.verticalGradient(
+                                    colors = listOf(pageColor, Color.Transparent),
+                                )
+                                onDrawBehind { drawRect(fade) }
+                            },
+                    )
                 }
             }
         }
