@@ -177,8 +177,11 @@ internal fun QrLibreApp(
     // The pager prefetches the page after its target, so a home swap also
     // composes Historial off-screen. Its DB load waits until the owner is on
     // QR or Historial, where that page is actually next in line.
+    // Settled page, separate from rootTab: a tab tap sets rootTab at once,
+    // but the history list only loads once its page has actually landed.
+    var settledTab by remember { mutableStateOf(rootTab) }
     val historyListAllowed: () -> Boolean = remember {
-        { rootTab == RootTab.QR || rootTab == RootTab.HISTORIAL }
+        { settledTab == RootTab.HISTORIAL }
     }
     var showOnboarding by rememberSaveable { mutableStateOf(!onboardingSeen) }
     if (showOnboarding) {
@@ -436,10 +439,9 @@ internal fun QrLibreApp(
                             }.collect { (scrolling, settled) ->
                                 if (!scrolling && programmaticTarget.value == null) {
                                     val landed = RootTab.entries[settled]
-                                    if (landed != rootTab) {
-                                        barTab.value = landed
-                                        rootTab = landed
-                                    }
+                                    if (barTab.value != landed) barTab.value = landed
+                                    if (settledTab != landed) settledTab = landed
+                                    if (landed != rootTab) rootTab = landed
                                 }
                             }
                         }
@@ -459,8 +461,10 @@ internal fun QrLibreApp(
                                         // let the entering content rise into place,
                                         // like the reference wallet's pill change.
                                         // Other tabs slide sideways.
+                                        val settled = pagerState.settledPage
                                         val homePair = target <= RootTab.PORTAFOLIO.ordinal &&
-                                            pagerState.settledPage <= RootTab.PORTAFOLIO.ordinal
+                                            settled <= RootTab.PORTAFOLIO.ordinal
+                                        val adjacent = kotlin.math.abs(target - settled) == 1
                                         if (homePair) {
                                             if (motionEnabled) {
                                                 riseTab = rootTab
@@ -478,7 +482,7 @@ internal fun QrLibreApp(
                                                 rise.snapTo(0f)
                                                 pagerState.scrollToPage(target)
                                             }
-                                        } else if (motionEnabled) {
+                                        } else if (motionEnabled && adjacent) {
                                             riseTab = null
                                             rise.snapTo(0f)
                                             pagerState.animateScrollToPage(
@@ -489,6 +493,10 @@ internal fun QrLibreApp(
                                                 ),
                                             )
                                         } else {
+                                            // A jump over a non-adjacent tab walks
+                                            // through intermediate pages and
+                                            // stutters; bottom-bar jumps land
+                                            // directly instead.
                                             riseTab = null
                                             rise.snapTo(0f)
                                             pagerState.scrollToPage(target)
