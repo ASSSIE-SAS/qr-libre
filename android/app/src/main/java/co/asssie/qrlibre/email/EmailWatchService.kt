@@ -108,6 +108,13 @@ class EmailWatchService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Every startForegroundService() start must end in startForeground(),
+        // even one that decides to stop right away: 0.8.13 crashed when a
+        // push arrived while the watch was off, the early exits ran first
+        // and the system killed the app for the unfulfilled contract. Enter
+        // the foreground first, then decide whether to stay; a foreground
+        // service that stops immediately removes its own notification.
+        if (!enterForeground()) return START_NOT_STICKY
         val setting = EmailWatchSetting(this)
         val store = DeviceTokenStore(this)
         val device = store.load()
@@ -120,25 +127,6 @@ class EmailWatchService : Service() {
                 R.string.email_watch_legal_title,
                 R.string.email_watch_legal_text,
             )
-            stopSelf()
-            return START_NOT_STICKY
-        }
-        try {
-            ServiceCompat.startForeground(
-                this,
-                NOTIFICATION_ID,
-                buildNotification(),
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-                } else {
-                    0
-                },
-            )
-        } catch (_: RuntimeException) {
-            // The platform can refuse a foreground start (background limits, or
-            // a boot restore on a release newer than the type allows). Stop
-            // quietly: the next time the owner opens the app the watch is
-            // asked again instead of crashing here.
             stopSelf()
             return START_NOT_STICKY
         }
@@ -399,6 +387,31 @@ class EmailWatchService : Service() {
             setShowBadge(false)
         }
         manager.createNotificationChannel(channel)
+    }
+
+    /**
+     * The foreground entry every startForegroundService() start owes the
+     * system, before any early exit can stop the service. The platform can
+     * refuse a foreground start (background limits, or a boot restore on a
+     * release newer than the type allows). Stop quietly when it does: the
+     * next time the owner opens the app the watch is asked again instead of
+     * crashing here.
+     */
+    private fun enterForeground(): Boolean = try {
+        ServiceCompat.startForeground(
+            this,
+            NOTIFICATION_ID,
+            buildNotification(),
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+            } else {
+                0
+            },
+        )
+        true
+    } catch (_: RuntimeException) {
+        stopSelf()
+        false
     }
 
     private fun buildNotification(): Notification {

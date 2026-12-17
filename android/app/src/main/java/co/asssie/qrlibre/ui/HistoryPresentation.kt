@@ -135,6 +135,7 @@ fun showsPaymentCards(tab: HistoryTab): Boolean = when (tab) {
 enum class HeroStatus {
     ANNOUNCING_LOCAL,
     SENDING_TO_SPEAKER,
+    SHOWING_ON_DISPLAY,
     LISTENING,
     EMAIL_WATCH_ON,
     EMAIL_WATCH_OFF,
@@ -153,9 +154,16 @@ fun heroStatus(
     peerPaired: Boolean,
     speakerConnected: Boolean,
     localFallbackEnabled: Boolean,
+    displayBonded: Boolean = false,
+    displayConnected: Boolean = false,
 ): HeroStatus = when {
     emailOnly && emailWatch -> HeroStatus.EMAIL_WATCH_ON
     emailOnly -> HeroStatus.EMAIL_WATCH_OFF
+    // A display is a separate destination, never a speaker phone. Prefer its
+    // own link when bonded, even if a stale speaker signal is still clearing.
+    displayBonded && displayConnected -> HeroStatus.SHOWING_ON_DISPLAY
+    displayBonded && localFallbackEnabled -> HeroStatus.ANNOUNCING_LOCAL
+    displayBonded -> HeroStatus.LISTENING
     announcingLocally -> HeroStatus.ANNOUNCING_LOCAL
     peerPaired && speakerConnected -> HeroStatus.SENDING_TO_SPEAKER
     peerPaired && localFallbackEnabled -> HeroStatus.ANNOUNCING_LOCAL

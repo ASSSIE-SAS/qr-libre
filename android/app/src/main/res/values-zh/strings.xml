@@ -12,16 +12,17 @@
     <string name="history_label_today">今天</string>
     <string name="history_headline">你的通知</string>
     <string name="history_headline_history">收款历史</string>
-    <string name="history_note">这些是保存下来的通知，不是付款确认。</string>
+    <string name="history_note">已保存的通知，并非付款确认</string>
     <string name="hero_listening">正在监听</string>
     <string name="hero_connecting">正在连接系统…</string>
     <string name="hero_connecting_body">权限已开启，但系统还没有连接服务。请在打开的页面里关闭后再重新开启。</string>
     <string name="hero_connecting_action">打开通知使用权</string>
-    <string name="hero_active_summary">%1$s。%2$s。%3$s。%4$s。</string>
+    <string name="hero_active_summary">%1$s。%2$s，%3$s，%4$s。</string>
     <string name="hero_announcing_local">正在这部手机播报</string>
     <string name="hero_sending_to_speaker">正在发送到负责播报的手机</string>
     <string name="hero_status_line">%1$s · %2$s</string>
     <string name="hero_today_pending">正在统计付款</string>
+    <string name="hero_today_zero">还没有收款</string>
     <string name="hero_amount_pending">待确认金额</string>
     <string name="hero_hide_balance">隐藏余额</string>
     <string name="hero_show_balance">显示余额</string>
@@ -39,14 +40,13 @@
     </plurals>
     <string name="hero_no_apps">未选择应用</string>
     <string name="hero_no_apps_action">选择应用</string>
-    <string name="hero_speaker_title">这部手机负责播报</string>
+    <string name="hero_speaker_title">为另一部手机播报</string>
     <string name="hero_speaker_linked">已连接到 %1$s</string>
     <string name="hero_speaker_searching">正在查找负责捕获的手机…</string>
     <string name="hero_speaker_unpaired">未配对</string>
-    <string name="hero_speaker_note">通知来自另一部手机，这里只负责播报。</string>
+    <string name="hero_speaker_note">此金额只统计通过蓝牙从另一部手机收到的通知，不包含本机邮件通知。</string>
     <string name="permission_missing_headline">缺少权限</string>
     <string name="permission_grant_action">授予权限</string>
-    <string name="history_today_empty">今天还没有收到付款。</string>
     <string name="history_all_empty">还没有捕获到通知。</string>
 
     <string name="breb_qr_headline">你的收款二维码</string>
@@ -128,7 +128,7 @@
     <string name="pairing_role_question">你想如何使用这两部手机？</string>
     <string name="pairing_role_capture_title">这部手机捕获并发送</string>
     <string name="pairing_role_capture_body">保存你选择的应用发来的通知，并发送到负责播报的手机。</string>
-    <string name="pairing_role_speaker_title">这部手机播报</string>
+    <string name="pairing_role_speaker_title">为另一部手机播报</string>
     <string name="pairing_role_speaker_body">接收另一部手机的通知，并在这里大声播报。</string>
     <string name="pairing_role_change_note">更改选项会解除手机配对。</string>
 
@@ -154,7 +154,7 @@
 
     <string name="pairing_qr_label">配对二维码</string>
     <string name="pairing_qr_name">码中的名称：%1$s</string>
-    <string name="pairing_qr_hint">在另一部手机上打开 QR Libre，进入配对，选择“这部手机播报”并扫描此码。此码只显示在这里，不会发送到任何服务器。</string>
+    <string name="pairing_qr_hint">在另一部手机上打开 QR Libre，进入配对，选择“为另一部手机播报”并扫描此码。此码只显示在这里，不会发送到任何服务器。</string>
     <string name="pairing_scan">扫描二维码</string>
     <string name="pairing_scan_hint">对准负责捕获的手机上的码。只需扫描一次。</string>
     <string name="pairing_scan_invalid">该码不是 QR Libre 的，未保存任何内容。</string>
@@ -360,7 +360,7 @@
     <string name="email_watch_detail">接通电源时每 5 秒检查一次（使用电池时每 15 秒），并语音播报新的收款。</string>
     <string name="hero_email_watch_on">正在播报邮件收款</string>
     <string name="hero_email_watch_off">邮件播报已关闭</string>
-    <string name="hero_active_summary_email">%1$s。%2$s。%3$s。</string>
+    <string name="hero_active_summary_email">%1$s。%2$s，%3$s。</string>
     <string name="lite_onboarding_value_title">邮件收款，语音播报</string>
     <string name="lite_onboarding_value_body">Nequi 和 Bancolombia 每笔收款都会发一封邮件。QR Libre 读取这些邮件并在柜台上播报。</string>
     <string name="lite_onboarding_link_title">将手机与邮箱绑定</string>
@@ -389,7 +389,7 @@
     <string name="update_body">QR Libre %1$s 已发布。请更新以继续接收播报。</string>
     <string name="update_download">下载</string>
     <string name="update_later">以后再说</string>
-    <string name="dev_build_banner">开发版本：可能会出现故障。请在银行核实每笔付款。</string>
+    <string name="dev_build_banner">开发版本：可能会出现故障。</string>
 
     <string name="legal_title">法律信息</string>
     <string name="legal_aviso">隐私声明</string>
@@ -463,8 +463,8 @@
     <string name="data_importing">正在导入…</string>
     <string name="pairing_two_phones_intro">同一家店里的两部手机：一部捕获通知，另一部播报。</string>
     <string name="pairing_default_label">本机正常使用</string>
-    <string name="pairing_default_title">这部手机播报</string>
-    <string name="pairing_default_body">它捕获所选应用的通知并在这里大声播报。无需配对任何设备。</string>
+    <string name="pairing_default_title">在本机捕获并播报</string>
+    <string name="pairing_default_body">保存本机通知，并选择是否在这里播报。无需另一部手机。</string>
     <string name="pairing_configure_action">设置两部手机</string>
     <string name="pairing_configure_hint">可以这部手机捕获、另一部播报，或这部手机为另一部捕获手机播报。</string>
     <string name="pairing_configure_title">设置两部手机</string>
@@ -472,4 +472,15 @@
     <string name="pairing_use_single_action">只用这部手机</string>
     <string name="pairing_use_single_hint">如果不想用两部手机，QR Libre 可以在这部手机上直接捕获并播报。</string>
     <string name="pairing_two_phones_title">两部手机已配对</string>
+    <string name="hero_speaker_recovery_title">播报模式尚未关联其他手机</string>
+    <string name="hero_speaker_recovery_body">要统计本机应用或邮件中的收款，请打开配对并选择“只用这部手机”。本机历史记录不会删除。</string>
+    <string name="hero_speaker_recovery_action">切换为单机使用</string>
+    <string name="hero_calculation_details">余额如何计算</string>
+    <string name="hero_total_source_local">统计本机应用或邮件中已验证的收款。</string>
+    <string name="hero_total_source_speaker">统计另一部手机通过蓝牙发来的金额，不包含本机通知。</string>
+    <string name="hero_day_period">统计日：%1$s</string>
+    <string name="hero_day_period_full">统计日：%1$s · 全天</string>
+    <string name="hero_week_period">统计周：%1$s</string>
+    <string name="hero_week_scope">每周统计也包含每日营业时间以外的收款。</string>
+    <string name="hero_showing_on_display">正在关联的显示屏上显示</string>
 </resources>

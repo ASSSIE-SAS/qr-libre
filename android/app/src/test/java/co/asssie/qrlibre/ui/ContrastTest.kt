@@ -126,6 +126,15 @@ class ContrastTest {
     }
 
     @Test
+    fun heroMutedStaysReadableOnTheLimeHeroSurface() {
+        assertContrast(
+            label = "HeroMuted on HeroSurface",
+            foreground = QrLibreColorValues.HeroMuted,
+            background = QrLibreColorValues.HeroSurface,
+        )
+    }
+
+    @Test
     fun lightTokensMapToTheIntendedPaletteValues() {
         assertEquals(
             "the page is the near-white reference surface",
