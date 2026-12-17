@@ -21,7 +21,8 @@ class CaptureFrameTest {
     private val known =
         "{\"id\":7,\"app\":\"Banco Demo\",\"pkg\":\"com.nequi.MobileApp\"," +
             "\"provider_verified\":true,\"epoch_ms\":1700000000000," +
-            "\"verdict\":\"payment\",\"amount_minor\":5000000,\"counter\":42}"
+            "\"verdict\":\"payment\",\"amount_minor\":5000000,\"counter\":42," +
+            "\"backfill\":false,\"uid\":\"\"}"
 
     @Test
     fun encodeUsesCompactJsonWithTheStableKeyOrder() {
@@ -44,7 +45,8 @@ class CaptureFrameTest {
         assertEquals(
             "{\"id\":7,\"app\":\"Banco \\\"Demo\\\" Café ☕\"," +
                 "\"pkg\":\"com.nequi.MobileApp\",\"provider_verified\":true," +
-                "\"epoch_ms\":1700000000000,\"verdict\":null,\"amount_minor\":null,\"counter\":42}",
+                "\"epoch_ms\":1700000000000,\"verdict\":null,\"amount_minor\":null,\"counter\":42," +
+                "\"backfill\":false,\"uid\":\"\"}",
             encodeCaptureFrame(escaped),
         )
     }
@@ -76,7 +78,7 @@ class CaptureFrameTest {
         assertEquals(
             listOf(
                 "id", "app", "pkg", "provider_verified", "epoch_ms",
-                "verdict", "amount_minor", "counter",
+                "verdict", "amount_minor", "counter", "backfill", "uid",
             ),
             keys,
         )
@@ -102,5 +104,21 @@ class CaptureFrameTest {
         )
 
         assertEquals(frame, decodeCaptureFrame(oldShape))
+    }
+
+    @Test
+    fun decodeAcceptsOldFramesWithoutBackfillOrUid() {
+        val old =
+            "{\"id\":7,\"app\":\"Banco Demo\",\"pkg\":\"com.nequi.MobileApp\"," +
+                "\"provider_verified\":true,\"epoch_ms\":1700000000000," +
+                "\"verdict\":\"payment\",\"amount_minor\":5000000,\"counter\":42}"
+
+        assertEquals(frame, decodeCaptureFrame(old))
+    }
+
+    @Test
+    fun roundTripsBackfillAndUid() {
+        val backfill = frame.copy(backfill = true, uid = "e:42")
+        assertEquals(backfill, decodeCaptureFrame(encodeCaptureFrame(backfill)))
     }
 }
