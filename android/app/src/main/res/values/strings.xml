@@ -12,7 +12,7 @@
     <string name="history_label_today">HOY</string>
     <string name="history_headline">Tus avisos</string>
     <string name="history_headline_history">Historial de pagos</string>
-    <string name="history_note">Son notificaciones guardadas, no confirmaciones de pago.</string>
+    <string name="history_note">Avisos guardados, no confirmaciones de pago</string>
     <string name="hero_listening">Escuchando</string>
     <string name="hero_connecting">Conectando con el sistema…</string>
     <string name="hero_connecting_body">El permiso está activo, pero el sistema no ha conectado el servicio. Desactívalo y vuelve a activarlo en la pantalla que se abre.</string>

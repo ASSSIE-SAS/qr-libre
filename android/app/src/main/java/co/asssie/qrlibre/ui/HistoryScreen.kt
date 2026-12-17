@@ -343,11 +343,9 @@ internal fun HistoryScreen(
                         style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
-                    Text(
-                        text = stringResource(R.string.history_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    // The disclaimer is one compact lime chip, not a long
+                    // gray sentence: a glance reads it and moves on.
+                    HistoryNoteChip()
                     if (tab == HistoryTab.TODAY) {
                         val latest = todayCredits?.maxOfOrNull { it.epochMs }
                         val label = when (val fresh = freshness(latest, System.currentTimeMillis())) {
@@ -371,7 +369,8 @@ internal fun HistoryScreen(
                         }
                         Text(
                             text = label,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -1185,6 +1184,35 @@ private fun TotalCalculationDetails(
                 )
             }
         }
+    }
+}
+
+/**
+ * The one-line disclaimer under the header: a compact lime chip with a bell,
+ * so the honest caveat reads at a glance instead of as a gray sentence.
+ */
+@Composable
+private fun HistoryNoteChip() {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(QrLibreColors.LimeSoft)
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_bell),
+            contentDescription = null,
+            tint = QrLibreColors.OnLimeSoft,
+            modifier = Modifier.size(13.dp),
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = stringResource(R.string.history_note),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = QrLibreColors.OnLimeSoft,
+        )
     }
 }
 
