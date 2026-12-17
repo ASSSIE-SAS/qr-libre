@@ -26,11 +26,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -46,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -82,6 +82,8 @@ import co.asssie.qrlibre.speaker.notificationPermissions
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import java.text.SimpleDateFormat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.util.Date
 import java.util.Locale
 import co.asssie.qrlibre.domain.Capture
@@ -249,40 +251,50 @@ internal fun PairingScreen(onBack: () -> Unit) {
             }
 
             val paired = summary.paired
-            Text(
-                text = stringResource(
-                    if (paired) R.string.pairing_two_phones_title
-                    else R.string.pairing_configure_title,
-                ),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
             if (!paired) {
-                Spacer(Modifier.height(14.dp))
+                FlatCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.pairing_configure_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = stringResource(R.string.pairing_role_question),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            RoleOption(
+                                title = stringResource(R.string.pairing_role_capture_title),
+                                body = stringResource(R.string.pairing_role_capture_body),
+                                selected = role == DeviceRole.CAPTURE,
+                                onSelect = { chooseRole(DeviceRole.CAPTURE) },
+                            )
+                            RoleOption(
+                                title = stringResource(R.string.pairing_role_speaker_title),
+                                body = stringResource(R.string.pairing_role_speaker_body),
+                                selected = role == DeviceRole.SPEAKER,
+                                onSelect = { chooseRole(DeviceRole.SPEAKER) },
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.pairing_role_change_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            } else {
                 Text(
-                    text = stringResource(R.string.pairing_role_question),
-                    style = MaterialTheme.typography.titleSmall,
+                    text = stringResource(R.string.pairing_two_phones_title),
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                )
-                Spacer(Modifier.height(8.dp))
-                RoleOption(
-                    title = stringResource(R.string.pairing_role_capture_title),
-                    body = stringResource(R.string.pairing_role_capture_body),
-                    selected = role == DeviceRole.CAPTURE,
-                    onSelect = { chooseRole(DeviceRole.CAPTURE) },
-                )
-                Spacer(Modifier.height(8.dp))
-                RoleOption(
-                    title = stringResource(R.string.pairing_role_speaker_title),
-                    body = stringResource(R.string.pairing_role_speaker_body),
-                    selected = role == DeviceRole.SPEAKER,
-                    onSelect = { chooseRole(DeviceRole.SPEAKER) },
-                )
-                Text(
-                    text = stringResource(R.string.pairing_role_change_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp),
                 )
             }
             Spacer(Modifier.height(20.dp))
@@ -498,7 +510,9 @@ private fun LocalAnnounceToggle(
 private fun SecondaryActionButton(text: String, onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = ButtonDefaults.outlinedButtonColors(
             contentColor = MaterialTheme.colorScheme.onSurface,
@@ -518,63 +532,46 @@ private fun RoleOption(
     selected: Boolean,
     onSelect: () -> Unit,
 ) {
-    Card(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(
+                if (selected) QrLibreColors.LimeSoft else MaterialTheme.colorScheme.surface,
+            )
             .selectable(
                 selected = selected,
                 role = Role.RadioButton,
                 onClick = onSelect,
-            ),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(
-            containerColor = if (selected) {
-                MaterialTheme.colorScheme.surfaceVariant
-            } else {
-                MaterialTheme.colorScheme.surface
-            },
-        ),
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (selected) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.outlineVariant
-            },
-        ),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // The whole row is the control; the radio only paints the state so
-            // TalkBack announces one selectable item, not a nested button.
-            RadioButton(
-                selected = selected,
-                onClick = null,
-                colors = RadioButtonDefaults.colors(
-                    selectedColor = QrLibreColors.Green,
-                    unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                ),
             )
-            Spacer(Modifier.width(12.dp))
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = body,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // The whole row is the control; the radio only paints the state so
+        // TalkBack announces one selectable item, not a nested button.
+        RadioButton(
+            selected = selected,
+            onClick = null,
+            colors = RadioButtonDefaults.colors(
+                selectedColor = QrLibreColors.Green,
+                unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
+        )
+        Spacer(Modifier.width(10.dp))
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = body,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -590,11 +587,19 @@ private fun CaptureSection(
 ) {
     PairingStatusLine(summary)
     if (announcementToggle != null) {
-        Spacer(Modifier.height(10.dp))
-        announcementToggle()
+        Spacer(Modifier.height(12.dp))
+        FlatCard(modifier = Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 18.dp, vertical = 4.dp),
+            ) {
+                announcementToggle()
+            }
+        }
     }
     if (summary.canUnpair) {
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         UnpairButton(onUnpair)
     }
     if (bluetoothNeedsPermission) {
@@ -611,38 +616,55 @@ private fun CaptureSection(
     if (!summary.showsQr) return
     if (payload == null) return
 
-    val qr = remember(payload) { pairingQrImage(payload.encode()) }
-    Spacer(Modifier.height(12.dp))
-    Box(
-        modifier = Modifier
-            // 512dp is the cap; the padding inside the white card is the quiet
-            // zone that keeps the code scannable.
-            .widthIn(max = 512.dp)
-            .fillMaxWidth()
-            .aspectRatio(1f)
-            .clip(MaterialTheme.shapes.large)
-            .background(QrLibreColors.Card)
-            .padding(20.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Image(
-            bitmap = qr,
-            contentDescription = stringResource(R.string.pairing_qr_label),
-            modifier = Modifier.fillMaxSize(),
-        )
+    val encodedPayload = remember(payload) { payload.encode() }
+    var qr by remember(payload) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(encodedPayload) {
+        qr = withContext(Dispatchers.Default) {
+            runCatching { pairingQrImage(encodedPayload) }.getOrNull()
+        }
     }
-    Spacer(Modifier.height(10.dp))
-    Text(
-        text = stringResource(R.string.pairing_qr_name, payload.deviceName),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurface,
-    )
-    Text(
-        text = stringResource(R.string.pairing_qr_hint),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 4.dp),
-    )
+    Spacer(Modifier.height(12.dp))
+    FlatCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            val rendered = qr
+            if (rendered != null) {
+                Image(
+                    bitmap = rendered,
+                    contentDescription = stringResource(R.string.pairing_qr_label),
+                    modifier = Modifier
+                        .widthIn(max = 320.dp)
+                        .fillMaxWidth(0.92f)
+                        .aspectRatio(1f)
+                        .padding(8.dp),
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .widthIn(max = 320.dp)
+                        .fillMaxWidth(0.92f)
+                        .aspectRatio(1f),
+                )
+            }
+            Text(
+                text = stringResource(R.string.pairing_qr_name, payload.deviceName),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.pairing_qr_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+        }
+    }
 }
 
 @Composable
@@ -691,38 +713,46 @@ private fun SpeakerSection(
     // One peer is the limit: once this phone is paired there is nothing left to
     // scan, so the action and its guidance only appear while unpaired.
     if (summary.showsScanAction) {
-        Spacer(Modifier.height(10.dp))
-        Button(
-            onClick = onScan,
-            enabled = summary.scanEnabled,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(
-                text = stringResource(R.string.pairing_scan),
-                style = MaterialTheme.typography.labelLarge,
-            )
-        }
-        Text(
-            text = stringResource(R.string.pairing_scan_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 6.dp),
-        )
-        if (scanError) {
-            Text(
-                text = stringResource(R.string.pairing_scan_invalid),
-                style = MaterialTheme.typography.bodySmall,
-                color = QrLibreColors.DangerText,
-                modifier = Modifier.padding(top = 6.dp),
-            )
-        }
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            Text(
-                text = stringResource(R.string.pairing_speaker_android_11),
-                style = MaterialTheme.typography.bodySmall,
-                color = QrLibreColors.DangerText,
-                modifier = Modifier.padding(top = 6.dp),
-            )
+        Spacer(Modifier.height(12.dp))
+        FlatCard(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Button(
+                    onClick = onScan,
+                    enabled = summary.scanEnabled,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.pairing_scan),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.pairing_scan_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (scanError) {
+                    Text(
+                        text = stringResource(R.string.pairing_scan_invalid),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = QrLibreColors.DangerText,
+                    )
+                }
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+                    Text(
+                        text = stringResource(R.string.pairing_speaker_android_11),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = QrLibreColors.DangerText,
+                    )
+                }
+            }
         }
     }
     if (summary.paired) {
@@ -757,17 +787,25 @@ private fun SpeakerLinkLine(connection: SpeakerConnection) {
         SpeakerConnection.CONNECTED -> stringResource(R.string.pairing_speaker_link_connected)
         SpeakerConnection.DISCONNECTED -> stringResource(R.string.pairing_speaker_link_disconnected)
     }
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = when (connection) {
-            SpeakerConnection.CONNECTED -> QrLibreColors.Green
-            SpeakerConnection.DISCONNECTED -> QrLibreColors.DangerText
-            SpeakerConnection.IDLE,
-            SpeakerConnection.CONNECTING,
-            -> MaterialTheme.colorScheme.onSurfaceVariant
-        },
-    )
+    val dotColor = when (connection) {
+        SpeakerConnection.CONNECTED -> QrLibreColors.Green
+        SpeakerConnection.DISCONNECTED -> QrLibreColors.DangerText
+        SpeakerConnection.IDLE, SpeakerConnection.CONNECTING -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(dotColor),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
 }
 
 /**
@@ -776,16 +814,11 @@ private fun SpeakerLinkLine(connection: SpeakerConnection) {
  */
 @Composable
 private fun SpeakerLastMessage(receiverState: SpeakerUiState) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
+    FlatCard(modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
@@ -834,22 +867,42 @@ private fun speakerTime(epochMs: Long): String =
 
 @Composable
 private fun PairingStatusLine(summary: PairingSummary) {
-    Text(
-        text = pairingStatusText(summary),
-        style = MaterialTheme.typography.titleSmall,
-        color = if (summary.paired) {
-            QrLibreColors.Green
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
-    )
+    FlatCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(8.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (summary.paired) {
+                            QrLibreColors.Green
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    ),
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = pairingStatusText(summary),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
 }
 
 @Composable
 internal fun UnpairButton(onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = QrLibreColors.DangerText),
     ) {
@@ -872,17 +925,12 @@ internal fun PermissionCard(
     action: String,
     onRequest: () -> Unit,
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
+    FlatCard(modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
                 text = title,
@@ -896,7 +944,9 @@ internal fun PermissionCard(
             )
             Button(
                 onClick = onRequest,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
             ) {
                 Text(
                     text = action,
