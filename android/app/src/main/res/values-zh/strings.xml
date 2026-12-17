@@ -17,7 +17,7 @@
     <string name="hero_connecting">正在连接系统…</string>
     <string name="hero_connecting_body">权限已开启，但系统还没有连接服务。请在打开的页面里关闭后再重新开启。</string>
     <string name="hero_connecting_action">打开通知使用权</string>
-    <string name="hero_active_summary">%1$s。%2$s。%3$s。%4$s。</string>
+    <string name="hero_active_summary">%1$s。%2$s，%3$s，%4$s。</string>
     <string name="hero_announcing_local">正在这部手机播报</string>
     <string name="hero_sending_to_speaker">正在发送到负责播报的手机</string>
     <string name="hero_status_line">%1$s · %2$s</string>
@@ -360,7 +360,7 @@
     <string name="email_watch_detail">接通电源时每 5 秒检查一次（使用电池时每 15 秒），并语音播报新的收款。</string>
     <string name="hero_email_watch_on">正在播报邮件收款</string>
     <string name="hero_email_watch_off">邮件播报已关闭</string>
-    <string name="hero_active_summary_email">%1$s。%2$s。%3$s。</string>
+    <string name="hero_active_summary_email">%1$s。%2$s，%3$s。</string>
     <string name="lite_onboarding_value_title">邮件收款，语音播报</string>
     <string name="lite_onboarding_value_body">Nequi 和 Bancolombia 每笔收款都会发一封邮件。QR Libre 读取这些邮件并在柜台上播报。</string>
     <string name="lite_onboarding_link_title">将手机与邮箱绑定</string>
@@ -389,7 +389,7 @@
     <string name="update_body">QR Libre %1$s 已发布。请更新以继续接收播报。</string>
     <string name="update_download">下载</string>
     <string name="update_later">以后再说</string>
-    <string name="dev_build_banner">开发版本：可能会出现故障。请在银行核实每笔付款。</string>
+    <string name="dev_build_banner">开发版本：可能会出现故障。</string>
 
     <string name="legal_title">法律信息</string>
     <string name="legal_aviso">隐私声明</string>

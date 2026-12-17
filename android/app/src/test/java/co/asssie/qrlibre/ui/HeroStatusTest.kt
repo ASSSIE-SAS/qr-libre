@@ -1,6 +1,8 @@
 package co.asssie.qrlibre.ui
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -128,5 +130,13 @@ class HeroStatusTest {
                 displayBonded = false, displayConnected = true,
             ),
         )
+    }
+
+    @Test
+    fun connectingIsQuietDuringTheGraceWindowAndRecoveryAfterwards() {
+        // The system takes a moment to bind the listener after a reinstall;
+        // the long recovery card only earns its place once the wait failed.
+        assertFalse(showsConnectingRecovery(graceExpired = false))
+        assertTrue(showsConnectingRecovery(graceExpired = true))
     }
 }
