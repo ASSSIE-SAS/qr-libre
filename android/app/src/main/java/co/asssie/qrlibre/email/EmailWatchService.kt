@@ -25,6 +25,7 @@ import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.data.persistence.EmailObservationsDb
+import co.asssie.qrlibre.data.persistence.RadarStore
 import co.asssie.qrlibre.domain.LegalGate
 import co.asssie.qrlibre.data.preferences.LegalStore
 import co.asssie.qrlibre.data.preferences.PairingStore
@@ -149,6 +150,7 @@ class EmailWatchService : Service() {
             job = scope.launch {
                 val client = BackendClient()
                 val db = EmailObservationsDb.get(this@EmailWatchService)
+                val radar = RadarStore(this@EmailWatchService)
                 while (isActive) {
                     val current = store.load()
                     if (current == null || !EmailWatchSetting(this@EmailWatchService).enabled) {
@@ -191,6 +193,7 @@ class EmailWatchService : Service() {
                                 observations.forEach { observation ->
                                     if (observation.seq <= lastSpoken) return@forEach
                                     db.upsert(listOf(observation))
+                                    radar.recordEmailObservations(listOf(observation))
                                     lastSpoken = observation.seq
                                     EmailWatchSetting(this@EmailWatchService).lastSeq = lastSpoken
                                     val handling = emailObservationHandling(observation)

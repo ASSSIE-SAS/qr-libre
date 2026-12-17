@@ -1,5 +1,8 @@
 package co.asssie.qrlibre.domain
 
+import co.asssie.qrlibre.data.network.EmailObservation
+import co.asssie.qrlibre.data.network.ObservationStatus
+
 /**
  * A verified outgoing debit read from a notification, ready to be stored as a
  * radar movement.
@@ -31,5 +34,25 @@ internal fun radarRecordForNotification(
         amountMinor = debit.amountMinor,
         occurredAtMs = occurredAtMs,
         source = "notification",
+    )
+}
+
+/**
+ * Turns a verified outgoing debit email observation into a radar record, or
+ * returns null for credits, unverified or stale observations, and unknown banks.
+ */
+internal fun radarRecordForObservation(
+    observation: EmailObservation,
+    occurredAtMs: Long,
+): RadarRecord? {
+    if (observation.status != ObservationStatus.VERIFIED) return null
+    if (observation.direction != "debit") return null
+    val entityKey = entityKeyForBank(observation.provider) ?: return null
+    return RadarRecord(
+        entityKey = entityKey,
+        displayName = entityDisplayName(entityKey),
+        amountMinor = observation.amountMinor,
+        occurredAtMs = occurredAtMs,
+        source = "email",
     )
 }

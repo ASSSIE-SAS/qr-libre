@@ -6,11 +6,13 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.data.events.ConfigEvents
+import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.domain.gmf.AccountProduct
 import co.asssie.qrlibre.domain.gmf.DEBIT_DEDUPE_WINDOW_MS
 import co.asssie.qrlibre.domain.gmf.RadarAccount
 import co.asssie.qrlibre.domain.gmf.RadarDebit
 import co.asssie.qrlibre.domain.gmf.isDuplicateDebit
+import co.asssie.qrlibre.domain.radarRecordForObservation
 
 /**
  * Persists the radar accounts the owner tracks and the outgoing debits
@@ -107,6 +109,26 @@ internal class RadarStore(context: Context) {
         return true
     }
 
+    /**
+     * Stores the verified outgoing debits among [observations] as email-sourced
+     * radar movements. Returns the number of new rows inserted.
+     */
+    internal fun recordEmailObservations(observations: List<EmailObservation>): Int {
+        var inserted = 0
+        observations.forEach { observation ->
+            val occurredAtMs = parseOccurredAtMs(
+                observation.occurredAt,
+                System.currentTimeMillis(),
+            )
+            val record = radarRecordForObservation(observation, occurredAtMs) ?: return@forEach
+            ensureAccount(record.entityKey, record.displayName)
+            if (recordDebit(record.entityKey, record.amountMinor, record.occurredAtMs, record.source)) {
+                inserted += 1
+            }
+        }
+        return inserted
+    }
+
     fun debitsBetween(fromMs: Long, toMsExclusive: Long): List<RadarDebit> {
         val debits = mutableListOf<RadarDebit>()
         db.rawQuery(
@@ -121,6 +143,17 @@ internal class RadarStore(context: Context) {
         }
         return debits
     }
+}
+
+private fun parseOccurredAtMs(occurredAt: String?, fallbackNow: Long): Long {
+    val raw = occurredAt?.trim().orEmpty()
+    if (raw.isEmpty()) return fallbackNow
+    val normalized = raw
+        .replace(' ', 'T')
+        .replace(Regex("""([+-]\d{2})$"""), "$1:00")
+    return runCatching { java.time.OffsetDateTime.parse(normalized).toInstant().toEpochMilli() }
+        .recoverCatching { java.time.Instant.parse(raw).toEpochMilli() }
+        .getOrDefault(fallbackNow)
 }
 
 private fun parseProduct(raw: String?): AccountProduct =
