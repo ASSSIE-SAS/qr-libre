@@ -8,9 +8,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +49,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.border
@@ -63,7 +61,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -107,6 +104,7 @@ import java.util.Locale
 import java.time.ZoneId
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -132,20 +130,10 @@ internal fun HistoryScreen(
     onOpenSettings: () -> Unit,
     onOpenPairing: () -> Unit,
     onSelectTab: ((RootTab) -> Unit)? = null,
-    riseKey: Int = 0,
+    loadAllowed: () -> Boolean = { true },
 ) {
     val context = LocalContext.current
     val db = remember { CapturesDb.get(context) }
-    // Lemon-style tab switch: the entering page's content rises into place.
-    val risePx = with(LocalDensity.current) { 96.dp.toPx() }
-    // Created at the offset on the key change so the first frame is already
-    // raised: creating it at 0 and snapping later painted a flash at rest.
-    val rise = remember(riseKey) { Animatable(if (riseKey > 0) risePx else 0f) }
-    LaunchedEffect(riseKey) {
-        if (riseKey > 0) {
-            rise.animateTo(0f, tween(durationMillis = 220, easing = EmphasizedDecelerate))
-        }
-    }
     // The balance mask is a persisted owner choice: the screen paints it and
     // writes it on every tap, so leaving Inicio and coming back keeps it.
     val pairingStore = remember(context) { PairingStore(context) }
@@ -169,6 +157,11 @@ internal fun HistoryScreen(
     var emailWatch by remember { mutableStateOf(EmailWatchSetting.isEnabled(context)) }
 
     LaunchedEffect(role, version, dayTick, dayStartHour, dayEndHour, speakerState.lastMessage?.counter) {
+        // A prefetched page must not hit the DB until its tab is actually
+        // reachable; waiting here keeps home swaps free of off-screen work.
+        if (!loadAllowed()) {
+            snapshotFlow { loadAllowed() }.first { it }
+        }
         val loaded = withContext(Dispatchers.IO) {
             val rows = db.recentCaptures()
             val now = System.currentTimeMillis()
@@ -503,7 +496,6 @@ internal fun HistoryScreen(
                         },
                         onSelectTab = onSelectTab,
                         onOpenSettings = onOpenSettings,
-                        rise = rise,
                         detailsExpanded = homeDetailsExpanded,
                         onOpenDetails = { homeDetailsExpanded = !homeDetailsExpanded },
                     )
@@ -534,7 +526,6 @@ internal fun HistoryScreen(
                         connectingGraceExpired = connectingGraceExpired,
                         onSelectTab = onSelectTab,
                         onOpenSettings = onOpenSettings,
-                        rise = rise,
                         detailsExpanded = homeDetailsExpanded,
                         onOpenDetails = { homeDetailsExpanded = !homeDetailsExpanded },
                     )
@@ -665,7 +656,6 @@ private fun SpeakerHero(
     topTabs: (@Composable () -> Unit)? = null,
     onSelectTab: ((RootTab) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
-    rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
     detailsExpanded: Boolean = false,
     onOpenDetails: () -> Unit = {},
 ) {
@@ -820,7 +810,6 @@ private fun HeroCard(
     topTabs: (@Composable () -> Unit)? = null,
     onSelectTab: ((RootTab) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
-    rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
     detailsExpanded: Boolean = false,
     onOpenDetails: () -> Unit = {},
 ) {
@@ -846,7 +835,6 @@ private fun HeroCard(
             topTabs = topTabs,
             onSelectTab = onSelectTab,
             onOpenSettings = onOpenSettings,
-            rise = rise,
             detailsExpanded = detailsExpanded,
             onOpenDetails = onOpenDetails,
         )
@@ -894,7 +882,6 @@ private fun HeroCard(
                 topTabs = topTabs,
                 onSelectTab = onSelectTab,
                 onOpenSettings = onOpenSettings,
-                rise = rise,
                 detailsExpanded = detailsExpanded,
                 onOpenDetails = onOpenDetails,
             )
@@ -927,7 +914,6 @@ private fun HeroCard(
             topTabs = topTabs,
             onSelectTab = onSelectTab,
             onOpenSettings = onOpenSettings,
-            rise = rise,
             detailsExpanded = detailsExpanded,
             onOpenDetails = onOpenDetails,
         )
@@ -1027,7 +1013,6 @@ private fun ActiveSummary(
     topTabs: (@Composable () -> Unit)? = null,
     onSelectTab: ((RootTab) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
-    rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
     detailsExpanded: Boolean = false,
     onOpenDetails: () -> Unit = {},
 ) {

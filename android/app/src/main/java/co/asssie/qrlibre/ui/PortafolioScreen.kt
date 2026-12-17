@@ -1,9 +1,6 @@
 package co.asssie.qrlibre.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -43,9 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -99,19 +94,9 @@ private val productOptions = listOf(
 internal fun PortafolioScreen(
     onSelectTab: (RootTab) -> Unit,
     onOpenSettings: () -> Unit,
-    riseKey: Int = 0,
 ) {
     val context = LocalContext.current
     val store = remember(context) { RadarStore(context) }
-    val risePx = with(LocalDensity.current) { 96.dp.toPx() }
-    // Created at the offset on the key change so the first frame is already
-    // raised: creating it at 0 and snapping later painted a flash at rest.
-    val rise = remember(riseKey) { Animatable(if (riseKey > 0) risePx else 0f) }
-    LaunchedEffect(riseKey) {
-        if (riseKey > 0) {
-            rise.animateTo(0f, tween(durationMillis = 220, easing = EmphasizedDecelerate))
-        }
-    }
     val captureVersion by CaptureEvents.version.collectAsStateWithLifecycle()
     val configVersion by ConfigEvents.version.collectAsStateWithLifecycle()
 
@@ -201,7 +186,6 @@ internal fun PortafolioScreen(
                         names = names,
                         showHow = showHow,
                         onToggleHow = { showHow = !showHow },
-                        rise = rise,
                     )
                 }
             }
@@ -214,8 +198,7 @@ internal fun PortafolioScreen(
                     color = QrLibreColors.Muted,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 4.dp)
-                        .graphicsLayer { translationY = rise.value },
+                        .padding(horizontal = 4.dp),
                 )
             }
         }
@@ -227,14 +210,13 @@ internal fun PortafolioScreen(
                     color = QrLibreColors.Muted,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 4.dp)
-                        .graphicsLayer { translationY = rise.value },
+                        .padding(horizontal = 4.dp),
                 )
             }
         }
         if (loaded.accounts.isEmpty()) {
             item(key = "empty") {
-                Box(modifier = Modifier.graphicsLayer { translationY = rise.value }) {
+                Box {
                     EmptyCard(stringResource(R.string.portfolio_empty))
                 }
             }
@@ -243,8 +225,7 @@ internal fun PortafolioScreen(
             items(loaded.accounts.chunked(2), key = { it.first().entityKey }) { pair ->
                 Row(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .graphicsLayer { translationY = rise.value },
+                        .fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     pair.forEach { account ->
@@ -272,8 +253,7 @@ internal fun PortafolioScreen(
                 color = QrLibreColors.Muted,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 4.dp)
-                    .graphicsLayer { translationY = rise.value },
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
             )
         }
     }
@@ -516,7 +496,6 @@ private fun PortafolioHero(
     names: Map<String, String>,
     showHow: Boolean,
     onToggleHow: () -> Unit,
-    rise: Animatable<Float, AnimationVector1D>,
 ) {
     // Lemon-style card: the month's figure sits in ink on a white card and
     // the explanation hides behind the info glyph, like the reference wallet.
