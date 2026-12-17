@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -314,12 +317,24 @@ internal fun HistoryScreen(
         return
     }
 
+    // The bar floats over the content: the last row must clear the pill, the
+    // fade band and its own breathing room so nothing readable ends up
+    // dissolved under it. The navigation inset is added because the roots
+    // scroll edge to edge now.
+    val navigationBottom = WindowInsets.navigationBars
+        .asPaddingValues()
+        .calculateBottomPadding()
     LazyColumn(
         state = listState,
         modifier = Modifier
             .fillMaxSize()
             .animateContentSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(
+            start = 20.dp,
+            end = 20.dp,
+            top = 16.dp,
+            bottom = FloatingBarClearance + navigationBottom,
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
