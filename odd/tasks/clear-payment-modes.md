@@ -1,0 +1,24 @@
+# Clear payment modes and totals
+Objective: prevent confusing local payment history with Bluetooth speaker totals. Branch: `fix/clear-payment-modes`; delivery: local only, no release/push/PR.
+Baseline: `e5b14a0`. Route: inline; forecast: approximately 600 authored changed lines in two coherent units. Runner: Android Gradle full/lite unit tests and debug builds.
+
+## Specs
+- S1: Approved proposal: **Distinguir los modos:** “Capturar y anunciar aquí” frente a “Parlante de otro teléfono”. Hoy ambos dicen “Este teléfono suena”. Update Spanish, English and Chinese labels without silently changing stored roles.
+- S2: Approved proposal: **Recuperación desde Inicio:** si quedó como parlante desemparejado, explicar qué ocurre y ofrecer **“Usar solo este teléfono”**, sin obligarlo a buscar en Ajustes. Reuse the existing pairing/role-change path; do not migrate or merge ledgers automatically.
+- S3: Approved proposal: **Aclarar qué suma el saldo:** el parlante cuenta lo recibido por Bluetooth, mientras Historial muestra registros locales por correo. Esa diferencia sigue existiendo. No debemos sumar ambos directamente porque podría duplicar pagos.
+- S4: Approved proposal: **Mostrar el período calculado:** horario y fecha del día comercial; aclarar que actualmente la semana incluye también pagos fuera del horario diario. Preserve existing half-open day/week windows and verified-credit rules.
+- S5: Approved proposal: **Probar el caso real completo**, además de cambios de rol, desconexión y respaldo con pantalla. Los tests actuales no cubren todo ese recorrido. Use synthetic screenshot-equivalent fixtures, not private records. Correct the observed display-only status gap without changing delivery or authentication.
+- S6: Authorization: “procede”, accepting “¿Querés que implemente estas correcciones y las deje verificadas, sin publicar todavía?”. No remote operations, release, installation on user devices or publishing.
+
+## Tasks
+- T1 | S1-S4,S6 | inline (one coherent role/totals UX unit; no writer trigger) | done | commit: 6aed939 | RED: missing helper compilation observed; GREEN: focused tests, full suite and emulator recovery. Risk: item 3, shared full/lite presentation and total-source selection.
+- T2 | S5-S6 | inline (connection status and regression coverage; no writer trigger) | done | commit: 6aed939 | RED: display state/parameters missing; GREEN: status matrix, independent probes, full suite and emulator recovery. Risk: item 4, observing Bluetooth subscriptions across callback/UI boundaries; locking and existing send semantics preserved.
+
+## Log
+- L1: User original request: “revisa todo eso para mejorar esta version que mandamos”. Approval: “procede”. The approved proposal is quoted in Specs.
+- L2: Source audit confirms unpaired SPEAKER uses the Bluetooth ledger while local email rows stay in CapturesDb. Three screenshot-equivalent verified credits at 09:00/09:40/19:21 yield local day 7,100 and week 8,100 for 06:00–16:00. Speaker totals must remain separate.
+- L3: Scope is recovery and truthful presentation, not a new financial ledger, parser expansion, automatic role migration or release. Existing project skills registry and project impeccable context script unavailable; using installed skills and existing Compose components.
+- L4: Implemented explicit labels, a Home recovery entry to the existing pairing action, ledger/source explanations, exact queried periods, and separate display subscription status. Both tasks share presentation wiring and will form one coherent local work unit rather than split a partially wired UI. No stored preference or ledger format changes. Full checks and independent verification pending; no physical-device claim.
+- L5: `6aed939`: 325 additions + 33 deletions = 358 authored lines. `./gradlew --offline test assembleDebug` passed in worker (2,336 tests) and parent spot check after adopting boundary probes (2,340 tests, four variants); full/lite debug APKs built. Only signing-config notice: production release signing was not attempted.
+- L6: Independent verifier ran 12 probe executions across full/lite compiled classes, checked all S1-S6 and preserved source/ledger isolation. Initial UI gap was resolved by a subsequent isolated emulator journey: 10/10 assertions, unchanged 3 captures, no role change on navigation, explicit SPEAKER-to-CAPTURE recovery, day 7,100/week 8,100, persisted after restart. Reviewed before/after screenshots. No network, real tokens, physical devices or original AVD data touched. No physical BLE hardware delivery or English/Chinese runtime UI claim.
+- L7: Native assessment is pending for the local work-unit slice from e5b14a0; receipt-driven mode is on by default. Publishing remains unauthorized. Initial unstaged assessment required explicit untracked inventory, so the final assessment will use the committed slice instead. No review authority was created by that initial assessment.
