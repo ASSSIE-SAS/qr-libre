@@ -245,8 +245,6 @@ internal fun PortafolioScreen(
                         credits = loaded.monthCredits,
                         hideBalance = hideBalance,
                         onToggleHideBalance = onToggleHideBalance,
-                        rise = rise,
-                        riseActive = riseActive,
                     )
                 }
             }
@@ -756,8 +754,6 @@ private fun PortafolioHero(
     credits: TodayVerifiedTotals?,
     hideBalance: Boolean,
     onToggleHideBalance: () -> Unit,
-    rise: Animatable<Float, AnimationVector1D>,
-    riseActive: Boolean,
 ) {
     // Lemon-style card: the month's incoming total sits in ink on a white
     // card; the count and the explanation live in the info tooltip.
@@ -781,15 +777,7 @@ private fun PortafolioHero(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(
-                    if (riseActive) {
-                        Modifier.graphicsLayer { translationY = rise.value }
-                    } else {
-                        Modifier
-                    },
-                ),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(
