@@ -3,6 +3,7 @@ package co.asssie.qrlibre.email
 import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.PairedPeer
+import co.asssie.qrlibre.domain.CaptureSource
 import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.speaker.shouldAnnounceAsFallback
 import co.asssie.qrlibre.speaker.shouldAnnounceLocally
@@ -45,6 +46,7 @@ internal fun shouldSpeakEmailHere(
  */
 internal fun emailCaptureMessage(observation: EmailObservation, epochMs: Long): CaptureMessage {
     val row = emailHistoryRow(observation)
+        ?: error("Only credit observations are announced")
     return CaptureMessage(
         id = observation.seq,
         app = row.app,
@@ -55,5 +57,6 @@ internal fun emailCaptureMessage(observation: EmailObservation, epochMs: Long): 
         amountMinor = observation.amountMinor,
         packageName = row.packageName,
         providerVerified = true,
+        source = CaptureSource.EMAIL,
     )
 }

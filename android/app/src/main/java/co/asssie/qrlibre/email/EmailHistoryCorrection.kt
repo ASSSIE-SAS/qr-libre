@@ -14,9 +14,10 @@ import java.time.OffsetDateTime
 private const val CORRECTION_LIMIT = 500
 
 /**
- * The history rows to mark as unverified: one per observation whose server
- * status is anything but verified. Earlier versions mirrored every email
- * observation as verified, whatever its status.
+ * The history rows to mark as unverified: one per credit observation whose
+ * server status is anything but verified. Debit observations are ignored
+ * because they never belong in the received-credit history. Earlier versions
+ * mirrored every email observation as verified, whatever its status.
  *
  * Rows mirrored since the history keeps `observation_seq` are found by that
  * sequence. Older rows have no link, so they can only be found by the exact
@@ -27,9 +28,9 @@ private const val CORRECTION_LIMIT = 500
  */
 internal fun emailHistoryDemotions(observations: List<EmailObservation>): List<EmailHistoryDemotion> =
     observations
-        .filterNot { emailObservationHandling(it).recordAsVerified }
-        .map { observation ->
-            val row = emailHistoryRow(observation)
+        .filter { isCreditObservation(it) && !emailObservationHandling(it).recordAsVerified }
+        .mapNotNull { observation ->
+            val row = emailHistoryRow(observation) ?: return@mapNotNull null
             val legacy = writtenEpochMillis(observation.occurredAt).map { epochMs ->
                 LegacyEmailRow(row.packageName, row.title, row.body, epochMs)
             }

@@ -25,6 +25,7 @@ import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.data.persistence.EmailObservationsDb
+import co.asssie.qrlibre.data.persistence.RadarStore
 import co.asssie.qrlibre.domain.LegalGate
 import co.asssie.qrlibre.data.preferences.LegalStore
 import co.asssie.qrlibre.data.preferences.PairingStore
@@ -149,6 +150,7 @@ class EmailWatchService : Service() {
             job = scope.launch {
                 val client = BackendClient()
                 val db = EmailObservationsDb.get(this@EmailWatchService)
+                val radar = RadarStore(this@EmailWatchService)
                 while (isActive) {
                     val current = store.load()
                     if (current == null || !EmailWatchSetting(this@EmailWatchService).enabled) {
@@ -191,10 +193,11 @@ class EmailWatchService : Service() {
                                 observations.forEach { observation ->
                                     if (observation.seq <= lastSpoken) return@forEach
                                     db.upsert(listOf(observation))
+                                    radar.recordEmailObservations(listOf(observation))
                                     lastSpoken = observation.seq
                                     EmailWatchSetting(this@EmailWatchService).lastSeq = lastSpoken
                                     val handling = emailObservationHandling(observation)
-                                    recordInHistory(observation)
+                                    if (isCreditObservation(observation)) recordInHistory(observation)
                                     if (handling.announce) announce(observation)
                                 }
                             }
@@ -254,6 +257,7 @@ class EmailWatchService : Service() {
      * counts toward the verified daily total.
      */
     private fun recordInHistory(observation: EmailObservation) {
+        if (!isCreditObservation(observation)) return
         // The Home and History tabs read the captures database; without this
         // event a payment mirrored here only shows up after reopening the app.
         if (mirrorEmailObservationsToHistory(this, listOf(observation))) {
@@ -278,6 +282,7 @@ class EmailWatchService : Service() {
      * The same payment already announced from its notification stays silent.
      */
     private fun announce(observation: EmailObservation) {
+        if (!isCreditObservation(observation)) return
         val now = System.currentTimeMillis()
         if (!AnnouncementGate.shouldAnnounce(observation.amountMinor, AnnouncementGate.Source.EMAIL, now)) {
             // The same payment was already announced from its notification.

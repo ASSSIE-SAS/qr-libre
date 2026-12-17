@@ -19,18 +19,26 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.ParcelUuid
 import android.util.Log
+import co.asssie.qrlibre.data.persistence.CapturesDb
 import co.asssie.qrlibre.data.preferences.DayCutoffStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.data.preferences.ThemeStore
+import co.asssie.qrlibre.domain.CaptureSource
+import co.asssie.qrlibre.domain.SYNC_WINDOW_MS
+import co.asssie.qrlibre.domain.SyncCredit
+import co.asssie.qrlibre.domain.syncCredits
 import co.asssie.qrlibre.pairing.CaptureConfig
 import co.asssie.qrlibre.pairing.CaptureFrame
 import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.pairing.encodeBase64Url
 import co.asssie.qrlibre.pairing.hasAdvertisingCapacity
 import co.asssie.qrlibre.pairing.isAllowedSubscriber
+import co.asssie.qrlibre.pairing.isSyncRequest
 import co.asssie.qrlibre.pairing.isStoredDisplay
 import co.asssie.qrlibre.pairing.peerOnFirstConnection
 import co.asssie.qrlibre.pairing.refreshedPeerName
@@ -76,6 +84,30 @@ class CaptureBroadcaster private constructor(context: Context) {
     private var advertising = false
     private val connectedDevices = mutableSetOf<BluetoothDevice>()
     private val subscribers = mutableSetOf<BluetoothDevice>()
+
+    private data class PendingFrame(
+        val id: Long,
+        val uid: String,
+        val app: String,
+        val pkg: String,
+        val providerVerified: Boolean,
+        val epochMs: Long,
+        val verdict: String?,
+        val amountMinor: Long,
+        val backfill: Boolean,
+    )
+
+    private data class Outbound(val device: BluetoothDevice, val frame: PendingFrame)
+
+    private val handler = Handler(Looper.getMainLooper())
+    private val outbound = ArrayDeque<Outbound>()
+    private var drainScheduled = false
+    private val drainRunnable = Runnable {
+        synchronized(lock) {
+            drainScheduled = false
+            drainOneLocked()
+        }
+    }
     private val _speakerLinked = MutableStateFlow(false)
 
     /**
@@ -189,29 +221,34 @@ class CaptureBroadcaster private constructor(context: Context) {
                     return false
                 }
 
-                val server = server ?: return false
-                val characteristic = characteristic ?: return false
-                // The wire never carries title/body. The counter is persisted
-                // before the frame leaves, so a restart cannot reuse it and the
-                // receiver can reject a replay.
-                val frame = CaptureFrame(
+                val pending = PendingFrame(
                     id = message.id,
+                    uid = if (message.source == CaptureSource.EMAIL) {
+                        "e:${message.id}"
+                    } else {
+                        "n:${message.id}"
+                    },
                     app = message.app,
                     pkg = message.packageName,
                     providerVerified = message.providerVerified,
                     epochMs = message.epochMs,
                     verdict = message.verdict,
                     amountMinor = checkNotNull(amountMinor),
-                    counter = store.nextFrameCounter(),
+                    backfill = false,
                 )
-                val sealed = sealFrame(frame, payload.secret).toByteArray(Charsets.UTF_8)
-
-                // Only subscribed centrals get a notification. A stale device
-                // that never wrote the CCCD would just drop it.
-                var sent = 0
-                for (device in subscribers.toList()) {
-                    if (notify(server, characteristic, device, sealed)) sent++
-                }
+                // A live payment is sent right away with the next counter, ahead
+                // of any paced backfill still queued; the lock keeps send order
+                // and counter order identical. Returning the real notify result
+                // lets the caller fall back to local speech when delivery fails.
+                val server = server ?: return false
+                val characteristic = characteristic ?: return false
+                val sent = notifyFrameLocked(
+                    server = server,
+                    characteristic = characteristic,
+                    targets = subscribers.toList(),
+                    pending = pending,
+                    secret = payload.secret,
+                )
                 debug("frame sent to $sent subscriber(s)")
                 sent > 0
             } catch (error: Exception) {
@@ -321,6 +358,11 @@ class CaptureBroadcaster private constructor(context: Context) {
                             if (device != null) {
                                 connectedDevices -= device
                                 subscribers -= device
+                                outbound.removeAll { it.device == device }
+                                if (outbound.isEmpty()) {
+                                    handler.removeCallbacks(drainRunnable)
+                                    drainScheduled = false
+                                }
                             }
                             publishLinkLocked()
                             debug("peer disconnected")
@@ -420,6 +462,13 @@ class CaptureBroadcaster private constructor(context: Context) {
                 }
                 if (responseNeeded) {
                     server?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, null)
+                }
+                // The speaker asks for the capture phone's recent credits after
+                // subscribing; an older speaker never writes, so it gets none.
+                val raw = String(value ?: ByteArray(0), Charsets.UTF_8)
+                val payload = store.localPayload()
+                if (device != null && payload != null && isSyncRequest(raw, payload.secret)) {
+                    synchronized(lock) { requestBackfillLocked(device) }
                 }
             }
         }
@@ -604,7 +653,131 @@ class CaptureBroadcaster private constructor(context: Context) {
         advertiseCallback = null
     }
 
+    private fun scheduleDrainLocked(delayMs: Long) {
+        if (drainScheduled || outbound.isEmpty()) return
+        drainScheduled = true
+        handler.postDelayed(drainRunnable, delayMs)
+    }
+
+    private fun drainOneLocked() {
+        val item = outbound.removeFirstOrNull() ?: return
+        val payload = store.localPayload()
+        val server = server
+        val characteristic = characteristic
+        if (payload != null && server != null && characteristic != null &&
+            store.role() == DeviceRole.CAPTURE
+        ) {
+            val targets = if (item.device in subscribers) listOf(item.device) else emptyList()
+            if (targets.isNotEmpty()) {
+                val sent = notifyFrameLocked(
+                    server = server,
+                    characteristic = characteristic,
+                    targets = targets,
+                    pending = item.frame,
+                    secret = payload.secret,
+                )
+                debug(
+                    if (item.frame.backfill) {
+                        "backfill sent to $sent subscriber(s)"
+                    } else {
+                        "frame sent to $sent subscriber(s)"
+                    },
+                )
+            }
+        }
+        if (outbound.isNotEmpty()) {
+            val nextIsBackfill = outbound.firstOrNull()?.frame?.backfill == true
+            scheduleDrainLocked(if (nextIsBackfill) BACKFILL_INTERVAL_MS else 0L)
+        }
+    }
+
+    private fun notifyFrameLocked(
+        server: BluetoothGattServer,
+        characteristic: BluetoothGattCharacteristic,
+        targets: List<BluetoothDevice>,
+        pending: PendingFrame,
+        secret: ByteArray,
+    ): Int {
+        // The counter is allocated at send time so arrival order across live
+        // frames and a paced backfill is always strictly increasing.
+        val frame = CaptureFrame(
+            id = pending.id,
+            app = pending.app,
+            pkg = pending.pkg,
+            providerVerified = pending.providerVerified,
+            epochMs = pending.epochMs,
+            verdict = pending.verdict,
+            amountMinor = pending.amountMinor,
+            counter = store.nextFrameCounter(),
+            backfill = pending.backfill,
+            uid = pending.uid,
+        )
+        val sealed = try {
+            sealFrame(frame, secret).toByteArray(Charsets.UTF_8)
+        } catch (error: Exception) {
+            debug("frame seal failed: ${error.javaClass.simpleName}")
+            return 0
+        }
+        var sent = 0
+        for (device in targets) {
+            if (notify(server, characteristic, device, sealed)) sent++
+        }
+        return sent
+    }
+
+    private fun enqueueBackfillLocked(device: BluetoothDevice, credits: List<SyncCredit>) {
+        outbound.removeAll { it.frame.backfill && it.device == device }
+        credits.forEach { credit ->
+            outbound.addLast(
+                Outbound(
+                    device = device,
+                    frame = PendingFrame(
+                        id = credit.frameId,
+                        uid = credit.uid,
+                        app = credit.app,
+                        pkg = credit.pkg,
+                        providerVerified = true,
+                        epochMs = credit.epochMs,
+                        verdict = "payment",
+                        amountMinor = credit.amountMinor,
+                        backfill = true,
+                    ),
+                ),
+            )
+        }
+        scheduleDrainLocked(0L)
+    }
+
+    private fun requestBackfillLocked(device: BluetoothDevice) {
+        if (store.role() != DeviceRole.CAPTURE) return
+        if (store.localPayload() == null) return
+        if (device !in subscribers) return
+        Thread {
+            val now = System.currentTimeMillis()
+            val credits = try {
+                val rows = CapturesDb.get(appContext)
+                    .capturesBetween(now - SYNC_WINDOW_MS, now + 1)
+                syncCredits(rows, nowMs = now)
+            } catch (error: Exception) {
+                debug("backfill read failed: ${error.javaClass.simpleName}")
+                emptyList()
+            }
+            if (credits.isEmpty()) return@Thread
+            handler.post {
+                synchronized(lock) {
+                    if (device in subscribers) {
+                        enqueueBackfillLocked(device, credits)
+                        debug("backfill queued ${credits.size} credit(s)")
+                    }
+                }
+            }
+        }.start()
+    }
+
     private fun teardownLocked() {
+        handler.removeCallbacks(drainRunnable)
+        drainScheduled = false
+        outbound.clear()
         stopAdvertisingLocked()
         closeServerLocked()
     }
@@ -683,6 +856,7 @@ class CaptureBroadcaster private constructor(context: Context) {
         val CLIENT_CONFIG_UUID: UUID =
             UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
 
+        private const val BACKFILL_INTERVAL_MS = 40L
         private const val TAG = "QrLibreBluetooth"
         private const val ERROR_STATE = Int.MIN_VALUE
 

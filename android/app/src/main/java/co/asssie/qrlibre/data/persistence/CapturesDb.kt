@@ -17,6 +17,8 @@ class CapturesDb private constructor(context: Context) :
         db.execSQL(CREATE_CAPTURES_TABLE_SQL)
         db.execSQL("CREATE INDEX idx_captures_epoch_ms ON captures(epoch_ms DESC)")
         db.execSQL(CREATE_OBSERVATION_SEQ_INDEX_SQL)
+        db.execSQL(CREATE_RADAR_ACCOUNTS_TABLE_SQL)
+        db.execSQL(CREATE_RADAR_MOVEMENTS_TABLE_SQL)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -40,6 +42,25 @@ class CapturesDb private constructor(context: Context) :
         if (oldVersion < 5) {
             for (sql in observationSeqUpgradeStatements(captureColumnNames(db))) {
                 db.execSQL(sql)
+            }
+        }
+        // Version 6 adds the radar tables. The captures table is left untouched.
+        if (oldVersion < 6) {
+            db.execSQL(CREATE_RADAR_ACCOUNTS_TABLE_SQL)
+            db.execSQL(CREATE_RADAR_MOVEMENTS_TABLE_SQL)
+        }
+        // Version 7 adds the outgoing recipient for email-generated debits.
+        if (oldVersion < 7) {
+            val hasCounterparty = db.rawQuery("PRAGMA table_info(radar_movements)", null)
+                .use { cursor ->
+                    var found = false
+                    while (!found && cursor.moveToNext()) {
+                        found = cursor.getString(1) == "counterparty"
+                    }
+                    found
+                }
+            if (!hasCounterparty) {
+                db.execSQL(ADD_RADAR_COUNTERPARTY_COLUMN_SQL)
             }
         }
     }
@@ -283,7 +304,7 @@ class CapturesDb private constructor(context: Context) :
 
     companion object {
         private const val DB_NAME = "qr_libre.db"
-        private const val DB_VERSION = 5
+        internal const val DB_VERSION = 7
         private const val DEFAULT_LIMIT = 500
 
         internal val CREATE_CAPTURES_TABLE_SQL = """
@@ -305,8 +326,29 @@ class CapturesDb private constructor(context: Context) :
             "CREATE UNIQUE INDEX IF NOT EXISTS idx_captures_observation_seq " +
                 "ON captures(observation_seq) WHERE observation_seq IS NOT NULL"
 
+        internal const val CREATE_RADAR_ACCOUNTS_TABLE_SQL =
+            "CREATE TABLE IF NOT EXISTS radar_accounts(" +
+                "entity_key TEXT PRIMARY KEY, " +
+                "display_name TEXT NOT NULL, " +
+                "product TEXT NOT NULL, " +
+                "marked INTEGER NOT NULL DEFAULT 0, " +
+                "updated_at INTEGER NOT NULL)"
+
+        internal const val CREATE_RADAR_MOVEMENTS_TABLE_SQL =
+            "CREATE TABLE IF NOT EXISTS radar_movements(" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "entity_key TEXT NOT NULL, " +
+                "amount_minor INTEGER NOT NULL, " +
+                "occurred_at_ms INTEGER NOT NULL, " +
+                "source TEXT NOT NULL, " +
+                "counterparty TEXT, " +
+                "created_at INTEGER NOT NULL)"
+
         internal const val ADD_OBSERVATION_SEQ_COLUMN_SQL =
             "ALTER TABLE captures ADD COLUMN observation_seq INTEGER"
+
+        internal const val ADD_RADAR_COUNTERPARTY_COLUMN_SQL =
+            "ALTER TABLE radar_movements ADD COLUMN counterparty TEXT"
 
         /**
          * Statements that bring an upgraded table to the version 5 schema,
@@ -339,6 +381,7 @@ class CapturesDb private constructor(context: Context) :
             "verdict",
             "source",
             "verified",
+            "observation_seq",
         )
 
         @Volatile
@@ -362,4 +405,5 @@ private fun Cursor.toCapture(): Capture = Capture(
     verdict = if (isNull(6)) null else Verdict.fromWire(getString(6)),
     source = CaptureSource.fromWire(if (isNull(7)) null else getString(7)),
     verified = getInt(8) != 0,
+    observationSeq = if (isNull(9)) null else getLong(9),
 )

@@ -8,10 +8,11 @@
     <string name="nav_home">Home</string>
     <string name="nav_qr">QR</string>
     <string name="nav_history">History</string>
+    <string name="nav_portfolio">Accounts</string>
 
     <string name="history_label_today">TODAY</string>
     <string name="history_headline">Your notices</string>
-    <string name="history_headline_history">Payment history</string>
+    <string name="history_headline_history">History</string>
     <string name="history_note">Saved notices, not payment confirmations</string>
     <string name="hero_listening">Listening</string>
     <string name="hero_connecting">Connecting to the system…</string>
@@ -30,6 +31,12 @@
         <item quantity="one">in %1$d payment</item>
         <item quantity="other">in %1$d payments</item>
     </plurals>
+    <plurals name="portfolio_received_count">
+        <item quantity="one">%1$d payment received</item>
+        <item quantity="other">%1$d payments received</item>
+    </plurals>
+    <string name="portfolio_received_none">No payments received</string>
+    <string name="portfolio_received_label">Received</string>
     <plurals name="hero_apps_count">
         <item quantity="one">%1$d app</item>
         <item quantity="other">%1$d apps</item>
@@ -47,11 +54,13 @@
     <string name="hero_speaker_title">Speaker for another phone</string>
     <string name="hero_speaker_linked">Connected to %1$s</string>
     <string name="hero_speaker_searching">Looking for the capture phone…</string>
+    <string name="hero_speaker_searching_peer">Looking for %1$s…</string>
     <string name="hero_speaker_unpaired">Unpaired</string>
     <string name="hero_speaker_note">This balance only includes notices received from the other phone over Bluetooth, not local email notices.</string>
     <string name="permission_missing_headline">A permission is missing</string>
     <string name="permission_grant_action">Give access</string>
     <string name="history_all_empty">No notices captured yet.</string>
+    <string name="history_speaker_empty">No payments from the other phone yet.</string>
 
     <string name="breb_qr_headline">Your QR to get paid</string>
     <string name="breb_qr_empty">Save the Bre-B QR from your bank here to show it when someone is about to pay you.</string>
@@ -214,12 +223,24 @@
     <string name="history_clear_confirm">Clear</string>
     <string name="history_cancel">Cancel</string>
     <string name="history_open_detail">Open the full notice</string>
+    <string name="home_details_action">See more details</string>
+    <string name="home_details_this_week">This week</string>
+    <string name="home_details_day_label">Day</string>
+    <string name="home_details_week_label">Week</string>
+    <string name="home_details_day_full">%1$s · all day</string>
+    <plurals name="home_details_payments_count">
+        <item quantity="one">%1$d payment</item>
+        <item quantity="other">%1$d payments</item>
+    </plurals>
+    <plurals name="home_details_payments_hidden">
+        <item quantity="one">one payment</item>
+        <item quantity="other">several payments</item>
+    </plurals>
     <string name="history_label_unverified">Unverified</string>
     <string name="history_label_email">Via email</string>
     <string name="history_label_imported">Imported</string>
     <string name="capture_detail_back">Back</string>
     <string name="capture_detail_copy">Copy text</string>
-    <string name="capture_detail_copy_hint">When you copy, the text goes to the clipboard and you can paste it into another app. On modern Android, other apps in the background generally do not read it.</string>
     <string name="capture_detail_copied">Text copied.</string>
     <string name="capture_verdict_label">Your classification</string>
     <string name="capture_verdict_payment">It is a payment</string>
@@ -273,6 +294,9 @@
     <string name="onboarding_pair_body_phones">You can pair a second phone so it speaks at the counter. It is optional.</string>
     <string name="onboarding_pair_button">Pair now</string>
     <string name="onboarding_pair_skip">Later</string>
+    <string name="onboarding_step">Step %1$d of %2$d</string>
+    <string name="onboarding_radar_title">4×1000 radar</string>
+    <string name="onboarding_radar_body">Finds your accounts, what comes in and what goes out each month, and estimates your 4×1000 fee. You can mark one account as exempt.</string>
     <string name="history_search_hint">Search by app, amount or date</string>
     <string name="history_filter_all">All</string>
     <string name="history_search_empty">No notices match.</string>
@@ -326,9 +350,15 @@
     <string name="validation_sync">Sync</string>
     <string name="validation_syncing">Syncing…</string>
     <string name="validation_disconnect">Disconnect and revoke the token</string>
+    <string name="validation_actions_title">Connection</string>
+    <string name="validation_actions_help_title">Disconnect or delete</string>
+    <string name="validation_actions_disconnect_help">Disconnecting revokes the token on the server and stops reading your emails.</string>
+    <string name="validation_actions_delete_help">Deleting on this phone only removes the token here, but it may stay active on the server.</string>
     <string name="validation_delete_local">Delete from this phone only</string>
     <string name="validation_empty">No email payments yet.</string>
     <string name="validation_note">These payments arrived by email; they are not a bank confirmation.</string>
+    <string name="validation_direction_received">Received</string>
+    <string name="validation_direction_sent">Sent</string>
     <string name="validation_help_show">How it works</string>
     <string name="validation_help_hide">Hide the explanation</string>
     <string name="validation_no_new">No new payments.</string>
@@ -389,7 +419,6 @@
     <string name="validation_connected_hint">The phone is linked and reads only your payments.</string>
     <string name="validation_email_returning">If you already linked this merchant, the code brings your payments back.</string>
     <string name="validation_step_of">Step %1$d of %2$d</string>
-    <string name="lite_onboarding_step">Step %1$d of %2$d</string>
     <string name="lite_onboarding_link_hint">After linking, the app shows the address you forward the bank emails to.</string>
     <string name="update_title">A new version is available</string>
     <string name="update_body">QR Libre %1$s is available. Update to keep hearing your payments.</string>
@@ -489,4 +518,40 @@
     <string name="hero_week_period">Week: %1$s</string>
     <string name="hero_week_scope">The week also includes credits outside daily hours.</string>
     <string name="hero_showing_on_display">Showing on the linked display</string>
+    <string name="portfolio_hero_title">Received this month</string>
+    <string name="portfolio_hero_no_rule">No GMF rule for this year</string>
+    <string name="portfolio_remaining">%1$s left before the 4×1000 starts in %2$s</string>
+    <string name="portfolio_exhausted">Allowance used up in %1$s: 4×1000 is now estimated</string>
+    <string name="portfolio_remaining_short">%1$s left</string>
+    <string name="portfolio_exhausted_short">Allowance used up</string>
+    <string name="portfolio_no_exemption">No exemption</string>
+    <string name="portfolio_unconfigured">Tell us this account\'s type to estimate its 4×1000.</string>
+    <string name="portfolio_unconfigured_short">Not configured</string>
+    <string name="portfolio_account_spent">Out: %1$s</string>
+    <string name="portfolio_stat_outflows">Outflows</string>
+    <string name="portfolio_gmf_label">4×1000</string>
+    <string name="portfolio_account_gmf">4×1000: %1$s</string>
+    <string name="portfolio_empty">When a payment or send notice arrives, the account shows up here.</string>
+    <string name="portfolio_speaker_title">See it on the main phone</string>
+    <string name="portfolio_speaker_body">Accounts, outflows and the 4×1000 are shown on the capturing phone. This phone only receives payments.</string>
+    <string name="portfolio_action_cuentas">Accounts</string>
+    <string name="portfolio_action_como">How it\'s calculated</string>
+    <string name="portfolio_lite_note">This edition only sees notices that arrive by email.</string>
+    <string name="portfolio_coverage_note">Partial coverage: without email validation only accounts detected in notifications are visible.</string>
+    <string name="portfolio_back">Back</string>
+    <string name="portfolio_product_label">Account type</string>
+    <string name="portfolio_product_ahorro">Savings</string>
+    <string name="portfolio_product_corriente">Checking</string>
+    <string name="portfolio_product_bajo_monto">Low-amount deposit</string>
+    <string name="portfolio_marked_label">Marked for the 350 UVT exemption</string>
+    <string name="portfolio_marked_short">4×1000 exempt</string>
+    <string name="portfolio_marked_single_hint">Only one account can be marked as 4×1000 exempt.</string>
+    <string name="portfolio_detail_movements">This month\'s outflows</string>
+    <string name="portfolio_detail_empty">No outflows this month.</string>
+    <string name="portfolio_source_app">App</string>
+    <string name="portfolio_source_email">Email</string>
+    <string name="portfolio_movement_to">To: %1$s</string>
+    <string name="portfolio_how_title">How it\'s calculated</string>
+    <string name="portfolio_how_body">The 4×1000 (0.4%) is estimated on this month\'s outflows above the exempt allowance: 350 UVT if the savings account is marked or 65 UVT in a low-amount deposit. Checking accounts and unmarked savings accounts pay from the first peso.</string>
+    <string name="portfolio_received_how_body">Adds up verified payments received this month from apps or email. It does not count unverified notices or duplicate payments.</string>
 </resources>

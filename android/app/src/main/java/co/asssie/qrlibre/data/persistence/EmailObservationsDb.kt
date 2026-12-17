@@ -17,22 +17,22 @@ internal class EmailObservationsDb private constructor(context: Context) :
     SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
 
     override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL(
-            """
-            CREATE TABLE email_observations(
-                seq INTEGER PRIMARY KEY,
-                provider TEXT NOT NULL,
-                amount_minor INTEGER NOT NULL,
-                currency TEXT NOT NULL,
-                occurred_at TEXT,
-                status TEXT NOT NULL,
-                fetched_at INTEGER NOT NULL
-            )
-            """.trimIndent(),
-        )
+        db.execSQL(CREATE_TABLE_SQL)
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        // Version 2 adds the movement direction and the account's last four
+        // digits. Existing rows keep their data and default to a credit.
+        if (oldVersion < 2) {
+            db.execSQL(ADD_DIRECTION_COLUMN_SQL)
+            db.execSQL(ADD_ACCOUNT_LAST4_COLUMN_SQL)
+        }
+        // Version 3 adds the outgoing recipient name when the bank email
+        // carried it.
+        if (oldVersion < 3) {
+            db.execSQL(ADD_COUNTERPARTY_COLUMN_SQL)
+        }
+    }
 
     fun upsert(observations: List<EmailObservation>) {
         if (observations.isEmpty()) return
@@ -52,6 +52,17 @@ internal class EmailObservationsDb private constructor(context: Context) :
                         put("occurred_at", observation.occurredAt)
                     }
                     put("status", observation.status.wire)
+                    put("direction", observation.direction)
+                    if (observation.accountLast4 == null) {
+                        putNull("account_last4")
+                    } else {
+                        put("account_last4", observation.accountLast4)
+                    }
+                    if (observation.counterparty == null) {
+                        putNull("counterparty")
+                    } else {
+                        put("counterparty", observation.counterparty)
+                    }
                     put("fetched_at", fetchedAt)
                 }
                 db.insertWithOnConflict(
@@ -92,14 +103,40 @@ internal class EmailObservationsDb private constructor(context: Context) :
 
     companion object {
         private const val DB_NAME = "email_observations.db"
-        private const val DB_VERSION = 1
-        private val COLUMNS = arrayOf(
+        internal const val DB_VERSION = 3
+
+        internal val CREATE_TABLE_SQL = """
+            CREATE TABLE email_observations(
+                seq INTEGER PRIMARY KEY,
+                provider TEXT NOT NULL,
+                amount_minor INTEGER NOT NULL,
+                currency TEXT NOT NULL,
+                occurred_at TEXT,
+                status TEXT NOT NULL,
+                direction TEXT NOT NULL DEFAULT 'credit',
+                account_last4 TEXT,
+                counterparty TEXT,
+                fetched_at INTEGER NOT NULL
+            )
+            """.trimIndent()
+
+        internal const val ADD_DIRECTION_COLUMN_SQL =
+            "ALTER TABLE email_observations ADD COLUMN direction TEXT NOT NULL DEFAULT 'credit'"
+        internal const val ADD_ACCOUNT_LAST4_COLUMN_SQL =
+            "ALTER TABLE email_observations ADD COLUMN account_last4 TEXT"
+        internal const val ADD_COUNTERPARTY_COLUMN_SQL =
+            "ALTER TABLE email_observations ADD COLUMN counterparty TEXT"
+
+        internal val COLUMNS = arrayOf(
             "seq",
             "provider",
             "amount_minor",
             "currency",
             "occurred_at",
             "status",
+            "direction",
+            "account_last4",
+            "counterparty",
         )
 
         @Volatile
@@ -119,4 +156,7 @@ private fun Cursor.toEmailObservation(): EmailObservation = EmailObservation(
     currency = getString(3),
     occurredAt = if (isNull(4)) null else getString(4),
     status = ObservationStatus.parse(getString(5)),
+    direction = getString(6),
+    accountLast4 = if (isNull(7)) null else getString(7),
+    counterparty = if (isNull(8)) null else getString(8),
 )

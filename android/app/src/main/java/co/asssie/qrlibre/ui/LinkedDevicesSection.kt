@@ -162,7 +162,7 @@ internal fun LinkedDevicesSection(
                                 ) {
                                     Text(
                                         text = stringResource(R.string.validation_device_revoke),
-                                        color = QrLibreColors.DangerText,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                             }
@@ -226,7 +226,7 @@ internal fun LinkedDevicesSection(
                 ) {
                     Text(
                         text = stringResource(R.string.validation_device_revoke),
-                        color = QrLibreColors.DangerText,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             },

@@ -1,11 +1,8 @@
 package co.asssie.qrlibre.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,24 +10,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import co.asssie.qrlibre.R
 
@@ -63,7 +54,8 @@ internal fun LiteOnboardingScreen(
     onFinish: (openPairing: Boolean) -> Unit,
 ) {
     var stepIndex by rememberSaveable { mutableStateOf(0) }
-    val step = LiteOnboardingStep.entries[stepIndex.coerceIn(0, LiteOnboardingStep.entries.lastIndex)]
+    val steps = LiteOnboardingStep.entries
+    val step = steps[stepIndex.coerceIn(0, steps.lastIndex)]
     BackHandler(enabled = stepIndex > 0) { stepIndex -= 1 }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -71,118 +63,74 @@ internal fun LiteOnboardingScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(horizontal = 28.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
+                .padding(horizontal = 20.dp, vertical = 12.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+            OnboardingTopBar(
+                onBack = if (stepIndex > 0) ({ stepIndex -= 1 }) else null,
+                onSkip = onSkip,
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.Center,
             ) {
-                if (stepIndex > 0) {
-                    TextButton(onClick = { stepIndex -= 1 }) {
-                        Text(stringResource(R.string.nav_back))
+                val stepLabel = stringResource(R.string.onboarding_step, stepIndex + 1, steps.size)
+                when (step) {
+                    LiteOnboardingStep.VALUE -> OnboardingStepHeader(
+                        stepLabel = stepLabel,
+                        iconRes = R.drawable.ic_bell,
+                        title = stringResource(R.string.lite_onboarding_value_title),
+                        body = stringResource(R.string.lite_onboarding_value_body),
+                    ) {
+                        Spacer(Modifier.height(20.dp))
+                        OnboardingNote(stringResource(R.string.onboarding_privacy))
                     }
-                }
-                Spacer(modifier = Modifier.weight(1f))
-                TextButton(onClick = onSkip) {
-                    Text(stringResource(R.string.onboarding_skip))
-                }
-            }
 
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = stringResource(
-                        R.string.lite_onboarding_step,
-                        stepIndex + 1,
-                        LiteOnboardingStep.entries.size,
-                    ),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = when (step) {
-                        LiteOnboardingStep.VALUE -> stringResource(R.string.lite_onboarding_value_title)
-                        LiteOnboardingStep.LINK -> stringResource(R.string.lite_onboarding_link_title)
-                        LiteOnboardingStep.READY -> stringResource(R.string.lite_onboarding_ready_title)
-                    },
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = when (step) {
-                        LiteOnboardingStep.VALUE -> stringResource(R.string.lite_onboarding_value_body)
-                        LiteOnboardingStep.LINK -> stringResource(R.string.lite_onboarding_link_body)
-                        LiteOnboardingStep.READY -> stringResource(R.string.lite_onboarding_ready_body)
-                    },
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                if (step == LiteOnboardingStep.VALUE) {
-                    Spacer(modifier = Modifier.height(20.dp))
-                    Text(
-                        text = stringResource(R.string.onboarding_privacy),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (step == LiteOnboardingStep.LINK) {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = stringResource(R.string.lite_onboarding_link_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    LiteOnboardingStep.LINK -> OnboardingStepHeader(
+                        stepLabel = stepLabel,
+                        iconRes = R.drawable.ic_device,
+                        title = stringResource(R.string.lite_onboarding_link_title),
+                        body = stringResource(R.string.lite_onboarding_link_body),
+                    ) {
+                        Spacer(Modifier.height(20.dp))
+                        OnboardingNote(stringResource(R.string.lite_onboarding_link_hint))
+                    }
+
+                    LiteOnboardingStep.READY -> OnboardingStepHeader(
+                        stepLabel = stepLabel,
+                        iconRes = R.drawable.ic_qr,
+                        title = stringResource(R.string.lite_onboarding_ready_title),
+                        body = stringResource(R.string.lite_onboarding_ready_body),
                     )
                 }
             }
-
             Column(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 20.dp),
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    LiteOnboardingStep.entries.forEach { indicator ->
-                        Box(
-                            modifier = Modifier
-                                .padding(horizontal = 4.dp)
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (indicator == step) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.outlineVariant
-                                    },
-                                ),
-                        )
-                    }
-                }
+                OnboardingProgress(
+                    current = stepIndex + 1,
+                    total = steps.size,
+                    modifier = Modifier.padding(bottom = 16.dp),
+                )
                 when (step) {
                     LiteOnboardingStep.VALUE,
                     LiteOnboardingStep.LINK,
-                    -> Button(
+                    -> OnboardingPrimaryButton(
+                        text = stringResource(R.string.lite_onboarding_next),
                         onClick = { step.next()?.let { stepIndex = it.ordinal } },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(stringResource(R.string.lite_onboarding_next))
-                    }
+                    )
 
                     LiteOnboardingStep.READY -> {
-                        Button(
+                        OnboardingPrimaryButton(
+                            text = stringResource(R.string.lite_onboarding_connect),
                             onClick = { onFinish(true) },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(stringResource(R.string.lite_onboarding_connect))
-                        }
-                        Spacer(modifier = Modifier.height(8.dp))
-                        TextButton(
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        OnboardingSecondaryButton(
+                            text = stringResource(R.string.lite_onboarding_later),
                             onClick = { onFinish(false) },
                             modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(stringResource(R.string.lite_onboarding_later))
-                        }
+                        )
                     }
                 }
             }
