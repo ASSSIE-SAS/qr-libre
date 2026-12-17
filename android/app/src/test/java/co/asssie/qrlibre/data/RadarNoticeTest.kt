@@ -23,6 +23,7 @@ class RadarNoticeTest {
         direction: String = "debit",
         status: ObservationStatus = ObservationStatus.VERIFIED,
         occurredAt: String? = "2026-12-13T16:02:00-05:00",
+        counterparty: String? = null,
     ) = EmailObservation(
         seq = 1,
         provider = provider,
@@ -31,6 +32,7 @@ class RadarNoticeTest {
         occurredAt = occurredAt,
         status = status,
         direction = direction,
+        counterparty = counterparty,
     )
 
     @Test fun verifiedNequiOutgoingBecomesRecord() {
@@ -148,5 +150,13 @@ class RadarNoticeTest {
                 emailObservation(provider = "Davivienda", direction = "credit"),
             ),
         )
+    }
+
+    @Test fun verifiedEmailDebitKeepsTheRecipient() {
+        val record = radarRecordForObservation(
+            emailObservation(counterparty = "DESTINATARIO"),
+            1_766_000_000_000L,
+        )!!
+        assertEquals("DESTINATARIO", record.counterparty)
     }
 }

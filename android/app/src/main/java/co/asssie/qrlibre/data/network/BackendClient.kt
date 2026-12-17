@@ -32,6 +32,7 @@ internal data class EmailObservation(
     val status: ObservationStatus,
     val direction: String = "credit",
     val accountLast4: String? = null,
+    val counterparty: String? = null,
 )
 
 /**
@@ -280,6 +281,14 @@ internal class BackendClient(
                                 null
                             } else {
                                 item.optString("account_last4").takeIf { it.isNotBlank() }
+                            },
+                            counterparty = if (item.isNull("counterparty")) {
+                                null
+                            } else {
+                                item.optString("counterparty")
+                                    .trim()
+                                    .takeIf { it.isNotBlank() }
+                                    ?.take(80)
                             },
                         ),
                     )

@@ -532,6 +532,7 @@
     <string name="portfolio_detail_empty">本月没有支出。</string>
     <string name="portfolio_source_app">App</string>
     <string name="portfolio_source_email">邮件</string>
+    <string name="portfolio_movement_to">收款方：%1$s</string>
     <string name="portfolio_how_title">如何计算</string>
     <string name="portfolio_how_body">4×1000（0.4%）按本月超出免税额的支出估算：储蓄账户已标记则为 350 UVT，小额存款为 65 UVT。活期账户和未标记的储蓄账户从第一比索起缴纳。</string>
     <string name="portfolio_received_how_body">统计本月通过应用或邮件收到的已验证收款，不计未验证通知和重复付款。</string>
