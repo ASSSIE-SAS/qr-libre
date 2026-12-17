@@ -540,6 +540,8 @@
     <string name="portfolio_gmf_label">4×1000</string>
     <string name="portfolio_account_gmf">4×1000: %1$s</string>
     <string name="portfolio_empty">Cuando llegue un aviso de pago o de envío, la cuenta aparece acá.</string>
+    <string name="portfolio_speaker_title">Se ve en el celular principal</string>
+    <string name="portfolio_speaker_body">Las cuentas, las salidas y el 4×1000 se ven en el teléfono que captura. Este teléfono solo recibe los pagos.</string>
     <string name="portfolio_action_cuentas">Cuentas</string>
     <string name="portfolio_action_como">Cómo se calcula</string>
     <string name="portfolio_lite_note">Esta edición solo ve avisos que llegan por correo.</string>

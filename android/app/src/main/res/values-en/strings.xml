@@ -532,6 +532,8 @@
     <string name="portfolio_gmf_label">4×1000</string>
     <string name="portfolio_account_gmf">4×1000: %1$s</string>
     <string name="portfolio_empty">When a payment or send notice arrives, the account shows up here.</string>
+    <string name="portfolio_speaker_title">See it on the main phone</string>
+    <string name="portfolio_speaker_body">Accounts, outflows and the 4×1000 are shown on the capturing phone. This phone only receives payments.</string>
     <string name="portfolio_action_cuentas">Accounts</string>
     <string name="portfolio_action_como">How it\'s calculated</string>
     <string name="portfolio_lite_note">This edition only sees notices that arrive by email.</string>
