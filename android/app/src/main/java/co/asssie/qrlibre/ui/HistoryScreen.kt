@@ -676,6 +676,25 @@ private fun SpeakerHero(
     detailsExpanded: Boolean = false,
     onOpenDetails: () -> Unit = {},
 ) {
+    val connected = connection == SpeakerConnection.CONNECTED
+    val statusText = when (connection) {
+        SpeakerConnection.CONNECTED ->
+            peerName?.takeIf { it.isNotBlank() }?.let { name ->
+                stringResource(R.string.hero_speaker_linked, name)
+            } ?: stringResource(R.string.pairing_speaker_link_connected)
+
+        SpeakerConnection.CONNECTING,
+        SpeakerConnection.DISCONNECTED,
+        SpeakerConnection.IDLE,
+        -> peerName?.takeIf { it.isNotBlank() }?.let { name ->
+            stringResource(R.string.hero_speaker_searching_peer, name)
+        } ?: if (connection == SpeakerConnection.IDLE) {
+            stringResource(R.string.hero_speaker_unpaired)
+        } else {
+            stringResource(R.string.hero_speaker_searching)
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -694,61 +713,29 @@ private fun SpeakerHero(
         topTabs?.invoke()
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (connection == SpeakerConnection.CONNECTED) QrLibreColors.Text
-                            else QrLibreColors.Muted,
-                        ),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.hero_speaker_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = QrLibreColors.Text,
-                )
-            }
-            if (!peerName.isNullOrBlank()) {
-                Text(
-                    text = peerName,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = QrLibreColors.Text,
-                )
-            }
-            SpeakerLinkLine(connection = connection, peerName = peerName)
+            SpeakerStatusChip(connected = connected, text = statusText)
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 10.dp),
-                verticalAlignment = Alignment.Top,
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.history_label_today),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = QrLibreColors.Muted,
-                    )
-                    Text(
-                        text = todayTotal?.let { heroAmountText(it, hideBalance) } ?: "—",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = QrLibreColors.Text,
-                        maxLines = 1,
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.history_label_today),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = QrLibreColors.Muted,
+                )
+                Spacer(Modifier.weight(1f))
                 val toggleLabel = stringResource(
                     if (hideBalance) R.string.hero_show_balance else R.string.hero_hide_balance,
                 )
                 IconButton(
                     onClick = onToggleHideBalance,
-                    modifier = Modifier.semantics { contentDescription = toggleLabel },
+                    modifier = Modifier
+                        .size(48.dp)
+                        .semantics {
+                            contentDescription = toggleLabel
+                        },
                 ) {
                     Icon(
                         painter = painterResource(
@@ -760,46 +747,47 @@ private fun SpeakerHero(
                     )
                 }
             }
+            Text(
+                text = todayTotal?.let { heroAmountText(it, hideBalance) } ?: "—",
+                style = MaterialTheme.typography.displayMedium.copy(
+                    fontSize = 44.sp,
+                    lineHeight = 48.sp,
+                    letterSpacing = (-1.5).sp,
+                ),
+                color = QrLibreColors.Text,
+                maxLines = 1,
+            )
             DetailsLink(onClick = onOpenDetails, expanded = detailsExpanded)
         }
     }
 }
 
-/**
- * The single link line. An idle service with a stored peer is still looking
- * for it, so it must not claim the pairing is gone; only a phone with no peer
- * reads "Desemparejado".
- */
 @Composable
-private fun SpeakerLinkLine(connection: SpeakerConnection, peerName: String?) {
-    val text = when (connection) {
-        SpeakerConnection.CONNECTED ->
-            peerName?.takeIf { it.isNotBlank() }?.let { name ->
-                stringResource(R.string.hero_speaker_linked, name)
-            } ?: stringResource(R.string.pairing_speaker_link_connected)
-
-        SpeakerConnection.CONNECTING -> stringResource(R.string.hero_speaker_searching)
-
-        SpeakerConnection.DISCONNECTED -> stringResource(R.string.hero_speaker_searching)
-
-        SpeakerConnection.IDLE ->
-            if (peerName.isNullOrBlank()) {
-                stringResource(R.string.hero_speaker_unpaired)
+private fun SpeakerStatusChip(connected: Boolean, text: String) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (connected) QrLibreColors.LimeSoft else QrLibreColors.Elevated)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(if (connected) QrLibreColors.Green else QrLibreColors.Muted),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (connected) {
+                QrLibreColors.OnLimeSoft
             } else {
-                stringResource(R.string.hero_speaker_searching)
-            }
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        )
     }
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodySmall,
-        color = when (connection) {
-            SpeakerConnection.CONNECTED -> QrLibreColors.Text
-            SpeakerConnection.CONNECTING,
-            SpeakerConnection.DISCONNECTED,
-            SpeakerConnection.IDLE,
-            -> QrLibreColors.Muted
-        },
-    )
 }
 
 @Composable

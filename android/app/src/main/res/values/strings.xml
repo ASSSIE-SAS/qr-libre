@@ -57,6 +57,7 @@
     <string name="hero_speaker_title">Parlante de otro teléfono</string>
     <string name="hero_speaker_linked">Conectado a %1$s</string>
     <string name="hero_speaker_searching">Buscando el teléfono que captura…</string>
+    <string name="hero_speaker_searching_peer">Buscando a %1$s…</string>
     <string name="hero_speaker_unpaired">Desemparejado</string>
     <string name="hero_speaker_note">Este saldo incluye solo los avisos recibidos del otro teléfono por Bluetooth, no los del correo local.</string>
     <string name="permission_missing_headline">Falta un permiso</string>

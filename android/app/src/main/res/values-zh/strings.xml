@@ -49,6 +49,7 @@
     <string name="hero_speaker_title">为另一部手机播报</string>
     <string name="hero_speaker_linked">已连接到 %1$s</string>
     <string name="hero_speaker_searching">正在查找负责捕获的手机…</string>
+    <string name="hero_speaker_searching_peer">正在寻找 %1$s…</string>
     <string name="hero_speaker_unpaired">未配对</string>
     <string name="hero_speaker_note">此金额只统计通过蓝牙从另一部手机收到的通知，不包含本机邮件通知。</string>
     <string name="permission_missing_headline">缺少权限</string>

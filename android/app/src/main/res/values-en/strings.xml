@@ -54,6 +54,7 @@
     <string name="hero_speaker_title">Speaker for another phone</string>
     <string name="hero_speaker_linked">Connected to %1$s</string>
     <string name="hero_speaker_searching">Looking for the capture phone…</string>
+    <string name="hero_speaker_searching_peer">Looking for %1$s…</string>
     <string name="hero_speaker_unpaired">Unpaired</string>
     <string name="hero_speaker_note">This balance only includes notices received from the other phone over Bluetooth, not local email notices.</string>
     <string name="permission_missing_headline">A permission is missing</string>
