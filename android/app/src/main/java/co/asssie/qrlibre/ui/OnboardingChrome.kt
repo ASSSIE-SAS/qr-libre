@@ -68,9 +68,10 @@ internal fun OnboardingTopBar(
             }
         }
         Spacer(Modifier.weight(1f))
-        TextButton(onClick = onSkip) {
-            Text(stringResource(R.string.onboarding_skip))
-        }
+        OnboardingSecondaryButton(
+            text = stringResource(R.string.onboarding_skip),
+            onClick = onSkip,
+        )
     }
 }
 
@@ -135,9 +136,9 @@ internal fun OnboardingProgress(current: Int, total: Int, modifier: Modifier = M
                     .clip(RoundedCornerShape(50))
                     .background(
                         if (index <= current) {
-                            QrLibreColors.Lime
+                            QrLibreColors.Green
                         } else {
-                            MaterialTheme.colorScheme.outlineVariant
+                            QrLibreColors.Muted
                         },
                     ),
             )
@@ -166,6 +167,23 @@ internal fun OnboardingPrimaryButton(
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
         )
+    }
+}
+
+@Composable
+internal fun OnboardingSecondaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    TextButton(
+        onClick = onClick,
+        modifier = modifier,
+        colors = ButtonDefaults.textButtonColors(
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+    ) {
+        Text(text = text)
     }
 }
 

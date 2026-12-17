@@ -135,6 +135,22 @@ class ContrastTest {
     }
 
     @Test
+    fun onboardingProgressSegmentsMeetNonTextContrastOnPage() {
+        val page = QrLibreColorValues.Page
+        listOf(
+            "active" to QrLibreColorValues.Green,
+            "inactive" to QrLibreColorValues.Muted,
+        ).forEach { (label, color) ->
+            val ratio = contrastRatio(color, page)
+            assertTrue(
+                "onboarding $label segment must be at least 3:1 on page, was " +
+                    "${"%.2f".format(Locale.US, ratio)}:1",
+                ratio >= 3.0,
+            )
+        }
+    }
+
+    @Test
     fun lightTokensMapToTheIntendedPaletteValues() {
         assertEquals(
             "the page is the near-white reference surface",

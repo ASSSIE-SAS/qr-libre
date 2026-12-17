@@ -22,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -179,12 +178,11 @@ internal fun OnboardingScreen(
                                 onClick = onOpenNotificationSettings,
                             )
                             Spacer(Modifier.height(8.dp))
-                            TextButton(
+                            OnboardingSecondaryButton(
+                                text = stringResource(R.string.onboarding_continue),
                                 onClick = advance,
                                 modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text(stringResource(R.string.onboarding_continue))
-                            }
+                            )
                         }
                     }
 
@@ -194,12 +192,11 @@ internal fun OnboardingScreen(
                             onClick = { onFinish(true) },
                         )
                         Spacer(Modifier.height(8.dp))
-                        TextButton(
+                        OnboardingSecondaryButton(
+                            text = stringResource(R.string.onboarding_pair_skip),
                             onClick = { onFinish(false) },
                             modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(stringResource(R.string.onboarding_pair_skip))
-                        }
+                        )
                     }
                 }
             }
