@@ -1,7 +1,12 @@
 package co.asssie.qrlibre.ui
 
+import co.asssie.qrlibre.domain.Capture
+import co.asssie.qrlibre.domain.NoticeKind
+import co.asssie.qrlibre.domain.classifyNotice
 import co.asssie.qrlibre.domain.gmf.AccountUsage
 import co.asssie.qrlibre.domain.gmf.RadarDebit
+import co.asssie.qrlibre.domain.parsePaymentNotice
+import co.asssie.qrlibre.domain.radarAccountForPaymentNotice
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -52,3 +57,39 @@ internal fun showsEmailCoverageNote(
 /** Spent amount for an account: the summary usage when available, else its movements. */
 internal fun spentFor(usage: AccountUsage?, movements: List<RadarDebit>): Long =
     usage?.spentMinor ?: movements.sumOf { it.amountMinor }
+
+/**
+ * Verified credits of the month grouped by the account they belong to. The
+ * history total and each bank card use the same deduped, verified list, so a
+ * payment mirrored by app and email never adds twice.
+ */
+internal fun monthCreditsByAccount(captures: List<Capture>): Map<String, TodayVerifiedTotals> {
+    val classify: (Capture) -> NoticeKind = {
+        classifyNotice(it.packageName, it.title, it.body)
+    }
+    val amountOf: (Capture) -> Long? = {
+        parsePaymentNotice(it.packageName, it.title, it.body)?.amountMinor
+    }
+    val verifiedCredits = creditNotices(captures, classify).filter { it.verified }
+    val uniqueCredits = dedupeCrossChannelCredits(verifiedCredits, amountOf)
+    return uniqueCredits
+        .groupBy { capture ->
+            radarAccountForPaymentNotice(
+                packageName = capture.packageName,
+                title = capture.title,
+                body = capture.body,
+                providerVerified = capture.verified,
+            )?.entityKey
+        }
+        .mapNotNull { (entityKey, rows) ->
+            if (entityKey == null) {
+                null
+            } else {
+                entityKey to TodayVerifiedTotals(
+                    totalMinor = todayTotalMinor(rows.mapNotNull(amountOf)),
+                    count = rows.size.toLong(),
+                )
+            }
+        }
+        .toMap()
+}

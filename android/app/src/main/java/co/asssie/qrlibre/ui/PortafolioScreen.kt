@@ -51,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.asssie.qrlibre.BuildConfig
@@ -84,6 +85,7 @@ private data class PortafolioState(
     val summary: RadarSummary?,
     val debits: List<RadarDebit>,
     val monthCredits: TodayVerifiedTotals?,
+    val creditsByAccount: Map<String, TodayVerifiedTotals>,
 )
 
 /** Last loaded snapshot so a returning tab paints data on its first frame. */
@@ -127,23 +129,25 @@ internal fun PortafolioScreen(
             val accounts = store.accounts()
             val window = monthWindow(now)
             val monthRange = LocalDayRange(window.startMs, window.endExclusiveMs)
+            val speakerRole = role == DeviceRole.SPEAKER
+            val monthCaptures = if (speakerRole) {
+                emptyList()
+            } else {
+                capturesDb.capturesBetween(monthRange.startMs, monthRange.endMs)
+            }
             val monthCredits = runCatching {
-                if (role == DeviceRole.SPEAKER) {
-                    historyWindowTotals(
-                        role,
-                        emptyList(),
-                        SpeakerTotalStore(context).entries(now),
-                        monthRange,
-                    )
-                } else {
-                    historyWindowTotals(
-                        role,
-                        capturesDb.capturesBetween(monthRange.startMs, monthRange.endMs),
-                        emptyList(),
-                        monthRange,
-                    )
-                }
+                historyWindowTotals(
+                    role,
+                    monthCaptures,
+                    if (speakerRole) SpeakerTotalStore(context).entries(now) else emptyList(),
+                    monthRange,
+                )
             }.getOrNull()
+            val creditsByAccount = if (speakerRole) {
+                emptyMap()
+            } else {
+                runCatching { monthCreditsByAccount(monthCaptures) }.getOrDefault(emptyMap())
+            }
             val debits = store.debitsBetween(window.startMs, window.endExclusiveMs)
             val year = Instant.ofEpochMilli(now).atZone(ZoneId.of("America/Bogota")).year
             val rule = GmfRules.forYear(year)
@@ -153,6 +157,7 @@ internal fun PortafolioScreen(
                 summary = summary,
                 debits = debits,
                 monthCredits = monthCredits,
+                creditsByAccount = creditsByAccount,
             ).also { PortafolioCache.state = it }
         }
     }
@@ -169,6 +174,8 @@ internal fun PortafolioScreen(
         PortafolioDetail(
             account = selectedAccount,
             usage = usage,
+            credits = loaded.creditsByAccount[selectedAccount.entityKey]
+                ?: TodayVerifiedTotals(0L, 0L),
             debits = loaded.debits,
             store = store,
             onBack = { selected = null },
@@ -270,6 +277,8 @@ internal fun PortafolioScreen(
                         PortafolioAccountCard(
                             account = account,
                             usage = usage,
+                            credits = loaded.creditsByAccount[account.entityKey]
+                                ?: TodayVerifiedTotals(0L, 0L),
                             isSelected = selected == account.entityKey,
                             onSelect = { selected = account.entityKey },
                             modifier = Modifier.weight(1f),
@@ -281,16 +290,6 @@ internal fun PortafolioScreen(
                 }
             }
         }
-        item(key = "estimate-note") {
-            Text(
-                text = stringResource(R.string.portfolio_estimated_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = QrLibreColors.Muted,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 4.dp),
-            )
-        }
     }
 }
 
@@ -298,6 +297,7 @@ internal fun PortafolioScreen(
 private fun PortafolioDetail(
     account: RadarAccount,
     usage: AccountUsage?,
+    credits: TodayVerifiedTotals,
     debits: List<RadarDebit>,
     store: RadarStore,
     onBack: () -> Unit,
@@ -360,11 +360,38 @@ private fun PortafolioDetail(
         item(key = "summary") {
             FlatCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 16.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.portfolio_hero_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = formatCop(credits.totalMinor),
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                fontFeatureSettings = "tnum",
+                            ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = receivedCountText(credits),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(IntrinsicSize.Min)
-                            .padding(horizontal = 20.dp, vertical = 18.dp),
+                            .padding(horizontal = 20.dp, vertical = 16.dp),
                         verticalAlignment = Alignment.Top,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
@@ -596,16 +623,6 @@ private fun PortafolioHero(
     // Lemon-style card: the month's incoming total sits in ink on a white
     // card and the explanation hides behind the info glyph.
     val howLabel = stringResource(R.string.portfolio_action_como)
-    val count = credits?.count
-    val countText = when {
-        count == null -> null
-        count == 0L -> stringResource(R.string.hero_today_zero)
-        else -> pluralStringResource(
-            R.plurals.hero_today_payments,
-            count.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt(),
-            count,
-        )
-    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -650,9 +667,9 @@ private fun PortafolioHero(
             style = MaterialTheme.typography.displayMedium,
             color = QrLibreColors.Text,
         )
-        countText?.let {
+        credits?.let {
             Text(
-                text = it,
+                text = receivedCountText(it),
                 style = MaterialTheme.typography.bodyMedium,
                 color = QrLibreColors.Muted,
             )
@@ -669,89 +686,111 @@ private fun PortafolioHero(
 }
 
 @Composable
+private fun receivedCountText(credits: TodayVerifiedTotals): String {
+    val count = credits.count
+    return if (count <= 0L) {
+        stringResource(R.string.portfolio_received_none)
+    } else {
+        pluralStringResource(
+            R.plurals.portfolio_received_count,
+            count.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt(),
+            count,
+        )
+    }
+}
+
+@Composable
 private fun PortafolioAccountCard(
     account: RadarAccount,
     usage: AccountUsage?,
+    credits: TodayVerifiedTotals,
     isSelected: Boolean,
     onSelect: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Lemon-style asset tile for the two-column grid.
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    // Lemon-style account tile: the bank name leads, the month's incoming
+    // total is the figure, and the 4x1000 status closes the card.
     Column(
         modifier = modifier
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surface)
             .clickable(onClick = onSelect)
             .semantics { selected = isSelected }
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+            .padding(16.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(QrLibreColors.LimeSoft),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = account.displayName.take(1).uppercase(),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
             Text(
                 text = account.displayName,
-                style = MaterialTheme.typography.titleSmall,
-                color = QrLibreColors.Muted,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
             )
             Icon(
                 painter = painterResource(R.drawable.ic_chevron_right),
                 contentDescription = null,
-                tint = QrLibreColors.Muted,
+                tint = muted,
                 modifier = Modifier.size(16.dp),
             )
         }
-        if (usage != null) {
-            Text(
-                text = formatCop(usage.spentMinor),
-                style = MaterialTheme.typography.titleLarge,
-                color = QrLibreColors.Text,
-                maxLines = 1,
-            )
-            if (usage.configured) {
-                Text(
-                    text = stringResource(
-                        R.string.portfolio_account_gmf,
-                        formatCop(usage.gmfMinor),
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.Muted,
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = stringResource(R.string.portfolio_received_label),
+            style = MaterialTheme.typography.bodySmall,
+            color = muted,
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = formatCop(credits.totalMinor),
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontFeatureSettings = "tnum",
+            ),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = receivedCountText(credits),
+            style = MaterialTheme.typography.bodySmall,
+            color = muted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(10.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = when {
+                usage == null -> stringResource(R.string.portfolio_hero_no_rule)
+                usage.configured -> stringResource(
+                    R.string.portfolio_account_gmf,
+                    formatCop(usage.gmfMinor),
                 )
-            }
-            when (cupoStatus(usage)) {
-                CupoStatus.REMAINING -> Text(
-                    text = stringResource(
-                        R.string.portfolio_remaining_short,
-                        formatCop(usage.remainingMinor ?: 0L),
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.Muted,
-                )
-                CupoStatus.EXHAUSTED -> Text(
-                    text = stringResource(R.string.portfolio_exhausted_short),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.Muted,
-                )
-                CupoStatus.NO_EXEMPTION -> Text(
-                    text = stringResource(R.string.portfolio_no_exemption),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.Muted,
-                )
-                CupoStatus.NOT_CONFIGURED -> Text(
-                    text = stringResource(R.string.portfolio_unconfigured_short),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.Muted,
-                )
-            }
-        } else {
-            Text(
-                text = stringResource(R.string.portfolio_hero_no_rule),
-                style = MaterialTheme.typography.bodySmall,
-                color = QrLibreColors.Muted,
-            )
-        }
+                else -> stringResource(R.string.portfolio_unconfigured_short)
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = muted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

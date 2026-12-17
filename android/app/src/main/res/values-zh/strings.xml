@@ -30,6 +30,11 @@
     <plurals name="hero_today_payments">
         <item quantity="other">共 %1$d 笔付款</item>
     </plurals>
+    <plurals name="portfolio_received_count">
+        <item quantity="other">收到 %1$d 笔付款</item>
+    </plurals>
+    <string name="portfolio_received_none">没有收款</string>
+    <string name="portfolio_received_label">已收</string>
     <plurals name="hero_apps_count">
         <item quantity="other">%1$d 个应用</item>
     </plurals>
@@ -513,7 +518,6 @@
     <string name="portfolio_empty">收到收款或转账通知后，账户会显示在这里。</string>
     <string name="portfolio_action_cuentas">账户</string>
     <string name="portfolio_action_como">如何计算</string>
-    <string name="portfolio_estimated_note">这是估算，不是银行的证明。</string>
     <string name="portfolio_lite_note">此版本只看到通过邮件到达的通知。</string>
     <string name="portfolio_coverage_note">覆盖不完整：未验证邮件时只能看到从通知中识别出的账户。</string>
     <string name="portfolio_back">返回</string>
