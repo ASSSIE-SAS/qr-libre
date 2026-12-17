@@ -381,6 +381,7 @@ class CapturesDb private constructor(context: Context) :
             "verdict",
             "source",
             "verified",
+            "observation_seq",
         )
 
         @Volatile
@@ -404,4 +405,5 @@ private fun Cursor.toCapture(): Capture = Capture(
     verdict = if (isNull(6)) null else Verdict.fromWire(getString(6)),
     source = CaptureSource.fromWire(if (isNull(7)) null else getString(7)),
     verified = getInt(8) != 0,
+    observationSeq = if (isNull(9)) null else getLong(9),
 )

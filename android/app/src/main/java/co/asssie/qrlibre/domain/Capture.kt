@@ -9,4 +9,6 @@ data class Capture(
     val verdict: Verdict? = null,
     val source: CaptureSource = CaptureSource.NOTIFICATION,
     val verified: Boolean = false,
+    /** Merchant email sequence for a mirrored email row, when known. */
+    val observationSeq: Long? = null,
 )

@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.pairing
 
 import co.asssie.qrlibre.data.transfer.jsonString
+import co.asssie.qrlibre.domain.CaptureSource
 /**
  * One captured notification as it is stored and shown on the capture phone.
  *
@@ -19,6 +20,8 @@ data class CaptureMessage(
     val packageName: String = "",
     /** True only when the source package passed the trusted-installer check. */
     val providerVerified: Boolean = false,
+    /** Whether the notice came from a push notification or a mirrored email. */
+    val source: CaptureSource = CaptureSource.NOTIFICATION,
 )
 
 /**

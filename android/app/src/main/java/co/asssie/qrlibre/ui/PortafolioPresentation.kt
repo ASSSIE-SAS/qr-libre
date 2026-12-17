@@ -1,5 +1,7 @@
 package co.asssie.qrlibre.ui
 
+import co.asssie.qrlibre.domain.creditNotices
+import co.asssie.qrlibre.domain.dedupeCrossChannelCredits
 import co.asssie.qrlibre.domain.Capture
 import co.asssie.qrlibre.domain.NoticeKind
 import co.asssie.qrlibre.domain.classifyNotice
