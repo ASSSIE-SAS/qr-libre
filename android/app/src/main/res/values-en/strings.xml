@@ -535,6 +535,8 @@
     <string name="portfolio_product_corriente">Checking</string>
     <string name="portfolio_product_bajo_monto">Low-amount deposit</string>
     <string name="portfolio_marked_label">Marked for the 350 UVT exemption</string>
+    <string name="portfolio_marked_short">4×1000 exempt</string>
+    <string name="portfolio_marked_single_hint">Only one account can be marked as 4×1000 exempt.</string>
     <string name="portfolio_detail_movements">This month\'s outflows</string>
     <string name="portfolio_detail_empty">No outflows this month.</string>
     <string name="portfolio_source_app">App</string>

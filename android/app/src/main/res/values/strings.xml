@@ -543,6 +543,8 @@
     <string name="portfolio_product_corriente">Corriente</string>
     <string name="portfolio_product_bajo_monto">Bajo monto</string>
     <string name="portfolio_marked_label">Marcada para la exención de 350 UVT</string>
+    <string name="portfolio_marked_short">Exenta 4×1000</string>
+    <string name="portfolio_marked_single_hint">Solo una cuenta puede estar marcada como exenta del 4×1000.</string>
     <string name="portfolio_detail_movements">Salidas del mes</string>
     <string name="portfolio_detail_empty">Sin salidas este mes.</string>
     <string name="portfolio_source_app">App</string>
