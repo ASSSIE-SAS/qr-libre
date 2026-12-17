@@ -497,6 +497,7 @@
     <string name="portfolio_action_como">如何计算</string>
     <string name="portfolio_estimated_note">这是估算，不是银行的证明。</string>
     <string name="portfolio_lite_note">此版本只看到通过邮件到达的支出。</string>
+    <string name="portfolio_coverage_note">覆盖不完整：未验证邮件时只能看到 Nequi 和 Daviplata 的支出。</string>
     <string name="portfolio_back">返回</string>
     <string name="portfolio_product_label">账户类型</string>
     <string name="portfolio_product_ahorro">储蓄</string>

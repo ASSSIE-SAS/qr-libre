@@ -49,6 +49,7 @@ import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.data.persistence.RadarStore
+import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.domain.gmf.AccountProduct
 import co.asssie.qrlibre.domain.gmf.AccountUsage
 import co.asssie.qrlibre.domain.gmf.GmfRules
@@ -57,6 +58,7 @@ import co.asssie.qrlibre.domain.gmf.RadarDebit
 import co.asssie.qrlibre.domain.gmf.RadarSummary
 import co.asssie.qrlibre.domain.gmf.monthWindow
 import co.asssie.qrlibre.domain.gmf.summarize
+import co.asssie.qrlibre.email.EmailWatchSetting
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
@@ -129,7 +131,12 @@ internal fun PortafolioScreen() {
         .calculateBottomPadding()
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    val accountsStartIndex = if (BuildConfig.LITE) 2 else 1
+    val emailEnabled = EmailWatchSetting.isEnabled(context)
+    val hasToken = DeviceTokenStore(context).hasToken()
+    val showCoverageNote = showsEmailCoverageNote(BuildConfig.LITE, emailEnabled, hasToken)
+    val accountsStartIndex = 1 +
+        (if (BuildConfig.LITE) 1 else 0) +
+        (if (showCoverageNote) 1 else 0)
 
     LazyColumn(
         state = listState,
@@ -157,6 +164,18 @@ internal fun PortafolioScreen() {
             item(key = "lite-note") {
                 Text(
                     text = stringResource(R.string.portfolio_lite_note),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = QrLibreColors.Muted,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
+                )
+            }
+        }
+        if (showCoverageNote) {
+            item(key = "coverage-note") {
+                Text(
+                    text = stringResource(R.string.portfolio_coverage_note),
                     style = MaterialTheme.typography.bodyMedium,
                     color = QrLibreColors.Muted,
                     modifier = Modifier
@@ -265,13 +284,18 @@ private fun PortafolioDetail(
                     Text(
                         text = stringResource(
                             R.string.portfolio_account_spent,
-                            formatCop(usage?.spentMinor ?: 0L),
+                            formatCop(spentFor(usage, movements)),
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = QrLibreColors.Muted,
                     )
-                    if (usage != null && usage.configured) {
-                        Text(
+                    when {
+                        usage == null -> Text(
+                            text = stringResource(R.string.portfolio_hero_no_rule),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = QrLibreColors.Muted,
+                        )
+                        usage.configured -> Text(
                             text = stringResource(
                                 R.string.portfolio_account_gmf,
                                 formatCop(usage.gmfMinor),
@@ -279,8 +303,7 @@ private fun PortafolioDetail(
                             style = MaterialTheme.typography.titleLarge,
                             color = QrLibreColors.Text,
                         )
-                    } else {
-                        Text(
+                        else -> Text(
                             text = stringResource(R.string.portfolio_unconfigured),
                             style = MaterialTheme.typography.bodyMedium,
                             color = QrLibreColors.Muted,
@@ -581,6 +604,12 @@ private fun PortafolioAccountCard(
                         color = QrLibreColors.Muted,
                     )
                 }
+            } else {
+                Text(
+                    text = stringResource(R.string.portfolio_hero_no_rule),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = QrLibreColors.Muted,
+                )
             }
         }
     }

@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.ui
 
 import co.asssie.qrlibre.domain.gmf.AccountUsage
+import co.asssie.qrlibre.domain.gmf.RadarDebit
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -37,3 +38,17 @@ internal fun limitingUsage(usages: List<AccountUsage>): AccountUsage? =
     usages
         .filter { it.configured && it.remainingMinor != null && it.remainingMinor > 0L }
         .minByOrNull { it.remainingMinor!! }
+
+/**
+ * The full edition shows an honest partial-coverage note unless email
+ * validation is active and paired; the LITE edition already has its own note.
+ */
+internal fun showsEmailCoverageNote(
+    lite: Boolean,
+    emailEnabled: Boolean,
+    hasToken: Boolean,
+): Boolean = !lite && !(emailEnabled && hasToken)
+
+/** Spent amount for an account: the summary usage when available, else its movements. */
+internal fun spentFor(usage: AccountUsage?, movements: List<RadarDebit>): Long =
+    usage?.spentMinor ?: movements.sumOf { it.amountMinor }
