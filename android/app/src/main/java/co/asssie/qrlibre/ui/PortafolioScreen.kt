@@ -660,6 +660,12 @@ private fun PortafolioDetail(
                     }
                 }
             }
+            Text(
+                text = stringResource(R.string.portfolio_detail_movements),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = 4.dp),
+            )
         }
         LazyColumn(
             modifier = Modifier
@@ -673,14 +679,6 @@ private fun PortafolioDetail(
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-        item(key = "movements-title") {
-            Text(
-                text = stringResource(R.string.portfolio_detail_movements),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-        }
         if (movements.isEmpty()) {
             item(key = "movements-empty") {
                 EmptyCard(stringResource(R.string.portfolio_detail_empty))
