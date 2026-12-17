@@ -130,3 +130,34 @@ fun showsPaymentCards(tab: HistoryTab): Boolean = when (tab) {
     HistoryTab.TODAY -> false
     HistoryTab.ALL -> true
 }
+
+/** Where the active capture phone's notices will actually go right now. */
+enum class HeroStatus {
+    ANNOUNCING_LOCAL,
+    SENDING_TO_SPEAKER,
+    LISTENING,
+    EMAIL_WATCH_ON,
+    EMAIL_WATCH_OFF,
+}
+
+/**
+ * The status line on Hoy. A stored speaker is only a destination while it is
+ * connected: a paired but disconnected speaker is not receiving, so with the
+ * local fallback enabled the phone announces here instead of claiming to send
+ * notices to a phone that is not listening.
+ */
+fun heroStatus(
+    emailOnly: Boolean,
+    emailWatch: Boolean,
+    announcingLocally: Boolean,
+    peerPaired: Boolean,
+    speakerConnected: Boolean,
+    localFallbackEnabled: Boolean,
+): HeroStatus = when {
+    emailOnly && emailWatch -> HeroStatus.EMAIL_WATCH_ON
+    emailOnly -> HeroStatus.EMAIL_WATCH_OFF
+    announcingLocally -> HeroStatus.ANNOUNCING_LOCAL
+    peerPaired && speakerConnected -> HeroStatus.SENDING_TO_SPEAKER
+    peerPaired && localFallbackEnabled -> HeroStatus.ANNOUNCING_LOCAL
+    else -> HeroStatus.LISTENING
+}
