@@ -497,7 +497,7 @@
     <string name="hero_week_period">统计周：%1$s</string>
     <string name="hero_week_scope">每周统计也包含每日营业时间以外的收款。</string>
     <string name="hero_showing_on_display">正在关联的显示屏上显示</string>
-    <string name="portfolio_hero_title">本月 4×1000</string>
+    <string name="portfolio_hero_title">本月收款</string>
     <string name="portfolio_hero_no_rule">本年无 GMF 规则</string>
     <string name="portfolio_remaining">%1$s 是距离 %2$s 开始收取 4×1000 还差的金额</string>
     <string name="portfolio_exhausted">%1$s 的免税额已用完：开始估算 4×1000</string>
@@ -526,4 +526,5 @@
     <string name="portfolio_source_email">邮件</string>
     <string name="portfolio_how_title">如何计算</string>
     <string name="portfolio_how_body">4×1000（0.4%）按本月超出免税额的支出估算：储蓄账户已标记则为 350 UVT，小额存款为 65 UVT。活期账户和未标记的储蓄账户从第一比索起缴纳。</string>
+    <string name="portfolio_received_how_body">统计本月通过应用或邮件收到的已验证收款，不计未验证通知和重复付款。</string>
 </resources>
