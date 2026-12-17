@@ -753,9 +753,6 @@ private fun SpeakerHero(
                 }
             }
             DetailsLink(onClick = onOpenDetails)
-            if (onSelectTab != null) {
-                HeroActionRow(onSelectTab = onSelectTab, onOpenSettings = onOpenSettings)
-            }
         }
     }
 }
@@ -1187,9 +1184,6 @@ private fun ActiveSummary(
                 )
             }
             DetailsLink(onClick = onOpenDetails)
-            if (onSelectTab != null) {
-                HeroActionRow(onSelectTab = onSelectTab, onOpenSettings = onOpenSettings)
-            }
         }
     }
 }
@@ -1207,38 +1201,15 @@ private fun DetailsLink(onClick: () -> Unit) {
     ) {
         Text(
             text = stringResource(R.string.home_details_action),
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelLarge,
             color = QrLibreColors.Muted,
         )
         Icon(
             painter = painterResource(R.drawable.ic_chevron_right),
             contentDescription = null,
             tint = QrLibreColors.Muted,
-            modifier = Modifier.size(14.dp),
+            modifier = Modifier.size(16.dp),
         )
-    }
-}
-
-@Composable
-private fun HeroActionRow(
-    onSelectTab: (RootTab) -> Unit,
-    onOpenSettings: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 12.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-    ) {
-        LemonActionButton(R.drawable.ic_list, stringResource(R.string.nav_history)) {
-            onSelectTab(RootTab.HISTORIAL)
-        }
-        LemonActionButton(R.drawable.ic_qr, stringResource(R.string.nav_qr)) {
-            onSelectTab(RootTab.QR)
-        }
-        LemonActionButton(R.drawable.ic_settings, stringResource(R.string.settings_title)) {
-            onOpenSettings()
-        }
     }
 }
 
