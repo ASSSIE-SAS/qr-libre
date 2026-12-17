@@ -90,6 +90,8 @@ import co.asssie.qrlibre.data.preferences.DayCutoffStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.domain.NEQUI_PACKAGE
 import co.asssie.qrlibre.domain.NoticeKind
+import co.asssie.qrlibre.data.preferences.SpeakerCredit
+import co.asssie.qrlibre.data.preferences.SpeakerCreditStore
 import co.asssie.qrlibre.data.preferences.SpeakerTotalStore
 import co.asssie.qrlibre.domain.LocalDayRange
 import co.asssie.qrlibre.domain.classifyNotice
@@ -158,6 +160,8 @@ internal fun HistoryScreen(
     var dayTick by remember { mutableStateOf(0) }
     // Read on resume so the panel reflects a toggle done in Settings.
     var emailWatch by remember { mutableStateOf(EmailWatchSetting.isEnabled(context)) }
+    val speakerMode = role == DeviceRole.SPEAKER
+    var speakerCredits by remember { mutableStateOf<List<SpeakerCredit>?>(null) }
 
     LaunchedEffect(role, version, dayTick, dayStartHour, dayEndHour, speakerState.lastMessage?.counter) {
         // A prefetched page must not hit the DB until its tab is actually
@@ -166,8 +170,13 @@ internal fun HistoryScreen(
             snapshotFlow { loadAllowed() }.first { it }
         }
         val loaded = withContext(Dispatchers.IO) {
-            val rows = db.recentCaptures()
+            val rows = if (role == DeviceRole.SPEAKER) emptyList() else db.recentCaptures()
             val now = System.currentTimeMillis()
+            val credits = if (role == DeviceRole.SPEAKER) {
+                SpeakerCreditStore(context).entries(now)
+            } else {
+                null
+            }
             val range = localDayRange(now, startHour = dayStartHour, endHour = dayEndHour)
             val weekRange = localWeekRange(now, startHour = dayStartHour)
             val daily: TodayVerifiedTotals?
@@ -209,9 +218,11 @@ internal fun HistoryScreen(
                 weekCount = weekly?.count,
                 dayRange = range,
                 weekRange = weekRange,
+                speakerCredits = credits,
             )
         }
         captures = loaded.recent
+        speakerCredits = loaded.speakerCredits
         todayTotal = loaded.total
         todayCount = loaded.count
         weekTotal = loaded.weekTotal
@@ -281,7 +292,9 @@ internal fun HistoryScreen(
     val list = captures
     // A notice that copies Nequi's wording but comes from another package is
     // an impostor; the credit rule already keeps it out of the day's total.
-    val lookalike = remember(list) { list?.let(::hasNequiLookalike) == true }
+    val lookalike = remember(list) {
+        if (speakerMode) false else list?.let(::hasNequiLookalike) == true
+    }
     var query by rememberSaveable { mutableStateOf("") }
     var appFilter by rememberSaveable { mutableStateOf("") }
     val historyCredits = remember(list) {
@@ -292,9 +305,20 @@ internal fun HistoryScreen(
             filterCaptures(rows, HistoryFilter(query, appFilter.ifBlank { null }))
         }
     }
-    val apps = remember(historyCredits) {
-        historyCredits?.map { capture -> capture.app }?.distinct()?.sorted().orEmpty()
+    val speakerFiltered = remember(speakerCredits, query, appFilter) {
+        speakerCredits?.let { rows ->
+            filterSpeakerCredits(rows, HistoryFilter(query, appFilter.ifBlank { null }))
+        }
     }
+    val apps = remember(historyCredits, speakerCredits, speakerMode) {
+        if (speakerMode) {
+            speakerCredits?.map { credit -> credit.app }?.distinct()?.sorted().orEmpty()
+        } else {
+            historyCredits?.map { capture -> capture.app }?.distinct()?.sorted().orEmpty()
+        }
+    }
+    val hasItems = if (speakerMode) !speakerCredits.isNullOrEmpty() else !list.isNullOrEmpty()
+    val historyLoading = if (speakerMode) speakerCredits == null else list == null
     // The stored rows stay untouched; the selected tab only decides what this
     // screen paints. Export, the detail view and the clear action still use
     // the full stored table. Only the credit count matters on "Hoy": it tells
@@ -304,10 +328,14 @@ internal fun HistoryScreen(
         list?.let { rows -> visibleTabCaptures(rows, HistoryTab.TODAY, ::classifyCapture) }
     }
     val hero = historyHeroFor(role)
-    val presentation = remember(status, todayCredits, hero) {
+    val presentation = remember(status, todayCredits, hero, speakerCredits, speakerMode) {
         resolveHistoryPresentation(
             status = status,
-            hasCaptures = !todayCredits.isNullOrEmpty(),
+            hasCaptures = if (speakerMode) {
+                !speakerCredits.isNullOrEmpty()
+            } else {
+                !todayCredits.isNullOrEmpty()
+            },
             hero = hero,
             listenerRequired = !emailOnly,
         )
@@ -383,11 +411,11 @@ internal fun HistoryScreen(
                     ) {
                     HistoryTitleRow(
                         tab = tab,
-                        hasList = !list.isNullOrEmpty(),
+                        hasList = hasItems,
                         onOpenSettings = onOpenSettings,
                         onClearRequested = { confirmClear = true },
                     )
-                    if (!list.isNullOrEmpty()) {
+                    if (hasItems) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = query,
@@ -425,7 +453,11 @@ internal fun HistoryScreen(
                     // The count rides in the pinned block: it only leaves
                     // when the filter empties the list (the empty state
                     // below takes its place).
-                    val toolbarCount = filtered.orEmpty().size
+                    val toolbarCount = if (speakerMode) {
+                        speakerFiltered.orEmpty().size
+                    } else {
+                        filtered.orEmpty().size
+                    }
                     if (toolbarCount > 0) {
                         Text(
                             text = pluralStringResource(
@@ -462,7 +494,7 @@ internal fun HistoryScreen(
             item {
                 HistoryTitleRow(
                     tab = tab,
-                    hasList = !list.isNullOrEmpty(),
+                    hasList = hasItems,
                     onOpenSettings = onOpenSettings,
                     onClearRequested = { confirmClear = true },
                 )
@@ -591,7 +623,7 @@ internal fun HistoryScreen(
             }
         }
 
-        if (list == null) {
+        if (historyLoading) {
             // A mirror of the rows that are coming: the layout holds its
             // room and the pulse says "loading" without a bare spinner.
             items(skeletonRowCount(tab)) {
@@ -601,21 +633,28 @@ internal fun HistoryScreen(
             // "Historial": the stored evidence list, newest first, detail on
             // tap. The search and app filter only change what is painted; the
             // stored rows, export and clear action are untouched.
-            val visible = filtered.orEmpty()
-            if (visible.isEmpty()) {
+            val visibleCaptures = filtered.orEmpty()
+            val visibleCredits = speakerFiltered.orEmpty()
+            val visibleEmpty = if (speakerMode) visibleCredits.isEmpty() else visibleCaptures.isEmpty()
+            if (visibleEmpty) {
+                val emptyMessage = when {
+                    query.isNotBlank() || appFilter.isNotBlank() -> R.string.history_search_empty
+                    speakerMode -> R.string.history_speaker_empty
+                    else -> R.string.history_all_empty
+                }
                 item {
-                    TabEmpty(
-                        stringResource(
-                            if (query.isBlank() && appFilter.isBlank()) {
-                                R.string.history_all_empty
-                            } else {
-                                R.string.history_search_empty
-                            },
-                        ),
+                    TabEmpty(stringResource(emptyMessage))
+                }
+            } else if (speakerMode) {
+                items(visibleCredits, key = { credit -> credit.uid }) { credit ->
+                    SpeakerCreditRow(
+                        credit = credit,
+                        hideBalance = hideBalance,
+                        modifier = Modifier.animateItem(),
                     )
                 }
             } else {
-                items(visible, key = { capture -> capture.id }) { capture ->
+                items(visibleCaptures, key = { capture -> capture.id }) { capture ->
                     CaptureListRow(
                         capture = capture,
                         onOpen = { openCapture = capture },
@@ -641,7 +680,14 @@ internal fun HistoryScreen(
                     onClick = {
                         confirmClear = false
                         scope.launch {
-                            withContext(Dispatchers.IO) { db.clear() }
+                            withContext(Dispatchers.IO) {
+                                if (speakerMode) {
+                                    SpeakerCreditStore(context).clear()
+                                    SpeakerTotalStore(context).clear()
+                                } else {
+                                    db.clear()
+                                }
+                            }
                             CaptureEvents.notifyChanged()
                         }
                     },
@@ -1491,6 +1537,65 @@ private fun CaptureListRow(
 }
 
 @Composable
+private fun SpeakerCreditRow(
+    credit: SpeakerCredit,
+    hideBalance: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    FlatCard(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(QrLibreColors.LimeSoft),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = credit.app.trim().take(1).uppercase().ifEmpty { "?" },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = credit.app,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = formatTimestamp(credit.epochMs),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = heroAmountText(credit.amountMinor, hideBalance),
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontFeatureSettings = "tnum",
+                ),
+                color = QrLibreColors.Text,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
 internal fun CaptureLabelPill(text: String) {
     Box(
         modifier = Modifier
@@ -1525,6 +1630,7 @@ private data class LoadedHistory(
     val weekCount: Long?,
     val dayRange: LocalDayRange,
     val weekRange: LocalDayRange,
+    val speakerCredits: List<SpeakerCredit>? = null,
 )
 
 /**

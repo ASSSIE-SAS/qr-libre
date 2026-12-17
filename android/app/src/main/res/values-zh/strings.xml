@@ -55,6 +55,7 @@
     <string name="permission_missing_headline">缺少权限</string>
     <string name="permission_grant_action">授予权限</string>
     <string name="history_all_empty">还没有捕获到通知。</string>
+    <string name="history_speaker_empty">还没有收到另一部手机的付款。</string>
 
     <string name="breb_qr_headline">你的收款二维码</string>
     <string name="breb_qr_empty">把你的银行 Bre-B 二维码保存在这里，有人要付款时出示。</string>
