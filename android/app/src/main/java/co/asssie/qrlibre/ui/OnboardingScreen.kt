@@ -38,6 +38,7 @@ import co.asssie.qrlibre.R
  */
 internal enum class OnboardingStep {
     VALUE,
+    RADAR,
     ACCESS,
     PAIR,
     ;
@@ -96,6 +97,7 @@ internal fun OnboardingScreen(
                 Text(
                     text = when (step) {
                         OnboardingStep.VALUE -> stringResource(R.string.onboarding_value_title)
+                        OnboardingStep.RADAR -> stringResource(R.string.onboarding_value_title)
                         OnboardingStep.ACCESS -> stringResource(R.string.onboarding_access_title)
                         OnboardingStep.PAIR -> stringResource(
                             if (displayAvailable) {
@@ -112,6 +114,7 @@ internal fun OnboardingScreen(
                 Text(
                     text = when (step) {
                         OnboardingStep.VALUE -> stringResource(R.string.onboarding_value_body)
+                        OnboardingStep.RADAR -> stringResource(R.string.onboarding_value_body)
                         OnboardingStep.ACCESS -> stringResource(R.string.onboarding_access_body)
                         OnboardingStep.PAIR -> stringResource(
                             if (displayAvailable) {
@@ -169,7 +172,9 @@ internal fun OnboardingScreen(
                     }
                 }
                 when (step) {
-                    OnboardingStep.VALUE -> Button(
+                    OnboardingStep.VALUE,
+                    OnboardingStep.RADAR,
+                    -> Button(
                         onClick = advance,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
