@@ -367,8 +367,8 @@ internal fun QrLibreApp(
                                 )
                             }
 
-                            // "Historial" is the stored evidence list, every
-                            // kind, with detail on tap.
+                            // "Historial" lists incoming payments, newest
+                            // first, with detail on tap.
                             RootTab.HISTORIAL -> HistoryScreen(
                                 status = listenerStatus,
                                 tab = HistoryTab.ALL,
