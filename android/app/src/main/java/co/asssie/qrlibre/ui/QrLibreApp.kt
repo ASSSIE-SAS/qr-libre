@@ -548,6 +548,7 @@ internal fun QrLibreApp(
                                         DevBanner()
                                     }
                                     PortafolioScreen(
+                                        role = role,
                                         onSelectTab = selectRootTab,
                                         onOpenSettings = openSettings,
                                     )

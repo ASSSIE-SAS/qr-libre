@@ -505,7 +505,7 @@
     <string name="hero_week_period">Week: %1$s</string>
     <string name="hero_week_scope">The week also includes credits outside daily hours.</string>
     <string name="hero_showing_on_display">Showing on the linked display</string>
-    <string name="portfolio_hero_title">4×1000 this month</string>
+    <string name="portfolio_hero_title">Received this month</string>
     <string name="portfolio_hero_no_rule">No GMF rule for this year</string>
     <string name="portfolio_remaining">%1$s left before the 4×1000 starts in %2$s</string>
     <string name="portfolio_exhausted">Allowance used up in %1$s: 4×1000 is now estimated</string>
@@ -534,4 +534,5 @@
     <string name="portfolio_source_email">Email</string>
     <string name="portfolio_how_title">How it\'s calculated</string>
     <string name="portfolio_how_body">The 4×1000 (0.4%) is estimated on this month\'s outflows above the exempt allowance: 350 UVT if the savings account is marked or 65 UVT in a low-amount deposit. Checking accounts and unmarked savings accounts pay from the first peso.</string>
+    <string name="portfolio_received_how_body">Adds up verified payments received this month from apps or email. It does not count unverified notices or duplicate payments.</string>
 </resources>

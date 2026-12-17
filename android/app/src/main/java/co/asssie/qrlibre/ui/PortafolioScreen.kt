@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -55,7 +56,10 @@ import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.data.persistence.CapturesDb
 import co.asssie.qrlibre.data.persistence.EmailObservationsDb
 import co.asssie.qrlibre.data.persistence.RadarStore
+import co.asssie.qrlibre.data.preferences.DeviceRole
+import co.asssie.qrlibre.data.preferences.SpeakerTotalStore
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
+import co.asssie.qrlibre.domain.LocalDayRange
 import co.asssie.qrlibre.domain.gmf.AccountProduct
 import co.asssie.qrlibre.domain.gmf.AccountUsage
 import co.asssie.qrlibre.domain.gmf.GmfRules
@@ -75,6 +79,7 @@ private data class PortafolioState(
     val accounts: List<RadarAccount>,
     val summary: RadarSummary?,
     val debits: List<RadarDebit>,
+    val monthCredits: TodayVerifiedTotals?,
 )
 
 /** Last loaded snapshot so a returning tab paints data on its first frame. */
@@ -94,6 +99,7 @@ private val productOptions = listOf(
  */
 @Composable
 internal fun PortafolioScreen(
+    role: DeviceRole,
     onSelectTab: (RootTab) -> Unit,
     onOpenSettings: () -> Unit,
 ) {
@@ -106,21 +112,44 @@ internal fun PortafolioScreen(
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var showHow by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(captureVersion, configVersion) {
+    LaunchedEffect(role, captureVersion, configVersion) {
         state = withContext(Dispatchers.IO) {
             val now = System.currentTimeMillis()
             // Existing installs keep credits from before accounts were listed;
             // backfill from the saved history and email observations first.
-            store.ensureAccountsFromCaptures(CapturesDb.get(context).recentCaptures())
+            val capturesDb = CapturesDb.get(context)
+            store.ensureAccountsFromCaptures(capturesDb.recentCaptures())
             store.ensureAccountsFromObservations(EmailObservationsDb.get(context).recent())
             val accounts = store.accounts()
             val window = monthWindow(now)
+            val monthRange = LocalDayRange(window.startMs, window.endExclusiveMs)
+            val monthCredits = runCatching {
+                if (role == DeviceRole.SPEAKER) {
+                    historyWindowTotals(
+                        role,
+                        emptyList(),
+                        SpeakerTotalStore(context).entries(now),
+                        monthRange,
+                    )
+                } else {
+                    historyWindowTotals(
+                        role,
+                        capturesDb.capturesBetween(monthRange.startMs, monthRange.endMs),
+                        emptyList(),
+                        monthRange,
+                    )
+                }
+            }.getOrNull()
             val debits = store.debitsBetween(window.startMs, window.endExclusiveMs)
             val year = Instant.ofEpochMilli(now).atZone(ZoneId.of("America/Bogota")).year
             val rule = GmfRules.forYear(year)
             val summary = rule?.let { summarize(accounts, debits, now, it) }
-            PortafolioState(accounts = accounts, summary = summary, debits = debits)
-                .also { PortafolioCache.state = it }
+            PortafolioState(
+                accounts = accounts,
+                summary = summary,
+                debits = debits,
+                monthCredits = monthCredits,
+            ).also { PortafolioCache.state = it }
         }
     }
 
@@ -141,9 +170,6 @@ internal fun PortafolioScreen(
             onBack = { selected = null },
         )
         return
-    }
-    val names = remember(loaded.accounts) {
-        loaded.accounts.associate { it.entityKey to it.displayName }
     }
     val navigationBottom = WindowInsets.navigationBars
         .asPaddingValues()
@@ -188,8 +214,7 @@ internal fun PortafolioScreen(
                         .padding(top = TabsCardOverlap),
                 ) {
                     PortafolioHero(
-                        summary = loaded.summary,
-                        names = names,
+                        credits = loaded.monthCredits,
                         showHow = showHow,
                         onToggleHow = { showHow = !showHow },
                     )
@@ -498,14 +523,23 @@ private fun productLabel(product: AccountProduct): Int = when (product) {
 
 @Composable
 private fun PortafolioHero(
-    summary: RadarSummary?,
-    names: Map<String, String>,
+    credits: TodayVerifiedTotals?,
     showHow: Boolean,
     onToggleHow: () -> Unit,
 ) {
-    // Lemon-style card: the month's figure sits in ink on a white card and
-    // the explanation hides behind the info glyph, like the reference wallet.
+    // Lemon-style card: the month's incoming total sits in ink on a white
+    // card and the explanation hides behind the info glyph.
     val howLabel = stringResource(R.string.portfolio_action_como)
+    val count = credits?.count
+    val countText = when {
+        count == null -> null
+        count == 0L -> stringResource(R.string.hero_today_zero)
+        else -> pluralStringResource(
+            R.plurals.hero_today_payments,
+            count.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt(),
+            count,
+        )
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -521,79 +555,49 @@ private fun PortafolioHero(
             .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+            Text(
+                text = stringResource(R.string.portfolio_hero_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = QrLibreColors.Muted,
+            )
+            Spacer(Modifier.width(2.dp))
+            IconButton(
+                onClick = onToggleHow,
+                modifier = Modifier
+                    .size(36.dp)
+                    .semantics { contentDescription = howLabel },
             ) {
-                Text(
-                    text = stringResource(R.string.portfolio_hero_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = QrLibreColors.Muted,
-                )
-                Spacer(Modifier.width(2.dp))
-                IconButton(
-                    onClick = onToggleHow,
-                    modifier = Modifier
-                        .size(36.dp)
-                        .semantics { contentDescription = howLabel },
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_info),
-                        contentDescription = null,
-                        tint = QrLibreColors.Muted,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
-            if (summary == null) {
-                Text(
-                    text = stringResource(R.string.portfolio_hero_no_rule),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = QrLibreColors.Text,
-                )
-            } else {
-                Text(
-                    text = formatCop(summary.totalGmfMinor),
-                    style = MaterialTheme.typography.displayMedium,
-                    color = QrLibreColors.Text,
-                )
-                val limiting = limitingUsage(summary.usages)
-                val exhausted = summary.usages.firstOrNull {
-                    cupoStatus(it) == CupoStatus.EXHAUSTED
-                }
-                if (limiting != null) {
-                    val name = names[limiting.entityKey] ?: limiting.entityKey
-                    Text(
-                        text = stringResource(
-                            R.string.portfolio_remaining,
-                            formatCop(limiting.remainingMinor ?: 0L),
-                            name,
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = QrLibreColors.Muted,
-                    )
-                } else if (exhausted != null) {
-                    val name = names[exhausted.entityKey] ?: exhausted.entityKey
-                    Text(
-                        text = stringResource(R.string.portfolio_exhausted, name),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = QrLibreColors.Muted,
-                    )
-                }
-            }
-            if (showHow) {
-                Text(
-                    text = stringResource(R.string.portfolio_how_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.Muted,
-                    modifier = Modifier.padding(top = 4.dp),
+                Icon(
+                    painter = painterResource(R.drawable.ic_info),
+                    contentDescription = null,
+                    tint = QrLibreColors.Muted,
+                    modifier = Modifier.size(18.dp),
                 )
             }
+        }
+        Text(
+            text = credits?.let { formatCop(it.totalMinor) } ?: "—",
+            style = MaterialTheme.typography.displayMedium,
+            color = QrLibreColors.Text,
+        )
+        countText?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = QrLibreColors.Muted,
+            )
+        }
+        if (showHow) {
+            Text(
+                text = stringResource(R.string.portfolio_received_how_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = QrLibreColors.Muted,
+                modifier = Modifier.padding(top = 4.dp),
+            )
         }
     }
 }
