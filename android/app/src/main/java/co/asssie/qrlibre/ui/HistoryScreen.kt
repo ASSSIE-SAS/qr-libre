@@ -1235,75 +1235,92 @@ internal fun HistoryTitleRow(
     modifier: Modifier = Modifier,
 ) {
     val settingsLabel = stringResource(R.string.settings_open)
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            // The list's top padding is 0 so the pinned header can sit
-            // flush; the title row owns the 16dp here.
-            .padding(top = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val clearLabel = stringResource(R.string.history_clear)
+    if (tab == HistoryTab.ALL) {
         Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            // "Inicio" is one answer per screen: the hero already says
-            // it, so only "Historial" carries a big headline here.
-            if (tab == HistoryTab.ALL) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     text = stringResource(R.string.history_headline_history),
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
+                if (hasList) {
+                    IconButton(
+                        onClick = onClearRequested,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .semantics {
+                                contentDescription = clearLabel
+                            },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_trash),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(4.dp))
+                }
+                IconButton(
+                    onClick = onOpenSettings,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .semantics {
+                            contentDescription = settingsLabel
+                        },
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_settings),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
             }
-            // The disclaimer is one compact lime chip, not a long
-            // gray sentence: a glance reads it and moves on.
             HistoryNoteChip()
         }
-        // The chip ends here and the gear owns its own 48dp of
-        // breathing room: they can never crowd each other again.
-        Spacer(Modifier.width(12.dp))
-        if (tab == HistoryTab.ALL && hasList) {
-            val clearLabel = stringResource(R.string.history_clear)
+    } else {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(modifier = Modifier.weight(1f)) {
+                HistoryNoteChip()
+            }
+            Spacer(Modifier.width(12.dp))
             IconButton(
-                onClick = onClearRequested,
+                onClick = onOpenSettings,
                 modifier = Modifier
                     .size(48.dp)
                     .semantics {
-                        contentDescription = clearLabel
+                        contentDescription = settingsLabel
                     },
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_trash),
+                    painter = painterResource(R.drawable.ic_settings),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(24.dp),
                 )
             }
-            Spacer(Modifier.width(4.dp))
-        }
-        IconButton(
-            onClick = onOpenSettings,
-            modifier = Modifier
-                .size(48.dp)
-                .semantics {
-                    contentDescription = settingsLabel
-                },
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_settings),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(24.dp),
-            )
         }
     }
 }
 
-/**
- * The one-line disclaimer under the header: a compact lime chip with a bell,
- * so the honest caveat reads at a glance instead of as a gray sentence.
- */
 @Composable
 private fun HistoryNoteChip() {
     Row(
