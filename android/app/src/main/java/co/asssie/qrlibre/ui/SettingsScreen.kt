@@ -57,7 +57,6 @@ import co.asssie.qrlibre.data.network.AppVersionInfo
 import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.pairing.PairingSummary
 import co.asssie.qrlibre.pairing.pairingSummary
-import co.asssie.qrlibre.speaker.SpeakerService
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -141,13 +140,6 @@ internal fun SettingsScreen(
     // Read on every entry so returning from the display screen shows the name
     // the pairer just persisted.
     val displayId = pairingStore.displayId()
-    // A bonded display is another destination, so local announcing has no
-    // effect while it is stored, exactly like a paired speaker.
-    val displayBonded = pairingStore.displayAddress() != null
-    // The switch paints the effective state: a paired capture delegates, so it
-    // reads off even while the stored preference stays on for a later unpair.
-    var announceLocal by remember(pairingStore) { mutableStateOf(pairingStore.announceLocal()) }
-    val announceAvailable = pairing.peerName == null && !displayBonded
     var updateCheck by remember { mutableStateOf<UpdateCheckState>(UpdateCheckState.Idle) }
     var availableUpdate by remember { mutableStateOf<AppVersionInfo?>(null) }
 
@@ -241,40 +233,6 @@ internal fun SettingsScreen(
                     checked = darkTheme,
                     enabled = true,
                     onCheckedChange = onDarkThemeChange,
-                )
-                SettingsDivider()
-            }
-
-            if (!isLite && isCapture) {
-                SettingsToggleRow(
-                    title = stringResource(R.string.announce_local_title),
-                    detail = when {
-                        // The stored choice also decides whether this phone
-                        // covers for a speaker or a display that is not
-                        // connected.
-                        pairing.peerName != null && announceLocal ->
-                            stringResource(R.string.announce_local_delegated_fallback)
-
-                        pairing.peerName != null ->
-                            stringResource(R.string.announce_local_delegated)
-
-                        displayBonded && announceLocal ->
-                            stringResource(R.string.announce_local_display_fallback)
-
-                        displayBonded ->
-                            stringResource(R.string.announce_local_display)
-
-                        else -> null
-                    },
-                    checked = announceLocal && announceAvailable,
-                    enabled = announceAvailable,
-                    onCheckedChange = { enabled ->
-                        pairingStore.setAnnounceLocal(enabled)
-                        announceLocal = enabled
-                        // The service owns the voice, so the toggle is applied
-                        // by reconciling it now instead of on the next launch.
-                        SpeakerService.reconcile(context)
-                    },
                 )
                 SettingsDivider()
             }
