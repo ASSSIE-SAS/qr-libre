@@ -489,11 +489,12 @@
     <string name="hero_speaker_recovery_title">Modo parlante sin teléfono vinculado</string>
     <string name="hero_speaker_recovery_body">Para sumar los pagos de tus apps o correo, abre Emparejamiento y elige “Usar solo este teléfono”. No se borra tu historial local.</string>
     <string name="hero_speaker_recovery_action">Cambiar a uso individual</string>
-    <string name="hero_total_source_local">Saldo de los abonos reconocidos con origen verificado en este teléfono, por apps o correo. No es una confirmación bancaria.</string>
-    <string name="hero_total_source_speaker">Saldo recibido por Bluetooth. Los avisos locales de Historial no se suman aquí.</string>
-    <string name="history_local_source_detail">Avisos guardados en este teléfono. En modo parlante, Hoy muestra un saldo separado de lo recibido por Bluetooth.</string>
-    <string name="hero_day_period">Día calculado: %1$s</string>
-    <string name="hero_week_period">Semana calculada: %1$s</string>
-    <string name="hero_week_scope">La semana incluye también los abonos fuera del horario diario. La hora final de cada período no se incluye.</string>
+    <string name="hero_calculation_details">Cómo se calcula el saldo</string>
+    <string name="hero_total_source_local">Suma los abonos verificados guardados en este teléfono, por apps o correo.</string>
+    <string name="hero_total_source_speaker">Suma lo recibido por Bluetooth del otro teléfono. Los avisos locales de este teléfono no se suman aquí.</string>
+    <string name="hero_day_period">Día: %1$s</string>
+    <string name="hero_day_period_full">Día: %1$s · todo el día</string>
+    <string name="hero_week_period">Semana: %1$s</string>
+    <string name="hero_week_scope">La semana incluye también los abonos fuera del horario diario.</string>
     <string name="hero_showing_on_display">Mostrando en la pantalla vinculada</string>
 </resources>

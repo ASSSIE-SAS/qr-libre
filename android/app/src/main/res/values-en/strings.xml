@@ -481,11 +481,12 @@
     <string name="hero_speaker_recovery_title">Speaker mode with no linked phone</string>
     <string name="hero_speaker_recovery_body">To total payments from your apps or email, open Pairing and choose “Use only this phone”. Your local history is not deleted.</string>
     <string name="hero_speaker_recovery_action">Switch to single-phone use</string>
-    <string name="hero_total_source_local">Balance of recognized credits with verified origin on this phone, from apps or email. This is not bank confirmation.</string>
-    <string name="hero_total_source_speaker">Balance received over Bluetooth. Local notices in History are not added here.</string>
-    <string name="history_local_source_detail">Notices saved on this phone. In speaker mode, Today shows a separate balance received over Bluetooth.</string>
-    <string name="hero_day_period">Calculated day: %1$s</string>
-    <string name="hero_week_period">Calculated week: %1$s</string>
-    <string name="hero_week_scope">The week also includes credits outside daily hours. Each period excludes its end time.</string>
+    <string name="hero_calculation_details">How the balance is calculated</string>
+    <string name="hero_total_source_local">Adds up verified credits saved on this phone, from apps or email.</string>
+    <string name="hero_total_source_speaker">Adds up what the other phone sent over Bluetooth. Local notices on this phone are not added here.</string>
+    <string name="hero_day_period">Day: %1$s</string>
+    <string name="hero_day_period_full">Day: %1$s · all day</string>
+    <string name="hero_week_period">Week: %1$s</string>
+    <string name="hero_week_scope">The week also includes credits outside daily hours.</string>
     <string name="hero_showing_on_display">Showing on the linked display</string>
 </resources>

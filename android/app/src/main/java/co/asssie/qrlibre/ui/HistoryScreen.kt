@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,6 +51,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -91,6 +93,7 @@ import co.asssie.qrlibre.speaker.AnnouncementGate
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.time.ZoneId
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -414,16 +417,6 @@ internal fun HistoryScreen(
             item { NequiLookalikeWarning() }
         }
 
-        if (tab == HistoryTab.ALL) {
-            item {
-                Text(
-                    text = stringResource(R.string.history_local_source_detail),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-
         if (tab == HistoryTab.ALL && !list.isNullOrEmpty()) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -512,33 +505,11 @@ internal fun HistoryScreen(
                 }
             }
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = stringResource(
-                            if (role == DeviceRole.SPEAKER) R.string.hero_total_source_speaker
-                            else R.string.hero_total_source_local,
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    totalRanges?.let { (day, week) ->
-                        Text(
-                            text = stringResource(R.string.hero_day_period, formatTotalPeriod(day)),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            text = stringResource(R.string.hero_week_period, formatTotalPeriod(week)),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.hero_week_scope),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                TotalCalculationDetails(
+                    role = role,
+                    dayRange = totalRanges?.first,
+                    weekRange = totalRanges?.second,
+                )
             }
         }
 
@@ -1132,6 +1103,82 @@ private fun ActiveSummary(
                 color = muted,
                 modifier = Modifier.padding(top = 4.dp),
             )
+        }
+    }
+}
+
+/**
+ * One quiet line under the hero. The long explanations stay behind a tap so
+ * the total stays the only protagonist of "Hoy".
+ */
+@Composable
+private fun TotalCalculationDetails(
+    role: DeviceRole,
+    dayRange: LocalDayRange?,
+    weekRange: LocalDayRange?,
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(8.dp))
+                .clickable { expanded = !expanded }
+                .padding(vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.hero_calculation_details),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Icon(
+                painter = painterResource(R.drawable.ic_chevron_right),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .size(14.dp)
+                    .rotate(if (expanded) 90f else 0f),
+            )
+        }
+        AnimatedVisibility(visible = expanded) {
+            Column(
+                modifier = Modifier.padding(bottom = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = stringResource(
+                        if (role == DeviceRole.SPEAKER) R.string.hero_total_source_speaker
+                        else R.string.hero_total_source_local,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                dayRange?.let {
+                    Text(
+                        text = if (isFullLocalDay(it, ZoneId.systemDefault())) {
+                            stringResource(R.string.hero_day_period_full, formatLocalDate(it.startMs))
+                        } else {
+                            stringResource(R.string.hero_day_period, formatTotalPeriod(it))
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                weekRange?.let {
+                    Text(
+                        text = stringResource(R.string.hero_week_period, formatTotalPeriod(it)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.hero_week_scope),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

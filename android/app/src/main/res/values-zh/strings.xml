@@ -475,11 +475,12 @@
     <string name="hero_speaker_recovery_title">播报模式尚未关联其他手机</string>
     <string name="hero_speaker_recovery_body">要统计本机应用或邮件中的收款，请打开配对并选择“只用这部手机”。本机历史记录不会删除。</string>
     <string name="hero_speaker_recovery_action">切换为单机使用</string>
-    <string name="hero_total_source_local">统计本机应用或邮件中已识别且来源已验证的收款通知。这不是银行付款确认。</string>
-    <string name="hero_total_source_speaker">统计通过蓝牙收到的金额，不包含历史记录中的本机通知。</string>
-    <string name="history_local_source_detail">保存在本机的通知。播报模式下，今日显示通过蓝牙收到的独立金额。</string>
+    <string name="hero_calculation_details">余额如何计算</string>
+    <string name="hero_total_source_local">统计本机应用或邮件中已验证的收款。</string>
+    <string name="hero_total_source_speaker">统计另一部手机通过蓝牙发来的金额，不包含本机通知。</string>
     <string name="hero_day_period">统计日：%1$s</string>
+    <string name="hero_day_period_full">统计日：%1$s · 全天</string>
     <string name="hero_week_period">统计周：%1$s</string>
-    <string name="hero_week_scope">每周统计也包含每日营业时间以外的收款。每个时段均不包含结束时刻。</string>
+    <string name="hero_week_scope">每周统计也包含每日营业时间以外的收款。</string>
     <string name="hero_showing_on_display">正在关联的显示屏上显示</string>
 </resources>

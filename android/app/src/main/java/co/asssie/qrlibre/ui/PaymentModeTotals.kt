@@ -8,6 +8,7 @@ import co.asssie.qrlibre.domain.LocalDayRange
 import co.asssie.qrlibre.domain.classifyNotice
 import co.asssie.qrlibre.domain.parsePaymentNotice
 import java.time.Instant
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -32,8 +33,35 @@ internal fun historyWindowTotals(
 internal fun showsSinglePhoneRecovery(role: DeviceRole, peerName: String?): Boolean =
     role == DeviceRole.SPEAKER && peerName.isNullOrBlank()
 
+/** Date-only label, used for windows where clocks would read as noise. */
+internal fun formatLocalDate(epochMs: Long, zone: ZoneId = ZoneId.systemDefault()): String =
+    DateTimeFormatter.ofPattern("d/MM", Locale.ROOT).withZone(zone)
+        .format(Instant.ofEpochMilli(epochMs))
+
+/** A 00:00→00:00 window is a full calendar day; show "all day", not clocks. */
+internal fun isFullLocalDay(range: LocalDayRange, zone: ZoneId): Boolean {
+    val start = Instant.ofEpochMilli(range.startMs).atZone(zone)
+    val end = Instant.ofEpochMilli(range.endMs).atZone(zone)
+    return start.toLocalTime() == LocalTime.MIDNIGHT &&
+        end.toLocalTime() == LocalTime.MIDNIGHT &&
+        end.toLocalDate() == start.toLocalDate().plusDays(1)
+}
+
 /** Shows both dates so an overnight shift cannot look like an inverted range. */
 internal fun formatTotalPeriod(range: LocalDayRange, zone: ZoneId = ZoneId.systemDefault()): String {
-    val format = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm", Locale.ROOT).withZone(zone)
-    return "${format.format(Instant.ofEpochMilli(range.startMs))} → ${format.format(Instant.ofEpochMilli(range.endMs))}"
+    val start = Instant.ofEpochMilli(range.startMs).atZone(zone)
+    val end = Instant.ofEpochMilli(range.endMs).atZone(zone)
+    // Years appear only when a window crosses one; merchants read day/month.
+    val dayPattern = if (start.year != end.year) "dd/MM/yyyy" else "d/MM"
+    val day = DateTimeFormatter.ofPattern(dayPattern, Locale.ROOT)
+    val time = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
+    return when {
+        // Midnight-to-midnight windows drop the redundant 00:00 clocks.
+        start.toLocalTime() == LocalTime.MIDNIGHT && end.toLocalTime() == LocalTime.MIDNIGHT ->
+            "${day.format(start)} → ${day.format(end)}"
+        start.toLocalDate() == end.toLocalDate() ->
+            "${day.format(start)}, ${time.format(start)} → ${time.format(end)}"
+        else ->
+            "${day.format(start)} ${time.format(start)} → ${day.format(end)} ${time.format(end)}"
+    }
 }
