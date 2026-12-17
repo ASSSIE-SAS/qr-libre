@@ -469,6 +469,7 @@ internal fun QrLibreApp(
                                         onOpenApps = { dest = Dest.APPS },
                                         onOpenSettings = { dest = gearDestination(target) },
                                         onOpenPairing = { dest = Dest.PAIRING },
+                                        onSelectTab = { rootTab = it },
                                     )
                                 }
 
@@ -499,7 +500,9 @@ internal fun QrLibreApp(
                                     onShareConsumed = onShareConsumed,
                                 )
 
-                                RootTab.PORTAFOLIO -> PortafolioScreen()
+                                RootTab.PORTAFOLIO -> PortafolioScreen(
+                                    onSelectTab = { rootTab = it },
+                                )
                             }
                         }
                     }

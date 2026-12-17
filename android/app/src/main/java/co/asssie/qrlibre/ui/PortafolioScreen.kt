@@ -83,7 +83,7 @@ private val productOptions = listOf(
  * per detected account. Tapping an account selects it for the detail screen.
  */
 @Composable
-internal fun PortafolioScreen() {
+internal fun PortafolioScreen(onSelectTab: (RootTab) -> Unit) {
     val context = LocalContext.current
     val store = remember(context) { RadarStore(context) }
     val captureVersion by CaptureEvents.version.collectAsStateWithLifecycle()
@@ -135,7 +135,7 @@ internal fun PortafolioScreen() {
     val emailEnabled = EmailWatchSetting.isEnabled(context)
     val hasToken = DeviceTokenStore(context).hasToken()
     val showCoverageNote = showsEmailCoverageNote(BuildConfig.LITE, emailEnabled, hasToken)
-    val accountsStartIndex = 1 +
+    val accountsStartIndex = 2 +
         (if (BuildConfig.LITE) 1 else 0) +
         (if (showCoverageNote) 1 else 0)
 
@@ -150,6 +150,13 @@ internal fun PortafolioScreen() {
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        item(key = "top-tabs") {
+            InicioPortafolioTabRow(
+                selected = RootTab.PORTAFOLIO,
+                onSelect = onSelectTab,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+        }
         item(key = "hero") {
             PortafolioHero(
                 summary = loaded.summary,
