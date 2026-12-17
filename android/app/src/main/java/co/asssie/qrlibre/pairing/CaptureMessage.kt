@@ -39,6 +39,10 @@ data class CaptureFrame(
     val verdict: String?,
     val amountMinor: Long?,
     val counter: Long,
+    /** True for a synced credit sent after connecting; never spoken aloud. */
+    val backfill: Boolean = false,
+    /** Stable credit identity shared by live frames and backfill. */
+    val uid: String = "",
 )
 
 /**
@@ -57,7 +61,9 @@ fun encodeCaptureFrame(frame: CaptureFrame): String =
         "\"epoch_ms\":${frame.epochMs}," +
         "\"verdict\":${jsonVerdict(frame.verdict)}," +
         "\"amount_minor\":${jsonAmount(frame.amountMinor)}," +
-        "\"counter\":${frame.counter}" +
+        "\"counter\":${frame.counter}," +
+        "\"backfill\":${frame.backfill}," +
+        "\"uid\":${jsonString(frame.uid)}" +
         "}"
 
 /** The verdict field: a quoted wire token or a bare JSON null. */
