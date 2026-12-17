@@ -12,13 +12,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -34,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -101,22 +107,33 @@ internal fun LegalScreen(
             modifier = Modifier.padding(start = 8.dp, end = 20.dp, top = 8.dp),
         )
         if (acceptedVersion > 0) {
-            Text(
-                text = stringResource(
-                    R.string.legal_accepted,
-                    formatAcceptedDate(acceptedAt),
-                    acceptedVersion,
-                ),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp),
-            )
+            Row(
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(QrLibreColors.Green),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = stringResource(
+                        R.string.legal_accepted,
+                        formatAcceptedDate(acceptedAt),
+                        acceptedVersion,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 6.dp),
+                .padding(horizontal = 20.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             LegalDocument.entries.forEach { document ->
@@ -124,34 +141,38 @@ internal fun LegalScreen(
                 Text(
                     text = stringResource(document.labelRes),
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                     color = if (isSelected) QrLibreColors.Text else QrLibreColors.Muted,
                     modifier = Modifier
-                        .clip(MaterialTheme.shapes.large)
-                        .background(if (isSelected) QrLibreColors.LimeSoft else Color.Transparent)
-                        .clickable { selected = document }
+                        .clip(RoundedCornerShape(50))
+                        .background(
+                            if (isSelected) QrLibreColors.LimeSoft else MaterialTheme.colorScheme.surface,
+                        )
+                        .border(
+                            1.dp,
+                            if (isSelected) Color.Transparent else MaterialTheme.colorScheme.outlineVariant,
+                            RoundedCornerShape(50),
+                        )
+                        .selectable(
+                            selected = isSelected,
+                            role = Role.Tab,
+                            onClick = { selected = document },
+                        )
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                 )
             }
         }
-        HorizontalDivider(
-            color = MaterialTheme.colorScheme.outlineVariant,
-            modifier = Modifier.padding(horizontal = 20.dp),
-        )
-        Box(
+        FlatCard(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-                .clip(MaterialTheme.shapes.large)
-                .background(QrLibreColors.Page)
-                .border(1.dp, QrLibreColors.Divider, MaterialTheme.shapes.large),
+                .padding(horizontal = 20.dp, vertical = 8.dp),
         ) {
             if (body.isBlank()) {
                 Text(
                     text = stringResource(R.string.legal_unavailable),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = QrLibreColors.Muted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(20.dp),
                 )
             } else {
@@ -167,7 +188,7 @@ internal fun LegalScreen(
                             fontSize = 14.sp,
                             lineHeight = 22.sp,
                         ),
-                        color = QrLibreColors.CodeText,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }
@@ -176,7 +197,7 @@ internal fun LegalScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -185,7 +206,9 @@ internal fun LegalScreen(
                 }
                 Button(
                     onClick = onAccept,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp),
                 ) {
                     Text(stringResource(R.string.legal_accept))
                 }
@@ -199,17 +222,14 @@ internal fun LegalScreen(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                 )
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextButton(onClick = onBack, enabled = !revoking) {
-                    Text(stringResource(R.string.legal_back))
-                }
-                if (hasLinkedAccount) {
-                    Spacer(Modifier.weight(1f))
+            if (hasLinkedAccount) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     TextButton(
                         enabled = !revoking,
                         onClick = {
@@ -219,7 +239,7 @@ internal fun LegalScreen(
                     ) {
                         Text(
                             text = stringResource(R.string.legal_withdraw_action),
-                            color = QrLibreColors.DangerText,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -273,7 +293,7 @@ internal fun LegalScreen(
                 ) {
                     Text(
                         text = stringResource(R.string.legal_withdraw_confirm),
-                        color = QrLibreColors.DangerText,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             },
@@ -343,7 +363,7 @@ private fun WithdrawCodeDialog(
             ) {
                 Text(
                     text = stringResource(R.string.legal_withdraw_confirm),
-                    color = QrLibreColors.DangerText,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },

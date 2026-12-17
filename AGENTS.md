@@ -13,13 +13,14 @@ Si una regla técnica cambia, cámbiala aquí. Si cambia el flujo, cámbialo en 
 
 | Ruta | Qué hay |
 |---|---|
-| `android/app/src/main/java/co/asssie/qrlibre/data/` | Almacenamiento (`CapturesDb`, `EmailObservationsDb`, `PairingStore`, `DeviceTokenStore`, `KeystoreSecrets`), parser (`PaymentNotice`, `BreBPayload`), cliente HTTPS (`BackendClient`) |
+| `android/app/src/main/java/co/asssie/qrlibre/data/` | Almacenamiento (`CapturesDb`, `EmailObservationsDb`, `RadarStore`, `PairingStore`, `SpeakerCreditStore`, `DeviceTokenStore`, `KeystoreSecrets`), parser (`PaymentNotice`, `BreBPayload`), cliente HTTPS (`BackendClient`) |
 | `android/app/src/main/java/co/asssie/qrlibre/notifications/` | `QrLibreNotificationListener` (solo `full`), `ProviderVerifier` (pinning SHA-256) |
 | `android/app/src/main/java/co/asssie/qrlibre/bluetooth/` | `CaptureBroadcaster`, `CaptureReceiver`, `DisplayPairer` |
 | `android/app/src/main/java/co/asssie/qrlibre/pairing/` | Formato de tramas `v2:` (`FrameCrypto`, `CapturePayloadParser`, `DisplayPairing`) |
 | `android/app/src/main/java/co/asssie/qrlibre/email/` | `EmailWatchService`, `EmailWatchBootReceiver`, cursor y polling |
 | `android/app/src/main/java/co/asssie/qrlibre/speaker/` | `SpeakerService`, `LocalAnnouncer`, `AnnouncementGate` |
-| `android/app/src/main/java/co/asssie/qrlibre/ui/` | Pantallas Compose (`Home`, `History`, `QrScreen`, `Settings`, `Validation`) |
+| `android/app/src/main/java/co/asssie/qrlibre/domain/` | Reglas puras: parser (`PaymentNotice`), selección de créditos, Radar/GMF 4×1000, ventanas de día y semana |
+| `android/app/src/main/java/co/asssie/qrlibre/ui/` | Pantallas Compose (`HistoryScreen` para Inicio/Historial, `PortafolioScreen`, `QrScreen`, `SettingsScreen`, `PairingScreen`, `ValidationScreen`, `PrivacyScreen`, `LegalScreen`, `OnboardingScreen`, `LiteOnboardingScreen`) |
 | `android/app/src/lite/` | Overrides de la edición `lite` (sin `NotificationListenerService`) |
 | `.github/release-permissions.txt` | Lista exacta de permisos auditada en cada release (`release-audit.yml`) |
 | `odd/tasks/` | Especificaciones de tareas y contrato público `esp32-display.md` |

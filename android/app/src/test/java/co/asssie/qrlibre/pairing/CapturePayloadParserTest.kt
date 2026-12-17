@@ -122,4 +122,10 @@ class CapturePayloadParserTest {
             assertNull(decodeCaptureFrame(payload))
         }
     }
+
+    @Test
+    fun roundTripsBackfillAndUid() {
+        val backfill = frame.copy(backfill = true, uid = "e:42")
+        assertEquals(backfill, decodeCaptureFrame(encodeCaptureFrame(backfill)))
+    }
 }

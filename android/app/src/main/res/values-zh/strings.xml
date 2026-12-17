@@ -8,10 +8,11 @@
     <string name="nav_home">首页</string>
     <string name="nav_qr">QR</string>
     <string name="nav_history">历史</string>
+    <string name="nav_portfolio">账户</string>
 
     <string name="history_label_today">今天</string>
     <string name="history_headline">你的通知</string>
-    <string name="history_headline_history">收款历史</string>
+    <string name="history_headline_history">历史</string>
     <string name="history_note">已保存的通知，并非付款确认</string>
     <string name="hero_listening">正在监听</string>
     <string name="hero_connecting">正在连接系统…</string>
@@ -29,6 +30,11 @@
     <plurals name="hero_today_payments">
         <item quantity="other">共 %1$d 笔付款</item>
     </plurals>
+    <plurals name="portfolio_received_count">
+        <item quantity="other">收到 %1$d 笔付款</item>
+    </plurals>
+    <string name="portfolio_received_none">没有收款</string>
+    <string name="portfolio_received_label">已收</string>
     <plurals name="hero_apps_count">
         <item quantity="other">%1$d 个应用</item>
     </plurals>
@@ -43,11 +49,13 @@
     <string name="hero_speaker_title">为另一部手机播报</string>
     <string name="hero_speaker_linked">已连接到 %1$s</string>
     <string name="hero_speaker_searching">正在查找负责捕获的手机…</string>
+    <string name="hero_speaker_searching_peer">正在寻找 %1$s…</string>
     <string name="hero_speaker_unpaired">未配对</string>
     <string name="hero_speaker_note">此金额只统计通过蓝牙从另一部手机收到的通知，不包含本机邮件通知。</string>
     <string name="permission_missing_headline">缺少权限</string>
     <string name="permission_grant_action">授予权限</string>
     <string name="history_all_empty">还没有捕获到通知。</string>
+    <string name="history_speaker_empty">还没有收到另一部手机的付款。</string>
 
     <string name="breb_qr_headline">你的收款二维码</string>
     <string name="breb_qr_empty">把你的银行 Bre-B 二维码保存在这里，有人要付款时出示。</string>
@@ -209,12 +217,22 @@
     <string name="history_clear_confirm">清空</string>
     <string name="history_cancel">取消</string>
     <string name="history_open_detail">打开完整通知</string>
+    <string name="home_details_action">查看更多详情</string>
+    <string name="home_details_this_week">本周</string>
+    <string name="home_details_day_label">日期</string>
+    <string name="home_details_week_label">周范围</string>
+    <string name="home_details_day_full">%1$s · 全天</string>
+    <plurals name="home_details_payments_count">
+        <item quantity="other">%1$d 笔付款</item>
+    </plurals>
+    <plurals name="home_details_payments_hidden">
+        <item quantity="other">若干笔付款</item>
+    </plurals>
     <string name="history_label_unverified">未验证</string>
     <string name="history_label_email">通过邮件</string>
     <string name="history_label_imported">已导入</string>
     <string name="capture_detail_back">返回</string>
     <string name="capture_detail_copy">复制文本</string>
-    <string name="capture_detail_copy_hint">复制后，文本会进入剪贴板，你可以粘贴到其他应用中。在较新的 Android 上，后台的其他应用通常无法读取剪贴板内容。</string>
     <string name="capture_detail_copied">文本已复制。</string>
     <string name="capture_verdict_label">你的分类</string>
     <string name="capture_verdict_payment">是付款</string>
@@ -267,6 +285,9 @@
     <string name="onboarding_pair_body_phones">你可以配对第二部手机，让它在柜台播报。这是可选的。</string>
     <string name="onboarding_pair_button">立即配对</string>
     <string name="onboarding_pair_skip">稍后</string>
+    <string name="onboarding_step">第 %1$d 步，共 %2$d 步</string>
+    <string name="onboarding_radar_title">4×1000 雷达</string>
+    <string name="onboarding_radar_body">自动识别你的账户、每月收入和支出，并估算 4×1000 手续费。你可以把其中一个账户标记为免收。</string>
     <string name="history_search_hint">按应用、金额或日期搜索</string>
     <string name="history_filter_all">全部</string>
     <string name="history_search_empty">没有匹配的通知。</string>
@@ -320,9 +341,15 @@
     <string name="validation_sync">同步</string>
     <string name="validation_syncing">正在同步…</string>
     <string name="validation_disconnect">断开并撤销令牌</string>
+    <string name="validation_actions_title">连接</string>
+    <string name="validation_actions_help_title">断开或删除</string>
+    <string name="validation_actions_disconnect_help">断开连接会在服务器上撤销令牌并停止读取你的邮件。</string>
+    <string name="validation_actions_delete_help">仅从本机删除会移除这里的令牌，但它在服务器上可能仍然有效。</string>
     <string name="validation_delete_local">仅从这台手机删除</string>
     <string name="validation_empty">还没有邮件收款。</string>
     <string name="validation_note">这些收款来自邮件，不是银行确认。</string>
+    <string name="validation_direction_received">转入</string>
+    <string name="validation_direction_sent">转出</string>
     <string name="validation_help_show">如何运作</string>
     <string name="validation_help_hide">隐藏说明</string>
     <string name="validation_no_new">没有新的收款。</string>
@@ -383,7 +410,6 @@
     <string name="validation_connected_hint">手机已绑定，只读取你的收款。</string>
     <string name="validation_email_returning">如果该商户之前已绑定，此验证码可恢复你的收款。</string>
     <string name="validation_step_of">第 %1$d 步，共 %2$d 步</string>
-    <string name="lite_onboarding_step">第 %1$d 步，共 %2$d 步</string>
     <string name="lite_onboarding_link_hint">绑定后，应用会显示用于转发银行邮件的地址。</string>
     <string name="update_title">有新版本可用</string>
     <string name="update_body">QR Libre %1$s 已发布。请更新以继续接收播报。</string>
@@ -483,4 +509,40 @@
     <string name="hero_week_period">统计周：%1$s</string>
     <string name="hero_week_scope">每周统计也包含每日营业时间以外的收款。</string>
     <string name="hero_showing_on_display">正在关联的显示屏上显示</string>
+    <string name="portfolio_hero_title">本月收款</string>
+    <string name="portfolio_hero_no_rule">本年无 GMF 规则</string>
+    <string name="portfolio_remaining">%1$s 是距离 %2$s 开始收取 4×1000 还差的金额</string>
+    <string name="portfolio_exhausted">%1$s 的免税额已用完：开始估算 4×1000</string>
+    <string name="portfolio_remaining_short">还差 %1$s</string>
+    <string name="portfolio_exhausted_short">免税额已用完</string>
+    <string name="portfolio_no_exemption">无免税</string>
+    <string name="portfolio_unconfigured">请告知账户类型以估算 4×1000。</string>
+    <string name="portfolio_unconfigured_short">未配置</string>
+    <string name="portfolio_account_spent">支出：%1$s</string>
+    <string name="portfolio_stat_outflows">支出</string>
+    <string name="portfolio_gmf_label">4×1000</string>
+    <string name="portfolio_account_gmf">4×1000：%1$s</string>
+    <string name="portfolio_empty">收到收款或转账通知后，账户会显示在这里。</string>
+    <string name="portfolio_speaker_title">在主手机上查看</string>
+    <string name="portfolio_speaker_body">账户、支出和 4×1000 在负责捕获的手机上查看。本手机只接收付款。</string>
+    <string name="portfolio_action_cuentas">账户</string>
+    <string name="portfolio_action_como">如何计算</string>
+    <string name="portfolio_lite_note">此版本只看到通过邮件到达的通知。</string>
+    <string name="portfolio_coverage_note">覆盖不完整：未验证邮件时只能看到从通知中识别出的账户。</string>
+    <string name="portfolio_back">返回</string>
+    <string name="portfolio_product_label">账户类型</string>
+    <string name="portfolio_product_ahorro">储蓄</string>
+    <string name="portfolio_product_corriente">活期</string>
+    <string name="portfolio_product_bajo_monto">小额存款</string>
+    <string name="portfolio_marked_label">已标记 350 UVT 免税</string>
+    <string name="portfolio_marked_short">4×1000 免税</string>
+    <string name="portfolio_marked_single_hint">只能将一个账户标记为 4×1000 免税账户。</string>
+    <string name="portfolio_detail_movements">本月支出</string>
+    <string name="portfolio_detail_empty">本月没有支出。</string>
+    <string name="portfolio_source_app">App</string>
+    <string name="portfolio_source_email">邮件</string>
+    <string name="portfolio_movement_to">收款方：%1$s</string>
+    <string name="portfolio_how_title">如何计算</string>
+    <string name="portfolio_how_body">4×1000（0.4%）按本月超出免税额的支出估算：储蓄账户已标记则为 350 UVT，小额存款为 65 UVT。活期账户和未标记的储蓄账户从第一比索起缴纳。</string>
+    <string name="portfolio_received_how_body">统计本月通过应用或邮件收到的已验证收款，不计未验证通知和重复付款。</string>
 </resources>

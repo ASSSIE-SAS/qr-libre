@@ -61,8 +61,8 @@ import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.network.ConsentResult
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
-import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.data.persistence.EmailObservationsDb
+import co.asssie.qrlibre.data.persistence.RadarStore
 import co.asssie.qrlibre.domain.LegalGate
 import co.asssie.qrlibre.data.preferences.LegalStore
 import co.asssie.qrlibre.data.network.ObservationsResult
@@ -76,7 +76,6 @@ import co.asssie.qrlibre.data.network.normalizePairingCode
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.email.EmailWatchSetting
 import co.asssie.qrlibre.email.correctEmailHistory
-import co.asssie.qrlibre.email.emailBankLabel
 import co.asssie.qrlibre.email.mirrorEmailObservationsToHistory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -118,7 +117,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
     val client = remember { BackendClient() }
 
     var device by remember { mutableStateOf(tokenStore.load()) }
-    var observations by remember { mutableStateOf<List<EmailObservation>>(emptyList()) }
     var code by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var otp by remember { mutableStateOf("") }
@@ -137,7 +135,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
     var confirmLocalDelete by remember { mutableStateOf(false) }
 
     LaunchedEffect(device) {
-        observations = withContext(Dispatchers.IO) { observationsDb.recent() }
         ingestAddress = device?.let { stored ->
             withContext(Dispatchers.IO) { client.ingestAddress(stored.token) }
         }
@@ -147,12 +144,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
         if (resendRemaining > 0) {
             delay(1_000)
             resendRemaining -= 1
-        }
-    }
-
-    fun refresh() {
-        scope.launch {
-            observations = withContext(Dispatchers.IO) { observationsDb.recent() }
         }
     }
 
@@ -175,7 +166,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
             busy = false
             when (result) {
                 is ObservationsResult.Success -> {
-                    refresh()
                     feedback = context.getString(
                         if (result.observations.isEmpty()) {
                             R.string.validation_no_new
@@ -189,7 +179,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     tokenStore.clear()
                     EmailWatchSetting.resetCursor(context)
                     observationsDb.clear()
-                    observations = emptyList()
                     device = null
                     error = context.getString(R.string.validation_revoked)
                 }
@@ -301,7 +290,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     }
                     busy = false
                     if (synced is ObservationsResult.Success) {
-                        refresh()
                         feedback = context.getString(R.string.validation_synced)
                     } else {
                         error = context.getString(R.string.validation_network)
@@ -394,7 +382,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     }
                     busy = false
                     if (synced is ObservationsResult.Success) {
-                        refresh()
                         feedback = context.getString(R.string.validation_synced)
                     } else {
                         error = context.getString(R.string.validation_network)
@@ -442,7 +429,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     tokenStore.clear()
                     EmailWatchSetting.resetCursor(context)
                     observationsDb.clear()
-                    observations = emptyList()
                     device = null
                     feedback = context.getString(R.string.validation_disconnected)
                 }
@@ -462,7 +448,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
         tokenStore.clear()
         EmailWatchSetting.resetCursor(context)
         observationsDb.clear()
-        observations = emptyList()
         device = null
         error = null
         feedback = context.getString(R.string.validation_local_deleted)
@@ -471,6 +456,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
         BackHeader(
             onBack = onBack,
+            title = stringResource(R.string.validation_headline),
             modifier = Modifier.padding(start = 8.dp, end = 20.dp, top = 8.dp),
         )
         Column(
@@ -480,31 +466,33 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                 .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
         ) {
             Text(
-                text = stringResource(R.string.validation_headline),
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
                 text = stringResource(
                     if (BuildConfig.LITE) R.string.validation_intro_lite else R.string.validation_intro,
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 6.dp, bottom = 18.dp),
+                modifier = Modifier.padding(top = 4.dp, bottom = 14.dp),
             )
+
+            if (error != null) {
+                ValidationNotice(message = error.orEmpty(), isError = true)
+                Spacer(Modifier.height(12.dp))
+            }
+            if (feedback != null) {
+                ValidationNotice(message = feedback.orEmpty(), isError = false)
+                Spacer(Modifier.height(12.dp))
+            }
 
             val stored = device
             if (stored == null) {
                 if (!operatorMode) {
-                    Text(
+                    LimeChip(
                         text = stringResource(
                             R.string.validation_step_of,
                             if (codeSent) 2 else 1,
                             2,
                         ),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 8.dp),
+                        modifier = Modifier.padding(bottom = 10.dp),
                     )
                 }
                 if (operatorMode) {
@@ -596,7 +584,6 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                         tokenStore.clear()
                         EmailWatchSetting.resetCursor(context)
                         observationsDb.clear()
-                        observations = emptyList()
                         device = null
                         error = context.getString(R.string.validation_revoked)
                     },
@@ -607,36 +594,25 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     onDisconnect = ::disconnect,
                     onDeleteLocal = { confirmLocalDelete = true },
                 )
-                Spacer(Modifier.height(18.dp))
-                ObservationsSection(observations)
             }
 
-            if (error != null) {
+            Spacer(Modifier.height(8.dp))
+            TextButton(
+                onClick = { showHelp = !showHelp },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+            ) {
                 Text(
-                    text = error.orEmpty(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.DangerText,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
-            }
-            if (feedback != null) {
-                Text(
-                    text = feedback.orEmpty(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.Green,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
-            }
-
-            Spacer(Modifier.height(12.dp))
-            TextButton(onClick = { showHelp = !showHelp }) {
-                Text(
-                    stringResource(
+                    text = stringResource(
                         if (showHelp) R.string.validation_help_hide else R.string.validation_help_show,
                     ),
+                    style = MaterialTheme.typography.labelLarge,
                 )
             }
             if (showHelp) {
+                Spacer(Modifier.height(12.dp))
                 HelpSection()
             }
         }
@@ -684,6 +660,7 @@ private suspend fun syncObservations(
     val result = client.observations(device.token, tokenStore.lastSeq())
     if (result is ObservationsResult.Success) {
         observationsDb.upsert(result.observations)
+        RadarStore(context).recordEmailObservations(result.observations)
         mirrorEmailObservationsToHistory(context, result.observations)
         val newest = result.observations.maxOfOrNull { it.seq } ?: 0L
         if (newest > 0) tokenStore.setLastSeq(newest)
@@ -700,8 +677,10 @@ private fun EmailCard(
 ) {
     FlatCard {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
                 text = stringResource(R.string.validation_email_title),
@@ -762,8 +741,10 @@ private fun CodeCard(
 ) {
     FlatCard {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
                 text = stringResource(R.string.validation_code_title),
@@ -863,8 +844,10 @@ private fun PairingCard(
 ) {
     FlatCard {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
                 text = stringResource(R.string.validation_pair_title),
@@ -918,8 +901,10 @@ private fun ConnectedSummaryCard(
 ) {
     FlatCard(containerColor = QrLibreColors.LimeSoft) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
@@ -928,41 +913,47 @@ private fun ConnectedSummaryCard(
                         .clip(CircleShape)
                         .background(QrLibreColors.Green),
                 )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.validation_connected),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = QrLibreColors.OnLimeSoft,
-                )
-            }
-            if (label.isNotBlank()) {
-                Text(
-                    text = stringResource(R.string.validation_device_label, label),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.OnLimeSoft,
-                )
+                Spacer(Modifier.width(10.dp))
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.validation_connected),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = QrLibreColors.OnLimeSoft,
+                    )
+                    if (label.isNotBlank()) {
+                        Text(
+                            text = stringResource(R.string.validation_device_label, label),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = QrLibreColors.OnLimeSoft,
+                        )
+                    }
+                }
             }
             Text(
                 text = stringResource(R.string.validation_connected_hint),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = QrLibreColors.OnLimeSoft,
             )
-            OutlinedButton(
+            Button(
                 onClick = onSync,
                 enabled = !busy,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
-                border = BorderStroke(1.dp, QrLibreColors.OnLimeSoft),
-                colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                    contentColor = QrLibreColors.OnLimeSoft,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.onSurface,
+                    contentColor = MaterialTheme.colorScheme.surface,
                 ),
             ) {
                 Text(
-                    stringResource(
+                    text = stringResource(
                         if (busy) R.string.validation_syncing else R.string.validation_sync,
                     ),
+                    style = MaterialTheme.typography.labelLarge,
                 )
             }
         }
@@ -981,7 +972,7 @@ private fun WatchCard(enabled: Boolean, onToggle: (Boolean) -> Unit) {
                     role = Role.Switch,
                     onValueChange = onToggle,
                 )
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 20.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(
@@ -990,8 +981,8 @@ private fun WatchCard(enabled: Boolean, onToggle: (Boolean) -> Unit) {
             ) {
                 Text(
                     text = stringResource(R.string.email_watch_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
@@ -1012,8 +1003,10 @@ private fun IngestAddressCard(address: String?) {
     var copied by remember { mutableStateOf(false) }
     FlatCard {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
                 text = stringResource(R.string.validation_ingest_title),
@@ -1038,41 +1031,44 @@ private fun IngestAddressCard(address: String?) {
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                 )
             } else {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                SelectionContainer {
+                    Text(
+                        text = address,
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontFamily = GeistMonoFamily,
+                        ),
+                        color = QrLibreColors.CodeText,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.medium)
+                            .background(QrLibreColors.Page)
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                    )
+                }
+                OutlinedButton(
+                    onClick = {
+                        clipboard.setText(AnnotatedString(address))
+                        copied = true
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    contentPadding = PaddingValues(horizontal = 14.dp),
                 ) {
-                    SelectionContainer(Modifier.weight(1f)) {
-                        Text(
-                            text = address,
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                fontFamily = GeistMonoFamily,
-                            ),
-                            color = QrLibreColors.CodeText,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.medium)
-                                .background(QrLibreColors.Page)
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                        )
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            clipboard.setText(AnnotatedString(address))
-                            copied = true
-                        },
-                        contentPadding = PaddingValues(horizontal = 14.dp),
-                    ) {
-                        Text(
-                            stringResource(
-                                if (copied) {
-                                    R.string.validation_ingest_copied
-                                } else {
-                                    R.string.validation_ingest_copy_short
-                                },
-                            ),
-                        )
-                    }
+                    Text(
+                        text = stringResource(
+                            if (copied) {
+                                R.string.validation_ingest_copied
+                            } else {
+                                R.string.validation_ingest_copy_short
+                            },
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
                 }
             }
         }
@@ -1085,86 +1081,91 @@ private fun DangerActions(
     onDisconnect: () -> Unit,
     onDeleteLocal: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        HorizontalDivider(
-            modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
-            color = QrLibreColors.Divider,
-        )
-        OutlinedButton(
-            onClick = onDisconnect,
-            enabled = !busy,
-            modifier = Modifier.fillMaxWidth(),
-            border = BorderStroke(1.dp, QrLibreColors.Danger.copy(alpha = 0.45f)),
-            colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = QrLibreColors.DangerText,
-            ),
+    FlatCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(R.string.validation_disconnect))
-        }
-        TextButton(
-            onClick = onDeleteLocal,
-            enabled = !busy,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(
-                text = stringResource(R.string.validation_delete_local),
-                color = QrLibreColors.DangerText,
-                style = MaterialTheme.typography.labelLarge,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.validation_actions_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                InfoTooltip(
+                    title = stringResource(R.string.validation_actions_help_title),
+                    buttonSize = 36.dp,
+                    iconSize = 18.dp,
+                ) {
+                    Text(
+                        text = stringResource(R.string.validation_actions_disconnect_help),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(
+                        text = stringResource(R.string.validation_actions_delete_help),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+            OutlinedButton(
+                onClick = onDisconnect,
+                enabled = !busy,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+            ) {
+                Text(
+                    text = stringResource(R.string.validation_disconnect),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+            TextButton(
+                onClick = onDeleteLocal,
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = stringResource(R.string.validation_delete_local),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun ObservationsSection(observations: List<EmailObservation>) {
-    if (observations.isEmpty()) {
-        Text(
-            text = stringResource(R.string.validation_empty),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        return
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        observations.forEach { observation ->
-            FlatCard {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        Text(
-                            text = emailBankLabel(observation.provider),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = displayDate(observation.occurredAt),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        ObservationStatusTag(observation.status)
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        text = formatCop(observation.amountMinor),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
+private fun ValidationNotice(message: String, isError: Boolean) {
+    FlatCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(8.dp)
+                    .clip(CircleShape)
+                    .background(if (isError) QrLibreColors.DangerText else QrLibreColors.Green),
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
         }
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = stringResource(R.string.validation_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
@@ -1238,10 +1239,4 @@ private fun ValidationStepCard(number: Int, step: ValidationStep) {
             )
         }
     }
-}
-
-private fun displayDate(occurredAt: String?): String {
-    val date = occurredAt?.take(10) ?: return ""
-    val parts = date.split("-")
-    return if (parts.size == 3) "${parts[2]}/${parts[1]}/${parts[0]}" else date
 }

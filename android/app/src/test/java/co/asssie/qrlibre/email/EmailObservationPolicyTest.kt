@@ -17,6 +17,7 @@ class EmailObservationPolicyTest {
         status: ObservationStatus,
         provider: String = "Nequi",
         currency: String = "COP",
+        direction: String = "credit",
     ) = EmailObservation(
         seq = 1,
         provider = provider,
@@ -24,6 +25,7 @@ class EmailObservationPolicyTest {
         currency = currency,
         occurredAt = null,
         status = status,
+        direction = direction,
     )
 
     @Test
@@ -81,5 +83,33 @@ class EmailObservationPolicyTest {
             assertFalse(emailObservationHandling(observation(ObservationStatus.parse(raw))).announce)
         }
         assertEquals(ObservationStatus.VERIFIED, ObservationStatus.parse("verified"))
+    }
+
+    @Test
+    fun aVerifiedDebitIsNeitherAnnouncedNorRecordedAsVerified() {
+        val handling = emailObservationHandling(
+            observation(ObservationStatus.VERIFIED, direction = "debit"),
+        )
+
+        assertFalse(handling.announce)
+        assertFalse(handling.recordAsVerified)
+    }
+
+    @Test
+    fun anUnverifiedDebitIsNeitherAnnouncedNorRecordedAsVerified() {
+        val handling = emailObservationHandling(
+            observation(ObservationStatus.UNVERIFIED, direction = "debit"),
+        )
+
+        assertFalse(handling.announce)
+        assertFalse(handling.recordAsVerified)
+    }
+
+    @Test
+    fun onlyTheDebitDirectionIsNotACredit() {
+        assertTrue(isCreditObservation(observation(ObservationStatus.VERIFIED)))
+        assertTrue(isCreditObservation(observation(ObservationStatus.VERIFIED, direction = "credit")))
+        assertTrue(isCreditObservation(observation(ObservationStatus.VERIFIED, direction = "")))
+        assertFalse(isCreditObservation(observation(ObservationStatus.VERIFIED, direction = "debit")))
     }
 }

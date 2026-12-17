@@ -29,6 +29,9 @@ internal const val FRAME_PREFIX = "v2:"
 /** Prefix of a sealed config update pushed to the paired speaker. */
 internal const val CONFIG_PREFIX = "cfg1:"
 
+/** Prefix of the speaker's sealed request for the capture phone's history. */
+internal const val SYNC_PREFIX = "sync1:"
+
 private const val NONCE_BYTES = 12
 private const val TAG_BITS = 128
 private const val KEY_BYTES = 16
@@ -52,6 +55,14 @@ fun openFrame(frame: String, secret: ByteArray): CaptureFrame? =
 /** Seals the parent phone's theme/day schedule for its paired speaker. */
 fun sealConfig(config: CaptureConfig, secret: ByteArray): String =
     sealText(encodeCaptureConfig(config), secret, CONFIG_PREFIX)
+
+/** Seals the speaker's request to receive the capture phone's recent credits. */
+fun sealSyncRequest(secret: ByteArray): String =
+    sealText("{\"sync\":1}", secret, SYNC_PREFIX)
+
+/** True only for an authentic sync request sealed with the pairing secret. */
+fun isSyncRequest(raw: String, secret: ByteArray): Boolean =
+    openText(raw, secret, SYNC_PREFIX) != null
 
 /** Opens a sealed config update, or null when it is not authentic or valid. */
 fun openConfig(raw: String, secret: ByteArray): CaptureConfig? =

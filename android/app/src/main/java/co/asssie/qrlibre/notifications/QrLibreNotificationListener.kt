@@ -12,11 +12,14 @@ import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.domain.CaptureSource
 import co.asssie.qrlibre.data.persistence.CapturesDb
+import co.asssie.qrlibre.data.persistence.RadarStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.data.preferences.SelectedApps
 import co.asssie.qrlibre.data.events.SelectionEvents
 import co.asssie.qrlibre.domain.parsePaymentNotice
+import co.asssie.qrlibre.domain.radarAccountForPaymentNotice
+import co.asssie.qrlibre.domain.radarRecordForNotification
 import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.speaker.AndroidCueSink
 import co.asssie.qrlibre.speaker.AnnouncementGate
@@ -116,6 +119,26 @@ class QrLibreNotificationListener : NotificationListenerService() {
         } catch (error: Exception) {
             Log.d(TAG, "Bluetooth start skipped")
         }
+        // Catch up on notifications posted while the service was not bound
+        // (an app update, a force-stop or a system rebind): store them without
+        // announcing or broadcasting an old notice.
+        scope.launch {
+            val active = runCatching { activeNotifications }.getOrNull() ?: return@launch
+            val now = System.currentTimeMillis()
+            active.forEach { posted ->
+                val payload = payloadFrom(posted) ?: return@forEach
+                // Only recover notices posted around the rebind; an old
+                // notification still parked in the shade is not new money.
+                if (now - payload.epochMs > ACTIVE_CATCHUP_WINDOW_MS) return@forEach
+                handleNotification(
+                    payload.sourcePackage,
+                    payload.title,
+                    payload.body,
+                    payload.epochMs,
+                    announce = false,
+                )
+            }
+        }
     }
 
     override fun onListenerDisconnected() {
@@ -139,21 +162,40 @@ class QrLibreNotificationListener : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
-        val posted = sbn ?: return
-        val sourcePackage = posted.packageName ?: return
-        if (sourcePackage == packageName) return
-        if (sourcePackage !in selectedPackages) return
+        val payload = payloadFrom(sbn) ?: return
+        // Only these strings leave the callback thread; the rest is sequential.
+        scope.launch {
+            handleNotification(
+                payload.sourcePackage,
+                payload.title,
+                payload.body,
+                payload.epochMs,
+            )
+        }
+    }
 
-        val extras = posted.notification?.extras ?: return
+    private data class NotificationPayload(
+        val sourcePackage: String,
+        val title: String,
+        val body: String,
+        val epochMs: Long,
+    )
+
+    /** Copies the selected notification text on the callback thread. */
+    private fun payloadFrom(posted: StatusBarNotification?): NotificationPayload? {
+        val sbn = posted ?: return null
+        val sourcePackage = sbn.packageName ?: return null
+        if (sourcePackage == packageName) return null
+        if (sourcePackage !in selectedPackages) return null
+
+        val extras = sbn.notification?.extras ?: return null
         val title = normalizeNotificationText(
             extras.getCharSequence(Notification.EXTRA_TITLE)?.toString(),
         )
         val body = normalizeBody(extras)
-        if (title.isEmpty() && body.isEmpty()) return
-        val epochMs = posted.postTime.takeIf { it > 0 } ?: System.currentTimeMillis()
-
-        // Only these strings leave the callback thread; the rest is sequential.
-        scope.launch { handleNotification(sourcePackage, title, body, epochMs) }
+        if (title.isEmpty() && body.isEmpty()) return null
+        val epochMs = sbn.postTime.takeIf { it > 0 } ?: System.currentTimeMillis()
+        return NotificationPayload(sourcePackage, title, body, epochMs)
     }
 
     /** Stores one notification and, when this phone speaks alone, announces it. */
@@ -162,6 +204,7 @@ class QrLibreNotificationListener : NotificationListenerService() {
         title: String,
         body: String,
         epochMs: Long,
+        announce: Boolean = true,
     ) {
         try {
             val db = CapturesDb.get(this)
@@ -191,6 +234,17 @@ class QrLibreNotificationListener : NotificationListenerService() {
             } else {
                 null
             }
+            // Verified incoming payments register their account, and verified
+            // outgoing debits feed the 4x1000 radar; unverified lookalikes and
+            // unrecognised notices never reach the store.
+            val radar = RadarStore(this)
+            radarAccountForPaymentNotice(sourcePackage, title, body, providerVerified)?.let { account ->
+                radar.ensureAccount(account.entityKey, account.displayName)
+            }
+            radarRecordForNotification(sourcePackage, title, body, epochMs, providerVerified)?.let { record ->
+                radar.ensureAccount(record.entityKey, record.displayName)
+                radar.recordDebit(record.entityKey, record.amountMinor, record.occurredAtMs, record.source)
+            }
             val message = CaptureMessage(
                 id = rowId,
                 app = app,
@@ -205,7 +259,7 @@ class QrLibreNotificationListener : NotificationListenerService() {
             // The cross-channel gate runs once, before any sound or Bluetooth
             // frame, so a payment also announced by email stays silent on
             // whichever phone would have played it.
-            val announceAllowed = providerVerified && amountMinor != null &&
+            val announceAllowed = announce && providerVerified && amountMinor != null &&
                 AnnouncementGate.shouldAnnounce(
                     amountMinor,
                     AnnouncementGate.Source.NOTIFICATION,
@@ -312,6 +366,9 @@ class QrLibreNotificationListener : NotificationListenerService() {
     }
 
     private companion object {
+        /** Window used to recover notifications posted while unbound. */
+        private const val ACTIVE_CATCHUP_WINDOW_MS = 15L * 60L * 1000L
+
         const val TAG = "QrLibreListener"
     }
 }

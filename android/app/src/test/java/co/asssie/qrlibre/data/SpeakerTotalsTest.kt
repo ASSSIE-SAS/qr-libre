@@ -3,6 +3,7 @@ package co.asssie.qrlibre.data
 import co.asssie.qrlibre.data.preferences.SpeakerTotalEntry
 import co.asssie.qrlibre.data.preferences.decodeSpeakerTotals
 import co.asssie.qrlibre.data.preferences.encodeSpeakerTotals
+import co.asssie.qrlibre.data.preferences.mergeSpeakerTotals
 import co.asssie.qrlibre.data.preferences.speakerWindowTotals
 import co.asssie.qrlibre.domain.localDayRange
 import java.time.LocalDateTime
@@ -68,5 +69,16 @@ class SpeakerTotalsTest {
 
         assertEquals(Long.MAX_VALUE, totals.totalMinor)
         assertEquals(2L, totals.count)
+    }
+
+    @Test
+    fun mergingTheSameLegacyEntryTwiceDoesNotDuplicateIt() {
+        val base = listOf(SpeakerTotalEntry(epochMs = 1_000L, amountMinor = 20_000L))
+
+        val merged = mergeSpeakerTotals(base, epochMs = 1_000L, amountMinor = 20_000L)
+        assertEquals(base, merged)
+
+        val added = mergeSpeakerTotals(base, epochMs = 2_000L, amountMinor = 20_000L)
+        assertEquals(2, added.size)
     }
 }

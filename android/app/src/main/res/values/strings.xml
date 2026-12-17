@@ -8,10 +8,11 @@
     <string name="nav_home">Inicio</string>
     <string name="nav_qr">QR</string>
     <string name="nav_history">Historial</string>
+    <string name="nav_portfolio">Cuentas</string>
 
     <string name="history_label_today">HOY</string>
     <string name="history_headline">Tus avisos</string>
-    <string name="history_headline_history">Historial de pagos</string>
+    <string name="history_headline_history">Historial</string>
     <string name="history_note">Avisos guardados, no confirmaciones de pago</string>
     <string name="hero_listening">Escuchando</string>
     <string name="hero_connecting">Conectando con el sistema…</string>
@@ -30,6 +31,12 @@
         <item quantity="one">en %1$d pago</item>
         <item quantity="other">en %1$d pagos</item>
     </plurals>
+    <plurals name="portfolio_received_count">
+        <item quantity="one">%1$d pago recibido</item>
+        <item quantity="other">%1$d pagos recibidos</item>
+    </plurals>
+    <string name="portfolio_received_none">Sin pagos recibidos</string>
+    <string name="portfolio_received_label">Recibido</string>
     <plurals name="hero_apps_count">
         <item quantity="one">%1$d app</item>
         <item quantity="other">%1$d apps</item>
@@ -50,11 +57,13 @@
     <string name="hero_speaker_title">Parlante de otro teléfono</string>
     <string name="hero_speaker_linked">Conectado a %1$s</string>
     <string name="hero_speaker_searching">Buscando el teléfono que captura…</string>
+    <string name="hero_speaker_searching_peer">Buscando a %1$s…</string>
     <string name="hero_speaker_unpaired">Desemparejado</string>
     <string name="hero_speaker_note">Este saldo incluye solo los avisos recibidos del otro teléfono por Bluetooth, no los del correo local.</string>
     <string name="permission_missing_headline">Falta un permiso</string>
     <string name="permission_grant_action">Dar acceso</string>
     <string name="history_all_empty">Todavía no hay avisos capturados.</string>
+    <string name="history_speaker_empty">Todavía no hay pagos recibidos del otro teléfono.</string>
 
     <string name="breb_qr_headline">Tu QR para cobrar</string>
     <string name="breb_qr_empty">Guarda aquí el QR de Bre-B de tu banco para mostrarlo cuando te vayan a pagar.</string>
@@ -220,12 +229,24 @@
     <string name="history_clear_confirm">Vaciar</string>
     <string name="history_cancel">Cancelar</string>
     <string name="history_open_detail">Abrir el aviso completo</string>
+    <string name="home_details_action">Ver más detalles</string>
+    <string name="home_details_this_week">Esta semana</string>
+    <string name="home_details_day_label">Día</string>
+    <string name="home_details_week_label">Semana</string>
+    <string name="home_details_day_full">%1$s · todo el día</string>
+    <plurals name="home_details_payments_count">
+        <item quantity="one">%1$d pago</item>
+        <item quantity="other">%1$d pagos</item>
+    </plurals>
+    <plurals name="home_details_payments_hidden">
+        <item quantity="one">un pago</item>
+        <item quantity="other">varios pagos</item>
+    </plurals>
     <string name="history_label_unverified">Sin verificar</string>
     <string name="history_label_email">Por correo</string>
     <string name="history_label_imported">Importado</string>
     <string name="capture_detail_back">Volver</string>
     <string name="capture_detail_copy">Copiar texto</string>
-    <string name="capture_detail_copy_hint">Al copiar, el texto queda en el portapapeles y puedes pegarlo en otra app. En Android moderno, otras apps en segundo plano por lo general no lo leen.</string>
     <string name="capture_detail_copied">Texto copiado.</string>
     <string name="capture_verdict_label">Tu clasificación</string>
     <string name="capture_verdict_payment">Es un pago</string>
@@ -279,6 +300,9 @@
     <string name="onboarding_pair_body_phones">Puedes emparejar un segundo teléfono para que suene en el mostrador. Es opcional.</string>
     <string name="onboarding_pair_button">Emparejar ahora</string>
     <string name="onboarding_pair_skip">Después</string>
+    <string name="onboarding_step">Paso %1$d de %2$d</string>
+    <string name="onboarding_radar_title">Radar 4×1000</string>
+    <string name="onboarding_radar_body">Detecta tus cuentas, lo que recibes y lo que sale cada mes, y estima cuánto te cuesta el 4×1000. Puedes marcar una cuenta como exenta.</string>
     <string name="history_search_hint">Buscar por app, monto o fecha</string>
     <string name="history_filter_all">Todas</string>
     <string name="history_search_empty">No hay avisos que coincidan.</string>
@@ -332,9 +356,15 @@
     <string name="validation_sync">Sincronizar</string>
     <string name="validation_syncing">Sincronizando…</string>
     <string name="validation_disconnect">Desconectar y revocar el token</string>
+    <string name="validation_actions_title">Conexión</string>
+    <string name="validation_actions_help_title">Desconectar o borrar</string>
+    <string name="validation_actions_disconnect_help">Desconectar revoca el token en el servidor y deja de leer tus correos.</string>
+    <string name="validation_actions_delete_help">Borrar solo de este teléfono quita el token acá, pero puede seguir activo en el servidor.</string>
     <string name="validation_delete_local">Borrar solo de este teléfono</string>
     <string name="validation_empty">Todavía no hay pagos observados por correo.</string>
     <string name="validation_note">Estos pagos llegaron por correo; no son una confirmación del banco.</string>
+    <string name="validation_direction_received">Recibido</string>
+    <string name="validation_direction_sent">Envío</string>
     <string name="validation_help_show">Cómo funciona</string>
     <string name="validation_help_hide">Ocultar la explicación</string>
     <string name="validation_no_new">No hay pagos nuevos.</string>
@@ -395,7 +425,6 @@
     <string name="validation_connected_hint">El teléfono está vinculado y lee solo tus pagos.</string>
     <string name="validation_email_returning">Si ya vinculaste este comercio, el código te devuelve tus pagos.</string>
     <string name="validation_step_of">Paso %1$d de %2$d</string>
-    <string name="lite_onboarding_step">Paso %1$d de %2$d</string>
     <string name="lite_onboarding_link_hint">Después de vincular, la app te muestra la dirección a la que reenvías los correos del banco.</string>
     <string name="update_title">Hay una nueva versión</string>
     <string name="update_body">Ya está disponible QR Libre %1$s. Actualiza para seguir recibiendo avisos.</string>
@@ -497,4 +526,40 @@
     <string name="hero_week_period">Semana: %1$s</string>
     <string name="hero_week_scope">La semana incluye también los abonos fuera del horario diario.</string>
     <string name="hero_showing_on_display">Mostrando en la pantalla vinculada</string>
+    <string name="portfolio_hero_title">Recibido este mes</string>
+    <string name="portfolio_hero_no_rule">Sin regla GMF para este año</string>
+    <string name="portfolio_remaining">Te faltan %1$s para que empiece el 4×1000 en %2$s</string>
+    <string name="portfolio_exhausted">Cupo agotado en %1$s: ya se estima 4×1000</string>
+    <string name="portfolio_remaining_short">Faltan %1$s</string>
+    <string name="portfolio_exhausted_short">Cupo agotado</string>
+    <string name="portfolio_no_exemption">Sin exención</string>
+    <string name="portfolio_unconfigured">Decinos qué tipo de cuenta es para estimar su 4×1000.</string>
+    <string name="portfolio_unconfigured_short">Sin configurar</string>
+    <string name="portfolio_account_spent">Salidas: %1$s</string>
+    <string name="portfolio_stat_outflows">Salidas</string>
+    <string name="portfolio_gmf_label">4×1000</string>
+    <string name="portfolio_account_gmf">4×1000: %1$s</string>
+    <string name="portfolio_empty">Cuando llegue un aviso de pago o de envío, la cuenta aparece acá.</string>
+    <string name="portfolio_speaker_title">Se ve en el celular principal</string>
+    <string name="portfolio_speaker_body">Las cuentas, las salidas y el 4×1000 se ven en el teléfono que captura. Este teléfono solo recibe los pagos.</string>
+    <string name="portfolio_action_cuentas">Cuentas</string>
+    <string name="portfolio_action_como">Cómo se calcula</string>
+    <string name="portfolio_lite_note">Esta edición solo ve avisos que llegan por correo.</string>
+    <string name="portfolio_coverage_note">Cobertura parcial: sin validación por correo solo se ven las cuentas detectadas en las notificaciones.</string>
+    <string name="portfolio_back">Volver</string>
+    <string name="portfolio_product_label">Tipo de cuenta</string>
+    <string name="portfolio_product_ahorro">Ahorro</string>
+    <string name="portfolio_product_corriente">Corriente</string>
+    <string name="portfolio_product_bajo_monto">Bajo monto</string>
+    <string name="portfolio_marked_label">Marcada para la exención de 350 UVT</string>
+    <string name="portfolio_marked_short">Exenta 4×1000</string>
+    <string name="portfolio_marked_single_hint">Solo una cuenta puede estar marcada como exenta del 4×1000.</string>
+    <string name="portfolio_detail_movements">Salidas del mes</string>
+    <string name="portfolio_detail_empty">Sin salidas este mes.</string>
+    <string name="portfolio_source_app">App</string>
+    <string name="portfolio_source_email">Correo</string>
+    <string name="portfolio_movement_to">Para: %1$s</string>
+    <string name="portfolio_how_title">Cómo se calcula</string>
+    <string name="portfolio_how_body">Se estima el 4×1000 (0,4 %) sobre las salidas del mes que superan el cupo exento: 350 UVT si la cuenta de ahorro está marcada o 65 UVT en un depósito de bajo monto. Las cuentas corrientes y las de ahorro sin marcar pagan desde el primer peso.</string>
+    <string name="portfolio_received_how_body">Suma los pagos recibidos verificados del mes, por apps o correo. No cuenta avisos sin verificar ni pagos duplicados.</string>
 </resources>
