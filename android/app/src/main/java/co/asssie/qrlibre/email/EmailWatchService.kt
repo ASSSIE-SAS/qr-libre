@@ -197,7 +197,7 @@ class EmailWatchService : Service() {
                                     lastSpoken = observation.seq
                                     EmailWatchSetting(this@EmailWatchService).lastSeq = lastSpoken
                                     val handling = emailObservationHandling(observation)
-                                    recordInHistory(observation)
+                                    if (isCreditObservation(observation)) recordInHistory(observation)
                                     if (handling.announce) announce(observation)
                                 }
                             }
@@ -257,6 +257,7 @@ class EmailWatchService : Service() {
      * counts toward the verified daily total.
      */
     private fun recordInHistory(observation: EmailObservation) {
+        if (!isCreditObservation(observation)) return
         // The Home and History tabs read the captures database; without this
         // event a payment mirrored here only shows up after reopening the app.
         if (mirrorEmailObservationsToHistory(this, listOf(observation))) {
@@ -281,6 +282,7 @@ class EmailWatchService : Service() {
      * The same payment already announced from its notification stays silent.
      */
     private fun announce(observation: EmailObservation) {
+        if (!isCreditObservation(observation)) return
         val now = System.currentTimeMillis()
         if (!AnnouncementGate.shouldAnnounce(observation.amountMinor, AnnouncementGate.Source.EMAIL, now)) {
             // The same payment was already announced from its notification.

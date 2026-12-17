@@ -330,6 +330,8 @@
     <string name="validation_delete_local">Delete from this phone only</string>
     <string name="validation_empty">No email payments yet.</string>
     <string name="validation_note">These payments arrived by email; they are not a bank confirmation.</string>
+    <string name="validation_direction_received">Received</string>
+    <string name="validation_direction_sent">Sent</string>
     <string name="validation_help_show">How it works</string>
     <string name="validation_help_hide">Hide the explanation</string>
     <string name="validation_no_new">No new payments.</string>

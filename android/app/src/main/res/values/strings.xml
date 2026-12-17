@@ -336,6 +336,8 @@
     <string name="validation_delete_local">Borrar solo de este teléfono</string>
     <string name="validation_empty">Todavía no hay pagos observados por correo.</string>
     <string name="validation_note">Estos pagos llegaron por correo; no son una confirmación del banco.</string>
+    <string name="validation_direction_received">Recibido</string>
+    <string name="validation_direction_sent">Envío</string>
     <string name="validation_help_show">Cómo funciona</string>
     <string name="validation_help_hide">Ocultar la explicación</string>
     <string name="validation_no_new">No hay pagos nuevos.</string>

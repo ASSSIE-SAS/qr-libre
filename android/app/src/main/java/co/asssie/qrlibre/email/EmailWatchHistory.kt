@@ -10,14 +10,15 @@ import co.asssie.qrlibre.domain.NEQUI_PACKAGE
 import co.asssie.qrlibre.ui.formatCop
 
 /**
- * The capture row an email observation mirrors into the local history.
+ * The capture row an email observation mirrors into the local history, or null
+ * for an outgoing debit, which never belongs in the received-credit history.
  *
- * The backend already read the bank's own wording and only sends credits, so
- * the row keeps the same sentence the phone speaks. Nequi keeps the exact
- * push shape it has always had, which also lets the notification path drop a
- * duplicate of the same payment. Every other bank uses the synthetic
- * [EMAIL_MIRROR_PACKAGE] and carries its name in the title, so the history can
- * still classify the row as a credit without pretending to be that bank's app.
+ * The history only carries incoming credits, so the row keeps the sentence the
+ * phone speaks. Nequi keeps the exact push shape it has always had, which also
+ * lets the notification path drop a duplicate of the same payment. Every other
+ * bank uses the synthetic [EMAIL_MIRROR_PACKAGE] and carries its name in the
+ * title, so the history can still classify the row as a credit without
+ * pretending to be that bank's app.
  */
 internal data class EmailHistoryRow(
     val packageName: String,
@@ -49,7 +50,8 @@ internal fun emailBankLabel(provider: String): String {
     return cleaned.ifBlank { "Banco" }
 }
 
-internal fun emailHistoryRow(observation: EmailObservation): EmailHistoryRow {
+internal fun emailHistoryRow(observation: EmailObservation): EmailHistoryRow? {
+    if (!isCreditObservation(observation)) return null
     val provider = emailBankLabel(observation.provider)
     val pesos = formatCop(observation.amountMinor).removePrefix("$ ").trim()
     val body = "Te enviaron \$$pesos."
@@ -92,22 +94,38 @@ internal fun observationEpochMillis(occurredAt: String?, fallbackNow: Long): Lon
         }
 }
 
+/** A credit observation paired with the history row it mirrors into. */
+internal data class EmailHistoryEntry(
+    val observation: EmailObservation,
+    val row: EmailHistoryRow,
+)
+
+/**
+ * The observations the local credit history should mirror, paired with their
+ * rows. Debits are outgoing transfers and never become received credits.
+ */
+internal fun emailHistoryEntries(observations: List<EmailObservation>): List<EmailHistoryEntry> =
+    observations.mapNotNull { observation ->
+        emailHistoryRow(observation)?.let { EmailHistoryEntry(observation, it) }
+    }
+
 /**
  * Mirrors new [observations] into the local history table idempotently so
  * both the background watch and manual sync reflect credits in Home/History
- * without creating duplicates. The row keeps the server's verification status.
+ * without creating duplicates. Debit observations are skipped. The row keeps
+ * the server's verification status.
  */
 internal fun mirrorEmailObservationsToHistory(
     context: Context,
     observations: List<EmailObservation>,
 ): Boolean {
-    if (observations.isEmpty()) return false
+    val entries = emailHistoryEntries(observations)
+    if (entries.isEmpty()) return false
     val db = CapturesDb.get(context)
     val now = System.currentTimeMillis()
     var changed = false
-    observations.forEach { observation ->
+    entries.forEach { (observation, row) ->
         if (db.hasObservation(observation.seq)) return@forEach
-        val row = emailHistoryRow(observation)
         val epochMs = observationEpochMillis(observation.occurredAt, now)
         if (db.adoptExactObservation(row.packageName, row.title, row.body, epochMs, observation.seq)) {
             return@forEach
