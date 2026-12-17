@@ -326,7 +326,7 @@ internal fun HistoryScreen(
             val settingsLabel = stringResource(R.string.settings_open)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(
                     modifier = Modifier.weight(1f),
@@ -345,6 +345,9 @@ internal fun HistoryScreen(
                     // gray sentence: a glance reads it and moves on.
                     HistoryNoteChip()
                 }
+                // The chip ends here and the gear owns its own 48dp of
+                // breathing room: they can never crowd each other again.
+                Spacer(Modifier.width(12.dp))
                 if (tab == HistoryTab.ALL && !list.isNullOrEmpty()) {
                     val clearLabel = stringResource(R.string.history_clear)
                     IconButton(
@@ -362,6 +365,7 @@ internal fun HistoryScreen(
                             modifier = Modifier.size(24.dp),
                         )
                     }
+                    Spacer(Modifier.width(4.dp))
                 }
                 IconButton(
                     onClick = onOpenSettings,
