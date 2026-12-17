@@ -32,4 +32,11 @@ class RootTabTest {
         assertEquals(4, RootTab.entries.size)
         assertTrue(RootTab.entries.zipWithNext().all { (a, b) -> b.ordinal == a.ordinal + 1 })
     }
+
+    @Test
+    fun topTabsAreTheFirstTwoRootTabs() {
+        // The Inicio | Portafolio strip above the balance card switches to the
+        // first two pager pages, so it must match their order.
+        assertEquals(InicioPortafolioTabs, RootTab.entries.take(2))
+    }
 }

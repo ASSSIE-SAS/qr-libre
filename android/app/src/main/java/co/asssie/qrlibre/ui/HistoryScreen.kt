@@ -126,6 +126,7 @@ internal fun HistoryScreen(
     onOpenApps: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenPairing: () -> Unit,
+    onSelectTab: ((RootTab) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val db = remember { CapturesDb.get(context) }
@@ -449,6 +450,17 @@ internal fun HistoryScreen(
 
         if (lookalike) {
             item { NequiLookalikeWarning() }
+        }
+
+        // The Inicio | Portafolio strip sits above the balance card on Inicio,
+        // the same pair the reference fintech paints over its card.
+        if (tab == HistoryTab.TODAY && onSelectTab != null) {
+            item(key = "inicio-top-tabs") {
+                InicioPortafolioTabRow(
+                    selected = RootTab.INICIO,
+                    onSelect = onSelectTab,
+                )
+            }
         }
 
         if (tab == HistoryTab.TODAY) {
