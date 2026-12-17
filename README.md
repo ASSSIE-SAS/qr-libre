@@ -6,20 +6,20 @@ Una app de Android, gratuita y de código abierto, que avisa en voz alta cuando 
 
 Un proyecto de [ASSSIE SAS](https://www.asssie.co) · [asssie.co/qr-libre](https://www.asssie.co/qr-libre)
 
-![El dinero de hoy, el QR y el historial de pagos](.github/assets/hero-home-qr-history.png)
+![El dinero de hoy, las cuentas y el historial de pagos](.github/assets/hero-home-qr-history.jpg)
 
 ---
 
 ## Descarga
 
-**Versión 0.8.10** · Android 8.0 o superior · no está en Play Store.
+**Versión 0.8.15** · Android 8.0 o superior · no está en Play Store.
 
 Hay dos ediciones y se instalan al lado, porque tienen paquetes distintos.
 
 - **Full** (`co.asssie.qrlibre`): la caja que escucha las notificaciones del teléfono y, si la activas, también anuncia los pagos que llegan por correo.
-  **[Descargar QR Libre 0.8.14](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.14-android/QR-Libre-0.8.14-signed.apk)**
+  **[Descargar QR Libre 0.8.15](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.15-android/QR-Libre-0.8.15-signed.apk)**
 - **Lite** (`co.asssie.qrlibre.lite`): solo pagos por correo. **No lee notificaciones** ni declara ese acceso, así que no muestra el aviso de acceso a datos sensibles.
-  **[Descargar QR Libre Lite 0.8.14](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.14-lite-android/QR-Libre-Lite-0.8.14-signed.apk)**
+  **[Descargar QR Libre Lite 0.8.15](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.15-lite-android/QR-Libre-Lite-0.8.15-signed.apk)**
 
 [Todas las versiones](https://github.com/ASSSIE-SAS/qr-libre/releases)
 
@@ -31,7 +31,19 @@ Si venías de una compilación de depuración, desinstala antes de instalar: la 
 
 Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 
-> **0.8.10:** la voz del aviso por correo usa una frase fija ("Aviso por correo, N pesos"), solo COP y nombre de banco saneado; los textos pasan a tú. "Retirar mi autorización" pide el código de 6 dígitos al correo (un código equivocado no borra nada). "Anunciar pagos por correo" viene encendido por defecto. Refactor interno de `data/` y `domain/` (sin cambios visibles).\n>\n> **0.8.9:** la app anuncia y suma sólo los avisos que el servidor pudo verificar (Gmail y Outlook); el resto se guarda como aviso sin sumar. En Validación cada aviso muestra su estado. El cursor de correo se reinicia al revincular y los errores de versión/desvinculación/límite se muestran como corresponde.
+> **0.8.15:** **Cuentas y Radar 4×1000.** Detecta tus cuentas de Bancolombia y Nequi a partir de avisos y correos, muestra lo recibido y las salidas del mes, estima el 4×1000 por cuenta y deja marcar una sola cuenta como exenta. **El parlante sincroniza al conectar:** recibe los totales de hoy, la semana y el mes y los pagos ya registrados en el celular principal (monto, hora y app; nunca el texto del aviso) y los muestra en Inicio, Cuentas e Historial; en Cuentas indica que las cuentas y el 4×1000 se ven en el celular principal. **Rediseño completo de la UX/UI** en Inicio, Cuentas, QR, Historial, Ajustes, Emparejamiento, Validación reforzada, Privacidad, Legal y onboarding (full en 4 pasos con Radar 4×1000; lite en 3). Las salidas de Bancolombia detectadas por correo se registran como débito con destinatario. Hereda las correcciones de 0.8.14.
+>
+> **0.8.14:** corrige el cierre inesperado por push FCM con la validación apagada; Historial solo con pagos recibidos; cabecera fija con buscador, filtros y conteo; deslizamiento entre Inicio, QR e Historial; hero lima con tema oscuro y saldo oculto sin filtrar montos; modos "Capturar y anunciar aquí" y "Parlante de otro teléfono" con recuperación en Inicio; Emparejamiento con uso normal por defecto.
+>
+> **0.8.13:** tema oscuro, horario del día configurable y total semanal; el parlante sigue el tema y el horario del capturador; pagos por correo al parlante; Ajustes agrupado y pantalla Datos; buscar actualizaciones; corrige el doble anuncio notificación+correo.
+>
+> **0.8.12:** compartir el QR de cobro corregido; el diálogo lee el comercio solo de un QR Bre-B válido; hereda FCM con la app cerrada, voz estable y avisos de Bancolombia (0.8.11).
+>
+> **0.8.11:** el aviso llega con la app cerrada por FCM; la voz vuelve a hablar; el pago aparece en Inicio al momento; avisos de Bancolombia.
+>
+> **0.8.10:** la voz del aviso por correo usa una frase fija ("Aviso por correo, N pesos"), solo COP y nombre de banco saneado; los textos pasan a tú. "Retirar mi autorización" pide el código de 6 dígitos al correo (un código equivocado no borra nada). "Anunciar pagos por correo" viene encendido por defecto. Refactor interno de `data/` y `domain/` (sin cambios visibles).
+>
+> **0.8.9:** la app anuncia y suma sólo los avisos que el servidor pudo verificar (Gmail y Outlook); el resto se guarda como aviso sin sumar. En Validación cada aviso muestra su estado. El cursor de correo se reinicia al revincular y los errores de versión/desvinculación/límite se muestran como corresponde.
 >
 > **0.8.8:** el QR de cobro pide huella también al borrarlo; la voz sigue sonando después de reiniciar y no corta pagos seguidos; la importación conserva lo verificado y limita el tamaño; ya no se consulta la versión sin consentimiento.
 >
@@ -63,7 +75,7 @@ Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 > la notificación. Actualiza los dos teléfonos y vuelve a emparejar; una 0.5.1 no
 > puede hablar con una 0.6.0.
 
-Lo que sigue es lo que la versión 0.8.4 hace de verdad, y lo que deliberadamente no hace.
+Lo que sigue es lo que la versión 0.8.15 hace de verdad, y lo que deliberadamente no hace.
 
 ## Lo que resuelve
 
@@ -72,19 +84,20 @@ Lo que sigue es lo que la versión 0.8.4 hace de verdad, y lo que deliberadament
 | No puedes dejar de atender para mirar el celular | Anuncia en voz alta el monto, no el texto completo |
 | El aviso se pierde entre notificaciones | Lee solo las apps que marcas; las demás se ignoran |
 | Un envío no es un cobro | Distingue abono de débito y no anuncia envíos |
-| El segundo teléfono o la pantalla no deben ver el texto | Manda solo el monto y la app de origen, cifrados |
+| El segundo teléfono o la pantalla no deben ver el texto | Manda solo el monto, la app y la hora, cifrados |
 | No quieres depender de una cuenta ni de internet | Todo local: sin cuenta, sin red, sin servidores |
 
 ## Qué hace
 
 - **Lee los avisos que ya llegan al teléfono**, solo de las apps que tú marques. Los avisos de las demás se ignoran.
 - **Solo anuncia lo que entra.** Distingue abonos de débitos: un envío no se anuncia y no aparece en el historial del día.
-- **Dice el monto, no el texto completo.** «Aviso de pago, 1.000 pesos», con un tono corto y una vibración antes de la voz. El segundo teléfono o la pantalla reciben solo el monto y la app de origen, cifrados.
-- **Historial local** con el total del día, que puedes ocultar con un toque, el detalle de cada aviso y su copia al portapapeles.
-- **Portafolio 4×1000.** Estima el 4×1000 del mes por cuenta según su tipo de cuenta y el cupo exento, con el detalle de salidas y todo calculado en el teléfono.
-- **Exporta el historial a JSON**, para llevarlo a otro lado.
+- **Dice el monto, no el texto completo.** «Aviso de pago, 1.000 pesos», con un tono corto y una vibración antes de la voz. El segundo teléfono o la pantalla reciben solo el monto, la app y la hora, cifrados; el texto del aviso nunca cruza.
+- **Historial local** con el total del día, que puedes ocultar con un toque, búsqueda por app, monto o fecha, filtros por app, el detalle de cada aviso y su copia al portapapeles.
+- **Cuentas y Radar 4×1000.** Detecta tus cuentas de bancos y billeteras a partir de los avisos y correos, muestra lo recibido y las salidas del mes, estima el 4×1000 por cuenta según su tipo y el cupo exento, y deja marcar una sola cuenta como exenta. Todo se calcula en el teléfono.
+- **Exporta e importa el historial a JSON**, para llevarlo a otro lado.
 - **La llave Bre-B** se extrae del QR que cargues o escanees; no hay que escribirla a mano.
-- **Dos teléfonos.** Uno captura los avisos y otro los anuncia, emparejados una vez por Bluetooth.
+- **Dos teléfonos.** Uno captura los avisos y otro los anuncia, emparejados una vez por Bluetooth. Al conectar, el parlante recibe los totales y el historial de pagos recibidos que ya tenía el principal (monto, hora y app; nunca el texto del aviso). Las cuentas y el 4×1000 se ven en el celular principal.
+- **Primer uso corto.** Onboarding de 4 pasos en la full (incluye Radar 4×1000) y de 3 en la lite.
 - **Pantalla externa 2,8" (en preparación).** Producto oficial: ESP32-32E de 2,8" con batería, parlante y QR Bre-B. La C3 de 1,44" queda como kit de validación. La app ya empareja y aprovisiona; el firmware v2 se está cerrando en `qr-libre-firmware#49`.
 - **Español, inglés y chino**, con selector de idioma por app.
 
@@ -93,18 +106,26 @@ Lo que sigue es lo que la versión 0.8.4 hace de verdad, y lo que deliberadament
 ### Modos y totales
 
 - **Capturar y anunciar aquí** es el uso individual: Inicio suma los abonos reconocidos con origen verificado en este teléfono, por apps o correo. El anuncio local se puede desactivar sin dejar de guardar avisos.
-- **Parlante de otro teléfono** suma solo los importes recibidos por Bluetooth. Su Historial conserva los avisos locales, que no se mezclan con ese saldo para evitar duplicados. Son observaciones, no confirmaciones bancarias.
+- **Parlante de otro teléfono** suma los importes recibidos por Bluetooth y, al conectar, sincroniza los totales y los pagos recibidos que ya tenía el teléfono que captura (monto, hora y app, sin el texto del aviso). Su Historial muestra esos pagos sincronizados y Cuentas indica que las cuentas y el 4×1000 se ven en el celular principal. Son observaciones, no confirmaciones bancarias.
 - Si Inicio muestra el modo parlante **desemparejado**, usa **Cambiar a uso individual** para abrir Emparejamiento y elige **Usar solo este teléfono**. El historial local se conserva; no se cambia el modo automáticamente al actualizar.
 - Inicio muestra los períodos exactos en “Cómo se calcula el saldo”. El día aplica el horario configurado; la semana va de lunes a lunes a la hora de inicio e incluye abonos fuera del horario diario. El inicio se incluye y el final no.
 - El estado de envío depende de la suscripción Bluetooth actual, no solo de un emparejamiento guardado. La pantalla vinculada se identifica por separado del parlante; si no está conectada y activaste el respaldo local, Inicio indica que se anuncia aquí.
 
-| Inicio | QR | Historial |
+| Inicio | Cuentas | Historial |
 | --- | --- | --- |
-| ![Inicio](.github/assets/home.png) | ![QR](.github/assets/qr.png) | ![Historial](.github/assets/history.png) |
+| ![Inicio](.github/assets/home.png) | ![Cuentas](.github/assets/accounts.png) | ![Historial](.github/assets/history.png) |
 
-| Empezar | Ajustes | Emparejamiento |
+| Onboarding | Radar 4×1000 | QR |
 | --- | --- | --- |
-| ![Empezar](.github/assets/onboarding.jpg) | ![Ajustes](.github/assets/settings.png) | ![Emparejamiento](.github/assets/pairing.png) |
+| ![Empezar](.github/assets/onboarding.png) | ![Radar 4×1000](.github/assets/onboarding-radar.png) | ![QR](.github/assets/qr.png) |
+
+| Parlante | Historial del parlante | Cuentas del parlante |
+| --- | --- | --- |
+| ![Inicio del parlante](.github/assets/speaker-home.png) | ![Historial del parlante](.github/assets/speaker-history.png) | ![Cuentas del parlante](.github/assets/speaker-accounts.png) |
+
+| Ajustes | Emparejamiento | Privacidad |
+| --- | --- | --- |
+| ![Ajustes](.github/assets/settings.png) | ![Emparejamiento](.github/assets/pairing.png) | ![Privacidad](.github/assets/privacy.png) |
 
 ## Qué no hace
 
@@ -153,14 +174,14 @@ Teléfono que captura                      Teléfono que anuncia o pantalla
     └─ parser por app de origen
          └─ clasificación: abono, débito, desconocido
               └─ deduplicación
-                   └─ Room (historial local)
+                   └─ SQLite (CapturesDb, historial local)
                         ├─ TextToSpeech
                         └─ Bluetooth LE ──► frame cifrado (AES-128-GCM, sin texto)
                                               ├─ voz
                                               └─ monto en la pantalla
 ```
 
-El frame que cruza Bluetooth lleva solo `id`, app, hora, veredicto, monto y un contador; nunca el título ni el cuerpo de la notificación. El contador persistente hace que un frame capturado no se pueda repetir. El aviso nunca asciende de categoría: se guarda y se dice como **observación**. Nada en este repositorio convierte una notificación en un pago confirmado.
+El frame que cruza Bluetooth lleva solo `id`, app, hora, veredicto, monto, un contador y el identificador del crédito; nunca el título ni el cuerpo de la notificación. Al conectar, el parlante pide un backfill autenticado de los créditos verificados recientes con la misma regla; no suena la voz para esos pagos viejos y el dedupe evita duplicados al reconectar. El contador persistente hace que un frame capturado no se pueda repetir. El aviso nunca asciende de categoría: se guarda y se dice como **observación**. Nada en este repositorio convierte una notificación en un pago confirmado.
 
 El segundo teléfono y la pantalla son opcionales: la app funciona completa sin ellos. Cuando uno está emparejado y recibe el aviso, el teléfono que captura se queda callado, porque en el mostrador solo debe sonar un sitio. Si está apagado, lejos o no conectado, el aviso suena en el teléfono que captura.
 
@@ -194,7 +215,6 @@ El lado público del contrato, que es el que implementa la app, está descrito e
 ## Qué sigue
 
 - **Cerrar el firmware v2**: AES-GCM, `counter`, provisioning v2 con QR, allowlist y la placa 2,8" con voz/batería. La app ya envía `pkg`/verificación y el QR completo.
-- **Importar** un respaldo exportado: hoy la app solo exporta.
 - **Publicación en Play** mediante pruebas internas, para que Play Protect deje de advertir al instalar.
 - **Confirmaciones oficiales**, con un proveedor contratado, sandbox y firmas documentadas. Una observación nunca asciende a pago confirmado sin esa evidencia.
 - **Validación por correo (opcional)**: la app solo consulta las observaciones que ya entraron por correo, con un token de dispositivo revocable. El texto de las notificaciones nunca sale del teléfono. Seguimiento en [#21](https://github.com/ASSSIE-SAS/qr-libre/issues/21).
@@ -216,7 +236,7 @@ Un correo no es una confirmación bancaria: es una observación con procedencia.
 
 La política completa está en [asssie.co/qr-libre/privacidad](https://www.asssie.co/qr-libre/privacidad).
 
-En corto: los avisos se leen y se guardan en el teléfono y no se envían a ningún servidor. La app usa internet para la validación por correo (si la activas) y para consultar si hay una versión nueva, sin datos personales. En la validación lee las observaciones que ya llegaron por correo con un token de dispositivo revocable, guardado en el Keystore; nunca sube el texto de tus notificaciones. Con el teléfono vinculado, Google (Firebase) recibe un identificador de la app para poder despertarla con un aviso vacío. Si emparejas un segundo teléfono o una pantalla, solo el monto del pago y la app de origen salen por Bluetooth, cifrados con AES-128-GCM. El código está aquí para que puedas comprobarlo.
+En corto: los avisos se leen y se guardan en el teléfono y no se envían a ningún servidor. La app usa internet para la validación por correo (si la activas) y para consultar si hay una versión nueva, sin datos personales. En la validación lee las observaciones que ya llegaron por correo con un token de dispositivo revocable, guardado en el Keystore; nunca sube el texto de tus notificaciones. Con el teléfono vinculado, Google (Firebase) recibe un identificador de la app para poder despertarla con un aviso vacío. Si emparejas un segundo teléfono o una pantalla, solo el monto del pago, la app, la hora y un identificador del crédito salen por Bluetooth, cifrados con AES-128-GCM; el texto del aviso nunca cruza. El código está aquí para que puedas comprobarlo.
 
 ![Privacidad](.github/assets/privacy.png)
 
@@ -264,4 +284,4 @@ Lo más útil que puedes aportar, si conoces de cerca cómo llegan estos avisos 
 
 ---
 
-**In English.** QR Libre is a free, open-source Android app that speaks payment notifications out loud for small merchants. It reads only the apps you choose, announces incoming amounts (never the full notification text), keeps a local history, and can send only the amount and source app over encrypted Bluetooth to a second phone or a 2.8" ESP32 display. No account, no ads, no data sent to servers. The app uses the internet for the optional email validation and for a version check without personal data. With validation, the merchant forwards bank emails to their ingest address, and the app only reads those observations with a revocable device token kept in the Android Keystore. Only on a linked phone, Firebase (Google) wakes the app with an empty push; notification text never leaves the phone. A project by ASSSIE SAS. MIT licensed.
+**In English.** QR Libre is a free, open-source Android app that speaks payment notifications out loud for small merchants. It reads only the apps you choose, announces incoming amounts (never the full notification text), keeps a local history, and can send only the payment amount, source app and time over encrypted Bluetooth to a second phone or a 2.8" ESP32 display; a paired speaker also syncs the recent received payments from the main phone. It also includes a monthly 4×1000 estimate per account in the Cuentas tab. No account, no ads, no data sent to servers. The app uses the internet for the optional email validation and for a version check without personal data. With validation, the merchant forwards bank emails to their ingest address, and the app only reads those observations with a revocable device token kept in the Android Keystore. Only on a linked phone, Firebase (Google) wakes the app with an empty push; notification text never leaves the phone. A project by ASSSIE SAS. MIT licensed.
