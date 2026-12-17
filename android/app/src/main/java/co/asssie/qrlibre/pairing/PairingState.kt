@@ -53,6 +53,18 @@ fun pairingSummary(role: DeviceRole, peer: PairedPeer?): PairingSummary {
 }
 
 /**
+ * Whether the two-phone configuration is visible. An unpaired capture phone is
+ * the normal single-phone mode: it captures and sounds here, so pairing is
+ * only shown after the owner asks for it.
+ */
+fun showsPairingSetup(
+    role: DeviceRole,
+    peer: PairedPeer?,
+    configureRequested: Boolean,
+): Boolean =
+    role == DeviceRole.SPEAKER || peer != null || configureRequested
+
+/**
  * Only an unpaired capture phone has a code to show. There is room for a single
  * peer, so once one is stored the QR disappears until the user unpairs; showing
  * it again would invite a second phone that can never be recorded.

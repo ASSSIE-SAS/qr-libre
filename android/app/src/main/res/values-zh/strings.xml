@@ -121,15 +121,15 @@
     <string name="display_permission_action">允许使用蓝牙</string>
 
     <string name="pairing_title">配对</string>
-    <string name="pairing_intro">同一家店里的两部手机：一部捕获通知，另一部播报。</string>
-    <string name="pairing_role_question">这部手机负责什么？</string>
-    <string name="pairing_role_capture_title">这部手机负责捕获</string>
+    <string name="pairing_intro">默认情况下，这部手机捕获通知并在这里播报。只有想让另一部手机播报时，才需要配对。</string>
+    <string name="pairing_role_question">你想如何使用这两部手机？</string>
+    <string name="pairing_role_capture_title">这部手机捕获并发送</string>
     <string name="pairing_role_capture_body">保存你选择的应用发来的通知，并发送到负责播报的手机。</string>
-    <string name="pairing_role_speaker_title">这部手机负责播报</string>
-    <string name="pairing_role_speaker_body">放在店里，把收到的通知大声播报出来。</string>
-    <string name="pairing_role_change_note">更改角色会解除手机配对。</string>
+    <string name="pairing_role_speaker_title">这部手机播报</string>
+    <string name="pairing_role_speaker_body">接收另一部手机的通知，并在这里大声播报。</string>
+    <string name="pairing_role_change_note">更改选项会解除手机配对。</string>
 
-    <string name="pairing_status_capture_unpaired">未配对。请把这个码出示给负责播报的手机。</string>
+    <string name="pairing_status_capture_unpaired">未配对。请在另一部手机上扫描这个码。</string>
     <string name="pairing_status_capture_paired">已与 %1$s 配对。</string>
     <string name="pairing_status_speaker_unpaired">未配对。请扫描负责捕获的手机上的码。</string>
     <string name="pairing_status_speaker_paired">已与 %1$s 配对。</string>
@@ -151,7 +151,7 @@
 
     <string name="pairing_qr_label">配对二维码</string>
     <string name="pairing_qr_name">码中的名称：%1$s</string>
-    <string name="pairing_qr_hint">另一部手机扫描一次即可。此码只显示在这个页面，不会发送到任何服务器。</string>
+    <string name="pairing_qr_hint">在另一部手机上打开 QR Libre，进入配对，选择“这部手机播报”并扫描此码。此码只显示在这里，不会发送到任何服务器。</string>
     <string name="pairing_scan">扫描二维码</string>
     <string name="pairing_scan_hint">对准负责捕获的手机上的码。只需扫描一次。</string>
     <string name="pairing_scan_invalid">该码不是 QR Libre 的，未保存任何内容。</string>
@@ -458,4 +458,15 @@
     <string name="data_export_count">本机保存的通知：%1$d</string>
     <string name="data_exporting">正在导出…</string>
     <string name="data_importing">正在导入…</string>
+    <string name="pairing_two_phones_intro">同一家店里的两部手机：一部捕获通知，另一部播报。</string>
+    <string name="pairing_default_label">本机正常使用</string>
+    <string name="pairing_default_title">这部手机播报</string>
+    <string name="pairing_default_body">它捕获所选应用的通知并在这里大声播报。无需配对任何设备。</string>
+    <string name="pairing_configure_action">设置两部手机</string>
+    <string name="pairing_configure_hint">可以这部手机捕获、另一部播报，或这部手机为另一部捕获手机播报。</string>
+    <string name="pairing_configure_title">设置两部手机</string>
+    <string name="pairing_configure_cancel">取消设置</string>
+    <string name="pairing_use_single_action">只用这部手机</string>
+    <string name="pairing_use_single_hint">如果不想用两部手机，QR Libre 可以在这部手机上直接捕获并播报。</string>
+    <string name="pairing_two_phones_title">两部手机已配对</string>
 </resources>

@@ -74,6 +74,18 @@ class PairingStateTest {
     }
 
     @Test
+    fun singlePhoneDefaultHidesTwoPhoneSetupUntilRequested() {
+        assertFalse(
+            "an unpaired capture phone sounds here without showing pairing setup",
+            showsPairingSetup(DeviceRole.CAPTURE, peer = null, configureRequested = false),
+        )
+        assertTrue(showsPairingSetup(DeviceRole.CAPTURE, null, configureRequested = true))
+        assertTrue(showsPairingSetup(DeviceRole.CAPTURE, peer, configureRequested = false))
+        assertTrue(showsPairingSetup(DeviceRole.SPEAKER, null, configureRequested = false))
+        assertTrue(showsPairingSetup(DeviceRole.SPEAKER, peer, configureRequested = false))
+    }
+
+    @Test
     fun onlyAnUnpairedCapturePhoneShowsThePairingQr() {
         assertTrue(
             "the unpaired capture phone is the one that displays the code",
