@@ -140,7 +140,7 @@ In `values/strings.xml` (after the existing `onboarding_*` block):
 ```xml
 <string name="onboarding_step">Paso %1$d de %2$d</string>
 <string name="onboarding_radar_title">Radar 4×1000</string>
-<string name="onboarding_radar_body">Detecta tus cuentas, lo que recibís y lo que sale cada mes, y estima cuánto te cuesta el 4×1000. Podés marcar una cuenta como exenta.</string>
+<string name="onboarding_radar_body">Detecta tus cuentas, lo que recibes y lo que sale cada mes, y estima cuánto te cuesta el 4×1000. Puedes marcar una cuenta como exenta.</string>
 ```
 
 Run: `./gradlew --offline :app:testFullDebugUnitTest --tests "co.asssie.qrlibre.res.ResourceStringsTest"`

@@ -92,8 +92,8 @@ hace hoy (radar 4×1000 y cuentas). Aprobado el 2026-12-17: enfoque 2 de 3
 placeholders)
 
 - `onboarding_radar_title`: "Radar 4×1000"
-- `onboarding_radar_body`: "Detecta tus cuentas, lo que recibís y lo que sale
-  cada mes, y estima cuánto te cuesta el 4×1000. Podés marcar una cuenta como
+- `onboarding_radar_body`: "Detecta tus cuentas, lo que recibes y lo que sale
+  cada mes, y estima cuánto te cuesta el 4×1000. Puedes marcar una cuenta como
   exenta."
 - `onboarding_step`: "Paso %1$d de %2$d" (lo usan full y lite; reemplaza a
   `lite_onboarding_step`, que se quita de los tres idiomas).
