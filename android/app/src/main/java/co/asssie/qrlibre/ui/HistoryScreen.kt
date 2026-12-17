@@ -813,24 +813,32 @@ private fun HeroCard(
             onAction = onOpenApps,
         )
 
-        ListenerUiState.CONNECTING -> if (showsConnectingRecovery(connectingGraceExpired)) {
+        ListenerUiState.CONNECTING -> if (showsHeroWhileConnecting(connectingGraceExpired)) {
+            // The stored totals do not need the listener, so the hero stays
+            // up while the system binds it: the eye answers on the first tap
+            // and the status line says where things stand.
+            ActiveSummary(
+                todayTotal = todayTotal,
+                todayCount = todayCount,
+                weekTotal = weekTotal,
+                weekCount = weekCount,
+                selectedApps = selectedApps,
+                announcingLocally = announcingLocally,
+                peerName = peerName,
+                speakerLinked = speakerLinked,
+                displayBonded = displayBonded,
+                displayLinked = displayLinked,
+                localFallbackEnabled = localFallbackEnabled,
+                hideBalance = hideBalance,
+                onToggleHideBalance = onToggleHideBalance,
+                connecting = true,
+            )
+        } else {
             StatusCard(
                 title = stringResource(R.string.hero_connecting),
                 body = stringResource(R.string.hero_connecting_body),
                 actionLabel = stringResource(R.string.hero_connecting_action),
                 onAction = onOpenNotificationSettings,
-            )
-        } else {
-            // A fresh install binds the listener on the system's clock; a
-            // plain quiet line keeps that wait calm instead of alarming.
-            Text(
-                text = stringResource(R.string.hero_connecting),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 20.dp),
             )
         }
 
@@ -941,6 +949,7 @@ private fun ActiveSummary(
     onToggleHideBalance: () -> Unit,
     emailOnly: Boolean = false,
     emailWatch: Boolean = false,
+    connecting: Boolean = false,
 ) {
     // An em dash means "not known yet": neither the total nor the count is
     // reported as a confirmed zero before the SQL read. A known total goes
@@ -961,25 +970,29 @@ private fun ActiveSummary(
     }
     val appsText = pluralStringResource(R.plurals.hero_apps_count, selectedApps, selectedApps)
     // Where this phone's notices go right now: out loud here, to the speaker
-    // only while that link is up, or nowhere while it waits for one.
-    val statusText = when (
-        heroStatus(
-            emailOnly = emailOnly,
-            emailWatch = emailWatch,
-            announcingLocally = announcingLocally,
-            peerPaired = !peerName.isNullOrBlank(),
-            speakerConnected = speakerLinked,
-            displayBonded = displayBonded,
-            displayConnected = displayLinked,
-            localFallbackEnabled = localFallbackEnabled,
-        )
-    ) {
-        HeroStatus.EMAIL_WATCH_ON -> stringResource(R.string.hero_email_watch_on)
-        HeroStatus.EMAIL_WATCH_OFF -> stringResource(R.string.hero_email_watch_off)
-        HeroStatus.ANNOUNCING_LOCAL -> stringResource(R.string.hero_announcing_local)
-        HeroStatus.SENDING_TO_SPEAKER -> stringResource(R.string.hero_sending_to_speaker)
-        HeroStatus.SHOWING_ON_DISPLAY -> stringResource(R.string.hero_showing_on_display)
-        HeroStatus.LISTENING -> stringResource(R.string.hero_listening)
+    // only while that link is up, or nowhere while it waits for one. While
+    // the system binds the listener, that is the honest status instead.
+    val statusText = when {
+        connecting -> stringResource(R.string.hero_connecting)
+        else -> when (
+            heroStatus(
+                emailOnly = emailOnly,
+                emailWatch = emailWatch,
+                announcingLocally = announcingLocally,
+                peerPaired = !peerName.isNullOrBlank(),
+                speakerConnected = speakerLinked,
+                displayBonded = displayBonded,
+                displayConnected = displayLinked,
+                localFallbackEnabled = localFallbackEnabled,
+            )
+        ) {
+            HeroStatus.EMAIL_WATCH_ON -> stringResource(R.string.hero_email_watch_on)
+            HeroStatus.EMAIL_WATCH_OFF -> stringResource(R.string.hero_email_watch_off)
+            HeroStatus.ANNOUNCING_LOCAL -> stringResource(R.string.hero_announcing_local)
+            HeroStatus.SENDING_TO_SPEAKER -> stringResource(R.string.hero_sending_to_speaker)
+            HeroStatus.SHOWING_ON_DISPLAY -> stringResource(R.string.hero_showing_on_display)
+            HeroStatus.LISTENING -> stringResource(R.string.hero_listening)
+        }
     }
     val statusLine = if (emailOnly) {
         statusText

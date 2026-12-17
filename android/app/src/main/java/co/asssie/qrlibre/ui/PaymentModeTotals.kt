@@ -34,13 +34,6 @@ internal fun showsSinglePhoneRecovery(role: DeviceRole, peerName: String?): Bool
     role == DeviceRole.SPEAKER && peerName.isNullOrBlank()
 
 /**
- * CONNECTING is normal right after an install or update: the system binds the
- * listener on its own clock. The alarming recovery card (with its re-enable
- * action) is only honest once that grace window has failed.
- */
-internal fun showsConnectingRecovery(graceExpired: Boolean): Boolean = graceExpired
-
-/**
  * How many mirror rows a loading skeleton paints. A skeleton holds the room
  * its loaded list will take, so six rows read as "the list is coming" while a
  * bare spinner reads as "the app is thinking".
@@ -62,6 +55,14 @@ internal fun showsWeekSummary(weekCount: Long?): Boolean =
  */
 internal fun showsTodayCount(quantity: Int?, hideBalance: Boolean): Boolean =
     !(hideBalance && quantity == 0)
+
+/**
+ * During CONNECTING the stored totals still exist and the listener only gates
+ * capturing NEW notices: the hero (and its eye) stays up with a connecting
+ * status line, so the first tap after a cold open never lands on a blank
+ * screen. Only a failed grace swaps the hero for the recovery card.
+ */
+internal fun showsHeroWhileConnecting(graceExpired: Boolean): Boolean = !graceExpired
 
 /** Date-only label, used for windows where clocks would read as noise. */
 internal fun formatLocalDate(epochMs: Long, zone: ZoneId = ZoneId.systemDefault()): String =
