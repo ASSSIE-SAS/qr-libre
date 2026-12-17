@@ -83,6 +83,8 @@ import co.asssie.qrlibre.domain.Capture
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.domain.CaptureSource
+import co.asssie.qrlibre.domain.creditNotices
+import co.asssie.qrlibre.domain.dedupeCrossChannelCredits
 import co.asssie.qrlibre.data.persistence.CapturesDb
 import co.asssie.qrlibre.data.preferences.DayCutoffStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
@@ -1534,45 +1536,6 @@ internal data class TodayVerifiedTotals(
     val totalMinor: Long,
     val count: Long,
 )
-
-/**
- * Pairs matching verified notification and email credits 1-to-1 within
- * [windowMs] so a payment observed on both channels is counted once in "Hoy"
- * while keeping two distinct same-amount payments counted separately.
- */
-internal fun dedupeCrossChannelCredits(
-    credits: List<Capture>,
-    amountOf: (Capture) -> Long?,
-    windowMs: Long = AnnouncementGate.WINDOW_MS,
-): List<Capture> {
-    val unmatchedEmails = mutableListOf<Int>()
-    val dropEmailIndices = mutableSetOf<Int>()
-    credits.forEachIndexed { index, capture ->
-        if (capture.source == CaptureSource.EMAIL) {
-            unmatchedEmails += index
-        }
-    }
-    credits.forEach { capture ->
-        if (capture.source != CaptureSource.NOTIFICATION) return@forEach
-        val amount = amountOf(capture)?.takeIf { it > 0L } ?: return@forEach
-        var bestIdx: Int? = null
-        var bestDiff = Long.MAX_VALUE
-        for (emailIndex in unmatchedEmails) {
-            if (emailIndex in dropEmailIndices) continue
-            val email = credits[emailIndex]
-            if (amountOf(email) != amount) continue
-            val diff = abs(capture.epochMs - email.epochMs)
-            if (diff <= windowMs && diff < bestDiff) {
-                bestDiff = diff
-                bestIdx = emailIndex
-            }
-        }
-        if (bestIdx != null) {
-            dropEmailIndices += bestIdx
-        }
-    }
-    return credits.filterIndexed { index, _ -> index !in dropEmailIndices }
-}
 
 /**
  * The verified credits and the figures "Hoy" paints for them. The counter is
