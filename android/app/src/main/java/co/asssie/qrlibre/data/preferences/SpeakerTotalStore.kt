@@ -51,6 +51,23 @@ internal fun decodeSpeakerTotals(raw: String?): List<SpeakerTotalEntry> {
 }
 
 /**
+ * Adds one entry unless the same (instant, amount) is already present, so a
+ * legacy entry from before the credit ledger is never counted twice by the
+ * first backfill.
+ */
+internal fun mergeSpeakerTotals(
+    entries: List<SpeakerTotalEntry>,
+    epochMs: Long,
+    amountMinor: Long,
+): List<SpeakerTotalEntry> {
+    if (epochMs <= 0L || amountMinor <= 0L) return entries
+    if (entries.any { it.epochMs == epochMs && it.amountMinor == amountMinor }) return entries
+    return (entries + SpeakerTotalEntry(epochMs, amountMinor))
+        .sortedBy { it.epochMs }
+        .takeLast(SPEAKER_MAX_ENTRIES)
+}
+
+/**
  * Persists the speaker's local ledger. It follows the empty-content push rule:
  * only amounts and timestamps already received over the encrypted link stay
  * here, never notification text. The ledger keeps enough history for the
@@ -73,9 +90,9 @@ class SpeakerTotalStore(context: Context) {
         nowMs: Long = System.currentTimeMillis(),
     ) {
         if (amountMinor <= 0L) return
-        val updated = (entries(nowMs) + SpeakerTotalEntry(epochMs, amountMinor))
-            .sortedBy { it.epochMs }
-            .takeLast(MAX_ENTRIES)
+        val current = entries(nowMs)
+        val updated = mergeSpeakerTotals(current, epochMs, amountMinor)
+        if (updated == current) return
         prefs.edit()
             .putString(KEY_ENTRIES, encodeSpeakerTotals(updated))
             .apply()
@@ -88,7 +105,8 @@ class SpeakerTotalStore(context: Context) {
     private companion object {
         const val PREFS_NAME = "speaker_totals"
         const val KEY_ENTRIES = "entries"
-        const val RETENTION_MS = 10L * 24L * 60L * 60L * 1000L
-        const val MAX_ENTRIES = 1000
+        const val RETENTION_MS = 31L * 24L * 60L * 60L * 1000L
     }
 }
+
+private const val SPEAKER_MAX_ENTRIES = 1000
