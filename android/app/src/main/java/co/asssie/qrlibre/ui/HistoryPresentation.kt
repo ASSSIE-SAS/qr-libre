@@ -96,18 +96,18 @@ fun captureLabel(capture: Capture): CaptureLabel = when {
 /**
  * The two root tabs that share the history screen. The bottom bar picks one;
  * [TODAY] is the soundbox answer: the hero alone, today's total and the state
- * of the listener. [ALL] is the stored evidence list, one row per capture of
- * any kind.
+ * of the listener. [ALL] is the stored evidence list of incoming payments,
+ * newest first.
  */
 enum class HistoryTab { TODAY, ALL }
 
 /**
  * The rows the selected tab paints for [captures], keeping the stored order.
  *
- * [HistoryTab.TODAY] applies the credits-only rule through [classify], so a
- * debit or a marketing push never reaches the payment list. [HistoryTab.ALL]
- * returns every row untouched. Neither branch deletes beyond the credit rule,
- * reorders or duplicates.
+ * Both tabs apply the credits-only rule through [classify], so an outgoing
+ * transfer or a marketing push never reaches the payment list. The raw rows
+ * stay stored for the learning corpus, the export and the detail view; neither
+ * branch deletes rows, reorders or duplicates.
  */
 fun visibleTabCaptures(
     captures: List<Capture>,
@@ -115,7 +115,7 @@ fun visibleTabCaptures(
     classify: (Capture) -> NoticeKind,
 ): List<Capture> = when (tab) {
     HistoryTab.TODAY -> creditNotices(captures, classify)
-    HistoryTab.ALL -> captures
+    HistoryTab.ALL -> creditNotices(captures, classify)
 }
 
 /**
