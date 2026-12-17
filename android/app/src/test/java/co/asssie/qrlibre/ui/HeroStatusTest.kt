@@ -139,4 +139,13 @@ class HeroStatusTest {
         assertFalse(showsConnectingRecovery(graceExpired = false))
         assertTrue(showsConnectingRecovery(graceExpired = true))
     }
+
+    @Test
+    fun skeletonsMirrorTheListTheyReplaceOnEveryTab() {
+        // A skeleton must hold the exact room its loaded row will take:
+        // enough rows to read as a list, never a bare spinner.
+        assertEquals(6, skeletonRowCount(HistoryTab.ALL))
+        assertEquals(6, skeletonRowCount(HistoryTab.TODAY))
+        assertTrue(skeletonRowCount(HistoryTab.ALL) > 2)
+    }
 }

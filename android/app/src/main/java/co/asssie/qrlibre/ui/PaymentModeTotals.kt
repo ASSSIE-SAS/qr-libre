@@ -40,6 +40,13 @@ internal fun showsSinglePhoneRecovery(role: DeviceRole, peerName: String?): Bool
  */
 internal fun showsConnectingRecovery(graceExpired: Boolean): Boolean = graceExpired
 
+/**
+ * How many mirror rows a loading skeleton paints. A skeleton holds the room
+ * its loaded list will take, so six rows read as "the list is coming" while a
+ * bare spinner reads as "the app is thinking".
+ */
+internal fun skeletonRowCount(@Suppress("UNUSED_PARAMETER") tab: HistoryTab): Int = 6
+
 /** Date-only label, used for windows where clocks would read as noise. */
 internal fun formatLocalDate(epochMs: Long, zone: ZoneId = ZoneId.systemDefault()): String =
     DateTimeFormatter.ofPattern("d/MM", Locale.ROOT).withZone(zone)
