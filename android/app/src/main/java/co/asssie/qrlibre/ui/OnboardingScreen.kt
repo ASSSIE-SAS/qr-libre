@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,9 +14,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -25,10 +28,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import co.asssie.qrlibre.R
 
@@ -58,9 +61,9 @@ internal enum class OnboardingStep {
 
 /**
  * First-run introduction shown before the main surface. It is deliberately
- * short and skippable: the value, the notification access Android requires and
- * the optional second device, when this build offers it. The app never asks for
- * an account or the internet here.
+ * short and skippable: the value, the monthly 4x1000 radar, the notification
+ * access Android requires and the optional second device, when this build
+ * offers it. The app never asks for an account or the internet here.
  */
 @Composable
 internal fun OnboardingScreen(
@@ -84,129 +87,113 @@ internal fun OnboardingScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(horizontal = 28.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
+                .padding(horizontal = 20.dp, vertical = 12.dp),
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onSkip) {
-                    Text(stringResource(R.string.onboarding_skip))
-                }
-            }
+            BackHandler(enabled = stepIndex > 0) { stepIndex -= 1 }
+            OnboardingTopBar(
+                onBack = if (stepIndex > 0) ({ stepIndex -= 1 }) else null,
+                onSkip = onSkip,
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                val stepLabel = stringResource(R.string.onboarding_step, stepIndex + 1, steps.size)
+                when (step) {
+                    OnboardingStep.VALUE -> OnboardingStepHeader(
+                        stepLabel = stepLabel,
+                        iconRes = R.drawable.ic_bell,
+                        title = stringResource(R.string.onboarding_value_title),
+                        body = stringResource(R.string.onboarding_value_body),
+                    ) {
+                        Spacer(Modifier.height(20.dp))
+                        OnboardingNote(stringResource(R.string.onboarding_privacy))
+                    }
 
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = when (step) {
-                        OnboardingStep.VALUE -> stringResource(R.string.onboarding_value_title)
-                        OnboardingStep.RADAR -> stringResource(R.string.onboarding_value_title)
-                        OnboardingStep.ACCESS -> stringResource(R.string.onboarding_access_title)
-                        OnboardingStep.PAIR -> stringResource(
+                    OnboardingStep.RADAR -> OnboardingStepHeader(
+                        stepLabel = stepLabel,
+                        iconRes = R.drawable.ic_portfolio,
+                        title = stringResource(R.string.onboarding_radar_title),
+                        body = stringResource(R.string.onboarding_radar_body),
+                    )
+
+                    OnboardingStep.ACCESS -> OnboardingStepHeader(
+                        stepLabel = stepLabel,
+                        iconRes = R.drawable.ic_device,
+                        title = stringResource(R.string.onboarding_access_title),
+                        body = stringResource(R.string.onboarding_access_body),
+                    ) {
+                        Spacer(Modifier.height(20.dp))
+                        AccessStatus(notificationAccess)
+                    }
+
+                    OnboardingStep.PAIR -> OnboardingStepHeader(
+                        stepLabel = stepLabel,
+                        iconRes = R.drawable.ic_qr,
+                        title = stringResource(
                             if (displayAvailable) {
                                 R.string.onboarding_pair_title
                             } else {
                                 R.string.onboarding_pair_title_phones
                             },
-                        )
-                    },
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = when (step) {
-                        OnboardingStep.VALUE -> stringResource(R.string.onboarding_value_body)
-                        OnboardingStep.RADAR -> stringResource(R.string.onboarding_value_body)
-                        OnboardingStep.ACCESS -> stringResource(R.string.onboarding_access_body)
-                        OnboardingStep.PAIR -> stringResource(
+                        ),
+                        body = stringResource(
                             if (displayAvailable) {
                                 R.string.onboarding_pair_body
                             } else {
                                 R.string.onboarding_pair_body_phones
                             },
-                        )
-                    },
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                if (step == OnboardingStep.VALUE) {
-                    Spacer(modifier = Modifier.height(20.dp))
-                    Text(
-                        text = stringResource(R.string.onboarding_privacy),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (step == OnboardingStep.ACCESS) {
-                    Spacer(modifier = Modifier.height(20.dp))
-                    Text(
-                        text = if (notificationAccess) {
-                            stringResource(R.string.onboarding_access_granted)
-                        } else {
-                            stringResource(R.string.onboarding_access_pending)
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
                     )
                 }
             }
-
             Column(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 20.dp),
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    steps.forEach { indicator ->
-                        Box(
-                            modifier = Modifier
-                                .padding(horizontal = 4.dp)
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (indicator == step) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.outlineVariant
-                                    },
-                                ),
-                        )
-                    }
-                }
+                OnboardingProgress(
+                    current = stepIndex + 1,
+                    total = steps.size,
+                    modifier = Modifier.padding(bottom = 16.dp),
+                )
                 when (step) {
-                    OnboardingStep.VALUE,
-                    OnboardingStep.RADAR,
-                    -> Button(
+                    OnboardingStep.VALUE -> OnboardingPrimaryButton(
+                        text = stringResource(R.string.onboarding_start),
                         onClick = advance,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(stringResource(R.string.onboarding_start))
-                    }
+                    )
+
+                    OnboardingStep.RADAR -> OnboardingPrimaryButton(
+                        text = stringResource(R.string.onboarding_continue),
+                        onClick = advance,
+                    )
 
                     OnboardingStep.ACCESS -> {
-                        if (!notificationAccess) {
-                            Button(
+                        if (notificationAccess) {
+                            OnboardingPrimaryButton(
+                                text = stringResource(R.string.onboarding_continue),
+                                onClick = advance,
+                            )
+                        } else {
+                            OnboardingPrimaryButton(
+                                text = stringResource(R.string.onboarding_access_button),
                                 onClick = onOpenNotificationSettings,
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            TextButton(
+                                onClick = advance,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Text(stringResource(R.string.onboarding_access_button))
+                                Text(stringResource(R.string.onboarding_continue))
                             }
-                            Spacer(modifier = Modifier.height(8.dp))
-                        }
-                        Button(
-                            onClick = advance,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(stringResource(R.string.onboarding_continue))
                         }
                     }
 
                     OnboardingStep.PAIR -> {
-                        Button(
+                        OnboardingPrimaryButton(
+                            text = stringResource(R.string.onboarding_pair_button),
                             onClick = { onFinish(true) },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(stringResource(R.string.onboarding_pair_button))
-                        }
-                        Spacer(modifier = Modifier.height(8.dp))
+                        )
+                        Spacer(Modifier.height(8.dp))
                         TextButton(
                             onClick = { onFinish(false) },
                             modifier = Modifier.fillMaxWidth(),
@@ -217,5 +204,25 @@ internal fun OnboardingScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AccessStatus(granted: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(if (granted) QrLibreColors.Green else MaterialTheme.colorScheme.outline),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = stringResource(
+                if (granted) R.string.onboarding_access_granted else R.string.onboarding_access_pending,
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

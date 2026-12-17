@@ -283,6 +283,9 @@
     <string name="onboarding_pair_body_phones">你可以配对第二部手机，让它在柜台播报。这是可选的。</string>
     <string name="onboarding_pair_button">立即配对</string>
     <string name="onboarding_pair_skip">稍后</string>
+    <string name="onboarding_step">第 %1$d 步，共 %2$d 步</string>
+    <string name="onboarding_radar_title">4×1000 雷达</string>
+    <string name="onboarding_radar_body">自动识别你的账户、每月收入和支出，并估算 4×1000 手续费。你可以把其中一个账户标记为免收。</string>
     <string name="history_search_hint">按应用、金额或日期搜索</string>
     <string name="history_filter_all">全部</string>
     <string name="history_search_empty">没有匹配的通知。</string>

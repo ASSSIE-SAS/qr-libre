@@ -292,6 +292,9 @@
     <string name="onboarding_pair_body_phones">You can pair a second phone so it speaks at the counter. It is optional.</string>
     <string name="onboarding_pair_button">Pair now</string>
     <string name="onboarding_pair_skip">Later</string>
+    <string name="onboarding_step">Step %1$d of %2$d</string>
+    <string name="onboarding_radar_title">4×1000 radar</string>
+    <string name="onboarding_radar_body">Finds your accounts, what comes in and what goes out each month, and estimates your 4×1000 fee. You can mark one account as exempt.</string>
     <string name="history_search_hint">Search by app, amount or date</string>
     <string name="history_filter_all">All</string>
     <string name="history_search_empty">No notices match.</string>

@@ -298,6 +298,9 @@
     <string name="onboarding_pair_body_phones">Puedes emparejar un segundo teléfono para que suene en el mostrador. Es opcional.</string>
     <string name="onboarding_pair_button">Emparejar ahora</string>
     <string name="onboarding_pair_skip">Después</string>
+    <string name="onboarding_step">Paso %1$d de %2$d</string>
+    <string name="onboarding_radar_title">Radar 4×1000</string>
+    <string name="onboarding_radar_body">Detecta tus cuentas, lo que recibes y lo que sale cada mes, y estima cuánto te cuesta el 4×1000. Puedes marcar una cuenta como exenta.</string>
     <string name="history_search_hint">Buscar por app, monto o fecha</string>
     <string name="history_filter_all">Todas</string>
     <string name="history_search_empty">No hay avisos que coincidan.</string>
