@@ -558,12 +558,9 @@ internal fun HistoryScreen(
             }
         } else {
             // "Hoy" is the hero alone: the day's total and the state of the
-            // listener. With the balance visible the hero's count line
-            // already says "Todavía sin pagos"; the quiet line only carries
-            // that message again when the masked hero cannot.
-            if (presentation.showEmptyHistory && hideBalance) {
-                item { TodayQuietLine() }
-            }
+            // listener. The hero's count line already says "Todavía sin
+            // pagos" on an empty day, and hides itself when the balance is
+            // masked, so no quiet duplicate is painted under it.
         }
     }
 
@@ -663,17 +660,23 @@ private fun SpeakerHero(
                         maxLines = 1,
                     )
                     val quantity = todayCount?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt()
-                    Text(
-                        text = when {
-                            quantity == 0 && !hideBalance ->
-                                stringResource(R.string.hero_today_zero)
-                            quantity != null ->
-                                pluralStringResource(R.plurals.hero_today_payments, quantity, todayCount)
-                            else -> stringResource(R.string.hero_today_pending)
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = QrLibreColors.HeroMuted,
-                    )
+                    if (showsTodayCount(quantity, hideBalance)) {
+                        Text(
+                            text = when {
+                                hideBalance && quantity != null ->
+                                    pluralStringResource(
+                                        R.plurals.hero_today_payments_spoken_hidden,
+                                        quantity,
+                                    )
+                                quantity == 0 -> stringResource(R.string.hero_today_zero)
+                                quantity != null ->
+                                    pluralStringResource(R.plurals.hero_today_payments, quantity, todayCount)
+                                else -> stringResource(R.string.hero_today_pending)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = QrLibreColors.HeroMuted,
+                        )
+                    }
                 }
                 val toggleLabel = stringResource(
                     if (hideBalance) R.string.hero_show_balance else R.string.hero_hide_balance,
@@ -946,9 +949,13 @@ private fun ActiveSummary(
     val totalText = todayTotal?.let { heroAmountText(it, hideBalance) } ?: "—"
     val quantity = todayCount?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt()
     val paymentsText = when {
+        // Hidden balance: the visible line masks the counts too, so no digit
+        // under the bullets can imply the masked total.
+        hideBalance && quantity != null ->
+            pluralStringResource(R.plurals.hero_today_payments_spoken_hidden, quantity)
         // A known-zero day reads as "nothing yet", not "$ 0 ... en 0 pagos":
         // one calm phrase instead of two zeros stacked.
-        quantity == 0 && !hideBalance -> stringResource(R.string.hero_today_zero)
+        quantity == 0 -> stringResource(R.string.hero_today_zero)
         quantity != null -> pluralStringResource(R.plurals.hero_today_payments, quantity, todayCount)
         else -> stringResource(R.string.hero_today_pending)
     }
@@ -1051,7 +1058,9 @@ private fun ActiveSummary(
                     Text(
                         text = stringResource(R.string.history_label_today),
                         style = MaterialTheme.typography.labelSmall,
-                        color = QrLibreColors.Lime,
+                        // Inverted pair: ink pill on the hero surface, with
+                        // the surface color as text in both themes.
+                        color = QrLibreColors.HeroSurface,
                     )
                 }
                 Spacer(Modifier.weight(1f))
@@ -1095,11 +1104,13 @@ private fun ActiveSummary(
                     color = ink,
                     maxLines = 1,
                 )
-                Text(
-                    text = paymentsText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = muted,
-                )
+                if (showsTodayCount(quantity, hideBalance)) {
+                    Text(
+                        text = paymentsText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = muted,
+                    )
+                }
                 Text(
                     text = statusLine,
                     style = MaterialTheme.typography.bodySmall,
@@ -1285,23 +1296,6 @@ private fun TabEmpty(message: String) {
                 .padding(horizontal = 20.dp, vertical = 24.dp),
         )
     }
-}
-
-/**
- * The one line "Hoy" adds under the hero on a day without credits. It is plain
- * muted text, not a card: the hero is the only card the tab paints.
- */
-@Composable
-private fun TodayQuietLine() {
-    Text(
-        text = stringResource(R.string.history_today_empty),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 4.dp, bottom = 8.dp),
-    )
 }
 
 /**

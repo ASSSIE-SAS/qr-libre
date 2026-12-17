@@ -54,7 +54,6 @@
     <string name="hero_speaker_note">Este saldo incluye solo los avisos recibidos del otro teléfono por Bluetooth, no los del correo local.</string>
     <string name="permission_missing_headline">Falta un permiso</string>
     <string name="permission_grant_action">Dar acceso</string>
-    <string name="history_today_empty">Hoy todavía no te ha llegado ningún pago.</string>
     <string name="history_all_empty">Todavía no hay avisos capturados.</string>
 
     <string name="breb_qr_headline">Tu QR para cobrar</string>

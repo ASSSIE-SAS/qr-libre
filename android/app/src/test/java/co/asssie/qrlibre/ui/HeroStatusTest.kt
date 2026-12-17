@@ -158,4 +158,14 @@ class HeroStatusTest {
         assertTrue(showsWeekSummary(weekCount = null))
         assertTrue(showsWeekSummary(weekCount = 9L))
     }
+
+    @Test
+    fun hiddenBalanceOnAZeroDayHidesTheCountLine() {
+        // A masked total over "0 pagos" leaks exactly what the owner chose to
+        // hide; on a zero day the count line disappears while hidden.
+        assertFalse(showsTodayCount(0, hideBalance = true))
+        assertTrue(showsTodayCount(0, hideBalance = false))
+        assertTrue(showsTodayCount(3, hideBalance = true))
+        assertTrue(showsTodayCount(null, hideBalance = true))
+    }
 }

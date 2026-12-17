@@ -55,6 +55,14 @@ internal fun skeletonRowCount(@Suppress("UNUSED_PARAMETER") tab: HistoryTab): In
 internal fun showsWeekSummary(weekCount: Long?): Boolean =
     weekCount == null || weekCount > 0
 
+/**
+ * The count line under the hero. With the balance hidden on a known-zero day
+ * it disappears entirely: a masked total over "0 pagos" leaks exactly what
+ * the owner chose to hide, and the zero phrase would contradict the mask.
+ */
+internal fun showsTodayCount(quantity: Int?, hideBalance: Boolean): Boolean =
+    !(hideBalance && quantity == 0)
+
 /** Date-only label, used for windows where clocks would read as noise. */
 internal fun formatLocalDate(epochMs: Long, zone: ZoneId = ZoneId.systemDefault()): String =
     DateTimeFormatter.ofPattern("d/MM", Locale.ROOT).withZone(zone)
