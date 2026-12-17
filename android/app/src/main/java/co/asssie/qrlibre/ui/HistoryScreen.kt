@@ -346,90 +346,18 @@ internal fun HistoryScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
-            val settingsLabel = stringResource(R.string.settings_open)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    // The list's top padding is 0 so the pinned header can
-                    // sit flush; the first row owns the 16dp here.
-                    .padding(top = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    // "Inicio" is one answer per screen: the hero already says
-                    // it, so only "Historial" carries a big headline here.
-                    if (tab == HistoryTab.ALL) {
-                        Text(
-                            text = stringResource(R.string.history_headline_history),
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                    // The disclaimer is one compact lime chip, not a long
-                    // gray sentence: a glance reads it and moves on.
-                    HistoryNoteChip()
-                }
-                // The chip ends here and the gear owns its own 48dp of
-                // breathing room: they can never crowd each other again.
-                Spacer(Modifier.width(12.dp))
-                if (tab == HistoryTab.ALL && !list.isNullOrEmpty()) {
-                    val clearLabel = stringResource(R.string.history_clear)
-                    IconButton(
-                        onClick = { confirmClear = true },
-                        modifier = Modifier
-                            .size(48.dp)
-                            .semantics {
-                                contentDescription = clearLabel
-                            },
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_trash),
-                            contentDescription = null,
-                            tint = QrLibreColors.DangerText,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
-                    Spacer(Modifier.width(4.dp))
-                }
-                IconButton(
-                    onClick = onOpenSettings,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .semantics {
-                            contentDescription = settingsLabel
-                        },
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_settings),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-            }
-        }
-
-        if (lookalike) {
-            item { NequiLookalikeWarning() }
-        }
-
-        if (tab == HistoryTab.ALL && !list.isNullOrEmpty()) {
-            // The toolbar stays pinned: the captured-notices count and the
-            // search by app or amount remain reachable while the rows
-            // scroll beneath them. One pinned block (search + count) so no
-            // gap between two headers can leak scrolling rows.
-            stickyHeader(key = "history-toolbar") {
+        if (tab == HistoryTab.ALL) {
+            // The whole header is pinned on Historial: title, disclaimer,
+            // actions, search, chips and count band stay still while only
+            // the rows move beneath them.
+            stickyHeader(key = "history-pinned-header") {
                 // The pinned block is two zones: an opaque floor for the
-                // search field, chips and count band, then a trailing fade
-                // strip with NO background of its own. Rows scroll beneath
-                // the sticky header, so the strip lets them show through
-                // while a pageColor-to-transparent gradient dissolves them
-                // gradually; a single opaque background sliced rows with a
-                // hard one-pixel edge at the toolbar bottom.
+                // title row, search field, chips and count band, then a
+                // trailing fade strip with NO background of its own. Rows
+                // scroll beneath the sticky header, so the strip lets them
+                // show through while a pageColor-to-transparent gradient
+                // dissolves them gradually; a single opaque background
+                // sliced rows with a hard one-pixel edge at the bottom.
                 val pageColor = MaterialTheme.colorScheme.background
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Column(
@@ -439,6 +367,13 @@ internal fun HistoryScreen(
                             .padding(bottom = 4.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
+                    HistoryTitleRow(
+                        tab = tab,
+                        hasList = !list.isNullOrEmpty(),
+                        onOpenSettings = onOpenSettings,
+                        onClearRequested = { confirmClear = true },
+                    )
+                    if (!list.isNullOrEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = query,
@@ -482,6 +417,7 @@ internal fun HistoryScreen(
                         }
                     }
                     }
+                    }
                     // Fade strip: no background here — the gradient must sit
                     // over the scrolling rows, not over an opaque floor.
                     // pageColor at the top (rows fully hidden) fading to
@@ -500,6 +436,19 @@ internal fun HistoryScreen(
                     )
                 }
             }
+        } else {
+            item {
+                HistoryTitleRow(
+                    tab = tab,
+                    hasList = !list.isNullOrEmpty(),
+                    onOpenSettings = onOpenSettings,
+                    onClearRequested = { confirmClear = true },
+                )
+            }
+        }
+
+        if (lookalike) {
+            item { NequiLookalikeWarning() }
         }
 
         if (tab == HistoryTab.TODAY) {
@@ -1297,6 +1246,86 @@ private fun TotalCalculationDetails(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+    }
+}
+
+/**
+ * The title block of the screen: big "Historial" headline (only on the ALL
+ * tab, "Inicio" already answers with its hero), the disclaimer chip and the
+ * trash/settings actions. On Historial it rides inside the pinned header so
+ * the whole header stays still while only the rows move.
+ */
+@Composable
+private fun HistoryTitleRow(
+    tab: HistoryTab,
+    hasList: Boolean,
+    onOpenSettings: () -> Unit,
+    onClearRequested: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val settingsLabel = stringResource(R.string.settings_open)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            // The list's top padding is 0 so the pinned header can sit
+            // flush; the title row owns the 16dp here.
+            .padding(top = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            // "Inicio" is one answer per screen: the hero already says
+            // it, so only "Historial" carries a big headline here.
+            if (tab == HistoryTab.ALL) {
+                Text(
+                    text = stringResource(R.string.history_headline_history),
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            // The disclaimer is one compact lime chip, not a long
+            // gray sentence: a glance reads it and moves on.
+            HistoryNoteChip()
+        }
+        // The chip ends here and the gear owns its own 48dp of
+        // breathing room: they can never crowd each other again.
+        Spacer(Modifier.width(12.dp))
+        if (tab == HistoryTab.ALL && hasList) {
+            val clearLabel = stringResource(R.string.history_clear)
+            IconButton(
+                onClick = onClearRequested,
+                modifier = Modifier
+                    .size(48.dp)
+                    .semantics {
+                        contentDescription = clearLabel
+                    },
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_trash),
+                    contentDescription = null,
+                    tint = QrLibreColors.DangerText,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+            Spacer(Modifier.width(4.dp))
+        }
+        IconButton(
+            onClick = onOpenSettings,
+            modifier = Modifier
+                .size(48.dp)
+                .semantics {
+                    contentDescription = settingsLabel
+                },
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_settings),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(24.dp),
+            )
         }
     }
 }
