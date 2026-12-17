@@ -469,7 +469,7 @@ internal fun QrLibreApp(
                                                 rise.animateTo(
                                                     0f,
                                                     tween(
-                                                        durationMillis = 220,
+                                                        durationMillis = 360,
                                                         easing = EmphasizedDecelerate,
                                                     ),
                                                 )
