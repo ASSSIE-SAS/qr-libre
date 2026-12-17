@@ -18,10 +18,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -68,6 +70,7 @@ import co.asssie.qrlibre.pairing.encode
 import co.asssie.qrlibre.pairing.encodeBase64Url
 import co.asssie.qrlibre.pairing.pairingQrMatrix
 import co.asssie.qrlibre.pairing.pairingSummary
+import co.asssie.qrlibre.pairing.showsPairingSetup
 import co.asssie.qrlibre.speaker.SpeakerService
 import co.asssie.qrlibre.speaker.hasNotificationPermission
 import co.asssie.qrlibre.speaker.notificationPermissions
@@ -88,6 +91,11 @@ internal fun PairingScreen(onBack: () -> Unit) {
     var role by remember { mutableStateOf(store.role()) }
     var peer by remember { mutableStateOf(store.peer()) }
     val summary = pairingSummary(role, peer)
+    // The normal single-phone mode is the default: pairing is only shown when
+    // the owner asks for it or a two-phone setup is already active.
+    var showSetup by remember {
+        mutableStateOf(role != DeviceRole.CAPTURE || peer != null)
+    }
     // Android 12+ asks for Bluetooth at runtime. Capture still works without
     // it; only the forward to the speaker stays off.
     var bluetoothGranted by remember { mutableStateOf(hasBluetoothSendPermissions(context)) }
@@ -174,6 +182,18 @@ internal fun PairingScreen(onBack: () -> Unit) {
         )
     }
 
+    val chooseRole: (DeviceRole) -> Unit = { newRole ->
+        if (role != newRole) {
+            role = newRole
+            store.setRole(newRole)
+            SpeakerTotalStore(context).clear()
+            // A role change forgets a peer made for the other direction.
+            peer = store.peer()
+            reconcileBluetooth(context)
+            SpeakerService.reconcile(context)
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         BackHeader(
             onBack = onBack,
@@ -186,57 +206,61 @@ internal fun PairingScreen(onBack: () -> Unit) {
                 .verticalScroll(rememberScrollState())
                 .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
         ) {
+            val setupVisible = showsPairingSetup(role, peer, showSetup)
             Text(
-                text = stringResource(R.string.pairing_intro),
+                text = stringResource(
+                    if (setupVisible) R.string.pairing_two_phones_intro
+                    else R.string.pairing_intro,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(20.dp))
+
+            if (!setupVisible) {
+                DefaultSinglePhoneCard(onConfigure = { showSetup = true })
+                return@Column
+            }
+
+            val paired = summary.paired
             Text(
-                text = stringResource(R.string.pairing_role_question),
-                style = MaterialTheme.typography.titleSmall,
+                text = stringResource(
+                    if (paired) R.string.pairing_two_phones_title
+                    else R.string.pairing_configure_title,
+                ),
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            Spacer(Modifier.height(8.dp))
-            RoleOption(
-                title = stringResource(R.string.pairing_role_capture_title),
-                body = stringResource(R.string.pairing_role_capture_body),
-                selected = role == DeviceRole.CAPTURE,
-                onSelect = {
-                    if (role != DeviceRole.CAPTURE) {
-                        role = DeviceRole.CAPTURE
-                        store.setRole(DeviceRole.CAPTURE)
-                        SpeakerTotalStore(context).clear()
-                        // A role change forgets a peer made for the other direction.
-                        peer = store.peer()
-                        reconcileBluetooth(context)
-                        SpeakerService.reconcile(context)
-                    }
-                },
-            )
-            Spacer(Modifier.height(8.dp))
-            RoleOption(
-                title = stringResource(R.string.pairing_role_speaker_title),
-                body = stringResource(R.string.pairing_role_speaker_body),
-                selected = role == DeviceRole.SPEAKER,
-                onSelect = {
-                    if (role != DeviceRole.SPEAKER) {
-                        role = DeviceRole.SPEAKER
-                        store.setRole(DeviceRole.SPEAKER)
-                        SpeakerTotalStore(context).clear()
-                        peer = store.peer()
-                        reconcileBluetooth(context)
-                        SpeakerService.reconcile(context)
-                    }
-                },
-            )
-            Text(
-                text = stringResource(R.string.pairing_role_change_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp),
-            )
+            if (!paired) {
+                Spacer(Modifier.height(14.dp))
+                Text(
+                    text = stringResource(R.string.pairing_role_question),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.height(8.dp))
+                RoleOption(
+                    title = stringResource(R.string.pairing_role_capture_title),
+                    body = stringResource(R.string.pairing_role_capture_body),
+                    selected = role == DeviceRole.CAPTURE,
+                    onSelect = { chooseRole(DeviceRole.CAPTURE) },
+                )
+                Spacer(Modifier.height(8.dp))
+                RoleOption(
+                    title = stringResource(R.string.pairing_role_speaker_title),
+                    body = stringResource(R.string.pairing_role_speaker_body),
+                    selected = role == DeviceRole.SPEAKER,
+                    onSelect = { chooseRole(DeviceRole.SPEAKER) },
+                )
+                Text(
+                    text = stringResource(R.string.pairing_role_change_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
             Spacer(Modifier.height(20.dp))
+
             val onUnpair = {
                 store.clearPeer()
                 SpeakerTotalStore(context).clear()
@@ -249,10 +273,12 @@ internal fun PairingScreen(onBack: () -> Unit) {
                     reconcileBluetooth(context)
                 }
                 peer = null
+                if (role == DeviceRole.CAPTURE) showSetup = false
                 // No peer means there is nothing to listen to: stop the
                 // foreground service before it can scan again.
                 SpeakerService.reconcile(context)
             }
+
             when (role) {
                 DeviceRole.CAPTURE -> CaptureSection(
                     payload = payload,
@@ -293,7 +319,93 @@ internal fun PairingScreen(onBack: () -> Unit) {
                     onUnpair = onUnpair,
                 )
             }
+
+            if (role == DeviceRole.SPEAKER) {
+                Spacer(Modifier.height(20.dp))
+                Text(
+                    text = stringResource(R.string.pairing_use_single_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(8.dp))
+                SecondaryActionButton(
+                    text = stringResource(R.string.pairing_use_single_action),
+                    onClick = {
+                        showSetup = false
+                        chooseRole(DeviceRole.CAPTURE)
+                    },
+                )
+            } else if (!paired) {
+                Spacer(Modifier.height(12.dp))
+                SecondaryActionButton(
+                    text = stringResource(R.string.pairing_configure_cancel),
+                    onClick = { showSetup = false },
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun DefaultSinglePhoneCard(onConfigure: () -> Unit) {
+    FlatCard {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(QrLibreColors.Green),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.pairing_default_label),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                text = stringResource(R.string.pairing_default_title),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.pairing_default_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            SecondaryActionButton(
+                text = stringResource(R.string.pairing_configure_action),
+                onClick = onConfigure,
+            )
+            Text(
+                text = stringResource(R.string.pairing_configure_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SecondaryActionButton(text: String, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+        )
     }
 }
 
@@ -389,13 +501,7 @@ private fun CaptureSection(
     }
     // One peer is the limit: a given code has nothing left to claim, so the QR
     // only appears while this phone is unpaired.
-    if (!summary.showsQr) {
-        if (summary.paired) {
-            Spacer(Modifier.height(12.dp))
-            AlreadyPairedLine(summary.peerName)
-        }
-        return
-    }
+    if (!summary.showsQr) return
     if (payload == null) return
 
     val qr = remember(payload) { pairingQrImage(payload.encode()) }
@@ -511,9 +617,6 @@ private fun SpeakerSection(
                 modifier = Modifier.padding(top = 6.dp),
             )
         }
-    } else if (summary.paired) {
-        Spacer(Modifier.height(10.dp))
-        AlreadyPairedLine(summary.peerName)
     }
     if (summary.paired) {
         Spacer(Modifier.height(16.dp))
@@ -632,16 +735,6 @@ private fun PairingStatusLine(summary: PairingSummary) {
         } else {
             MaterialTheme.colorScheme.onSurfaceVariant
         },
-    )
-}
-
-/** One muted line in place of the QR or the scan action once a peer is stored. */
-@Composable
-private fun AlreadyPairedLine(peerName: String?) {
-    Text(
-        text = stringResource(R.string.pairing_already_paired, peerName.orEmpty()),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
