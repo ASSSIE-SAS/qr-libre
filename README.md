@@ -17,9 +17,9 @@ Un proyecto de [ASSSIE SAS](https://www.asssie.co) · [asssie.co/qr-libre](https
 Hay dos ediciones y se instalan al lado, porque tienen paquetes distintos.
 
 - **Full** (`co.asssie.qrlibre`): la caja que escucha las notificaciones del teléfono y, si la activas, también anuncia los pagos que llegan por correo.
-  **[Descargar QR Libre 0.8.13](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.13-android/QR-Libre-0.8.13-signed.apk)**
+  **[Descargar QR Libre 0.8.14](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.14-android/QR-Libre-0.8.14-signed.apk)**
 - **Lite** (`co.asssie.qrlibre.lite`): solo pagos por correo. **No lee notificaciones** ni declara ese acceso, así que no muestra el aviso de acceso a datos sensibles.
-  **[Descargar QR Libre Lite 0.8.13](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.13-lite-android/QR-Libre-Lite-0.8.13-signed.apk)**
+  **[Descargar QR Libre Lite 0.8.14](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.14-lite-android/QR-Libre-Lite-0.8.14-signed.apk)**
 
 [Todas las versiones](https://github.com/ASSSIE-SAS/qr-libre/releases)
 
@@ -88,6 +88,14 @@ Lo que sigue es lo que la versión 0.8.4 hace de verdad, y lo que deliberadament
 - **Español, inglés y chino**, con selector de idioma por app.
 
 ## Capturas
+
+### Modos y totales
+
+- **Capturar y anunciar aquí** es el uso individual: Inicio suma los abonos reconocidos con origen verificado en este teléfono, por apps o correo. El anuncio local se puede desactivar sin dejar de guardar avisos.
+- **Parlante de otro teléfono** suma solo los importes recibidos por Bluetooth. Su Historial conserva los avisos locales, que no se mezclan con ese saldo para evitar duplicados. Son observaciones, no confirmaciones bancarias.
+- Si Inicio muestra el modo parlante **desemparejado**, usa **Cambiar a uso individual** para abrir Emparejamiento y elige **Usar solo este teléfono**. El historial local se conserva; no se cambia el modo automáticamente al actualizar.
+- Inicio muestra los períodos exactos en “Cómo se calcula el saldo”. El día aplica el horario configurado; la semana va de lunes a lunes a la hora de inicio e incluye abonos fuera del horario diario. El inicio se incluye y el final no.
+- El estado de envío depende de la suscripción Bluetooth actual, no solo de un emparejamiento guardado. La pantalla vinculada se identifica por separado del parlante; si no está conectada y activaste el respaldo local, Inicio indica que se anuncia aquí.
 
 | Inicio | QR | Historial |
 | --- | --- | --- |

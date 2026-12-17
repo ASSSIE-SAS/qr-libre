@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Card
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.draw.clip
@@ -30,6 +32,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.getValue
 import co.asssie.qrlibre.R
 
 /**
@@ -151,4 +160,65 @@ internal fun AccentBand(
         verticalArrangement = Arrangement.spacedBy(6.dp),
         content = content,
     )
+}
+
+/**
+ * One grey pulse shared by every skeleton: a slow opacity breath that says
+ * "loading" without a spinner. The transition is 900ms out-in, long enough to
+ * stay calm on a counter screen, and it is the only motion the skeleton uses.
+ */
+@Composable
+private fun skeletonPulseAlpha(): Float {
+    val transition = rememberInfiniteTransition(label = "skeleton-pulse")
+    val alpha by transition.animateFloat(
+        initialValue = 1f,
+        targetValue = 0.45f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 900, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "skeleton-alpha",
+    )
+    return alpha
+}
+
+/**
+ * A rounded grey block sized by its caller. Skeletons mirror the exact shape
+ * of the row they replace, so the list never jumps when the data lands.
+ */
+@Composable
+internal fun SkeletonBlock(
+    height: androidx.compose.ui.unit.Dp,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .heightIn(min = height)
+            .clip(RoundedCornerShape(6.dp))
+            .background(
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = skeletonPulseAlpha()),
+            ),
+    )
+}
+
+/**
+ * The mirror of one history row while the capture list loads: bold app name
+ * plus timestamp on the first line, a body line, and a short source label.
+ */
+@Composable
+internal fun CaptureListSkeletonRow(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SkeletonBlock(height = 16.dp, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(12.dp))
+            SkeletonBlock(height = 12.dp, modifier = Modifier.size(width = 64.dp, height = 12.dp))
+        }
+        SkeletonBlock(height = 12.dp, modifier = Modifier.fillMaxWidth(0.9f))
+        SkeletonBlock(height = 10.dp, modifier = Modifier.size(width = 72.dp, height = 10.dp))
+    }
 }
