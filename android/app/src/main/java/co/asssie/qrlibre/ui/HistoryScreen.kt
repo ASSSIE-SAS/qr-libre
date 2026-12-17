@@ -392,6 +392,15 @@ internal fun HistoryScreen(
                         onValueChange = { query = it },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
+                        shape = RoundedCornerShape(16.dp),
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_search),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        },
                         placeholder = { Text(stringResource(R.string.history_search_hint)) },
                     )
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -416,17 +425,16 @@ internal fun HistoryScreen(
                     // below takes its place).
                     val toolbarCount = filtered.orEmpty().size
                     if (toolbarCount > 0) {
-                        AccentBand {
-                            Text(
-                                text = pluralStringResource(
-                                    R.plurals.history_all_count,
-                                    toolbarCount,
-                                    toolbarCount,
-                                ),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = QrLibreColors.HeroInk,
-                            )
-                        }
+                        Text(
+                            text = pluralStringResource(
+                                R.plurals.history_all_count,
+                                toolbarCount,
+                                toolbarCount,
+                            ),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
                     }
                     }
                     }
@@ -1412,53 +1420,84 @@ private fun CaptureListRow(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(
-                onClickLabel = stringResource(R.string.history_open_detail),
-                onClick = onOpen,
-            )
-            .padding(vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    val label = captureLabel(capture)
+    FlatCard(modifier = modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    onClickLabel = stringResource(R.string.history_open_detail),
+                    onClick = onOpen,
+                )
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(QrLibreColors.LimeSoft),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = capture.app.trim().take(1).uppercase().ifEmpty { "?" },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = capture.app,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = formatTimestamp(capture.epochMs),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (label != CaptureLabel.NONE) {
+                    Spacer(Modifier.width(8.dp))
+                    CaptureLabelPill(stringResource(captureLabelText(label)))
+                }
+            }
             Text(
-                text = capture.app,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
+                text = capture.body.ifEmpty { capture.title },
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Spacer(Modifier.width(12.dp))
-            Text(
-                text = formatTimestamp(capture.epochMs),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 46.dp),
             )
         }
+    }
+}
+
+@Composable
+private fun CaptureLabelPill(text: String) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+    ) {
         Text(
-            text = capture.body.ifEmpty { capture.title },
-            style = MaterialTheme.typography.bodySmall,
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 3,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        val label = captureLabel(capture)
-        if (label != CaptureLabel.NONE) {
-            Text(
-                text = stringResource(captureLabelText(label)),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
     }
 }
 

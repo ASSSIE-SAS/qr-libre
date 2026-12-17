@@ -12,7 +12,7 @@
 
     <string name="history_label_today">TODAY</string>
     <string name="history_headline">Your notices</string>
-    <string name="history_headline_history">Payment history</string>
+    <string name="history_headline_history">History</string>
     <string name="history_note">Saved notices, not payment confirmations</string>
     <string name="hero_listening">Listening</string>
     <string name="hero_connecting">Connecting to the system…</string>
