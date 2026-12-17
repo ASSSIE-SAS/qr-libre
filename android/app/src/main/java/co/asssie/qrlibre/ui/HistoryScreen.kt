@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
@@ -101,6 +102,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun HistoryScreen(
     status: ListenerUiState,
@@ -332,7 +334,10 @@ internal fun HistoryScreen(
         contentPadding = PaddingValues(
             start = 20.dp,
             end = 20.dp,
-            top = 16.dp,
+            // Zero on purpose: a pinned header must sit flush at the top of
+            // the viewport, or rows would peek through the strip of top
+            // padding above it. The first item carries its own 16dp instead.
+            top = 0.dp,
             bottom = FloatingBarClearance + navigationBottom,
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -340,7 +345,11 @@ internal fun HistoryScreen(
         item {
             val settingsLabel = stringResource(R.string.settings_open)
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    // The list's top padding is 0 so the pinned header can
+                    // sit flush; the first row owns the 16dp here.
+                    .padding(top = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(
@@ -405,8 +414,19 @@ internal fun HistoryScreen(
         }
 
         if (tab == HistoryTab.ALL && !list.isNullOrEmpty()) {
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // The toolbar stays pinned: the captured-notices count and the
+            // search by app or amount remain reachable while the rows
+            // scroll beneath them. One pinned block (search + count) so no
+            // gap between two headers can leak scrolling rows.
+            stickyHeader(key = "history-toolbar") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.background)
+                        .padding(bottom = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
@@ -427,6 +447,24 @@ internal fun HistoryScreen(
                                 selected = appFilter == app,
                                 onClick = { appFilter = if (appFilter == app) "" else app },
                                 label = { Text(app) },
+                            )
+                        }
+                    }
+                    }
+                    // The count rides in the pinned block: it only leaves
+                    // when the filter empties the list (the empty state
+                    // below takes its place).
+                    val toolbarCount = filtered.orEmpty().size
+                    if (toolbarCount > 0) {
+                        AccentBand {
+                            Text(
+                                text = pluralStringResource(
+                                    R.plurals.history_all_count,
+                                    toolbarCount,
+                                    toolbarCount,
+                                ),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = QrLibreColors.HeroInk,
                             )
                         }
                     }
@@ -550,19 +588,6 @@ internal fun HistoryScreen(
                     )
                 }
             } else {
-                item {
-                    AccentBand {
-                        Text(
-                            text = pluralStringResource(
-                                R.plurals.history_all_count,
-                                visible.size,
-                                visible.size,
-                            ),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = QrLibreColors.HeroInk,
-                        )
-                    }
-                }
                 items(visible, key = { capture -> capture.id }) { capture ->
                     CaptureListRow(
                         capture = capture,
