@@ -252,6 +252,15 @@ internal fun QrLibreApp(
     // destination changes, so a role chosen on the pairing screen shows up on
     // the way back without another activity resume.
     val pairingStore = remember(context) { PairingStore(context) }
+    // Shared between Inicio and Cuentas so the eye masks money on both.
+    var hideBalance by remember { mutableStateOf(pairingStore.hideBalance()) }
+    val toggleHideBalance: () -> Unit = remember {
+        {
+            val hidden = !hideBalance
+            hideBalance = hidden
+            pairingStore.setHideBalance(hidden)
+        }
+    }
     val role = remember(dest) { pairingStore.role() }
     val peer = remember(dest) { pairingStore.peer() }
     val peerName = peer?.name
@@ -506,6 +515,8 @@ internal fun QrLibreApp(
                                         connectingGraceExpired = accessSettingsOpened,
                                         localFallbackEnabled = localFallbackEnabled,
                                         selectedApps = selectedApps,
+                                        hideBalance = hideBalance,
+                                        onToggleHideBalance = toggleHideBalance,
                                         emailOnly = BuildConfig.LITE,
                                         onOpenNotificationSettings = onOpenNotificationSettings,
                                         onOpenApps = openApps,
@@ -531,6 +542,8 @@ internal fun QrLibreApp(
                                     connectingGraceExpired = accessSettingsOpened,
                                     localFallbackEnabled = localFallbackEnabled,
                                     selectedApps = selectedApps,
+                                    hideBalance = hideBalance,
+                                    onToggleHideBalance = toggleHideBalance,
                                     onOpenNotificationSettings = onOpenNotificationSettings,
                                     onOpenApps = openApps,
                                     onOpenSettings = openSettings,
@@ -549,6 +562,8 @@ internal fun QrLibreApp(
                                     }
                                     PortafolioScreen(
                                         role = role,
+                                        hideBalance = hideBalance,
+                                        onToggleHideBalance = toggleHideBalance,
                                         onSelectTab = selectRootTab,
                                         onOpenSettings = openSettings,
                                     )

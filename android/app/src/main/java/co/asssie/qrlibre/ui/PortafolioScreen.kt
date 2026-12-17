@@ -107,6 +107,8 @@ private val productOptions = listOf(
 @Composable
 internal fun PortafolioScreen(
     role: DeviceRole,
+    hideBalance: Boolean,
+    onToggleHideBalance: () -> Unit,
     onSelectTab: (RootTab) -> Unit,
     onOpenSettings: () -> Unit,
 ) {
@@ -181,6 +183,8 @@ internal fun PortafolioScreen(
                 ?: TodayVerifiedTotals(0L, 0L),
             debits = loaded.debits,
             store = store,
+            hideBalance = hideBalance,
+            onToggleHideBalance = onToggleHideBalance,
             onBack = { selected = null },
         )
         return
@@ -227,7 +231,11 @@ internal fun PortafolioScreen(
                         .fillMaxWidth()
                         .padding(top = TabsCardOverlap),
                 ) {
-                    PortafolioHero(credits = loaded.monthCredits)
+                    PortafolioHero(
+                        credits = loaded.monthCredits,
+                        hideBalance = hideBalance,
+                        onToggleHideBalance = onToggleHideBalance,
+                    )
                 }
             }
         }
@@ -278,6 +286,7 @@ internal fun PortafolioScreen(
                             usage = usage,
                             credits = loaded.creditsByAccount[account.entityKey]
                                 ?: TodayVerifiedTotals(0L, 0L),
+                            hideBalance = hideBalance,
                             isSelected = selected == account.entityKey,
                             onSelect = { selected = account.entityKey },
                             modifier = Modifier.weight(1f),
@@ -299,6 +308,8 @@ private fun PortafolioDetail(
     credits: TodayVerifiedTotals,
     debits: List<RadarDebit>,
     store: RadarStore,
+    hideBalance: Boolean,
+    onToggleHideBalance: () -> Unit,
     onBack: () -> Unit,
 ) {
     BackHandler { onBack() }
@@ -353,8 +364,28 @@ private fun PortafolioDetail(
                     text = account.displayName,
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(start = 4.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 4.dp),
                 )
+                val eyeLabel = stringResource(
+                    if (hideBalance) R.string.hero_show_balance else R.string.hero_hide_balance,
+                )
+                IconButton(
+                    onClick = onToggleHideBalance,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .semantics { contentDescription = eyeLabel },
+                ) {
+                    Icon(
+                        painter = painterResource(
+                            if (hideBalance) R.drawable.ic_eye_off else R.drawable.ic_eye,
+                        ),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
             }
         }
         item(key = "summary") {
@@ -391,7 +422,7 @@ private fun PortafolioDetail(
                         }
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            text = formatCop(credits.totalMinor),
+                            text = heroAmountText(credits.totalMinor, hideBalance),
                             style = MaterialTheme.typography.headlineMedium.copy(
                                 fontFeatureSettings = "tnum",
                             ),
@@ -420,7 +451,7 @@ private fun PortafolioDetail(
                             }
                             Spacer(Modifier.height(2.dp))
                             Text(
-                                text = formatCop(spent),
+                                text = heroAmountText(spent, hideBalance),
                                 style = MaterialTheme.typography.titleLarge.copy(
                                     fontFeatureSettings = "tnum",
                                 ),
@@ -459,7 +490,7 @@ private fun PortafolioDetail(
                             Spacer(Modifier.height(2.dp))
                             if (activeUsage != null) {
                                 Text(
-                                    text = formatCop(activeUsage.gmfMinor),
+                                    text = heroAmountText(activeUsage.gmfMinor, hideBalance),
                                     style = MaterialTheme.typography.titleLarge.copy(
                                         fontFeatureSettings = "tnum",
                                     ),
@@ -470,7 +501,10 @@ private fun PortafolioDetail(
                                     CupoStatus.REMAINING -> Text(
                                         text = stringResource(
                                             R.string.portfolio_remaining_short,
-                                            formatCop(activeUsage.remainingMinor ?: 0L),
+                                            heroAmountText(
+                                                activeUsage.remainingMinor ?: 0L,
+                                                hideBalance,
+                                            ),
                                         ),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -630,14 +664,14 @@ private fun PortafolioDetail(
             }
         } else {
             items(movements) { debit ->
-                MovementRow(debit)
+                MovementRow(debit, hideBalance)
             }
         }
     }
 }
 
 @Composable
-private fun MovementRow(debit: RadarDebit) {
+private fun MovementRow(debit: RadarDebit, hideBalance: Boolean) {
     val sourceLabel = if (debit.source == "email") {
         stringResource(R.string.portfolio_source_email)
     } else {
@@ -675,7 +709,7 @@ private fun MovementRow(debit: RadarDebit) {
                 )
             }
             Text(
-                text = formatCop(debit.amountMinor),
+                text = heroAmountText(debit.amountMinor, hideBalance),
                 style = MaterialTheme.typography.titleMedium,
                 color = QrLibreColors.Text,
             )
@@ -691,10 +725,17 @@ private fun productLabel(product: AccountProduct): Int = when (product) {
 }
 
 @Composable
-private fun PortafolioHero(credits: TodayVerifiedTotals?) {
+private fun PortafolioHero(
+    credits: TodayVerifiedTotals?,
+    hideBalance: Boolean,
+    onToggleHideBalance: () -> Unit,
+) {
     // Lemon-style card: the month's incoming total sits in ink on a white
     // card; the count and the explanation live in the info tooltip.
     val title = stringResource(R.string.portfolio_hero_title)
+    val eyeLabel = stringResource(
+        if (hideBalance) R.string.hero_show_balance else R.string.hero_hide_balance,
+    )
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -735,9 +776,25 @@ private fun PortafolioHero(credits: TodayVerifiedTotals?) {
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
+            Spacer(Modifier.weight(1f))
+            IconButton(
+                onClick = onToggleHideBalance,
+                modifier = Modifier
+                    .size(48.dp)
+                    .semantics { contentDescription = eyeLabel },
+            ) {
+                Icon(
+                    painter = painterResource(
+                        if (hideBalance) R.drawable.ic_eye_off else R.drawable.ic_eye,
+                    ),
+                    contentDescription = null,
+                    tint = QrLibreColors.Muted,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
         }
         Text(
-            text = credits?.let { formatCop(it.totalMinor) } ?: "—",
+            text = credits?.let { heroAmountText(it.totalMinor, hideBalance) } ?: "—",
             style = MaterialTheme.typography.displayMedium,
             color = QrLibreColors.Text,
         )
@@ -763,6 +820,7 @@ private fun PortafolioAccountCard(
     account: RadarAccount,
     usage: AccountUsage?,
     credits: TodayVerifiedTotals,
+    hideBalance: Boolean,
     isSelected: Boolean,
     onSelect: () -> Unit,
     modifier: Modifier = Modifier,
@@ -805,7 +863,7 @@ private fun PortafolioAccountCard(
         )
         Spacer(Modifier.height(2.dp))
         Text(
-            text = formatCop(credits.totalMinor),
+            text = heroAmountText(credits.totalMinor, hideBalance),
             style = MaterialTheme.typography.titleLarge.copy(
                 fontFeatureSettings = "tnum",
             ),
@@ -820,7 +878,7 @@ private fun PortafolioAccountCard(
                 usage == null -> stringResource(R.string.portfolio_hero_no_rule)
                 usage.configured -> stringResource(
                     R.string.portfolio_account_gmf,
-                    formatCop(usage.gmfMinor),
+                    heroAmountText(usage.gmfMinor, hideBalance),
                 )
                 else -> stringResource(R.string.portfolio_unconfigured_short)
             },

@@ -86,7 +86,6 @@ import co.asssie.qrlibre.data.preferences.DayCutoffStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.domain.NEQUI_PACKAGE
 import co.asssie.qrlibre.domain.NoticeKind
-import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.data.preferences.SpeakerTotalStore
 import co.asssie.qrlibre.domain.LocalDayRange
 import co.asssie.qrlibre.domain.classifyNotice
@@ -124,6 +123,8 @@ internal fun HistoryScreen(
     connectingGraceExpired: Boolean = false,
     localFallbackEnabled: Boolean = false,
     selectedApps: Int,
+    hideBalance: Boolean,
+    onToggleHideBalance: () -> Unit,
     emailOnly: Boolean = false,
     onOpenNotificationSettings: () -> Unit,
     onOpenApps: () -> Unit,
@@ -134,11 +135,7 @@ internal fun HistoryScreen(
 ) {
     val context = LocalContext.current
     val db = remember { CapturesDb.get(context) }
-    // The balance mask is a persisted owner choice: the screen paints it and
-    // writes it on every tap, so leaving Inicio and coming back keeps it.
-    val pairingStore = remember(context) { PairingStore(context) }
     val cutoffStore = remember(context) { DayCutoffStore(context) }
-    var hideBalance by remember { mutableStateOf(pairingStore.hideBalance()) }
     val version by CaptureEvents.version.collectAsStateWithLifecycle()
     val configVersion by ConfigEvents.version.collectAsStateWithLifecycle()
     var captures by remember { mutableStateOf<List<Capture>?>(null) }
@@ -489,11 +486,7 @@ internal fun HistoryScreen(
                         weekTotal = weekTotal,
                         weekCount = weekCount,
                         hideBalance = hideBalance,
-                        onToggleHideBalance = {
-                            val hidden = !hideBalance
-                            hideBalance = hidden
-                            pairingStore.setHideBalance(hidden)
-                        },
+                        onToggleHideBalance = onToggleHideBalance,
                         onSelectTab = onSelectTab,
                         onOpenSettings = onOpenSettings,
                         detailsExpanded = homeDetailsExpanded,
@@ -516,11 +509,7 @@ internal fun HistoryScreen(
                         displayLinked = displayLinked,
                         localFallbackEnabled = localFallbackEnabled,
                         hideBalance = hideBalance,
-                        onToggleHideBalance = {
-                            val hidden = !hideBalance
-                            hideBalance = hidden
-                            pairingStore.setHideBalance(hidden)
-                        },
+                        onToggleHideBalance = onToggleHideBalance,
                         onOpenApps = onOpenApps,
                         onOpenNotificationSettings = onOpenNotificationSettings,
                         connectingGraceExpired = connectingGraceExpired,
