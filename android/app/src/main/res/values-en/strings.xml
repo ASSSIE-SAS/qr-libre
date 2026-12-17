@@ -496,6 +496,8 @@
     <string name="portfolio_hero_no_rule">No GMF rule for this year</string>
     <string name="portfolio_remaining">%1$s left before the 4×1000 starts in %2$s</string>
     <string name="portfolio_exhausted">Allowance used up in %1$s: 4×1000 is now estimated</string>
+    <string name="portfolio_remaining_short">%1$s left</string>
+    <string name="portfolio_exhausted_short">Allowance used up</string>
     <string name="portfolio_no_exemption">No exemption</string>
     <string name="portfolio_unconfigured">Tell us this account\'s type to estimate its 4×1000.</string>
     <string name="portfolio_account_spent">Out: %1$s</string>

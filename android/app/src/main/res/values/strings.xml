@@ -504,6 +504,8 @@
     <string name="portfolio_hero_no_rule">Sin regla GMF para este año</string>
     <string name="portfolio_remaining">Te faltan %1$s para que empiece el 4×1000 en %2$s</string>
     <string name="portfolio_exhausted">Cupo agotado en %1$s: ya se estima 4×1000</string>
+    <string name="portfolio_remaining_short">Faltan %1$s</string>
+    <string name="portfolio_exhausted_short">Cupo agotado</string>
     <string name="portfolio_no_exemption">Sin exención</string>
     <string name="portfolio_unconfigured">Decinos qué tipo de cuenta es para estimar su 4×1000.</string>
     <string name="portfolio_account_spent">Salidas: %1$s</string>

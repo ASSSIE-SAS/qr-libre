@@ -9,6 +9,9 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,11 +57,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -127,9 +132,19 @@ internal fun HistoryScreen(
     onOpenSettings: () -> Unit,
     onOpenPairing: () -> Unit,
     onSelectTab: ((RootTab) -> Unit)? = null,
+    riseKey: Int = 0,
 ) {
     val context = LocalContext.current
     val db = remember { CapturesDb.get(context) }
+    // Lemon-style tab switch: the entering page's content rises into place.
+    val rise = remember { Animatable(0f) }
+    val risePx = with(LocalDensity.current) { 96.dp.toPx() }
+    LaunchedEffect(riseKey) {
+        if (riseKey > 0) {
+            rise.snapTo(risePx)
+            rise.animateTo(0f, tween(durationMillis = 220, easing = EmphasizedDecelerate))
+        }
+    }
     // The balance mask is a persisted owner choice: the screen paints it and
     // writes it on every tap, so leaving Inicio and coming back keeps it.
     val pairingStore = remember(context) { PairingStore(context) }
@@ -452,19 +467,14 @@ internal fun HistoryScreen(
             item { NequiLookalikeWarning() }
         }
 
-        // The Inicio | Portafolio strip sits above the balance card on Inicio,
-        // the same pair the reference fintech paints over its card.
-        if (tab == HistoryTab.TODAY && onSelectTab != null) {
-            item(key = "inicio-top-tabs") {
-                InicioPortafolioTabRow(
-                    selected = RootTab.INICIO,
-                    onSelect = onSelectTab,
-                )
-            }
-        }
-
         if (tab == HistoryTab.TODAY) {
             item {
+                val tabs: (@Composable () -> Unit)? = onSelectTab?.let { select ->
+                    val row: @Composable () -> Unit = {
+                        InicioPortafolioTabRow(selected = RootTab.INICIO, onSelect = select)
+                    }
+                    row
+                }
                 when (hero) {
                     HistoryHero.SPEAKER -> SpeakerHero(
                         connection = speakerState.connection,
@@ -479,6 +489,10 @@ internal fun HistoryScreen(
                             hideBalance = hidden
                             pairingStore.setHideBalance(hidden)
                         },
+                        topTabs = tabs,
+                        onSelectTab = onSelectTab,
+                        onOpenSettings = onOpenSettings,
+                        rise = rise,
                     )
 
                     HistoryHero.CAPTURE -> HeroCard(
@@ -505,6 +519,10 @@ internal fun HistoryScreen(
                         onOpenApps = onOpenApps,
                         onOpenNotificationSettings = onOpenNotificationSettings,
                         connectingGraceExpired = connectingGraceExpired,
+                        topTabs = tabs,
+                        onSelectTab = onSelectTab,
+                        onOpenSettings = onOpenSettings,
+                        rise = rise,
                     )
                 }
             }
@@ -546,12 +564,16 @@ internal fun HistoryScreen(
                         fresh.value,
                     )
                 }
-                TotalCalculationDetails(
-                    role = role,
-                    dayRange = totalRanges?.first,
-                    weekRange = totalRanges?.second,
-                    freshnessLabel = freshnessLabel,
-                )
+                Box(
+                    modifier = Modifier.graphicsLayer { translationY = rise.value },
+                ) {
+                    TotalCalculationDetails(
+                        role = role,
+                        dayRange = totalRanges?.first,
+                        weekRange = totalRanges?.second,
+                        freshnessLabel = freshnessLabel,
+                    )
+                }
             }
         }
 
@@ -636,12 +658,24 @@ private fun SpeakerHero(
     weekCount: Long?,
     hideBalance: Boolean,
     onToggleHideBalance: () -> Unit,
+    topTabs: (@Composable () -> Unit)? = null,
+    onSelectTab: ((RootTab) -> Unit)? = null,
+    onOpenSettings: () -> Unit = {},
+    rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
 ) {
-    FlatCard(containerColor = QrLibreColors.HeroSurface) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        topTabs?.invoke()
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 14.dp),
+                .graphicsLayer { translationY = rise.value },
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -650,22 +684,22 @@ private fun SpeakerHero(
                         .size(8.dp)
                         .clip(CircleShape)
                         .background(
-                            if (connection == SpeakerConnection.CONNECTED) QrLibreColors.HeroInk
-                            else QrLibreColors.HeroMuted,
+                            if (connection == SpeakerConnection.CONNECTED) QrLibreColors.Text
+                            else QrLibreColors.Muted,
                         ),
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = stringResource(R.string.hero_speaker_title),
                     style = MaterialTheme.typography.titleSmall,
-                    color = QrLibreColors.HeroInk,
+                    color = QrLibreColors.Text,
                 )
             }
             if (!peerName.isNullOrBlank()) {
                 Text(
                     text = peerName,
                     style = MaterialTheme.typography.titleMedium,
-                    color = QrLibreColors.HeroInk,
+                    color = QrLibreColors.Text,
                 )
             }
             SpeakerLinkLine(connection = connection, peerName = peerName)
@@ -681,13 +715,13 @@ private fun SpeakerHero(
                 ) {
                     Text(
                         text = stringResource(R.string.history_label_today),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = QrLibreColors.HeroMuted,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = QrLibreColors.Muted,
                     )
                     Text(
                         text = todayTotal?.let { heroAmountText(it, hideBalance) } ?: "—",
                         style = MaterialTheme.typography.headlineMedium,
-                        color = QrLibreColors.HeroInk,
+                        color = QrLibreColors.Text,
                         maxLines = 1,
                     )
                     val quantity = todayCount?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt()
@@ -705,7 +739,7 @@ private fun SpeakerHero(
                                 else -> stringResource(R.string.hero_today_pending)
                             },
                             style = MaterialTheme.typography.bodySmall,
-                            color = QrLibreColors.HeroMuted,
+                            color = QrLibreColors.Muted,
                         )
                     }
                 }
@@ -721,7 +755,7 @@ private fun SpeakerHero(
                             if (hideBalance) R.drawable.ic_eye_off else R.drawable.ic_eye,
                         ),
                         contentDescription = null,
-                        tint = QrLibreColors.HeroMuted,
+                        tint = QrLibreColors.Muted,
                         modifier = Modifier.size(24.dp),
                     )
                 }
@@ -737,15 +771,18 @@ private fun SpeakerHero(
                 Text(
                     text = stringResource(R.string.hero_week_summary, weekAmount, weekPaymentsText),
                     style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.HeroMuted,
+                    color = QrLibreColors.Muted,
                 )
             }
             Text(
                 text = stringResource(R.string.hero_speaker_note),
                 style = MaterialTheme.typography.bodySmall,
-                color = QrLibreColors.HeroMuted,
+                color = QrLibreColors.Muted,
                 modifier = Modifier.padding(top = 4.dp),
             )
+            if (onSelectTab != null) {
+                HeroActionRow(onSelectTab = onSelectTab, onOpenSettings = onOpenSettings)
+            }
         }
     }
 }
@@ -778,12 +815,11 @@ private fun SpeakerLinkLine(connection: SpeakerConnection, peerName: String?) {
         text = text,
         style = MaterialTheme.typography.bodySmall,
         color = when (connection) {
-            // Ink keeps the linked state readable on the lime hero.
-            SpeakerConnection.CONNECTED -> QrLibreColors.HeroInk
+            SpeakerConnection.CONNECTED -> QrLibreColors.Text
             SpeakerConnection.CONNECTING,
             SpeakerConnection.DISCONNECTED,
             SpeakerConnection.IDLE,
-            -> QrLibreColors.HeroMuted
+            -> QrLibreColors.Muted
         },
     )
 }
@@ -809,6 +845,10 @@ private fun HeroCard(
     onOpenApps: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     connectingGraceExpired: Boolean = false,
+    topTabs: (@Composable () -> Unit)? = null,
+    onSelectTab: ((RootTab) -> Unit)? = null,
+    onOpenSettings: () -> Unit = {},
+    rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
 ) {
     // The lite edition has no listener to set up: its money arrives through
     // the email watch, so the panel is always the money summary.
@@ -829,20 +869,32 @@ private fun HeroCard(
             onToggleHideBalance = onToggleHideBalance,
             emailOnly = true,
             emailWatch = emailWatch,
+            topTabs = topTabs,
+            onSelectTab = onSelectTab,
+            onOpenSettings = onOpenSettings,
+            rise = rise,
         )
         return
     }
     when (status) {
-        ListenerUiState.PERMISSION_MISSING -> PermissionCard(
-            onOpenNotificationSettings = onOpenNotificationSettings,
-        )
+        ListenerUiState.PERMISSION_MISSING -> Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            topTabs?.invoke()
+            PermissionCard(onOpenNotificationSettings = onOpenNotificationSettings)
+        }
 
-        ListenerUiState.NO_APPS -> SetupCard(
-            title = stringResource(R.string.apps_headline),
-            body = stringResource(R.string.apps_explanation),
-            actionLabel = stringResource(R.string.hero_no_apps_action),
-            onAction = onOpenApps,
-        )
+        ListenerUiState.NO_APPS -> Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            topTabs?.invoke()
+            SetupCard(
+                title = stringResource(R.string.apps_headline),
+                body = stringResource(R.string.apps_explanation),
+                actionLabel = stringResource(R.string.hero_no_apps_action),
+                onAction = onOpenApps,
+            )
+        }
 
         ListenerUiState.CONNECTING -> if (showsHeroWhileConnecting(connectingGraceExpired)) {
             // The stored totals do not need the listener, so the hero stays
@@ -863,14 +915,21 @@ private fun HeroCard(
                 hideBalance = hideBalance,
                 onToggleHideBalance = onToggleHideBalance,
                 connecting = true,
+                topTabs = topTabs,
+                onSelectTab = onSelectTab,
+                onOpenSettings = onOpenSettings,
+                rise = rise,
             )
         } else {
-            StatusCard(
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                topTabs?.invoke()
+                StatusCard(
                 title = stringResource(R.string.hero_connecting),
-                body = stringResource(R.string.hero_connecting_body),
-                actionLabel = stringResource(R.string.hero_connecting_action),
-                onAction = onOpenNotificationSettings,
-            )
+                    body = stringResource(R.string.hero_connecting_body),
+                    actionLabel = stringResource(R.string.hero_connecting_action),
+                    onAction = onOpenNotificationSettings,
+                )
+            }
         }
 
         ListenerUiState.ACTIVE -> ActiveSummary(
@@ -887,6 +946,10 @@ private fun HeroCard(
             localFallbackEnabled = localFallbackEnabled,
             hideBalance = hideBalance,
             onToggleHideBalance = onToggleHideBalance,
+            topTabs = topTabs,
+            onSelectTab = onSelectTab,
+            onOpenSettings = onOpenSettings,
+            rise = rise,
         )
     }
 }
@@ -981,6 +1044,10 @@ private fun ActiveSummary(
     emailOnly: Boolean = false,
     emailWatch: Boolean = false,
     connecting: Boolean = false,
+    topTabs: (@Composable () -> Unit)? = null,
+    onSelectTab: ((RootTab) -> Unit)? = null,
+    onOpenSettings: () -> Unit = {},
+    rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
 ) {
     // An em dash means "not known yet": neither the total nor the count is
     // reported as a confirmed zero before the SQL read. A known total goes
@@ -1072,41 +1139,30 @@ private fun ActiveSummary(
         stringResource(R.string.hero_today_pending)
     }
     val weekText = stringResource(R.string.hero_week_summary, weekAmount, weekPaymentsText)
-    val ink = QrLibreColors.HeroInk
-    val muted = QrLibreColors.HeroMuted
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
-            .background(QrLibreColors.HeroSurface),
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        topTabs?.invoke()
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp),
+                .graphicsLayer { translationY = rise.value },
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            // The eye sits on the "HOY" row, right-aligned, with a full 48dp
-            // target. It stays outside the merged summary below: a screen
-            // reader must be able to focus and press it.
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(QrLibreColors.HeroInk)
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.history_label_today),
-                        style = MaterialTheme.typography.labelSmall,
-                        // Inverted pair: ink pill on the hero surface, with
-                        // the surface color as text in both themes.
-                        color = QrLibreColors.HeroSurface,
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.history_label_today),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = QrLibreColors.Muted,
+                )
                 Spacer(Modifier.weight(1f))
                 val toggleLabel = stringResource(
                     if (hideBalance) R.string.hero_show_balance else R.string.hero_hide_balance,
@@ -1124,7 +1180,7 @@ private fun ActiveSummary(
                             if (hideBalance) R.drawable.ic_eye_off else R.drawable.ic_eye,
                         ),
                         contentDescription = null,
-                        tint = muted,
+                        tint = QrLibreColors.Muted,
                         modifier = Modifier.size(24.dp),
                     )
                 }
@@ -1136,42 +1192,63 @@ private fun ActiveSummary(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
-                    // 44sp with tabular figures fits "$ 1.250.000" on one line
-                    // on a 392dp-wide phone without ever shrinking a real
-                    // amount. The bullet mask keeps the same weight.
                     text = totalText,
                     style = MaterialTheme.typography.displayMedium.copy(
                         fontSize = 44.sp,
                         lineHeight = 48.sp,
                         letterSpacing = (-1.5).sp,
                     ),
-                    color = ink,
+                    color = QrLibreColors.Text,
                     maxLines = 1,
                 )
                 if (showsTodayCount(quantity, hideBalance)) {
                     Text(
                         text = paymentsText,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = muted,
+                        color = QrLibreColors.Muted,
                     )
                 }
                 Text(
                     text = statusLine,
                     style = MaterialTheme.typography.bodySmall,
-                    color = muted,
+                    color = QrLibreColors.Muted,
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
-            // A known-zero week is quiet: the "$ 0" figure and the empty-day
-            // line below already carry that answer without a third zero.
             if (showsWeekSummary(weekCount)) {
                 Text(
                     text = weekText,
                     style = MaterialTheme.typography.bodySmall,
-                    color = muted,
+                    color = QrLibreColors.Muted,
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
+            if (onSelectTab != null) {
+                HeroActionRow(onSelectTab = onSelectTab, onOpenSettings = onOpenSettings)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroActionRow(
+    onSelectTab: (RootTab) -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
+        LemonActionButton(R.drawable.ic_list, stringResource(R.string.nav_history)) {
+            onSelectTab(RootTab.HISTORIAL)
+        }
+        LemonActionButton(R.drawable.ic_qr, stringResource(R.string.nav_qr)) {
+            onSelectTab(RootTab.QR)
+        }
+        LemonActionButton(R.drawable.ic_settings, stringResource(R.string.settings_title)) {
+            onOpenSettings()
         }
     }
 }
