@@ -336,6 +336,10 @@
     <string name="validation_sync">同步</string>
     <string name="validation_syncing">正在同步…</string>
     <string name="validation_disconnect">断开并撤销令牌</string>
+    <string name="validation_actions_title">连接</string>
+    <string name="validation_actions_help_title">断开或删除</string>
+    <string name="validation_actions_disconnect_help">断开连接会在服务器上撤销令牌并停止读取你的邮件。</string>
+    <string name="validation_actions_delete_help">仅从本机删除会移除这里的令牌，但它在服务器上可能仍然有效。</string>
     <string name="validation_delete_local">仅从这台手机删除</string>
     <string name="validation_empty">还没有邮件收款。</string>
     <string name="validation_note">这些收款来自邮件，不是银行确认。</string>

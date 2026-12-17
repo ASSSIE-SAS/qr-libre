@@ -351,6 +351,10 @@
     <string name="validation_sync">Sincronizar</string>
     <string name="validation_syncing">Sincronizando…</string>
     <string name="validation_disconnect">Desconectar y revocar el token</string>
+    <string name="validation_actions_title">Conexión</string>
+    <string name="validation_actions_help_title">Desconectar o borrar</string>
+    <string name="validation_actions_disconnect_help">Desconectar revoca el token en el servidor y deja de leer tus correos.</string>
+    <string name="validation_actions_delete_help">Borrar solo de este teléfono quita el token acá, pero puede seguir activo en el servidor.</string>
     <string name="validation_delete_local">Borrar solo de este teléfono</string>
     <string name="validation_empty">Todavía no hay pagos observados por correo.</string>
     <string name="validation_note">Estos pagos llegaron por correo; no son una confirmación del banco.</string>

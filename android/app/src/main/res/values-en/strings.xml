@@ -345,6 +345,10 @@
     <string name="validation_sync">Sync</string>
     <string name="validation_syncing">Syncing…</string>
     <string name="validation_disconnect">Disconnect and revoke the token</string>
+    <string name="validation_actions_title">Connection</string>
+    <string name="validation_actions_help_title">Disconnect or delete</string>
+    <string name="validation_actions_disconnect_help">Disconnecting revokes the token on the server and stops reading your emails.</string>
+    <string name="validation_actions_delete_help">Deleting on this phone only removes the token here, but it may stay active on the server.</string>
     <string name="validation_delete_local">Delete from this phone only</string>
     <string name="validation_empty">No email payments yet.</string>
     <string name="validation_note">These payments arrived by email; they are not a bank confirmation.</string>
