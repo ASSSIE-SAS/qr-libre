@@ -89,6 +89,14 @@ Lo que sigue es lo que la versión 0.8.4 hace de verdad, y lo que deliberadament
 
 ## Capturas
 
+### Modos y totales
+
+- **Capturar y anunciar aquí** es el uso individual: Inicio suma los abonos reconocidos con origen verificado en este teléfono, por apps o correo. El anuncio local se puede desactivar sin dejar de guardar avisos.
+- **Parlante de otro teléfono** suma solo los importes recibidos por Bluetooth. Su Historial conserva los avisos locales, que no se mezclan con ese saldo para evitar duplicados. Son observaciones, no confirmaciones bancarias.
+- Si Inicio muestra el modo parlante **desemparejado**, usa **Cambiar a uso individual** para abrir Emparejamiento y elige **Usar solo este teléfono**. El historial local se conserva; no se cambia el modo automáticamente al actualizar.
+- Inicio muestra las fechas y horas exactas de sus períodos. El día aplica el horario configurado; la semana va de lunes a lunes a la hora de inicio e incluye abonos fuera del horario diario. El inicio se incluye y el final no.
+- El estado de envío depende de la suscripción Bluetooth actual, no solo de un emparejamiento guardado. La pantalla vinculada se identifica por separado del parlante; si no está conectada y activaste el respaldo local, Inicio indica que se anuncia aquí.
+
 | Inicio | QR | Historial |
 | --- | --- | --- |
 | ![Inicio](.github/assets/home.png) | ![QR](.github/assets/qr.png) | ![Historial](.github/assets/history.png) |

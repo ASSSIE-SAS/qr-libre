@@ -78,12 +78,11 @@ import co.asssie.qrlibre.domain.NEQUI_PACKAGE
 import co.asssie.qrlibre.domain.NoticeKind
 import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.data.preferences.SpeakerTotalStore
-import co.asssie.qrlibre.data.preferences.speakerWindowTotals
+import co.asssie.qrlibre.domain.LocalDayRange
 import co.asssie.qrlibre.domain.classifyNotice
 import co.asssie.qrlibre.domain.localDayRange
 import co.asssie.qrlibre.domain.localWeekRange
 import co.asssie.qrlibre.domain.millisUntilNextLocalDayStart
-import co.asssie.qrlibre.domain.parsePaymentNotice
 import co.asssie.qrlibre.email.EmailWatchSetting
 import co.asssie.qrlibre.notifications.ListenerUiState
 import co.asssie.qrlibre.pairing.SpeakerConnection
@@ -107,12 +106,15 @@ internal fun HistoryScreen(
     peerName: String?,
     announcingLocally: Boolean,
     speakerLinked: Boolean = false,
+    displayBonded: Boolean = false,
+    displayLinked: Boolean = false,
     localFallbackEnabled: Boolean = false,
     selectedApps: Int,
     emailOnly: Boolean = false,
     onOpenNotificationSettings: () -> Unit,
     onOpenApps: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenPairing: () -> Unit,
 ) {
     val context = LocalContext.current
     val db = remember { CapturesDb.get(context) }
@@ -130,6 +132,7 @@ internal fun HistoryScreen(
     var todayCount by remember { mutableStateOf<Long?>(null) }
     var weekTotal by remember { mutableStateOf<Long?>(null) }
     var weekCount by remember { mutableStateOf<Long?>(null) }
+    var totalRanges by remember { mutableStateOf<Pair<LocalDayRange, LocalDayRange>?>(null) }
     var dayStartHour by remember { mutableStateOf(cutoffStore.startHour()) }
     var dayEndHour by remember { mutableStateOf(cutoffStore.endHour()) }
     // Bumped by a local day boundary, a resume and a system time/time-zone change.
@@ -137,7 +140,7 @@ internal fun HistoryScreen(
     // Read on resume so the panel reflects a toggle done in Settings.
     var emailWatch by remember { mutableStateOf(EmailWatchSetting.isEnabled(context)) }
 
-    LaunchedEffect(version, dayTick, dayStartHour, dayEndHour, speakerState.lastMessage?.counter) {
+    LaunchedEffect(role, version, dayTick, dayStartHour, dayEndHour, speakerState.lastMessage?.counter) {
         val loaded = withContext(Dispatchers.IO) {
             val rows = db.recentCaptures()
             val now = System.currentTimeMillis()
@@ -150,10 +153,8 @@ internal fun HistoryScreen(
                 // reached it over the encrypted link; its own ledger keeps
                 // those totals local, just like the capture phone's history.
                 val entries = SpeakerTotalStore(context).entries(now)
-                val day = speakerWindowTotals(entries, range)
-                val week = speakerWindowTotals(entries, weekRange)
-                daily = TodayVerifiedTotals(day.totalMinor, day.count)
-                weekly = TodayVerifiedTotals(week.totalMinor, week.count)
+                daily = historyWindowTotals(role, emptyList(), entries, range)
+                weekly = historyWindowTotals(role, emptyList(), entries, weekRange)
             } else {
                 val today = try {
                     db.capturesBetween(range.startMs, range.endMs)
@@ -169,15 +170,12 @@ internal fun HistoryScreen(
                 // The total and the counter both come from the same verified
                 // credit list, so a lookalike or an unverified import can never
                 // inflate one figure without the other.
-                fun totals(rowsInWindow: List<Capture>?): TodayVerifiedTotals? =
+                fun totals(rowsInWindow: List<Capture>?, window: LocalDayRange): TodayVerifiedTotals? =
                     rowsInWindow?.let { day ->
-                        todayVerifiedTotals(day, ::classifyCapture) { capture ->
-                            parsePaymentNotice(capture.packageName, capture.title, capture.body)
-                                ?.amountMinor
-                        }
+                        historyWindowTotals(role, day, emptyList(), window)
                     }
-                daily = totals(today)
-                weekly = totals(week)
+                daily = totals(today, range)
+                weekly = totals(week, weekRange)
             }
             LoadedHistory(
                 recent = rows,
@@ -185,6 +183,8 @@ internal fun HistoryScreen(
                 count = daily?.count,
                 weekTotal = weekly?.totalMinor,
                 weekCount = weekly?.count,
+                dayRange = range,
+                weekRange = weekRange,
             )
         }
         captures = loaded.recent
@@ -192,6 +192,7 @@ internal fun HistoryScreen(
         todayCount = loaded.count
         weekTotal = loaded.weekTotal
         weekCount = loaded.weekCount
+        totalRanges = loaded.dayRange to loaded.weekRange
     }
 
     // In-process midnight refresh while the screen is composed. It restarts
@@ -413,6 +414,16 @@ internal fun HistoryScreen(
             item { NequiLookalikeWarning() }
         }
 
+        if (tab == HistoryTab.ALL) {
+            item {
+                Text(
+                    text = stringResource(R.string.history_local_source_detail),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
         if (tab == HistoryTab.ALL && !list.isNullOrEmpty()) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -473,6 +484,8 @@ internal fun HistoryScreen(
                         announcingLocally = announcingLocally,
                         peerName = peerName,
                         speakerLinked = speakerLinked,
+                        displayBonded = displayBonded,
+                        displayLinked = displayLinked,
                         localFallbackEnabled = localFallbackEnabled,
                         hideBalance = hideBalance,
                         onToggleHideBalance = {
@@ -482,6 +495,48 @@ internal fun HistoryScreen(
                         },
                         onOpenApps = onOpenApps,
                         onOpenNotificationSettings = onOpenNotificationSettings,
+                    )
+                }
+            }
+        }
+
+        if (tab == HistoryTab.TODAY) {
+            if (showsSinglePhoneRecovery(role, peerName)) {
+                item {
+                    StatusCard(
+                        title = stringResource(R.string.hero_speaker_recovery_title),
+                        body = stringResource(R.string.hero_speaker_recovery_body),
+                        actionLabel = stringResource(R.string.hero_speaker_recovery_action),
+                        onAction = onOpenPairing,
+                    )
+                }
+            }
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = stringResource(
+                            if (role == DeviceRole.SPEAKER) R.string.hero_total_source_speaker
+                            else R.string.hero_total_source_local,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    totalRanges?.let { (day, week) ->
+                        Text(
+                            text = stringResource(R.string.hero_day_period, formatTotalPeriod(day)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = stringResource(R.string.hero_week_period, formatTotalPeriod(week)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.hero_week_scope),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -601,7 +656,10 @@ private fun SpeakerHero(
                     modifier = Modifier
                         .size(8.dp)
                         .clip(CircleShape)
-                        .background(QrLibreColors.Lime),
+                        .background(
+                            if (connection == SpeakerConnection.CONNECTED) QrLibreColors.Green
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
@@ -740,6 +798,8 @@ private fun HeroCard(
     announcingLocally: Boolean,
     peerName: String?,
     speakerLinked: Boolean,
+    displayBonded: Boolean,
+    displayLinked: Boolean,
     localFallbackEnabled: Boolean,
     hideBalance: Boolean,
     onToggleHideBalance: () -> Unit,
@@ -758,6 +818,8 @@ private fun HeroCard(
             announcingLocally = announcingLocally,
             peerName = peerName,
             speakerLinked = speakerLinked,
+            displayBonded = displayBonded,
+            displayLinked = displayLinked,
             localFallbackEnabled = localFallbackEnabled,
             hideBalance = hideBalance,
             onToggleHideBalance = onToggleHideBalance,
@@ -794,6 +856,8 @@ private fun HeroCard(
             announcingLocally = announcingLocally,
             peerName = peerName,
             speakerLinked = speakerLinked,
+            displayBonded = displayBonded,
+            displayLinked = displayLinked,
             localFallbackEnabled = localFallbackEnabled,
             hideBalance = hideBalance,
             onToggleHideBalance = onToggleHideBalance,
@@ -883,6 +947,8 @@ private fun ActiveSummary(
     announcingLocally: Boolean,
     peerName: String?,
     speakerLinked: Boolean,
+    displayBonded: Boolean,
+    displayLinked: Boolean,
     localFallbackEnabled: Boolean,
     hideBalance: Boolean,
     onToggleHideBalance: () -> Unit,
@@ -910,6 +976,8 @@ private fun ActiveSummary(
             announcingLocally = announcingLocally,
             peerPaired = !peerName.isNullOrBlank(),
             speakerConnected = speakerLinked,
+            displayBonded = displayBonded,
+            displayConnected = displayLinked,
             localFallbackEnabled = localFallbackEnabled,
         )
     ) {
@@ -917,6 +985,7 @@ private fun ActiveSummary(
         HeroStatus.EMAIL_WATCH_OFF -> stringResource(R.string.hero_email_watch_off)
         HeroStatus.ANNOUNCING_LOCAL -> stringResource(R.string.hero_announcing_local)
         HeroStatus.SENDING_TO_SPEAKER -> stringResource(R.string.hero_sending_to_speaker)
+        HeroStatus.SHOWING_ON_DISPLAY -> stringResource(R.string.hero_showing_on_display)
         HeroStatus.LISTENING -> stringResource(R.string.hero_listening)
     }
     val statusLine = if (emailOnly) {
@@ -1236,6 +1305,8 @@ private data class LoadedHistory(
     val count: Long?,
     val weekTotal: Long?,
     val weekCount: Long?,
+    val dayRange: LocalDayRange,
+    val weekRange: LocalDayRange,
 )
 
 /**
