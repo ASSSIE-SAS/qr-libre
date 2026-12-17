@@ -497,5 +497,16 @@
     <string name="portfolio_action_como">如何计算</string>
     <string name="portfolio_estimated_note">这是估算，不是银行的证明。</string>
     <string name="portfolio_lite_note">此版本只看到通过邮件到达的支出。</string>
+    <string name="portfolio_back">返回</string>
+    <string name="portfolio_product_label">账户类型</string>
+    <string name="portfolio_product_ahorro">储蓄</string>
+    <string name="portfolio_product_corriente">活期</string>
+    <string name="portfolio_product_bajo_monto">小额存款</string>
+    <string name="portfolio_marked_label">已标记 350 UVT 免税</string>
+    <string name="portfolio_detail_movements">本月支出</string>
+    <string name="portfolio_detail_empty">本月没有支出。</string>
+    <string name="portfolio_source_app">App</string>
+    <string name="portfolio_source_email">邮件</string>
+    <string name="portfolio_how_title">如何计算</string>
     <string name="portfolio_how_body">4×1000（0.4%）按本月超出免税额的支出估算：储蓄账户已标记则为 350 UVT，小额存款为 65 UVT。活期账户和未标记的储蓄账户从第一比索起缴纳。</string>
 </resources>

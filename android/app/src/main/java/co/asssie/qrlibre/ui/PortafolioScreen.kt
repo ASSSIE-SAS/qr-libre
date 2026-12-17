@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,10 +13,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,10 +33,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -39,9 +49,11 @@ import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.data.persistence.RadarStore
+import co.asssie.qrlibre.domain.gmf.AccountProduct
 import co.asssie.qrlibre.domain.gmf.AccountUsage
 import co.asssie.qrlibre.domain.gmf.GmfRules
 import co.asssie.qrlibre.domain.gmf.RadarAccount
+import co.asssie.qrlibre.domain.gmf.RadarDebit
 import co.asssie.qrlibre.domain.gmf.RadarSummary
 import co.asssie.qrlibre.domain.gmf.monthWindow
 import co.asssie.qrlibre.domain.gmf.summarize
@@ -54,6 +66,13 @@ import kotlinx.coroutines.withContext
 private data class PortafolioState(
     val accounts: List<RadarAccount>,
     val summary: RadarSummary?,
+    val debits: List<RadarDebit>,
+)
+
+private val productOptions = listOf(
+    AccountProduct.AHORRO,
+    AccountProduct.CORRIENTE,
+    AccountProduct.BAJO_MONTO,
 )
 
 /**
@@ -80,11 +99,28 @@ internal fun PortafolioScreen() {
             val year = Instant.ofEpochMilli(now).atZone(ZoneId.of("America/Bogota")).year
             val rule = GmfRules.forYear(year)
             val summary = rule?.let { summarize(accounts, debits, now, it) }
-            PortafolioState(accounts = accounts, summary = summary)
+            PortafolioState(accounts = accounts, summary = summary, debits = debits)
         }
     }
 
     val loaded = state ?: return
+    val selectedKey = selected
+    val selectedAccount = selectedKey?.let { key ->
+        loaded.accounts.firstOrNull { it.entityKey == key }
+    }
+    if (selectedAccount != null) {
+        val usage = loaded.summary?.usages?.firstOrNull {
+            it.entityKey == selectedAccount.entityKey
+        }
+        PortafolioDetail(
+            account = selectedAccount,
+            usage = usage,
+            debits = loaded.debits,
+            store = store,
+            onBack = { selected = null },
+        )
+        return
+    }
     val names = remember(loaded.accounts) {
         loaded.accounts.associate { it.entityKey to it.displayName }
     }
@@ -157,6 +193,233 @@ internal fun PortafolioScreen() {
             )
         }
     }
+}
+
+@Composable
+private fun PortafolioDetail(
+    account: RadarAccount,
+    usage: AccountUsage?,
+    debits: List<RadarDebit>,
+    store: RadarStore,
+    onBack: () -> Unit,
+) {
+    BackHandler { onBack() }
+    val scope = rememberCoroutineScope()
+    val saveConfig: (AccountProduct, Boolean) -> Unit = { product, marked ->
+        scope.launch {
+            withContext(Dispatchers.IO) {
+                store.setAccountConfig(account.entityKey, product, marked)
+            }
+        }
+    }
+    val movements = debits.filter { it.entityKey == account.entityKey }
+    val navigationBottom = WindowInsets.navigationBars
+        .asPaddingValues()
+        .calculateBottomPadding()
+    val backLabel = stringResource(R.string.portfolio_back)
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = 20.dp,
+            end = 20.dp,
+            top = 0.dp,
+            bottom = FloatingBarClearance + navigationBottom,
+        ),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item(key = "top-bar") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .semantics { contentDescription = backLabel },
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_arrow_back),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Text(
+                    text = account.displayName,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = QrLibreColors.Text,
+                    modifier = Modifier.padding(start = 4.dp),
+                )
+            }
+        }
+        item(key = "detail-header") {
+            FlatCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.portfolio_account_spent,
+                            formatCop(usage?.spentMinor ?: 0L),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = QrLibreColors.Muted,
+                    )
+                    if (usage != null && usage.configured) {
+                        Text(
+                            text = stringResource(
+                                R.string.portfolio_account_gmf,
+                                formatCop(usage.gmfMinor),
+                            ),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = QrLibreColors.Text,
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(R.string.portfolio_unconfigured),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = QrLibreColors.Muted,
+                        )
+                    }
+                }
+            }
+        }
+        item(key = "product-config") {
+            FlatCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.portfolio_product_label),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = QrLibreColors.Muted,
+                    )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(productOptions, key = { it.name }) { product ->
+                            FilterChip(
+                                selected = account.product == product,
+                                onClick = {
+                                    if (account.product != product) {
+                                        saveConfig(product, account.marked)
+                                    }
+                                },
+                                label = { Text(stringResource(productLabel(product))) },
+                            )
+                        }
+                    }
+                    if (showsMarkedQuestion(account.entityKey)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.portfolio_marked_label),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = QrLibreColors.Text,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Switch(
+                                checked = account.marked,
+                                onCheckedChange = { checked ->
+                                    saveConfig(account.product, checked)
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        item(key = "how") {
+            FlatCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.portfolio_how_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = QrLibreColors.Text,
+                    )
+                    Text(
+                        text = stringResource(R.string.portfolio_how_body),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = QrLibreColors.Muted,
+                    )
+                }
+            }
+        }
+        item(key = "movements-title") {
+            Text(
+                text = stringResource(R.string.portfolio_detail_movements),
+                style = MaterialTheme.typography.titleMedium,
+                color = QrLibreColors.Text,
+            )
+        }
+        if (movements.isEmpty()) {
+            item(key = "movements-empty") {
+                EmptyCard(stringResource(R.string.portfolio_detail_empty))
+            }
+        } else {
+            items(movements) { debit ->
+                MovementRow(debit)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MovementRow(debit: RadarDebit) {
+    val sourceLabel = if (debit.source == "email") {
+        stringResource(R.string.portfolio_source_email)
+    } else {
+        stringResource(R.string.portfolio_source_app)
+    }
+    FlatCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = formatMovementStamp(debit.occurredAtMs),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = QrLibreColors.Text,
+                )
+                Text(
+                    text = sourceLabel,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = QrLibreColors.Muted,
+                )
+            }
+            Text(
+                text = formatCop(debit.amountMinor),
+                style = MaterialTheme.typography.titleMedium,
+                color = QrLibreColors.Text,
+            )
+        }
+    }
+}
+
+private fun productLabel(product: AccountProduct): Int = when (product) {
+    AccountProduct.AHORRO -> R.string.portfolio_product_ahorro
+    AccountProduct.CORRIENTE -> R.string.portfolio_product_corriente
+    AccountProduct.BAJO_MONTO -> R.string.portfolio_product_bajo_monto
+    AccountProduct.DESCONOCIDO -> R.string.portfolio_unconfigured
 }
 
 @Composable

@@ -1,8 +1,11 @@
 package co.asssie.qrlibre.ui
 
 import co.asssie.qrlibre.domain.gmf.AccountUsage
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PortafolioPresentationTest {
@@ -20,5 +23,15 @@ class PortafolioPresentationTest {
         val picked = limitingUsage(listOf(usage("a", 500L), usage("b", 200L), usage("c", 0L), usage("d", null)))
         assertEquals("b", picked?.entityKey)
         assertNull(limitingUsage(listOf(usage("c", 0L), usage("d", null))))
+    }
+
+    @Test fun markedQuestionIsOnlyForOtherBanks() {
+        assertFalse(showsMarkedQuestion("nequi"))
+        assertFalse(showsMarkedQuestion("daviplata"))
+        assertTrue(showsMarkedQuestion("bancolombia"))
+    }
+
+    @Test fun movementStampReadsInBogotaTime() {
+        assertEquals("15/12 12:00", formatMovementStamp(1_797_354_000_000L, ZoneId.of("America/Bogota")))
     }
 }

@@ -81,6 +81,7 @@ Lo que sigue es lo que la versión 0.8.4 hace de verdad, y lo que deliberadament
 - **Solo anuncia lo que entra.** Distingue abonos de débitos: un envío no se anuncia y no aparece en el historial del día.
 - **Dice el monto, no el texto completo.** «Aviso de pago, 1.000 pesos», con un tono corto y una vibración antes de la voz. El segundo teléfono o la pantalla reciben solo el monto y la app de origen, cifrados.
 - **Historial local** con el total del día, que puedes ocultar con un toque, el detalle de cada aviso y su copia al portapapeles.
+- **Portafolio 4×1000.** Estima el 4×1000 del mes por cuenta según su tipo de cuenta y el cupo exento, con el detalle de salidas y todo calculado en el teléfono.
 - **Exporta el historial a JSON**, para llevarlo a otro lado.
 - **La llave Bre-B** se extrae del QR que cargues o escanees; no hay que escribirla a mano.
 - **Dos teléfonos.** Uno captura los avisos y otro los anuncia, emparejados una vez por Bluetooth.
