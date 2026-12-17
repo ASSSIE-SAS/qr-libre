@@ -2,6 +2,8 @@ package co.asssie.qrlibre.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -109,6 +112,8 @@ internal fun PortafolioScreen(
     role: DeviceRole,
     hideBalance: Boolean,
     onToggleHideBalance: () -> Unit,
+    rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
+    riseActive: Boolean = false,
     onSelectTab: (RootTab) -> Unit,
     onOpenSettings: () -> Unit,
 ) {
@@ -168,6 +173,11 @@ internal fun PortafolioScreen(
     }
 
     val loaded = state ?: return
+    val riseModifier = if (riseActive) {
+        Modifier.graphicsLayer { translationY = rise.value }
+    } else {
+        Modifier
+    }
     val selectedKey = selected
     val selectedAccount = selectedKey?.let { key ->
         loaded.accounts.firstOrNull { it.entityKey == key }
@@ -235,6 +245,8 @@ internal fun PortafolioScreen(
                         credits = loaded.monthCredits,
                         hideBalance = hideBalance,
                         onToggleHideBalance = onToggleHideBalance,
+                        rise = rise,
+                        riseActive = riseActive,
                     )
                 }
             }
@@ -247,7 +259,8 @@ internal fun PortafolioScreen(
                     color = QrLibreColors.Muted,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 4.dp),
+                        .padding(horizontal = 4.dp)
+                        .then(riseModifier),
                 )
             }
         }
@@ -259,13 +272,14 @@ internal fun PortafolioScreen(
                     color = QrLibreColors.Muted,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 4.dp),
+                        .padding(horizontal = 4.dp)
+                        .then(riseModifier),
                 )
             }
         }
         if (loaded.accounts.isEmpty()) {
             item(key = "empty") {
-                Box {
+                Box(modifier = riseModifier) {
                     EmptyCard(stringResource(R.string.portfolio_empty))
                 }
             }
@@ -274,7 +288,8 @@ internal fun PortafolioScreen(
             items(loaded.accounts.chunked(2), key = { it.first().entityKey }) { pair ->
                 Row(
                     modifier = Modifier
-                        .fillMaxWidth(),
+                        .fillMaxWidth()
+                        .then(riseModifier),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     pair.forEach { account ->
@@ -729,6 +744,8 @@ private fun PortafolioHero(
     credits: TodayVerifiedTotals?,
     hideBalance: Boolean,
     onToggleHideBalance: () -> Unit,
+    rise: Animatable<Float, AnimationVector1D>,
+    riseActive: Boolean,
 ) {
     // Lemon-style card: the month's incoming total sits in ink on a white
     // card; the count and the explanation live in the info tooltip.
@@ -751,53 +768,66 @@ private fun PortafolioHero(
             .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (riseActive) {
+                        Modifier.graphicsLayer { translationY = rise.value }
+                    } else {
+                        Modifier
+                    },
+                ),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = QrLibreColors.Muted,
-            )
-            InfoTooltip(
-                title = title,
-                buttonSize = 36.dp,
-                iconSize = 18.dp,
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                credits?.let {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = QrLibreColors.Muted,
+                )
+                InfoTooltip(
+                    title = title,
+                    buttonSize = 36.dp,
+                    iconSize = 18.dp,
+                ) {
+                    credits?.let {
+                        Text(
+                            text = receivedCountText(it),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
                     Text(
-                        text = receivedCountText(it),
+                        text = stringResource(R.string.portfolio_received_how_body),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                Text(
-                    text = stringResource(R.string.portfolio_received_how_body),
-                    style = MaterialTheme.typography.bodySmall,
-                )
+                Spacer(Modifier.weight(1f))
+                IconButton(
+                    onClick = onToggleHideBalance,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .semantics { contentDescription = eyeLabel },
+                ) {
+                    Icon(
+                        painter = painterResource(
+                            if (hideBalance) R.drawable.ic_eye_off else R.drawable.ic_eye,
+                        ),
+                        contentDescription = null,
+                        tint = QrLibreColors.Muted,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
             }
-            Spacer(Modifier.weight(1f))
-            IconButton(
-                onClick = onToggleHideBalance,
-                modifier = Modifier
-                    .size(48.dp)
-                    .semantics { contentDescription = eyeLabel },
-            ) {
-                Icon(
-                    painter = painterResource(
-                        if (hideBalance) R.drawable.ic_eye_off else R.drawable.ic_eye,
-                    ),
-                    contentDescription = null,
-                    tint = QrLibreColors.Muted,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
+            Text(
+                text = credits?.let { heroAmountText(it.totalMinor, hideBalance) } ?: "—",
+                style = MaterialTheme.typography.displayMedium,
+                color = QrLibreColors.Text,
+            )
         }
-        Text(
-            text = credits?.let { heroAmountText(it.totalMinor, hideBalance) } ?: "—",
-            style = MaterialTheme.typography.displayMedium,
-            color = QrLibreColors.Text,
-        )
     }
 }
 
