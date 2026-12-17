@@ -133,14 +133,6 @@ class HeroStatusTest {
     }
 
     @Test
-    fun connectingIsQuietDuringTheGraceWindowAndRecoveryAfterwards() {
-        // The system takes a moment to bind the listener after a reinstall;
-        // the long recovery card only earns its place once the wait failed.
-        assertFalse(showsConnectingRecovery(graceExpired = false))
-        assertTrue(showsConnectingRecovery(graceExpired = true))
-    }
-
-    @Test
     fun skeletonsMirrorTheListTheyReplaceOnEveryTab() {
         // A skeleton must hold the exact room its loaded row will take:
         // enough rows to read as a list, never a bare spinner.
@@ -167,5 +159,15 @@ class HeroStatusTest {
         assertTrue(showsTodayCount(0, hideBalance = false))
         assertTrue(showsTodayCount(3, hideBalance = true))
         assertTrue(showsTodayCount(null, hideBalance = true))
+    }
+
+    @Test
+    fun theHeroStaysUpWhileTheSystemConnectsTheListener() {
+        // Stored totals do not need the listener: the hero (and its eye)
+        // exists during CONNECTING with a connecting status line, so the
+        // first tap after a cold open never lands on an empty screen. Only
+        // a failed grace swaps the hero for the recovery card.
+        assertTrue(showsHeroWhileConnecting(graceExpired = false))
+        assertFalse(showsHeroWhileConnecting(graceExpired = true))
     }
 }
