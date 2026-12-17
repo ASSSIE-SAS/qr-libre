@@ -1,7 +1,6 @@
 package co.asssie.qrlibre.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -33,10 +31,19 @@ import androidx.compose.ui.unit.dp
  * The two tabs that sit above the balance card on Inicio and Portafolio, like
  * the reference fintech's top strip. The strip is split into two equal halves;
  * the tab you are NOT on carries the lime pill and the current tab stays plain
- * text on the card, exactly as the reference app paints it. They drive the
- * same root tab as the bottom bar, so the pager animates between the pages.
+ * text on the card, exactly as the reference app paints it. Both pills are
+ * taller than the visible tab strip and the card, drawn on top of them, rounds
+ * its corner over the inactive one so the tabs read as part of the card. They
+ * drive the same root tab as the bottom bar, so the pager animates between the
+ * pages.
  */
 internal val InicioPortafolioTabs = listOf(RootTab.INICIO, RootTab.PORTAFOLIO)
+
+/** Height of the tab pills; the card overlaps their lower part Lemon-style. */
+internal val TabsPillHeight = 64.dp
+
+/** How far the card top sits below the pills' top: the overlap height. */
+internal val TabsCardOverlap = 46.dp
 
 @Composable
 internal fun InicioPortafolioTabRow(
@@ -47,31 +54,38 @@ internal fun InicioPortafolioTabRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(46.dp)
+            .height(TabsPillHeight)
             .selectableGroup(),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
     ) {
         InicioPortafolioTabs.forEach { tab ->
             val active = tab == selected
-            val pill = RoundedCornerShape(50)
+            // Lemon fused-tab shape: the current tab is the same surface as
+            // the card and only rounds its top corners, so it reads as the
+            // card extending upward; the other half is a rounded lime pill.
+            val shape = if (active) {
+                RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+            } else {
+                RoundedCornerShape(28.dp)
+            }
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .clip(pill)
+                    .clip(shape)
                     .background(if (active) MaterialTheme.colorScheme.surface else QrLibreColors.Lime)
-                    .border(1.dp, if (active) QrLibreColors.Divider else Color.Transparent, pill)
                     .selectable(
                         selected = active,
                         role = Role.Tab,
                         onClick = { onSelect(tab) },
                     ),
-                contentAlignment = Alignment.Center,
+                contentAlignment = Alignment.TopCenter,
             ) {
                 Text(
                     text = stringResource(tab.labelRes),
                     style = MaterialTheme.typography.titleSmall,
                     color = if (active) QrLibreColors.Text else QrLibreColors.OnLime,
+                    modifier = Modifier.padding(top = 12.dp),
                 )
             }
         }
