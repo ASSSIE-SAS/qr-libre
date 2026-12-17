@@ -33,8 +33,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -246,28 +245,23 @@ internal fun QrScreen(
                     WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
             ),
     ) {
-        QrHeader(
-            showIntro = code == null,
-            onOpenSettings = onOpenSettings,
-        )
-        Spacer(Modifier.height(20.dp))
+        QrHeader(onOpenSettings = onOpenSettings)
+        Spacer(Modifier.height(16.dp))
 
         val storedCode = code
         if (storedCode == null) {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = QrLibreColors.Card),
-                shape = RoundedCornerShape(24.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
+            FlatCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
-                    modifier = Modifier.padding(20.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(88.dp)
-                            .clip(RoundedCornerShape(28.dp))
+                            .size(72.dp)
+                            .clip(RoundedCornerShape(24.dp))
                             .background(QrLibreColors.LimeSoft),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -275,9 +269,15 @@ internal fun QrScreen(
                             painter = painterResource(R.drawable.ic_qr),
                             contentDescription = null,
                             tint = QrLibreColors.OnLimeSoft,
-                            modifier = Modifier.size(44.dp),
+                            modifier = Modifier.size(36.dp),
                         )
                     }
+                    Text(
+                        text = stringResource(R.string.breb_qr_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
                     Button(
                         onClick = launchScan,
                         modifier = Modifier
@@ -303,7 +303,11 @@ internal fun QrScreen(
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 52.dp),
+                            .heightIn(min = 48.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                        ),
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_clipboard),
@@ -320,7 +324,11 @@ internal fun QrScreen(
                         onClick = launchPicker,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 52.dp),
+                            .heightIn(min = 48.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                        ),
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_image),
@@ -333,41 +341,132 @@ internal fun QrScreen(
                             style = MaterialTheme.typography.labelLarge,
                         )
                     }
+                    if (pasteOpen) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            OutlinedTextField(
+                                value = pasteText,
+                                onValueChange = {
+                                    pasteText = it
+                                    invalid = false
+                                },
+                                label = { Text(stringResource(R.string.breb_qr_paste_label)) },
+                                minLines = 3,
+                                maxLines = 6,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            Button(
+                                onClick = savePasted,
+                                enabled = pasteText.isNotBlank(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = QrLibreColors.Lime,
+                                    contentColor = QrLibreColors.OnLime,
+                                    disabledContainerColor = QrLibreColors.Divider,
+                                    disabledContentColor = QrLibreColors.Muted,
+                                ),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.breb_qr_save),
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
+                            }
+                        }
+                    }
+                    if (invalid) {
+                        InvalidLine()
+                    }
+                    if (importError != ImportError.NONE) {
+                        ImportErrorLine(importError)
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Text(
                         text = stringResource(R.string.breb_qr_empty_privacy),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
-                    if (pasteOpen) {
-                        OutlinedTextField(
-                            value = pasteText,
-                            onValueChange = {
-                                pasteText = it
-                                invalid = false
-                            },
-                            label = { Text(stringResource(R.string.breb_qr_paste_label)) },
-                            minLines = 3,
-                            maxLines = 6,
-                            modifier = Modifier.fillMaxWidth(),
+                }
+            }
+        } else {
+            FlatCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    LimeChip(text = stringResource(R.string.breb_qr_stored_label))
+                    val qr = remember(storedCode) {
+                        runCatching { breBQrImage(storedCode) }.getOrNull()
+                    }
+                    if (qr == null) {
+                        // A payload can pass the length checks and still be too
+                        // large for a QR symbol. Nothing is lost: the owner can
+                        // delete it.
+                        Text(
+                            text = stringResource(R.string.breb_qr_render_failed),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = QrLibreColors.DangerText,
+                            textAlign = TextAlign.Center,
                         )
-                        Spacer(Modifier.height(8.dp))
-                        Button(
-                            onClick = savePasted,
-                            enabled = pasteText.isNotBlank(),
+                    } else {
+                        Image(
+                            bitmap = qr,
+                            contentDescription = stringResource(R.string.breb_qr_content_description),
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = QrLibreColors.Lime,
-                                contentColor = QrLibreColors.OnLime,
-                                disabledContainerColor = QrLibreColors.Divider,
-                                disabledContentColor = QrLibreColors.Muted,
+                                .widthIn(max = 320.dp)
+                                .fillMaxWidth(0.92f)
+                                .aspectRatio(1f)
+                                .padding(4.dp),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        OutlinedButton(
+                            onClick = launchScan,
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 52.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.onSurface,
                             ),
                         ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_camera),
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
                             Text(
-                                text = stringResource(R.string.breb_qr_save),
+                                text = stringResource(R.string.breb_qr_change),
                                 style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
+                        IconButton(
+                            modifier = Modifier
+                                .size(52.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surface)
+                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+                            onClick = {
+                                authError = null
+                                deleteOpen = true
+                            },
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_trash),
+                                contentDescription = stringResource(R.string.breb_qr_delete),
+                                tint = QrLibreColors.DangerText,
                             )
                         }
                     }
@@ -377,94 +476,15 @@ internal fun QrScreen(
                     if (importError != ImportError.NONE) {
                         ImportErrorLine(importError)
                     }
-                }
-            }
-        } else {
-            Spacer(Modifier.height(12.dp))
-            LimeChip(
-                text = stringResource(R.string.breb_qr_stored_label),
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            )
-            Spacer(Modifier.height(16.dp))
-            val qr = remember(storedCode) {
-                runCatching { breBQrImage(storedCode) }.getOrNull()
-            }
-            if (qr == null) {
-                // A payload can pass the length checks and still be too large
-                // for a QR symbol. Nothing is lost: the owner can delete it.
-                Text(
-                    text = stringResource(R.string.breb_qr_render_failed),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.DangerText,
-                )
-            } else {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        // The 24dp padding is the quiet zone; it is larger than
-                        // the 16dp the code needs to stay scannable.
-                        .widthIn(max = 360.dp)
-                        .fillMaxWidth(0.88f)
-                        .aspectRatio(1f)
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(QrLibreColors.Card)
-                        .padding(24.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Image(
-                        bitmap = qr,
-                        contentDescription = stringResource(R.string.breb_qr_content_description),
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-            }
-            Spacer(Modifier.height(20.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OutlinedButton(
-                    onClick = launchScan,
-                    modifier = Modifier
-                        .widthIn(min = 200.dp)
-                        .heightIn(min = 48.dp),
-                    border = BorderStroke(1.dp, QrLibreColors.Divider),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = QrLibreColors.Card,
-                        contentColor = QrLibreColors.Text,
-                    ),
-                ) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Text(
-                        text = stringResource(R.string.breb_qr_change),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-                IconButton(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(QrLibreColors.Card)
-                        .border(1.dp, QrLibreColors.Divider, CircleShape),
-                    onClick = {
-                        authError = null
-                        deleteOpen = true
-                    },
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_trash),
-                        contentDescription = stringResource(R.string.breb_qr_delete),
-                        tint = QrLibreColors.DangerText,
+                        text = stringResource(R.string.breb_qr_empty_privacy),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
-            if (invalid) {
-                InvalidLine()
-            }
-            if (importError != ImportError.NONE) {
-                ImportErrorLine(importError)
-            }
-
         }
         if (confirmOpen && pendingCandidate != null) {
             ConfirmBrebDialog(
@@ -515,36 +535,22 @@ internal fun QrScreen(
     }
 }
 
-/** Headline, the one muted explanation while empty, and the Settings gear. */
+/** Headline and the Settings gear, matching the other root screens. */
 @Composable
 private fun QrHeader(
-    showIntro: Boolean,
     onOpenSettings: () -> Unit,
 ) {
     val settingsLabel = stringResource(R.string.settings_open)
     Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(
+        Text(
+            text = stringResource(R.string.breb_qr_headline),
+            style = MaterialTheme.typography.headlineLarge,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.breb_qr_headline),
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = if (showIntro) TextAlign.Start else TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            if (showIntro) {
-                Text(
-                    text = stringResource(R.string.breb_qr_empty),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+        )
         IconButton(
             onClick = onOpenSettings,
             modifier = Modifier
