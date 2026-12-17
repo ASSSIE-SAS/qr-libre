@@ -1,6 +1,9 @@
 package co.asssie.qrlibre.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -8,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -37,7 +42,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -86,9 +93,18 @@ private val productOptions = listOf(
 internal fun PortafolioScreen(
     onSelectTab: (RootTab) -> Unit,
     onOpenSettings: () -> Unit,
+    riseKey: Int = 0,
 ) {
     val context = LocalContext.current
     val store = remember(context) { RadarStore(context) }
+    val rise = remember { Animatable(0f) }
+    val risePx = with(LocalDensity.current) { 96.dp.toPx() }
+    LaunchedEffect(riseKey) {
+        if (riseKey > 0) {
+            rise.snapTo(risePx)
+            rise.animateTo(0f, tween(durationMillis = 220, easing = EmphasizedDecelerate))
+        }
+    }
     val captureVersion by CaptureEvents.version.collectAsStateWithLifecycle()
     val configVersion by ConfigEvents.version.collectAsStateWithLifecycle()
 
@@ -134,13 +150,9 @@ internal fun PortafolioScreen(
         .asPaddingValues()
         .calculateBottomPadding()
     val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
     val emailEnabled = EmailWatchSetting.isEnabled(context)
     val hasToken = DeviceTokenStore(context).hasToken()
     val showCoverageNote = showsEmailCoverageNote(BuildConfig.LITE, emailEnabled, hasToken)
-    val accountsStartIndex = 2 +
-        (if (BuildConfig.LITE) 1 else 0) +
-        (if (showCoverageNote) 1 else 0)
 
     LazyColumn(
         state = listState,
@@ -167,10 +179,8 @@ internal fun PortafolioScreen(
                 names = names,
                 showHow = showHow,
                 onSelectTab = onSelectTab,
-                onOpenCuentas = {
-                    scope.launch { listState.animateScrollToItem(accountsStartIndex) }
-                },
                 onToggleHow = { showHow = !showHow },
+                rise = rise,
             )
         }
         if (BuildConfig.LITE) {
@@ -181,7 +191,8 @@ internal fun PortafolioScreen(
                     color = QrLibreColors.Muted,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 4.dp),
+                        .padding(horizontal = 4.dp)
+                        .graphicsLayer { translationY = rise.value },
                 )
             }
         }
@@ -193,25 +204,42 @@ internal fun PortafolioScreen(
                     color = QrLibreColors.Muted,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 4.dp),
+                        .padding(horizontal = 4.dp)
+                        .graphicsLayer { translationY = rise.value },
                 )
             }
         }
         if (loaded.accounts.isEmpty()) {
             item(key = "empty") {
-                EmptyCard(stringResource(R.string.portfolio_empty))
+                Box(modifier = Modifier.graphicsLayer { translationY = rise.value }) {
+                    EmptyCard(stringResource(R.string.portfolio_empty))
+                }
             }
         } else {
-            items(loaded.accounts, key = { it.entityKey }) { account ->
-                val usage = loaded.summary?.usages?.firstOrNull {
-                    it.entityKey == account.entityKey
+            // Lemon-style asset grid: two account cards per row.
+            items(loaded.accounts.chunked(2), key = { it.first().entityKey }) { pair ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .graphicsLayer { translationY = rise.value },
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    pair.forEach { account ->
+                        val usage = loaded.summary?.usages?.firstOrNull {
+                            it.entityKey == account.entityKey
+                        }
+                        PortafolioAccountCard(
+                            account = account,
+                            usage = usage,
+                            isSelected = selected == account.entityKey,
+                            onSelect = { selected = account.entityKey },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    if (pair.size == 1) {
+                        Spacer(Modifier.weight(1f))
+                    }
                 }
-                PortafolioAccountCard(
-                    account = account,
-                    usage = usage,
-                    isSelected = selected == account.entityKey,
-                    onSelect = { selected = account.entityKey },
-                )
             }
         }
         item(key = "estimate-note") {
@@ -221,7 +249,8 @@ internal fun PortafolioScreen(
                 color = QrLibreColors.Muted,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                    .padding(horizontal = 4.dp, vertical = 4.dp)
+                    .graphicsLayer { translationY = rise.value },
             )
         }
     }
@@ -464,13 +493,12 @@ private fun PortafolioHero(
     names: Map<String, String>,
     showHow: Boolean,
     onSelectTab: (RootTab) -> Unit,
-    onOpenCuentas: () -> Unit,
     onToggleHow: () -> Unit,
+    rise: Animatable<Float, AnimationVector1D>,
 ) {
-    // Lemon-style card: a clean surface on the page, the product's figure in
-    // ink and a row of round ink buttons with lime glyphs and a caption. The
-    // Inicio | Portafolio strip lives inside the card so its background runs
-    // continuously from the tabs into the figure, like the reference app's.
+    // Lemon-style card: the two tabs live in the card's top, the month's
+    // figure sits in ink and the explanation hides behind the info glyph.
+    val howLabel = stringResource(R.string.portfolio_action_como)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -482,130 +510,82 @@ private fun PortafolioHero(
         InicioPortafolioTabRow(
             selected = RootTab.PORTAFOLIO,
             onSelect = onSelectTab,
-            modifier = Modifier.padding(bottom = 6.dp),
         )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(R.string.portfolio_hero_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = QrLibreColors.Muted,
-            )
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(QrLibreColors.Lime),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_portfolio),
-                    contentDescription = null,
-                    tint = QrLibreColors.OnLime,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-        }
-        if (summary == null) {
-            Text(
-                text = stringResource(R.string.portfolio_hero_no_rule),
-                style = MaterialTheme.typography.titleMedium,
-                color = QrLibreColors.Text,
-            )
-        } else {
-            Text(
-                text = formatCop(summary.totalGmfMinor),
-                style = MaterialTheme.typography.displayMedium,
-                color = QrLibreColors.Text,
-            )
-            val limiting = limitingUsage(summary.usages)
-            val exhausted = summary.usages.firstOrNull {
-                cupoStatus(it) == CupoStatus.EXHAUSTED
-            }
-            if (limiting != null) {
-                val name = names[limiting.entityKey] ?: limiting.entityKey
-                Text(
-                    text = stringResource(
-                        R.string.portfolio_remaining,
-                        formatCop(limiting.remainingMinor ?: 0L),
-                        name,
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = QrLibreColors.Muted,
-                )
-            } else if (exhausted != null) {
-                val name = names[exhausted.entityKey] ?: exhausted.entityKey
-                Text(
-                    text = stringResource(R.string.portfolio_exhausted, name),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = QrLibreColors.Muted,
-                )
-            }
-        }
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(28.dp),
+                .graphicsLayer { translationY = rise.value },
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            PortafolioAction(
-                iconRes = R.drawable.ic_portfolio,
-                label = stringResource(R.string.portfolio_action_cuentas),
-                onClick = onOpenCuentas,
-            )
-            PortafolioAction(
-                iconRes = R.drawable.ic_info,
-                label = stringResource(R.string.portfolio_action_como),
-                onClick = onToggleHow,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.portfolio_hero_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = QrLibreColors.Muted,
+                )
+                Spacer(Modifier.width(2.dp))
+                IconButton(
+                    onClick = onToggleHow,
+                    modifier = Modifier
+                        .size(36.dp)
+                        .semantics { contentDescription = howLabel },
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_info),
+                        contentDescription = null,
+                        tint = QrLibreColors.Muted,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+            if (summary == null) {
+                Text(
+                    text = stringResource(R.string.portfolio_hero_no_rule),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = QrLibreColors.Text,
+                )
+            } else {
+                Text(
+                    text = formatCop(summary.totalGmfMinor),
+                    style = MaterialTheme.typography.displayMedium,
+                    color = QrLibreColors.Text,
+                )
+                val limiting = limitingUsage(summary.usages)
+                val exhausted = summary.usages.firstOrNull {
+                    cupoStatus(it) == CupoStatus.EXHAUSTED
+                }
+                if (limiting != null) {
+                    val name = names[limiting.entityKey] ?: limiting.entityKey
+                    Text(
+                        text = stringResource(
+                            R.string.portfolio_remaining,
+                            formatCop(limiting.remainingMinor ?: 0L),
+                            name,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = QrLibreColors.Muted,
+                    )
+                } else if (exhausted != null) {
+                    val name = names[exhausted.entityKey] ?: exhausted.entityKey
+                    Text(
+                        text = stringResource(R.string.portfolio_exhausted, name),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = QrLibreColors.Muted,
+                    )
+                }
+            }
+            if (showHow) {
+                Text(
+                    text = stringResource(R.string.portfolio_how_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = QrLibreColors.Muted,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
         }
-        if (showHow) {
-            Text(
-                text = stringResource(R.string.portfolio_how_body),
-                style = MaterialTheme.typography.bodySmall,
-                color = QrLibreColors.Muted,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun PortafolioAction(
-    iconRes: Int,
-    label: String,
-    onClick: () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .clip(MaterialTheme.shapes.extraSmall)
-            .clickable(onClickLabel = label, onClick = onClick)
-            .padding(4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(52.dp)
-                .clip(CircleShape)
-                .background(QrLibreColors.HeroInk),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(iconRes),
-                contentDescription = null,
-                tint = QrLibreColors.HeroSurface,
-                modifier = Modifier.size(24.dp),
-            )
-        }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = QrLibreColors.Text,
-        )
     }
 }
 
@@ -615,18 +595,17 @@ private fun PortafolioAccountCard(
     usage: AccountUsage?,
     isSelected: Boolean,
     onSelect: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    // Same Lemon-style surface as the hero: borderless card on the page with a
-    // chevron that tells the row opens the account detail.
+    // Lemon-style asset tile for the two-column grid.
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surface)
             .clickable(onClick = onSelect)
             .semantics { selected = isSelected }
-            .padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -635,24 +614,23 @@ private fun PortafolioAccountCard(
         ) {
             Text(
                 text = account.displayName,
-                style = MaterialTheme.typography.titleMedium,
-                color = QrLibreColors.Text,
+                style = MaterialTheme.typography.titleSmall,
+                color = QrLibreColors.Muted,
+                maxLines = 1,
             )
             Icon(
                 painter = painterResource(R.drawable.ic_chevron_right),
                 contentDescription = null,
                 tint = QrLibreColors.Muted,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(16.dp),
             )
         }
         if (usage != null) {
             Text(
-                text = stringResource(
-                    R.string.portfolio_account_spent,
-                    formatCop(usage.spentMinor),
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = QrLibreColors.Muted,
+                text = formatCop(usage.spentMinor),
+                style = MaterialTheme.typography.titleLarge,
+                color = QrLibreColors.Text,
+                maxLines = 1,
             )
             if (usage.configured) {
                 Text(
@@ -660,25 +638,21 @@ private fun PortafolioAccountCard(
                         R.string.portfolio_account_gmf,
                         formatCop(usage.gmfMinor),
                     ),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = QrLibreColors.Text,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = QrLibreColors.Muted,
                 )
             }
             when (cupoStatus(usage)) {
                 CupoStatus.REMAINING -> Text(
                     text = stringResource(
-                        R.string.portfolio_remaining,
+                        R.string.portfolio_remaining_short,
                         formatCop(usage.remainingMinor ?: 0L),
-                        account.displayName,
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = QrLibreColors.Muted,
                 )
                 CupoStatus.EXHAUSTED -> Text(
-                    text = stringResource(
-                        R.string.portfolio_exhausted,
-                        account.displayName,
-                    ),
+                    text = stringResource(R.string.portfolio_exhausted_short),
                     style = MaterialTheme.typography.bodySmall,
                     color = QrLibreColors.Muted,
                 )

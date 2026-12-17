@@ -490,6 +490,8 @@
     <string name="portfolio_hero_no_rule">本年无 GMF 规则</string>
     <string name="portfolio_remaining">%1$s 是距离 %2$s 开始收取 4×1000 还差的金额</string>
     <string name="portfolio_exhausted">%1$s 的免税额已用完：开始估算 4×1000</string>
+    <string name="portfolio_remaining_short">还差 %1$s</string>
+    <string name="portfolio_exhausted_short">免税额已用完</string>
     <string name="portfolio_no_exemption">无免税</string>
     <string name="portfolio_unconfigured">请告知账户类型以估算 4×1000。</string>
     <string name="portfolio_account_spent">支出：%1$s</string>

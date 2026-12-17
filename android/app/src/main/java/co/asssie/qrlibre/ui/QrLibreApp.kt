@@ -147,6 +147,16 @@ internal fun QrLibreApp(
     // The bottom bar's selection. Kept apart from [dest] so Settings and the
     // other pushed screens return to the root tab they were opened from.
     var rootTab by rememberSaveable { mutableStateOf(RootTab.INICIO) }
+    // Bumped when a tap switches between Inicio and Portafolio: the two pages
+    // swap instantly and their content rises into place, like the reference
+    // wallet's tab change. Finger swipes keep the horizontal pager motion.
+    var contentRise by remember { mutableStateOf(0) }
+    val selectRootTab: (RootTab) -> Unit = { next ->
+        val homeNext = next == RootTab.INICIO || next == RootTab.PORTAFOLIO
+        val homeHere = rootTab == RootTab.INICIO || rootTab == RootTab.PORTAFOLIO
+        if (next != rootTab && homeNext && homeHere) contentRise += 1
+        rootTab = next
+    }
     var showOnboarding by rememberSaveable { mutableStateOf(!onboardingSeen) }
     if (showOnboarding) {
         if (BuildConfig.LITE) {
@@ -406,7 +416,14 @@ internal fun QrLibreApp(
                                         // A short emphasized tween keeps the arrival
                                         // visible but quick; with system animations
                                         // off the page snaps instead of crawling.
-                                        if (motionEnabled) {
+                                        // Inicio <-> Portafolio swap instantly: the
+                                        // entering page plays the vertical rise the
+                                        // reference wallet uses between its tabs.
+                                        val homePair = target <= RootTab.PORTAFOLIO.ordinal &&
+                                            pagerState.settledPage <= RootTab.PORTAFOLIO.ordinal
+                                        if (homePair) {
+                                            pagerState.scrollToPage(target)
+                                        } else if (motionEnabled) {
                                             pagerState.animateScrollToPage(
                                                 target,
                                                 animationSpec = tween(
@@ -469,7 +486,8 @@ internal fun QrLibreApp(
                                         onOpenApps = { dest = Dest.APPS },
                                         onOpenSettings = { dest = gearDestination(target) },
                                         onOpenPairing = { dest = Dest.PAIRING },
-                                        onSelectTab = { rootTab = it },
+                                        onSelectTab = selectRootTab,
+                                        riseKey = contentRise,
                                     )
                                 }
 
@@ -505,8 +523,9 @@ internal fun QrLibreApp(
                                         DevBanner()
                                     }
                                     PortafolioScreen(
-                                        onSelectTab = { rootTab = it },
+                                        onSelectTab = selectRootTab,
                                         onOpenSettings = { dest = gearDestination(target) },
+                                        riseKey = contentRise,
                                     )
                                 }
                             }
@@ -696,7 +715,7 @@ internal fun QrLibreApp(
                 FloatingBarOverflow(Modifier.matchParentSize())
                 QrLibreBottomBar(
                     selected = rootTab,
-                    onSelect = { rootTab = it },
+                    onSelect = selectRootTab,
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
             }
