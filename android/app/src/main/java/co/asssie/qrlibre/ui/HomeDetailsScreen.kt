@@ -14,12 +14,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RichTooltip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -28,13 +37,15 @@ import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.domain.LocalDayRange
 import java.time.ZoneId
+import kotlinx.coroutines.launch
 
 /**
- * The balance in one scannable panel, shown inline below the hero when the
- * owner taps "Ver más detalles": the day's payment count, the week total and
- * its count, the announcement state, and the calculation windows. Each group
- * owns one row or section, separated by hairlines instead of loose gray text.
+ * The balance in one compact, scannable panel, shown inline below the hero
+ * when the owner taps "Ver más detalles": the day's payment count, the week
+ * total and its count, and the announcement state. The calculation explanation
+ * lives behind the info tooltip so the card only shows the numbers.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HomeDetailsCard(
     role: DeviceRole,
@@ -146,61 +157,133 @@ internal fun HomeDetailsCard(
         else R.string.hero_total_source_local,
     )
 
+    val tooltipState = rememberTooltipState(isPersistent = true)
+    val scope = rememberCoroutineScope()
+
     FlatCard {
         Column(modifier = Modifier.fillMaxWidth()) {
-            // Two headline facts of the detail: the day's count (the hero
-            // already carries the amount) and the week's total and count.
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(IntrinsicSize.Min)
-                    .padding(horizontal = 20.dp, vertical = 18.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.history_label_today),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = todayCountText,
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontFeatureSettings = "tnum",
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-                Box(
+            Box(modifier = Modifier.fillMaxWidth()) {
+                // Two headline facts of the detail: the day's count (the hero
+                // already carries the amount) and the week's total and count.
+                Row(
                     modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .width(1.dp)
-                        .fillMaxHeight()
-                        .background(MaterialTheme.colorScheme.outlineVariant),
-                )
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.home_details_this_week),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = weekAmount,
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontFeatureSettings = "tnum",
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                    )
-                    if (showsWeekSummary(weekCount)) {
-                        Spacer(Modifier.height(2.dp))
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min)
+                        .padding(horizontal = 20.dp, vertical = 18.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = weekCountText,
-                            style = MaterialTheme.typography.bodySmall,
+                            text = stringResource(R.string.history_label_today),
+                            style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = todayCountText,
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontFeatureSettings = "tnum",
+                            ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                            .width(1.dp)
+                            .fillMaxHeight()
+                            .background(MaterialTheme.colorScheme.outlineVariant),
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.home_details_this_week),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = weekAmount,
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontFeatureSettings = "tnum",
+                            ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                        )
+                        if (showsWeekSummary(weekCount)) {
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = weekCountText,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+
+                // The calculation method stays out of the card until the owner
+                // asks for it: one tap on the info icon opens a persistent
+                // tooltip that stays until a tap outside.
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 2.dp, end = 6.dp),
+                ) {
+                    TooltipBox(
+                        positionProvider = TooltipDefaults.rememberRichTooltipPositionProvider(),
+                        tooltip = {
+                            RichTooltip(
+                                title = {
+                                    Text(stringResource(R.string.hero_calculation_details))
+                                },
+                                colors = TooltipDefaults.richTooltipColors(
+                                    containerColor = MaterialTheme.colorScheme.inverseSurface,
+                                    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                                    titleContentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                                    actionContentColor = MaterialTheme.colorScheme.inversePrimary,
+                                ),
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    freshnessLabel?.let {
+                                        Text(
+                                            text = it,
+                                            style = MaterialTheme.typography.bodySmall,
+                                        )
+                                    }
+                                    Text(
+                                        text = sourceText,
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                    if (dayValue != null) {
+                                        TooltipDetailRow(
+                                            label = stringResource(R.string.home_details_day_label),
+                                            value = dayValue,
+                                        )
+                                    }
+                                    if (weekValue != null) {
+                                        TooltipDetailRow(
+                                            label = stringResource(R.string.home_details_week_label),
+                                            value = weekValue,
+                                        )
+                                    }
+                                    Text(
+                                        text = stringResource(R.string.hero_week_scope),
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                            }
+                        },
+                        state = tooltipState,
+                    ) {
+                        IconButton(
+                            onClick = { scope.launch { tooltipState.show() } },
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_info),
+                                contentDescription = stringResource(R.string.hero_calculation_details),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -225,63 +308,12 @@ internal fun HomeDetailsCard(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 18.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.hero_calculation_details),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                freshnessLabel?.let {
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = sourceText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (dayValue != null || weekValue != null) {
-                    Spacer(Modifier.height(12.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (dayValue != null) {
-                            DetailRow(
-                                label = stringResource(R.string.home_details_day_label),
-                                value = dayValue,
-                            )
-                        }
-                        if (weekValue != null) {
-                            DetailRow(
-                                label = stringResource(R.string.home_details_week_label),
-                                value = weekValue,
-                            )
-                        }
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = stringResource(R.string.hero_week_scope),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
     }
 }
 
 @Composable
-private fun DetailRow(label: String, value: String) {
+private fun TooltipDetailRow(label: String, value: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top,
@@ -289,15 +321,13 @@ private fun DetailRow(label: String, value: String) {
         Text(
             text = label,
             modifier = Modifier.width(68.dp),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
         )
         Text(
             text = value,
             modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
