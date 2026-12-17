@@ -47,7 +47,6 @@
     <string name="hero_speaker_note">此金额只统计通过蓝牙从另一部手机收到的通知，不包含本机邮件通知。</string>
     <string name="permission_missing_headline">缺少权限</string>
     <string name="permission_grant_action">授予权限</string>
-    <string name="history_today_empty">今天还没有收到付款。</string>
     <string name="history_all_empty">还没有捕获到通知。</string>
 
     <string name="breb_qr_headline">你的收款二维码</string>

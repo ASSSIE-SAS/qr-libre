@@ -51,7 +51,6 @@
     <string name="hero_speaker_note">This balance only includes notices received from the other phone over Bluetooth, not local email notices.</string>
     <string name="permission_missing_headline">A permission is missing</string>
     <string name="permission_grant_action">Give access</string>
-    <string name="history_today_empty">No payments have arrived today yet.</string>
     <string name="history_all_empty">No notices captured yet.</string>
 
     <string name="breb_qr_headline">Your QR to get paid</string>

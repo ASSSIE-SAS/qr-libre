@@ -83,9 +83,14 @@ internal object QrLibreDarkColorValues {
     const val Muted = 0xFFA8B0AAL
     const val SwitchOff = 0xFF3B443DL
     const val LimeSoft = 0xFF253014L
-    const val HeroSurface = Lime
-    const val HeroInk = OnLime
-    const val HeroMuted = 0xFF4A4A00L
+    /**
+     * At night the lime drench would glare. The dark hero is a deep lime-tinted
+     * surface with lime figures: the accent carries the identity while the
+     * surface stays night-friendly, like the reference fintech's dark app.
+     */
+    const val HeroSurface = 0xFF1D2914L
+    const val HeroInk = Lime
+    const val HeroMuted = 0xFFA9BD93L
     const val CodeText = 0xFFD0D7D1L
     const val ErrorContainer = 0xFF3A1717L
     const val OnErrorContainer = 0xFFFFC9C9L
