@@ -524,7 +524,6 @@ private fun PortafolioHero(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .graphicsLayer { translationY = rise.value }
             .clip(
                 RoundedCornerShape(
                     topStart = 28.dp,
