@@ -239,7 +239,6 @@
     <string name="history_label_imported">Imported</string>
     <string name="capture_detail_back">Back</string>
     <string name="capture_detail_copy">Copy text</string>
-    <string name="capture_detail_copy_hint">When you copy, the text goes to the clipboard and you can paste it into another app. On modern Android, other apps in the background generally do not read it.</string>
     <string name="capture_detail_copied">Text copied.</string>
     <string name="capture_verdict_label">Your classification</string>
     <string name="capture_verdict_payment">It is a payment</string>

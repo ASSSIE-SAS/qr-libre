@@ -245,7 +245,6 @@
     <string name="history_label_imported">Importado</string>
     <string name="capture_detail_back">Volver</string>
     <string name="capture_detail_copy">Copiar texto</string>
-    <string name="capture_detail_copy_hint">Al copiar, el texto queda en el portapapeles y puedes pegarlo en otra app. En Android moderno, otras apps en segundo plano por lo general no lo leen.</string>
     <string name="capture_detail_copied">Texto copiado.</string>
     <string name="capture_verdict_label">Tu clasificación</string>
     <string name="capture_verdict_payment">Es un pago</string>
