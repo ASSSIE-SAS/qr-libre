@@ -1,6 +1,22 @@
 package co.asssie.qrlibre.ui
 
 import co.asssie.qrlibre.domain.gmf.AccountUsage
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val movementStampFormat = DateTimeFormatter.ofPattern("d/MM HH:mm", Locale.ROOT)
+
+/** Whether the account type needs the 350 UVT marked-account question. */
+internal fun showsMarkedQuestion(entityKey: String): Boolean =
+    entityKey != "nequi" && entityKey != "daviplata"
+
+/** Formats a movement timestamp as `d/MM HH:mm` in the given zone. */
+internal fun formatMovementStamp(
+    occurredAtMs: Long,
+    zone: ZoneId = ZoneId.of("America/Bogota"),
+): String = Instant.ofEpochMilli(occurredAtMs).atZone(zone).format(movementStampFormat)
 
 /** How the monthly 4x1000 allowance of one account reads on screen. */
 internal enum class CupoStatus { REMAINING, EXHAUSTED, NO_EXEMPTION, NOT_CONFIGURED }

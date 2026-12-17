@@ -503,5 +503,16 @@
     <string name="portfolio_action_como">How it\'s calculated</string>
     <string name="portfolio_estimated_note">An estimate, not a bank certification.</string>
     <string name="portfolio_lite_note">This edition only sees outflows that arrive by email.</string>
+    <string name="portfolio_back">Back</string>
+    <string name="portfolio_product_label">Account type</string>
+    <string name="portfolio_product_ahorro">Savings</string>
+    <string name="portfolio_product_corriente">Checking</string>
+    <string name="portfolio_product_bajo_monto">Low-amount deposit</string>
+    <string name="portfolio_marked_label">Marked for the 350 UVT exemption</string>
+    <string name="portfolio_detail_movements">This month\'s outflows</string>
+    <string name="portfolio_detail_empty">No outflows this month.</string>
+    <string name="portfolio_source_app">App</string>
+    <string name="portfolio_source_email">Email</string>
+    <string name="portfolio_how_title">How it\'s calculated</string>
     <string name="portfolio_how_body">The 4×1000 (0.4%) is estimated on this month\'s outflows above the exempt allowance: 350 UVT if the savings account is marked or 65 UVT in a low-amount deposit. Checking accounts and unmarked savings accounts pay from the first peso.</string>
 </resources>
