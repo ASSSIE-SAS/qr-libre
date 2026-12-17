@@ -25,8 +25,8 @@ historial de pagos recibidos con monto, hora y app; nunca el texto del aviso.
   días (hasta 200, en orden cronológico ascendente) como `CaptureFrame` con
   `backfill = true`.
 - El parlante guarda esos créditos en un libro local `SpeakerCreditStore`
-  (`id`, `app`, `pkg`, `epochMs`, `amountMinor`), deduplicado por
-  (`id`, `epochMs`), y actualiza `SpeakerTotalStore` solo con créditos nuevos.
+  (`uid`, `app`, `pkg`, `epochMs`, `amountMinor`), deduplicado por `uid`, y
+  actualiza `SpeakerTotalStore` solo con créditos nuevos.
 - Los frames de backfill **no se anuncian en voz alta** ni se tratan como
   avisos en vivo; actualizan totales e Historial.
 - En rol `SPEAKER`, Historial muestra los créditos sincronizados en cards
@@ -70,11 +70,27 @@ historial de pagos recibidos con monto, hora y app; nunca el texto del aviso.
 
 ## Protocolo
 
-- `CaptureFrame` suma `backfill: Boolean = false`.
-  - `encodeCaptureFrame` escribe `"backfill":true|false`.
-  - `decodeCaptureFrame` lee la clave si existe; ausente = `false` (parser
-    viejo ignora claves extra, así que un capturador viejo sigue funcionando
-    con un parlante nuevo y viceversa).
+- `CaptureFrame` suma dos campos opcionales:
+  - `backfill: Boolean = false` (encoder escribe `"backfill":true|false`;
+    parser lee ausente como `false`);
+  - `uid: String = ""` (identidad estable del crédito; encoder lo escribe,
+    parser lo lee con default `""` para emisores viejos).
+- **Identidad canónica `uid`** (resuelve el desfase entre vivo y backfill):
+  - notificación capturada: `uid = "n:<id de fila de captures>"`, y el `id`
+    del frame es ese mismo id de fila (ya es así en vivo);
+  - correo observado: `uid = "e:<observation_seq>"`, y el `id` del frame es
+    `observation_seq` (ya es así en vivo en `emailCaptureMessage`);
+  - fila de correo legacy sin `observation_seq`: `uid = "m:<id>:<epoch_ms>"`.
+  - `CaptureMessage` suma `source: CaptureSource = NOTIFICATION`; el correo lo
+    marca `EMAIL`; el capturador arma el `uid` con eso y con el `id`.
+  - `Capture` (dominio) y `CapturesDb.CAPTURE_COLUMNS`/`toCapture` exponen
+    `observationSeq: Long?` para que el backfill arme el mismo `uid` y `id`
+    que usó el vivo.
+  - El backfill usa el `epoch_ms` guardado en la fila; para correo sin hora
+    legible ese es el instante del espejo (el vivo pudo usar su propio "ahora"
+    unos ms distinto): da igual porque el dedupe es por `uid`.
+  - Un emisor viejo (sin `uid`) se deduplica con la clave de respaldo
+    `"x:<id>:<epoch_ms>:<amount_minor>"`.
 - **Pedido de sync** (parlante → capturador): después de que
   `onDescriptorWrite` confirma el CCCD, `CaptureReceiver` escribe en la misma
   característica un texto sellado con prefijo `sync1:` (misma AES-128-GCM y
@@ -91,14 +107,22 @@ historial de pagos recibidos con monto, hora y app; nunca el texto del aviso.
     200, orden ascendente por hora.
   - Por cada crédito arma
     `CaptureFrame(id, app, pkg, providerVerified = true, epochMs,
-    verdict = "payment", amountMinor, counter = nextFrameCounter(),
-    backfill = true)`, lo sella y lo notifica.
-  - Cola con pacer (~40 ms entre notificaciones) usando un `Handler`; si el
+    verdict = "payment", amountMinor, counter, backfill = true, uid)`, lo
+    sella y lo notifica.
+- **Cola única serializada por device** (resuelve el orden del contador):
+  - `CaptureBroadcaster` tiene una cola de salida por conexión; los frames en
+    vivo y los del backfill pasan por la misma cola y el
+    `nextFrameCounter()` se asigna **al desencolar/notificar**, nunca al
+    encolar, para que el orden de llegada sea siempre creciente.
+  - Un frame en vivo se pone al frente de la cola (prioridad sobre el backfill
+    pendiente); si llega durante un backfill, se envía enseguida con el
+    próximo contador y el backfill sigue después con contadores mayores.
+  - El backfill se pacing ~40 ms entre notificaciones con un `Handler`; si el
     device se desconecta, se cancela lo pendiente para ese device.
-  - El contador sale de `nextFrameCounter()` igual que en vivo, así el receptor
-    sigue aceptando solo contadores crecientes.
 - **Parlante**: `CaptureReceiver.handleFrame`, después de
   `acceptFrameCounter` (obligatorio también para backfill):
+  - `uid` efectivo = `frame.uid` si no está vacío; si no,
+    `"x:<id>:<epoch_ms>:<amount_minor>"`.
   - Si `amountMinor > 0` y `SpeakerCreditStore.record(...)` devuelve `true`
     (crédito nuevo): registra también en `SpeakerTotalStore` y notifica el
     evento de refresco (`CaptureEvents.notifyChanged()`).
@@ -114,18 +138,24 @@ historial de pagos recibidos con monto, hora y app; nunca el texto del aviso.
 ## Libro del parlante
 
 - Nuevo `SpeakerCreditStore` (prefs `speaker_credits`):
-  - `SpeakerCredit(id: Long, app: String, pkg: String, epochMs: Long,
+  - `SpeakerCredit(uid: String, app: String, pkg: String, epochMs: Long,
     amountMinor: Long)`.
   - Codec puro de texto tolerante a errores (una entrada por `;`, campos con
-    `:`, `app`/`pkg` percent-encoded en UTF-8); entradas inválidas se ignoran.
-  - `record(credit): Boolean` devuelve `false` si ya existe (`id` + `epochMs`),
-    guarda ordenado por hora ascendente, cap 200, retención 30 días.
+    `:`, `uid`/`app`/`pkg` percent-encoded en UTF-8); entradas inválidas se
+    ignoran.
+  - `record(credit): Boolean` devuelve `false` si ya existe `uid`, guarda
+    ordenado por hora ascendente, cap 200, retención 30 días.
   - `entries(nowMs): List<SpeakerCredit>` (más nuevo primero para la UI),
     `clear()`.
-- `SpeakerTotalStore`: sube la retención de 10 a 31 días para que el mes de
-  Cuentas use lo sincronizado (mismo cap de siempre). Al desemparejar/cambiar
-  rol/borrar historial local se limpian **ambos** libros (`PairingScreen` y la
-  confirmación de borrar de `HistoryScreen`).
+- **Migración de totales viejos (sin pérdida)**: no se borra nada.
+  `SpeakerTotalStore.record` pasa a ser idempotente por
+  (`epochMs`, `amountMinor`): si ya hay una entrada vieja igual, no agrega otra.
+  Así el primer backfill repuebla `SpeakerCreditStore` y los totales viejos
+  siguen sumando una sola vez; los créditos nuevos que ya estaban en el libro
+  viejo no se duplican. La retención de `SpeakerTotalStore` sube de 10 a 31
+  días para cubrir el mes de Cuentas con lo sincronizado (mismo cap).
+- Al desemparejar/cambiar rol/borrar historial local se limpian **ambos**
+  libros (`PairingScreen` y la confirmación de borrar de `HistoryScreen`).
 
 ## UI del parlante
 
@@ -148,13 +178,17 @@ historial de pagos recibidos con monto, hora y app; nunca el texto del aviso.
 
 ## Pruebas
 
-- `CapturePayloadParserTest`: `backfill` ida y vuelta y ausente = `false`.
+- `CapturePayloadParserTest`: `backfill` y `uid` ida y vuelta; ausentes =
+  `false` / `""`.
 - `FrameCryptoTest`: `sealSyncRequest`/`isSyncRequest` válido, secreto
   distinto/basura rechazados.
 - Nuevo `SyncCreditsTest`: créditos verificados, excluye débitos/marketing/no
-  verificados, dedupe notificación+correo, ventana de 30 días, orden y cap.
+  verificados, dedupe notificación+correo, `uid` canónico (email usa
+  `observation_seq`), ventana de 30 días, orden y cap.
 - Nuevo `SpeakerCreditStoreTest`: codec puro (escape de `;`/`:`/acentos),
-  dedupe, retención, cap, `clear`.
+  dedupe por `uid`, retención, cap, `clear`.
+- Nuevo test de migración de `SpeakerTotalStore`: `record` no duplica una
+  entrada vieja con mismo (`epochMs`, `amountMinor`).
 - Strings es/en/zh (`ResourceStringsTest`).
 - Verificación en dispositivo: con POCO capturando y OPPO parlante, el OPPO
   muestra hoy $ 2.950 / 7 pagos e Historial con los pagos; reconectar no
@@ -165,7 +199,9 @@ historial de pagos recibidos con monto, hora y app; nunca el texto del aviso.
 - Modificar: `pairing/CaptureMessage.kt`, `pairing/CapturePayloadParser.kt`,
   `pairing/FrameCrypto.kt`, `bluetooth/CaptureBroadcaster.kt`,
   `bluetooth/CaptureReceiver.kt`, `data/preferences/SpeakerTotalStore.kt`,
-  `ui/HistoryScreen.kt`, `ui/HistoryPresentation.kt` (o helper puro),
+  `domain/Capture.kt`, `data/persistence/CapturesDb.kt`,
+  `notifications/QrLibreNotificationListener.kt` (solo si hace falta marcar
+  source), `ui/HistoryScreen.kt`, `ui/HistoryPresentation.kt` (o helper puro),
   `ui/PairingScreen.kt`, `res/values*/strings.xml`.
 - Crear: `data/preferences/SpeakerCreditStore.kt`,
   `pairing/SyncCredits.kt` (o `domain/`), tests nuevos.
