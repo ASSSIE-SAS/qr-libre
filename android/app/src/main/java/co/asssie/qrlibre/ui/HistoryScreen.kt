@@ -6,6 +6,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -132,6 +134,8 @@ internal fun HistoryScreen(
     onOpenPairing: () -> Unit,
     onSelectTab: ((RootTab) -> Unit)? = null,
     loadAllowed: () -> Boolean = { true },
+    rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
+    riseActive: Boolean = false,
 ) {
     val context = LocalContext.current
     val db = remember { CapturesDb.get(context) }
@@ -489,6 +493,8 @@ internal fun HistoryScreen(
                         onToggleHideBalance = onToggleHideBalance,
                         onSelectTab = onSelectTab,
                         onOpenSettings = onOpenSettings,
+                        rise = rise,
+                        riseActive = riseActive,
                         detailsExpanded = homeDetailsExpanded,
                         onOpenDetails = { homeDetailsExpanded = !homeDetailsExpanded },
                     )
@@ -515,6 +521,8 @@ internal fun HistoryScreen(
                         connectingGraceExpired = connectingGraceExpired,
                         onSelectTab = onSelectTab,
                         onOpenSettings = onOpenSettings,
+                        rise = rise,
+                        riseActive = riseActive,
                         detailsExpanded = homeDetailsExpanded,
                         onOpenDetails = { homeDetailsExpanded = !homeDetailsExpanded },
                     )
@@ -526,6 +534,13 @@ internal fun HistoryScreen(
 
         if (tab == HistoryTab.TODAY && homeDetailsExpanded) {
             item(key = "home-details") {
+                Box(
+                    modifier = if (riseActive) {
+                        Modifier.graphicsLayer { translationY = rise.value }
+                    } else {
+                        Modifier
+                    },
+                ) {
                 HomeDetailsCard(
                     role = role,
                     todayCount = todayCount,
@@ -545,18 +560,27 @@ internal fun HistoryScreen(
                     weekRange = totalRanges?.second,
                     latestEpochMs = todayCredits?.maxOfOrNull { it.epochMs },
                 )
+                }
             }
         }
 
         if (tab == HistoryTab.TODAY) {
             if (showsSinglePhoneRecovery(role, peerName)) {
                 item {
-                    StatusCard(
-                        title = stringResource(R.string.hero_speaker_recovery_title),
-                        body = stringResource(R.string.hero_speaker_recovery_body),
-                        actionLabel = stringResource(R.string.hero_speaker_recovery_action),
-                        onAction = onOpenPairing,
-                    )
+                    Box(
+                        modifier = if (riseActive) {
+                            Modifier.graphicsLayer { translationY = rise.value }
+                        } else {
+                            Modifier
+                        },
+                    ) {
+                        StatusCard(
+                            title = stringResource(R.string.hero_speaker_recovery_title),
+                            body = stringResource(R.string.hero_speaker_recovery_body),
+                            actionLabel = stringResource(R.string.hero_speaker_recovery_action),
+                            onAction = onOpenPairing,
+                        )
+                    }
                 }
             }
         }
@@ -645,6 +669,8 @@ private fun SpeakerHero(
     topTabs: (@Composable () -> Unit)? = null,
     onSelectTab: ((RootTab) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
+    rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
+    riseActive: Boolean = false,
     detailsExpanded: Boolean = false,
     onOpenDetails: () -> Unit = {},
 ) {
@@ -666,7 +692,14 @@ private fun SpeakerHero(
         topTabs?.invoke()
         Column(
             modifier = Modifier
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .then(
+                    if (riseActive) {
+                        Modifier.graphicsLayer { translationY = rise.value }
+                    } else {
+                        Modifier
+                    },
+                ),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -799,6 +832,8 @@ private fun HeroCard(
     topTabs: (@Composable () -> Unit)? = null,
     onSelectTab: ((RootTab) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
+    rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
+    riseActive: Boolean = false,
     detailsExpanded: Boolean = false,
     onOpenDetails: () -> Unit = {},
 ) {
@@ -824,6 +859,8 @@ private fun HeroCard(
             topTabs = topTabs,
             onSelectTab = onSelectTab,
             onOpenSettings = onOpenSettings,
+            rise = rise,
+            riseActive = riseActive,
             detailsExpanded = detailsExpanded,
             onOpenDetails = onOpenDetails,
         )
@@ -871,6 +908,8 @@ private fun HeroCard(
                 topTabs = topTabs,
                 onSelectTab = onSelectTab,
                 onOpenSettings = onOpenSettings,
+                rise = rise,
+                riseActive = riseActive,
                 detailsExpanded = detailsExpanded,
                 onOpenDetails = onOpenDetails,
             )
@@ -903,6 +942,8 @@ private fun HeroCard(
             topTabs = topTabs,
             onSelectTab = onSelectTab,
             onOpenSettings = onOpenSettings,
+            rise = rise,
+            riseActive = riseActive,
             detailsExpanded = detailsExpanded,
             onOpenDetails = onOpenDetails,
         )
@@ -1002,6 +1043,8 @@ private fun ActiveSummary(
     topTabs: (@Composable () -> Unit)? = null,
     onSelectTab: ((RootTab) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
+    rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
+    riseActive: Boolean = false,
     detailsExpanded: Boolean = false,
     onOpenDetails: () -> Unit = {},
 ) {
@@ -1105,7 +1148,14 @@ private fun ActiveSummary(
         topTabs?.invoke()
         Column(
             modifier = Modifier
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .then(
+                    if (riseActive) {
+                        Modifier.graphicsLayer { translationY = rise.value }
+                    } else {
+                        Modifier
+                    },
+                ),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(

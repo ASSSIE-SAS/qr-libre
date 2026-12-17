@@ -2,6 +2,8 @@ package co.asssie.qrlibre.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -42,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -152,6 +155,13 @@ internal fun QrLibreApp(
     // swipe recomposed both heavy pages and stalled the settle; the bar reads
     // its own state so only the bar redraws during the gesture.
     val barTab = remember { mutableStateOf(rootTab) }
+    // Pill taps swap Inicio <-> Cuentas instantly and the entering content
+    // rises into place, like the reference wallet. Finger swipes keep the
+    // horizontal pager motion.
+    val rise = remember { Animatable(0f) }
+    val density = LocalDensity.current
+    val risePx = with(density) { 96.dp.toPx() }
+    var riseTab by remember { mutableStateOf<RootTab?>(null) }
     val selectRootTab: (RootTab) -> Unit = remember {
         { next ->
             barTab.value = next
@@ -230,7 +240,6 @@ internal fun QrLibreApp(
         showUpdate = true
     }
     val motionEnabled = rememberMotionEnabled()
-    val density = LocalDensity.current
     // The keyboard is measured in pixels. The apps list keeps collapsing its
     // chrome while it is up; the root bottom bar stays above the keyboard.
     val imeVisible = WindowInsets.ime.getBottom(density) > 0
@@ -446,14 +455,32 @@ internal fun QrLibreApp(
                                 if (pagerState.settledPage != target) {
                                     programmaticTarget.value = target
                                     try {
-                                        // The pager's default scroll spec is a slow
-                                        // spring that also walks through the middle
-                                        // page, so a bar tap took seconds to land.
-                                        // Every tab, including Inicio <-> Portafolio,
-                                        // slides sideways with one short emphasized
-                                        // tween so tap and finger swipe arrive with
-                                        // the same smooth motion.
-                                        if (motionEnabled) {
+                                        // Inicio <-> Cuentas: swap instantly and
+                                        // let the entering content rise into place,
+                                        // like the reference wallet's pill change.
+                                        // Other tabs slide sideways.
+                                        val homePair = target <= RootTab.PORTAFOLIO.ordinal &&
+                                            pagerState.settledPage <= RootTab.PORTAFOLIO.ordinal
+                                        if (homePair) {
+                                            if (motionEnabled) {
+                                                riseTab = rootTab
+                                                rise.snapTo(risePx)
+                                                pagerState.scrollToPage(target)
+                                                rise.animateTo(
+                                                    0f,
+                                                    tween(
+                                                        durationMillis = 220,
+                                                        easing = EmphasizedDecelerate,
+                                                    ),
+                                                )
+                                            } else {
+                                                riseTab = null
+                                                rise.snapTo(0f)
+                                                pagerState.scrollToPage(target)
+                                            }
+                                        } else if (motionEnabled) {
+                                            riseTab = null
+                                            rise.snapTo(0f)
                                             pagerState.animateScrollToPage(
                                                 target,
                                                 animationSpec = tween(
@@ -462,6 +489,8 @@ internal fun QrLibreApp(
                                                 ),
                                             )
                                         } else {
+                                            riseTab = null
+                                            rise.snapTo(0f)
                                             pagerState.scrollToPage(target)
                                         }
                                     } finally {
@@ -523,6 +552,8 @@ internal fun QrLibreApp(
                                         onOpenSettings = openSettings,
                                         onOpenPairing = openPairing,
                                         onSelectTab = selectRootTab,
+                                        rise = rise,
+                                        riseActive = riseTab == RootTab.INICIO,
                                     )
                                 }
 
@@ -564,6 +595,8 @@ internal fun QrLibreApp(
                                         role = role,
                                         hideBalance = hideBalance,
                                         onToggleHideBalance = toggleHideBalance,
+                                        rise = rise,
+                                        riseActive = riseTab == RootTab.PORTAFOLIO,
                                         onSelectTab = selectRootTab,
                                         onOpenSettings = openSettings,
                                     )
