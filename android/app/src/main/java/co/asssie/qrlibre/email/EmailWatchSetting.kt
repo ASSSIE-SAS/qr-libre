@@ -110,6 +110,17 @@ internal class EmailWatchSetting(context: Context) {
 internal fun canStartEmailWatch(acceptedLegalVersion: Int): Boolean =
     LegalGate.canUseDataFeatures(acceptedLegalVersion)
 
+/**
+ * Whether an empty push has anything to wake. The push's only job is to make
+ * a running watch poll right now; with the watch off or no device linked
+ * there is nothing to poll, and starting the foreground service would only
+ * take its early exit — the exit that crashed 0.8.13 when it ran before
+ * [android.app.Service.startForeground] fulfilled the
+ * startForegroundService() contract.
+ */
+internal fun shouldWakeWatchOnPush(watchEnabled: Boolean, hasDevice: Boolean): Boolean =
+    watchEnabled && hasDevice
+
 internal fun shouldPromptLegalAcceptanceOnLaunch(
     watchEnabled: Boolean,
     hasToken: Boolean,
