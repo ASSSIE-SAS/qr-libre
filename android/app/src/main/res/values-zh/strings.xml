@@ -22,6 +22,7 @@
     <string name="hero_sending_to_speaker">正在发送到负责播报的手机</string>
     <string name="hero_status_line">%1$s · %2$s</string>
     <string name="hero_today_pending">正在统计付款</string>
+    <string name="hero_today_zero">还没有收款</string>
     <string name="hero_amount_pending">待确认金额</string>
     <string name="hero_hide_balance">隐藏余额</string>
     <string name="hero_show_balance">显示余额</string>
