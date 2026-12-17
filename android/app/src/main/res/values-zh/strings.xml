@@ -12,7 +12,7 @@
     <string name="history_label_today">今天</string>
     <string name="history_headline">你的通知</string>
     <string name="history_headline_history">收款历史</string>
-    <string name="history_note">这些是保存下来的通知，不是付款确认。</string>
+    <string name="history_note">已保存的通知，并非付款确认</string>
     <string name="hero_listening">正在监听</string>
     <string name="hero_connecting">正在连接系统…</string>
     <string name="hero_connecting_body">权限已开启，但系统还没有连接服务。请在打开的页面里关闭后再重新开启。</string>
