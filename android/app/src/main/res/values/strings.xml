@@ -245,6 +245,7 @@
     <string name="history_label_unverified">Sin verificar</string>
     <string name="history_label_email">Por correo</string>
     <string name="history_label_imported">Importado</string>
+    <string name="history_label_receipt">Comprobante</string>
     <string name="capture_detail_back">Volver</string>
     <string name="capture_detail_copy">Copiar texto</string>
     <string name="capture_detail_copied">Texto copiado.</string>
@@ -562,10 +563,36 @@
     <string name="portfolio_how_title">Cómo se calcula</string>
     <string name="portfolio_how_body">Se estima el 4×1000 (0,4 %) sobre las salidas del mes que superan el cupo exento: 350 UVT si la cuenta de ahorro está marcada o 65 UVT en un depósito de bajo monto. Las cuentas corrientes y las de ahorro sin marcar pagan desde el primer peso.</string>
     <string name="portfolio_received_how_body">Suma los pagos recibidos verificados del mes, por apps o correo. No cuenta avisos sin verificar ni pagos duplicados.</string>
+
+    <string name="receipt_validation_title">Validar comprobante</string>
+    <string name="receipt_validation_intro">Escanea el QR del comprobante de Nequi. Si el pago es válido y nuevo, se registra en tu historial; si ya estaba registrado, la app te avisa.</string>
+    <string name="receipt_validation_scan">Escanear comprobante</string>
+    <string name="receipt_validation_scan_prompt">Escanea el QR del comprobante de Nequi</string>
+    <string name="receipt_validation_validating">Validando comprobante…</string>
+    <string name="receipt_validation_scan_again">Escanear otro</string>
+    <string name="receipt_validation_unpaired_title">Primero vincula este teléfono</string>
+    <string name="receipt_validation_unpaired_body">La validación del comprobante usa el backend. Ve a Validación y vincula tu teléfono.</string>
+    <string name="receipt_validation_open_validation">Ir a Validación</string>
+    <string name="receipt_validation_result_registered_title">Pago validado y registrado</string>
+    <string name="receipt_validation_result_registered_body">Se registró el pago de %1$s.</string>
+    <string name="receipt_validation_result_duplicate_title">Pago duplicado</string>
+    <string name="receipt_validation_result_duplicate_body">Este pago ya estaba registrado.</string>
+    <string name="receipt_validation_result_duplicate_channel">Ya estaba registrado por %1$s.</string>
+    <string name="receipt_validation_channel_email">correo</string>
+    <string name="receipt_validation_channel_notification">notificación</string>
+    <string name="receipt_validation_channel_receipt">escaneo previo</string>
+    <string name="receipt_validation_result_failed_title">Transferencia no exitosa</string>
+    <string name="receipt_validation_result_failed_body">Revisa la app de Nequi.</string>
+    <string name="receipt_validation_unavailable">No se pudo validar el comprobante. Revisa internet e intenta de nuevo.</string>
+    <string name="receipt_validation_unauthorized">Este teléfono no está vinculado. Ve a Validación para conectarlo.</string>
+    <string name="receipt_validation_settings_detail">Escanea el QR del comprobante de Nequi.</string>
+    <string name="privacy_receipt_title">Validar comprobantes (opcional)</string>
+    <string name="privacy_receipt_body">Si escaneas el QR de un comprobante Nequi, el contenido del QR viaja al backend de ASSSIE SAS, que consulta la API de Nequi para verificar el pago. No se guarda el QR crudo ni el nombre del pagador; si el pago es nuevo se guarda como observación con monto, fecha y referencia.</string>
     <string name="official_seal_title">Versión oficial de ASSSIE</string>
     <string name="official_seal_detail">Firma verificada</string>
     <string name="app_notice_dismiss">Entendido</string>
     <string name="brand_by_asssie">by ASSSIE</string>
     <string name="settings_tiktok_title">TikTok</string>
     <string name="settings_tiktok_detail">@devconhijos</string>
+    <string name="receipt_validation_speech">Aviso por validación, %1$d pesos</string>
 </resources>

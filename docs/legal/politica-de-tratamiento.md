@@ -32,17 +32,18 @@ ASSSIE SAS aplica los principios de legalidad, finalidad, libertad, veracidad, t
 |---|---|---|---|
 | Uso local de la app | Título y texto de las notificaciones de las apps que el comercio elige; historial de pagos | Mostrar el monto, avisar y guardar el historial en el teléfono | No |
 | Validación por correo (opcional) | Correo del comercio, token revocable, observaciones de pago | Enviar un código, vincular el dispositivo y leer las observaciones del comercio | Sí, al backend de ASSSIE SAS |
+| Validación de comprobantes (opcional) | Contenido del QR del comprobante Nequi; si el pago es nuevo, monto, fecha y referencia | Consultar la API de Nequi para validar el pago y registrar observaciones nuevas | Sí, al backend de ASSSIE SAS, que consulta la API de Nequi |
 | Aviso push (solo con el teléfono vinculado) | Identificador que Google (Firebase) le asigna a la app en ese teléfono y datos técnicos de la conexión | Despertar la app cuando llega un pago, aunque esté cerrada | Sí, a Google y al backend de ASSSIE SAS |
 | Ingesta de avisos reenviados | Remitente, asunto, cuerpo del aviso y datos del pagador (nombre, monto, referencia) | Extraer el monto y la referencia del pago | Sí, al backend de ASSSIE SAS |
 | Diagnóstico de fallos | Dominio del remitente, hash del asunto y motivo | Detectar correos que no se pueden leer, sin guardar el contenido | Sí, al backend de ASSSIE SAS |
 
-El texto completo de las notificaciones **no** se envía a ningún servidor. La validación por correo, con su aviso push, y el aviso de versión nueva son lo único que usa internet, y ambos son opcionales. El aviso push llega vacío: no lleva el monto, el banco ni el nombre del comercio. Mientras el teléfono no esté vinculado, la app no pide ningún identificador a Google.
+El texto completo de las notificaciones **no** se envía a ningún servidor. La validación por correo, con su aviso push, la validación de comprobantes y el aviso de versión nueva son lo único que usa internet, y todos son opcionales. El aviso push llega vacío: no lleva el monto, el banco ni el nombre del comercio. Mientras el teléfono no esté vinculado, la app no pide ningún identificador a Google. Al validar un comprobante, el contenido del QR crudo y el nombre del pagador no se almacenan.
 
 ## 5. Autorización
 
 El tratamiento requiere autorización previa, expresa e informada del titular, salvo las excepciones legales (artículos 9 y 10 de la Ley 1581 de 2012). ASSSIE SAS solicita la autorización al momento de la recolección, informa la finalidad y conserva prueba de ella (Decreto 1377 de 2013, artículos 5, 7 y 8). La app registra la fecha y la versión del texto aceptado. El silencio no se entiende como autorización.
 
-Cuando la validación por correo está desactivada, la app funciona sin enviar datos a ASSSIE SAS.
+Cuando la validación por correo y la validación de comprobantes están desactivadas, la app funciona sin enviar datos a ASSSIE SAS.
 
 ## 6. Derechos del titular
 
@@ -74,19 +75,21 @@ Para prestar el servicio, ASSSIE SAS se apoya en:
 - **Cloudflare, Inc.** (enrutamiento de correo y túneles), Estados Unidos.
 - **Resend** (envío de correos), Estados Unidos.
 - **Google LLC** (Firebase Cloud Messaging, aviso push), Estados Unidos.
+- **Nequi** (API de Nequi, consulta para validar comprobantes de pago), Colombia.
 - Hosting propio operado por ASSSIE SAS.
 
-Estos proveedores tratan datos por cuenta de ASSSIE SAS. La transmisión internacional se ampara en un contrato con el encargado conforme al artículo 25 del Decreto 1377 de 2013, y en las reglas del artículo 26 de la Ley 1581 de 2012. La lista de subencargados se actualizará si cambia.
+Estos proveedores tratan datos por cuenta de ASSSIE SAS. Para la validación de comprobantes, ASSSIE SAS consulta la API de Nequi desde el backend; el QR crudo y el nombre del pagador no se almacenan. La transmisión internacional se ampara en un contrato con el encargado conforme al artículo 25 del Decreto 1377 de 2013, y en las reglas del artículo 26 de la Ley 1581 de 2012. La lista de subencargados se actualizará si cambia.
 
 ## 10. Datos de terceros (el pagador)
 
-El aviso que el comercio reenvía puede contener datos del pagador. El comercio declara que cuenta con una base legal para reenviarlo. ASSSIE SAS trata esos datos **solo** para extraer el monto y la referencia del pago, no los usa para fines propios y no los cede a terceros distintos de los subencargados necesarios para operar el servicio.
+El aviso que el comercio reenvía puede contener datos del pagador. El comercio declara que cuenta con una base legal para reenviarlo. ASSSIE SAS trata esos datos **solo** para extraer el monto y la referencia del pago, no los usa para fines propios y no los cede a terceros distintos de los subencargados necesarios para operar el servicio. En la validación de comprobantes, el nombre del pagador que aparezca en el comprobante no se almacena.
 
 ## 11. Retención y supresión
 
 
 - **Correo completo:** no se almacena; se procesa y se descarta al terminar la petición.
 - **Observaciones de pago** (monto, banco, referencia, fecha, estado): **90 días** desde su registro.
+- **Comprobante de Nequi:** el QR crudo y el nombre del pagador no se almacenan; si el pago es nuevo, se guarda como observación (monto, fecha y referencia) durante **90 días**.
 - **Correo del comercio y token:** mientras la validación esté activa; al revocar, se eliminan en un máximo de **30 días**.
 - **Identificador del aviso push:** mientras el teléfono esté vinculado; al desvincularlo, la app pide eliminarlo.
 - **Registros de fallo** (dominio, hash del asunto, motivo): **90 días**, sin contenido.

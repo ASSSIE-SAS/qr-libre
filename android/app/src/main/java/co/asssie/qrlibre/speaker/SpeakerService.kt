@@ -589,6 +589,7 @@ internal fun speechStringsOf(context: Context): SpeechStrings =
         noticeFrom = context.getString(R.string.speech_notice_from),
         notice = context.getString(R.string.speech_notice),
         paymentReceived = context.getString(R.string.speech_payment_received),
+        paymentValidated = context.getString(R.string.receipt_validation_speech),
         currency = context.getString(R.string.speech_currency),
     )
 

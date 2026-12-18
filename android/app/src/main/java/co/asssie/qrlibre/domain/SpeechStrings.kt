@@ -11,5 +11,6 @@ data class SpeechStrings(
     val noticeFrom: String,
     val notice: String,
     val paymentReceived: String,
+    val paymentValidated: String,
     val currency: String,
 )

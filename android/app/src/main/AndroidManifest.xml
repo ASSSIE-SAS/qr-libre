@@ -121,6 +121,16 @@
             </intent-filter>
         </activity>
 
+        <!--
+          The scanner camera is shown upright in every scan flow. The library
+          declares CaptureActivity as sensorLandscape; this override keeps the
+          same activity in portrait.
+        -->
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:screenOrientation="portrait"
+            tools:replace="android:screenOrientation" />
+
         <service
             android:name=".speaker.SpeakerService"
             android:exported="false"

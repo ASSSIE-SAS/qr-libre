@@ -294,8 +294,8 @@ class EmailWatchService : Service() {
         )
         val pairing = PairingStore(this)
         val role = pairing.role()
-        val delivered = if (shouldForwardEmail(role)) forwardToAccessory(message) else false
-        if (shouldSpeakEmailHere(
+        val delivered = if (shouldForwardCredit(role)) forwardToAccessory(message) else false
+        if (shouldSpeakCreditHere(
                 role = role,
                 peer = pairing.peer(),
                 enabled = pairing.announceLocal(),

@@ -73,12 +73,13 @@ fun verifiedCreditMinor(
  * where it came from or that it was not verified, so the evidence list never
  * pretends an unverified row is money.
  */
-enum class CaptureLabel { NONE, UNVERIFIED, EMAIL, IMPORTED }
+enum class CaptureLabel { NONE, UNVERIFIED, EMAIL, IMPORTED, RECEIPT }
 
 fun captureLabel(capture: Capture): CaptureLabel = when {
     capture.source == CaptureSource.IMPORTED -> CaptureLabel.IMPORTED
     !capture.verified -> CaptureLabel.UNVERIFIED
     capture.source == CaptureSource.EMAIL -> CaptureLabel.EMAIL
+    capture.source == CaptureSource.RECEIPT -> CaptureLabel.RECEIPT
     else -> CaptureLabel.NONE
 }
 

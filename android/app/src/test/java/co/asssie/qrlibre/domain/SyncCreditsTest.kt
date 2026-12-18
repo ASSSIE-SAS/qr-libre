@@ -105,6 +105,44 @@ class SyncCreditsTest {
     }
 
     @Test
+    fun aReceiptWithObservationSeqUsesTheEmailIdentity() {
+        val receipt = capture(
+            20,
+            NEQUI_PACKAGE,
+            "Nequi",
+            "Bre-B",
+            "Te enviaron \$5.000.",
+            now - 1_000,
+            source = CaptureSource.RECEIPT,
+            observationSeq = 77L,
+        )
+
+        val credit = syncCredits(listOf(receipt), nowMs = now).single()
+
+        assertEquals("e:77", credit.uid)
+        assertEquals(77L, credit.frameId)
+    }
+
+    @Test
+    fun aReceiptWithoutObservationSeqFallsBackToNotificationIdentity() {
+        val receipt = capture(
+            21,
+            NEQUI_PACKAGE,
+            "Nequi",
+            "Bre-B",
+            "Te enviaron \$5.000.",
+            now - 1_000,
+            source = CaptureSource.RECEIPT,
+            observationSeq = null,
+        )
+
+        val credit = syncCredits(listOf(receipt), nowMs = now).single()
+
+        assertEquals("n:21", credit.uid)
+        assertEquals(21L, credit.frameId)
+    }
+
+    @Test
     fun keepsNewestCreditsInAscendingOrderWhenLimitCapsTheBatch() {
         val rows = (1..5).map { i ->
             capture(

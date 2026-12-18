@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.pairing
 
 import co.asssie.qrlibre.TestStrings
+import co.asssie.qrlibre.domain.CaptureSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -67,6 +68,26 @@ class LocalAnnouncementTest {
             "付款通知，35000 比索",
             localAnnouncement("com.nequi.MobileApp", message, chinese).text,
         )
+    }
+
+    @Test
+    fun aValidatedReceiptAnnouncesItsSourceAndAmount() {
+        val message = nequiMessage(title = "Bre-B", body = "Te enviaron \$300.")
+            .copy(source = CaptureSource.RECEIPT)
+
+        assertEquals(
+            "Aviso por validación, 300 pesos",
+            localAnnouncement("com.nequi.MobileApp", message, spanish).text,
+        )
+        assertEquals(
+            "Validation notice, 300 pesos",
+            localAnnouncement("com.nequi.MobileApp", message, english).text,
+        )
+        assertEquals(
+            "验证通知，300 比索",
+            localAnnouncement("com.nequi.MobileApp", message, chinese).text,
+        )
+        assertTrue(localAnnouncement("com.nequi.MobileApp", message, spanish).cue)
     }
 
     @Test

@@ -12,16 +12,21 @@ import co.asssie.qrlibre.data.network.AppNotice
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.network.ConsentResult
 import co.asssie.qrlibre.data.network.DevicesResult
+import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.data.network.LinkedDevice
 import co.asssie.qrlibre.data.network.ObservationStatus
 import co.asssie.qrlibre.data.network.ObservationsResult
 import co.asssie.qrlibre.data.network.PairResult
+import co.asssie.qrlibre.data.network.ReceiptPayment
+import co.asssie.qrlibre.data.network.ReceiptRegisterResult
+import co.asssie.qrlibre.data.network.ReceiptVerifyResult
 import co.asssie.qrlibre.data.network.RequestCodeResult
 import co.asssie.qrlibre.data.network.RevokeResult
 import co.asssie.qrlibre.data.network.SelfRevokeConfirmResult
 import co.asssie.qrlibre.data.network.SelfRevokeStartResult
 import co.asssie.qrlibre.data.network.normalizePairingCode
 import co.asssie.qrlibre.data.network.parseRetryAfterSeconds
+import co.asssie.qrlibre.data.network.receiptRequestBody
 
 class BackendClientTest {
 
@@ -562,6 +567,218 @@ class BackendClientTest {
 
         server.enqueue(MockResponse().setResponseCode(401))
         assertEquals(DevicesResult.Unauthorized, client.listDevices("qrd_tok"))
+    }
+
+    @Test
+    fun verifyReceiptSendsTheQrAndParsesAValidPayment() {
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"status":"valid","tran_id":"M123","provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00"}""",
+            ),
+        )
+
+        val result = client.verifyReceipt("qrd_tok", "  nequi-qr  ")
+
+        assertEquals(
+            ReceiptVerifyResult.Valid(
+                ReceiptPayment(
+                    tranId = "M123",
+                    amountMinor = 15000L,
+                    currency = "COP",
+                    occurredAt = "2026-12-18T08:25:16-05:00",
+                ),
+            ),
+            result,
+        )
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/v1/observations/verify-receipt", request.path)
+        assertEquals("Bearer qrd_tok", request.getHeader("Authorization"))
+        assertEquals("""{"detail_signature":"nequi-qr"}""", request.body.readUtf8())
+    }
+
+    @Test
+    fun verifyReceiptParsesADuplicateWithItsSource() {
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"status":"duplicate","tran_id":"M123","provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00","duplicate_source":"email","duplicate_matched_by":"reference","duplicate_occurred_at":"2026-12-18T08:26:10-05:00"}""",
+            ),
+        )
+
+        val result = client.verifyReceipt("qrd_tok", "nequi-qr")
+
+        assertEquals(
+            ReceiptVerifyResult.Duplicate(
+                ReceiptPayment(
+                    tranId = "M123",
+                    amountMinor = 15000L,
+                    currency = "COP",
+                    occurredAt = "2026-12-18T08:25:16-05:00",
+                    duplicateSource = "email",
+                ),
+            ),
+            result,
+        )
+    }
+
+    @Test
+    fun verifyReceiptMapsInvalidMalformedAndErrorAnswers() {
+        server.enqueue(MockResponse().setResponseCode(200).setBody("""{"status":"invalid"}"""))
+        assertEquals(ReceiptVerifyResult.Invalid, client.verifyReceipt("qrd_tok", "qr"))
+
+        val malformed = listOf(
+            "not json",
+            """{"status":"other"}""",
+            """{"status":"valid","tran_id":"","provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00"}""",
+            """{"status":"valid","tran_id":"M1","provider":"Nequi","amount_minor":0,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00"}""",
+            """{"status":"valid","tran_id":"M1","provider":"Nequi","amount_minor":15000,"currency":"USD","occurred_at":"2026-12-18T08:25:16-05:00"}""",
+            """{"status":"valid","tran_id":"M1","provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":""}""",
+        )
+        malformed.forEach { body ->
+            server.enqueue(MockResponse().setResponseCode(200).setBody(body))
+            assertEquals("body $body", ReceiptVerifyResult.Unavailable, client.verifyReceipt("qrd_tok", "qr"))
+            server.takeRequest()
+        }
+
+        val cases = listOf(
+            401 to ReceiptVerifyResult.Unauthorized,
+            426 to ReceiptVerifyResult.UpgradeRequired,
+            400 to ReceiptVerifyResult.Invalid,
+            422 to ReceiptVerifyResult.Invalid,
+            503 to ReceiptVerifyResult.Unavailable,
+            500 to ReceiptVerifyResult.Unavailable,
+        )
+        cases.forEach { (status, expected) ->
+            server.enqueue(MockResponse().setResponseCode(status))
+            assertEquals("HTTP $status", expected, client.verifyReceipt("qrd_tok", "qr"))
+            server.takeRequest()
+        }
+    }
+
+    @Test
+    fun verifyReceiptRejectsABlankOrInvalidQrWithoutTouchingTheNetwork() {
+        assertEquals(ReceiptVerifyResult.Invalid, client.verifyReceipt("qrd_tok", "   "))
+        assertEquals(ReceiptVerifyResult.Invalid, client.verifyReceipt("qrd_tok", "a\nb"))
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun receiptRequestBodyAcceptsSafeQrTextAndRejectsBadInput() {
+        assertEquals("""{"detail_signature":"nequi-qr"}""", receiptRequestBody("  nequi-qr  "))
+        assertNull(receiptRequestBody(""))
+        assertNull(receiptRequestBody("   "))
+        assertNull(receiptRequestBody("line\nbreak"))
+        assertNull(receiptRequestBody("bell\u0007"))
+        assertNull(receiptRequestBody("a".repeat(1025)))
+        assertNull(receiptRequestBody("é".repeat(513)))
+        val utf8Body = receiptRequestBody("é".repeat(512))!!
+        assertEquals(1024, utf8Body.removePrefix("{\"detail_signature\":\"").removeSuffix("\"}").toByteArray().size)
+    }
+
+    @Test
+    fun registerReceiptParsesACreatedObservationAndSendsTheContract() {
+        val observationBody =
+            """{"seq":7,"provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00","status":"verified","direction":"credit","source":"receipt_validation"}"""
+        server.enqueue(MockResponse().setResponseCode(201).setBody(observationBody))
+
+        val result = client.registerReceipt("qrd_tok", "nequi-qr")
+
+        assertEquals(
+            ReceiptRegisterResult.Created(
+                EmailObservation(
+                    seq = 7L,
+                    provider = "Nequi",
+                    amountMinor = 15000L,
+                    currency = "COP",
+                    occurredAt = "2026-12-18T08:25:16-05:00",
+                    status = ObservationStatus.VERIFIED,
+                    direction = "credit",
+                    source = "receipt_validation",
+                ),
+            ),
+            result,
+        )
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/v1/observations/from-receipt", request.path)
+        assertEquals("Bearer qrd_tok", request.getHeader("Authorization"))
+        assertEquals("""{"detail_signature":"nequi-qr"}""", request.body.readUtf8())
+    }
+
+    @Test
+    fun registerReceiptMapsDuplicateInvalidAndErrors() {
+        val observationBody =
+            """{"seq":8,"provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00","status":"verified","source":"email"}"""
+        server.enqueue(MockResponse().setResponseCode(200).setBody(observationBody))
+        val duplicate = client.registerReceipt("qrd_tok", "nequi-qr")
+        assertEquals(
+            ReceiptRegisterResult.Duplicate(
+                EmailObservation(
+                    seq = 8L,
+                    provider = "Nequi",
+                    amountMinor = 15000L,
+                    currency = "COP",
+                    occurredAt = "2026-12-18T08:25:16-05:00",
+                    status = ObservationStatus.VERIFIED,
+                    source = "email",
+                ),
+            ),
+            duplicate,
+        )
+        server.takeRequest()
+
+        val cases = listOf(
+            422 to ReceiptRegisterResult.Invalid,
+            400 to ReceiptRegisterResult.Invalid,
+            401 to ReceiptRegisterResult.Unauthorized,
+            426 to ReceiptRegisterResult.UpgradeRequired,
+            503 to ReceiptRegisterResult.Unavailable,
+        )
+        cases.forEach { (status, expected) ->
+            server.enqueue(MockResponse().setResponseCode(status))
+            assertEquals("HTTP $status", expected, client.registerReceipt("qrd_tok", "qr"))
+            server.takeRequest()
+        }
+
+        val malformed = listOf(
+            "not json",
+            """{"seq":0,"provider":"Nequi","amount_minor":15000,"currency":"COP"}""",
+            """{"seq":1,"provider":"","amount_minor":15000,"currency":"COP"}""",
+            """{"seq":1,"provider":"Nequi","amount_minor":0,"currency":"COP"}""",
+            """{"seq":1,"provider":"Nequi","amount_minor":15000,"currency":"USD"}""",
+        )
+        malformed.forEach { body ->
+            server.enqueue(MockResponse().setResponseCode(201).setBody(body))
+            assertEquals("body $body", ReceiptRegisterResult.Unavailable, client.registerReceipt("qrd_tok", "qr"))
+            server.takeRequest()
+        }
+    }
+
+    @Test
+    fun registerReceiptRejectsABlankQrWithoutTouchingTheNetwork() {
+        assertEquals(ReceiptRegisterResult.Invalid, client.registerReceipt("qrd_tok", " "))
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun observationsParseTheOptionalSource() {
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """[
+                {"seq":1,"provider":"Nequi","amount_minor":100,"currency":"COP","source":"receipt_validation"},
+                {"seq":2,"provider":"Nequi","amount_minor":100,"currency":"COP","source":null},
+                {"seq":3,"provider":"Nequi","amount_minor":100,"currency":"COP"}
+                ]""",
+            ),
+        )
+
+        val result = client.observations("qrd_tok", 0)
+
+        assertTrue(result is ObservationsResult.Success)
+        val observations = (result as ObservationsResult.Success).observations
+        assertEquals("receipt_validation", observations[0].source)
+        assertNull(observations[1].source)
+        assertNull(observations[2].source)
     }
 
     @Test

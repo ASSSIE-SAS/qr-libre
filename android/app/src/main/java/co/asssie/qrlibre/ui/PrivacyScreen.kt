@@ -48,6 +48,7 @@ internal fun privacySections(displayAvailable: Boolean): List<PrivacySection> = 
         if (displayAvailable) R.string.privacy_stays_body else R.string.privacy_stays_body_phones,
     ),
     PrivacySection(R.drawable.ic_eye, R.string.privacy_email_title, R.string.privacy_email_body),
+    PrivacySection(R.drawable.ic_qr, R.string.privacy_receipt_title, R.string.privacy_receipt_body),
     PrivacySection(R.drawable.ic_eye, R.string.privacy_reads_title, R.string.privacy_reads_body),
     PrivacySection(R.drawable.ic_warning, R.string.privacy_limit_title, R.string.privacy_limit_body),
     PrivacySection(R.drawable.ic_trash, R.string.privacy_delete_title, R.string.privacy_delete_body),

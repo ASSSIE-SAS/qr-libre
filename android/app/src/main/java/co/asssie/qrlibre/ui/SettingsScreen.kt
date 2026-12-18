@@ -78,6 +78,7 @@ internal fun SettingsScreen(
     onOpenPairing: () -> Unit,
     onOpenDisplay: () -> Unit,
     onOpenValidation: () -> Unit,
+    onOpenReceipt: () -> Unit,
     onOpenPrivacy: () -> Unit,
     onOpenLegal: () -> Unit,
     onOpenData: () -> Unit,
@@ -185,6 +186,9 @@ internal fun SettingsScreen(
                             onOpenValidation = onOpenValidation,
                         )
                     }
+                    add {
+                        ReceiptSettingsRow(onOpenReceipt = onOpenReceipt)
+                    }
                 }
                 if (!isLite && isCapture) {
                     add {
@@ -271,6 +275,9 @@ internal fun SettingsScreen(
                             validationAvailable = validationAvailable,
                             onOpenValidation = onOpenValidation,
                         )
+                    }
+                    add {
+                        ReceiptSettingsRow(onOpenReceipt = onOpenReceipt)
                     }
                 }
                 SettingsSectionCard(
@@ -563,6 +570,15 @@ private fun ValidationSettingsRow(
         ),
         enabled = validationAvailable,
         onClick = { if (validationAvailable) onOpenValidation() },
+    )
+}
+
+@Composable
+private fun ReceiptSettingsRow(onOpenReceipt: () -> Unit) {
+    SettingsRow(
+        title = stringResource(R.string.receipt_validation_title),
+        detail = stringResource(R.string.receipt_validation_settings_detail),
+        onClick = onOpenReceipt,
     )
 }
 

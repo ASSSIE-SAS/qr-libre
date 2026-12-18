@@ -16,7 +16,7 @@ package co.asssie.qrlibre.speaker
  */
 object AnnouncementGate {
 
-    enum class Source { NOTIFICATION, EMAIL }
+    enum class Source { NOTIFICATION, EMAIL, RECEIPT }
 
     /** Long enough for a bank email to land, short enough not to hide a sale. */
     const val WINDOW_MS = 120_000L

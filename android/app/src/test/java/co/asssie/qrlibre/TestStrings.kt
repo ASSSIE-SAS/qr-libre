@@ -16,6 +16,7 @@ object TestStrings {
         noticeFrom = "Aviso de %1\$s.",
         notice = "Aviso.",
         paymentReceived = "Aviso de pago, %1\$d pesos",
+        paymentValidated = "Aviso por validación, %1\$d pesos",
         currency = "pesos",
     )
 
@@ -23,6 +24,7 @@ object TestStrings {
         noticeFrom = "Notice from %1\$s.",
         notice = "Notice.",
         paymentReceived = "Payment notice, %1\$d pesos",
+        paymentValidated = "Validation notice, %1\$d pesos",
         currency = "pesos",
     )
 
@@ -30,6 +32,7 @@ object TestStrings {
         noticeFrom = "来自 %1\$s 的通知。",
         notice = "通知。",
         paymentReceived = "付款通知，%1\$d 比索",
+        paymentValidated = "验证通知，%1\$d 比索",
         currency = "比索",
     )
 

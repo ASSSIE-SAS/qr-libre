@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.pairing
 
+import co.asssie.qrlibre.domain.CaptureSource
 import co.asssie.qrlibre.domain.NoticeKind
 import co.asssie.qrlibre.domain.PaymentNotice
 import co.asssie.qrlibre.domain.SpeechStrings
@@ -40,8 +41,13 @@ fun localAnnouncement(
     }
     val notice = parsePaymentNotice(packageName, message.title, message.body)
         ?: return LocalAnnouncement(text = null, cue = false)
+    val template = if (message.source == CaptureSource.RECEIPT) {
+        strings.paymentValidated
+    } else {
+        strings.paymentReceived
+    }
     return LocalAnnouncement(
-        spokenAmount(notice, strings.paymentReceived),
+        spokenAmount(notice, template),
         cue = true,
         amountMinor = notice.amountMinor,
     )
