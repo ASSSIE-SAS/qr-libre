@@ -58,6 +58,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
+import co.asssie.qrlibre.attest.DeviceAttestation
 import co.asssie.qrlibre.attest.ensureDeviceAttestation
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.network.ConsentResult
@@ -115,7 +116,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val tokenStore = remember(context) { DeviceTokenStore(context) }
     val observationsDb = remember(context) { EmailObservationsDb.get(context) }
-    val client = remember { BackendClient() }
+    val client = remember(context) { BackendClient(signer = DeviceAttestation(context)) }
 
     var device by remember { mutableStateOf(tokenStore.load()) }
     var code by remember { mutableStateOf("") }
