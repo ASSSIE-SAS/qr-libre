@@ -14,6 +14,8 @@ class DebitNoticeTest {
     private val nequiBody = "Te contamos que el envío de plata por \$500 fue exitoso. " +
         "Puedes revisar en tus movimientos el detalle del envío"
 
+    private val daviplataBody = "Pasaste \$100 a otro DaviPlata. Para saber mas, consulta tus movimientos."
+
     @Test fun parsesRealNequiOutgoingSample() {
         val d = parseDebitNotice(NEQUI_PACKAGE, "Envío de plata exitoso", nequiBody)!!
         assertEquals("nequi", d.entityKey)
@@ -24,6 +26,31 @@ class DebitNoticeTest {
         val body = "Te contamos que el envío de plata por \$1.000 fue exitoso. " +
             "Puedes revisar en tus movimientos el detalle del envío"
         assertEquals(100_000L, parseDebitNotice(NEQUI_PACKAGE, "Envío de plata exitoso", body)!!.amountMinor)
+    }
+
+    @Test fun parsesRealDaviplataOutgoingSample() {
+        val d = parseDebitNotice(DAVIPLATA_PACKAGE, "DaviPlata", daviplataBody)!!
+        assertEquals("daviplata", d.entityKey)
+        assertEquals(10_000L, d.amountMinor)
+    }
+
+    @Test fun parsesGroupedThousandsInDaviplataDebit() {
+        val body = "Pasaste \$1.000 a otro DaviPlata. Para saber mas, consulta tus movimientos."
+        assertEquals(
+            100_000L,
+            parseDebitNotice(DAVIPLATA_PACKAGE, "DaviPlata", body)!!.amountMinor,
+        )
+    }
+
+    @Test fun usesDaviplataIncomingSampleAsNotADebit() {
+        assertNull(
+            parseDebitNotice(
+                DAVIPLATA_PACKAGE,
+                "DaviPlata",
+                "Recibiste \$1.000 desde una cuenta Davivienda. Usalos para pagar, comprar y mucho más!",
+            ),
+        )
+        assertNull(parseDebitNotice("com.otra.app", "DaviPlata", daviplataBody))
     }
 
     @Test fun rejectsCreditTextOtherPackageAndMissingAmount() {
