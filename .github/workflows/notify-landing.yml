@@ -26,8 +26,8 @@ jobs:
           HOOK: ${{ secrets.VERCEL_LANDING_DEPLOY_HOOK }}
         run: |
           if [ -z "$HOOK" ]; then
-            echo "::warning::VERCEL_LANDING_DEPLOY_HOOK is not set; the landing will not rebuild."
-            exit 0
+            echo "::error::VERCEL_LANDING_DEPLOY_HOOK is not set; the landing will not rebuild."
+            exit 1
           fi
           curl -fsS -X POST "$HOOK" -o /dev/null
           echo "Landing rebuild requested."
