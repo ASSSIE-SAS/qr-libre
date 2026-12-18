@@ -53,6 +53,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
+import co.asssie.qrlibre.attest.DeviceAttestation
+import co.asssie.qrlibre.attest.ensureDeviceAttestation
 import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
 import co.asssie.qrlibre.data.network.AppNotice
 import co.asssie.qrlibre.data.network.AppVersionInfo
@@ -173,7 +175,16 @@ internal fun QrLibreApp(
         appScope.launch {
             val outcome = withContext(Dispatchers.IO) {
                 try {
-                    validateReceipt(context, BackendClient(), stored.token, contents)
+                    val client = BackendClient(signer = DeviceAttestation(context))
+                    runCatching {
+                        ensureDeviceAttestation(
+                            context,
+                            client,
+                            stored.deviceId,
+                            stored.token,
+                        )
+                    }
+                    validateReceipt(context, client, stored.token, contents)
                 } catch (_: Exception) {
                     ReceiptOutcome.Unavailable
                 }

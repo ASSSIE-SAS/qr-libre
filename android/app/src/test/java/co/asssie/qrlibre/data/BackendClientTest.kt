@@ -8,7 +8,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import co.asssie.qrlibre.attest.RequestSigner
 import co.asssie.qrlibre.data.network.AppNotice
+import co.asssie.qrlibre.data.network.AttestChallengeResult
+import co.asssie.qrlibre.data.network.AttestRegisterResult
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.network.ConsentResult
 import co.asssie.qrlibre.data.network.DevicesResult
@@ -816,6 +819,130 @@ class BackendClientTest {
             server.enqueue(MockResponse().setResponseCode(200).setBody(body))
             assertNull(client.appVersion()?.notice)
         }
+    }
+
+    @Test
+    fun attestChallengeIsPublicAndParsesTheNonce() {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody("""{"challenge":"YJJg_Ml6lNgV5XgpuIrAiNPUg8xJ3SEH-K2M5gV88v4","expires_in_seconds":300}"""),
+        )
+
+        val result = client.attestChallenge()
+
+        assertEquals(
+            AttestChallengeResult.Success("YJJg_Ml6lNgV5XgpuIrAiNPUg8xJ3SEH-K2M5gV88v4"),
+            result,
+        )
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/v1/attest/challenge", request.path)
+        assertNull(request.getHeader("Authorization"))
+        assertNull(request.getHeader("X-Attest-Signature"))
+    }
+
+    @Test
+    fun attestChallengeMapsUpgradeAndMalformedAnswers() {
+        server.enqueue(MockResponse().setResponseCode(426))
+        assertEquals(AttestChallengeResult.UpgradeRequired, client.attestChallenge())
+        server.takeRequest()
+
+        listOf(
+            MockResponse().setResponseCode(503),
+            MockResponse().setResponseCode(200).setBody("not json"),
+            MockResponse().setResponseCode(200).setBody("""{"challenge":" "}"""),
+        ).forEach { response ->
+            server.enqueue(response)
+            assertEquals(AttestChallengeResult.Unavailable, client.attestChallenge())
+            server.takeRequest()
+        }
+    }
+
+    @Test
+    fun registerAttestationSendsTheChainAndMapsEveryAnswer() {
+        server.enqueue(MockResponse().setResponseCode(204))
+
+        val result = client.registerAttestation(
+            "qrd_tok",
+            "YJJg_Ml6lNgV5XgpuIrAiNPUg8xJ3SEH-K2M5gV88v4",
+            listOf("bGVhZg==", "aW50ZXI="),
+        )
+
+        assertEquals(AttestRegisterResult.Registered, result)
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/v1/attest/register", request.path)
+        assertEquals("Bearer qrd_tok", request.getHeader("Authorization"))
+        val body = request.body.readUtf8()
+        assertTrue(body.contains("\"challenge\":\"YJJg_Ml6lNgV5XgpuIrAiNPUg8xJ3SEH-K2M5gV88v4\""))
+        assertTrue(body.contains("\"bGVhZg==\""))
+        assertTrue(body.contains("\"aW50ZXI=\""))
+
+        listOf(
+            400 to AttestRegisterResult.InvalidChallenge,
+            401 to AttestRegisterResult.Unauthorized,
+            403 to AttestRegisterResult.Rejected,
+            426 to AttestRegisterResult.UpgradeRequired,
+            503 to AttestRegisterResult.Unavailable,
+        ).forEach { (code, expected) ->
+            server.enqueue(MockResponse().setResponseCode(code))
+            assertEquals(expected, client.registerAttestation("qrd_tok", "challenge", listOf("cert")))
+            server.takeRequest()
+        }
+    }
+
+    @Test
+    fun registerAttestationRejectsInvalidInputWithoutNetwork() {
+        assertEquals(
+            AttestRegisterResult.Rejected,
+            client.registerAttestation("qrd_tok", "", listOf("cert")),
+        )
+        assertEquals(
+            AttestRegisterResult.Rejected,
+            client.registerAttestation("qrd_tok", "challenge", emptyList()),
+        )
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun signedReceiptRequestsCarryAttestationHeadersOnlyWhenSignerExists() {
+        val signingClient = BackendClient(
+            server.url("/").toString().trimEnd('/'),
+            signer = RequestSigner { method, path, body ->
+                mapOf(
+                    "X-Attest-Timestamp" to "1234567890",
+                    "X-Attest-Signature" to "sig:$method:$path:${body.length}",
+                )
+            },
+        )
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"status":"valid","tran_id":"M1","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00"}""",
+            ),
+        )
+        val result = signingClient.verifyReceipt("qrd_tok", "qr-data")
+        assertTrue(result is ReceiptVerifyResult.Valid)
+        val request = server.takeRequest()
+        assertEquals("1234567890", request.getHeader("X-Attest-Timestamp"))
+        assertTrue(request.getHeader("X-Attest-Signature")!!.startsWith("sig:POST:/v1/observations/verify-receipt:"))
+
+        // Non-sensitive calls never get the attestation headers.
+        server.enqueue(MockResponse().setResponseCode(200).setBody("""{"challenge":"abc"}"""))
+        signingClient.attestChallenge()
+        val other = server.takeRequest()
+        assertNull(other.getHeader("X-Attest-Timestamp"))
+        assertNull(other.getHeader("X-Attest-Signature"))
+
+        // Unsigned client still works while the backend is off/observe.
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"status":"valid","tran_id":"M1","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00"}""",
+            ),
+        )
+        client.verifyReceipt("qrd_tok", "qr-data")
+        val plain = server.takeRequest()
+        assertNull(plain.getHeader("X-Attest-Timestamp"))
     }
 
     private companion object {
