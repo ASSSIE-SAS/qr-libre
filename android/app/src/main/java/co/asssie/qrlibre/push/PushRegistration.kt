@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.push
 
 import android.content.Context
+import co.asssie.qrlibre.attest.DeviceAttestation
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.network.PushToken
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
@@ -34,7 +35,7 @@ internal object PushRegistration {
             return
         }
         thread(name = "fcm-token") {
-            BackendClient().registerPush(device.token, token)
+            BackendClient(signer = DeviceAttestation(context)).registerPush(device.token, token)
         }
     }
 }

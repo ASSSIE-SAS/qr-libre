@@ -317,7 +317,7 @@ internal class BackendClient(
     }
 
     fun attestChallenge(): AttestChallengeResult {
-        val response = request("POST", "/v1/attest/challenge")
+        val response = request("POST", "/v1/attest/challenge", signed = false)
         return when (response.code) {
             200 -> try {
                 val challenge = JSONObject(response.body).string("challenge")
@@ -348,7 +348,13 @@ internal class BackendClient(
             .put("challenge", challenge)
             .put("certificates", array)
             .toString()
-        val response = request("POST", "/v1/attest/register", token = token, body = body)
+        val response = request(
+            "POST",
+            "/v1/attest/register",
+            token = token,
+            body = body,
+            signed = false,
+        )
         return when (response.code) {
             204 -> AttestRegisterResult.Registered
             400 -> AttestRegisterResult.InvalidChallenge
@@ -658,7 +664,7 @@ internal class BackendClient(
         path: String,
         token: String? = null,
         body: String? = null,
-        signed: Boolean = false,
+        signed: Boolean = true,
     ): Response {
         var connection: HttpURLConnection? = null
         return try {

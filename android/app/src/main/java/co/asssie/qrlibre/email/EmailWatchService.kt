@@ -17,6 +17,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import co.asssie.qrlibre.MainActivity
 import co.asssie.qrlibre.R
+import co.asssie.qrlibre.attest.DeviceAttestation
+import co.asssie.qrlibre.attest.ensureDeviceAttestation
 import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.events.CaptureEvents
@@ -148,7 +150,9 @@ class EmailWatchService : Service() {
         priming = resume.priming
         if (job == null) {
             job = scope.launch {
-                val client = BackendClient()
+                val client = BackendClient(
+                    signer = DeviceAttestation(this@EmailWatchService),
+                )
                 val db = EmailObservationsDb.get(this@EmailWatchService)
                 val radar = RadarStore(this@EmailWatchService)
                 while (isActive) {
@@ -156,6 +160,14 @@ class EmailWatchService : Service() {
                     if (current == null || !EmailWatchSetting(this@EmailWatchService).enabled) {
                         stopSelf()
                         break
+                    }
+                    runCatching {
+                        ensureDeviceAttestation(
+                            this@EmailWatchService,
+                            client,
+                            current.deviceId,
+                            current.token,
+                        )
                     }
                     val legalStore = LegalStore(this@EmailWatchService)
                     if (!canStartEmailWatch(legalStore.acceptedVersion())) {

@@ -307,7 +307,7 @@ internal fun QrLibreApp(
         // Local mode (no accepted legal version) keeps the network silent: no
         // request is made until the owner opts in to internet use.
         if (!shouldCheckForUpdates(acceptedLegalVersion)) return@LaunchedEffect
-        val info = withContext(Dispatchers.IO) { BackendClient().appVersion() }
+        val info = withContext(Dispatchers.IO) { BackendClient(signer = DeviceAttestation(context)).appVersion() }
             ?: return@LaunchedEffect
         appNotice = noticeToShow(info.notice, appNoticeStore.dismissedId())
         if (!isNewerVersion(info.latest, BuildConfig.VERSION_NAME)) return@LaunchedEffect
@@ -771,7 +771,7 @@ internal fun QrLibreApp(
                                 }
                                 if (stored != null) {
                                     val consent = withContext(Dispatchers.IO) {
-                                        BackendClient().recordConsent(
+                                        BackendClient(signer = DeviceAttestation(context)).recordConsent(
                                             stored.token,
                                             LegalGate.LEGAL_VERSION,
                                         )
@@ -829,7 +829,7 @@ internal fun QrLibreApp(
                                     val outcome = withContext(Dispatchers.IO) {
                                         val stored = DeviceTokenStore(context).load()
                                             ?: return@withContext SelfRevokeStartResult.Revoked
-                                        BackendClient().requestMerchantRevoke(stored.token)
+                                        BackendClient(signer = DeviceAttestation(context)).requestMerchantRevoke(stored.token)
                                     }
                                     revokingLegal = false
                                     when (outcome) {
@@ -863,7 +863,7 @@ internal fun QrLibreApp(
                                     val outcome = withContext(Dispatchers.IO) {
                                         val stored = DeviceTokenStore(context).load()
                                             ?: return@withContext SelfRevokeConfirmResult.Revoked
-                                        BackendClient().confirmMerchantRevoke(stored.token, code)
+                                        BackendClient(signer = DeviceAttestation(context)).confirmMerchantRevoke(stored.token, code)
                                     }
                                     revokingLegal = false
                                     when (outcome) {
