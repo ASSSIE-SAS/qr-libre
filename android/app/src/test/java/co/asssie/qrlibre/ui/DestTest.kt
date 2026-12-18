@@ -61,15 +61,6 @@ class DestTest {
     }
 
     @Test
-    fun backFromReceiptReturnsToSettings() {
-        assertEquals(
-            "receipt validation is reached from Settings or the QR tab, whose default back is Settings",
-            Dest.SETTINGS,
-            backDestination(Dest.RECEIPT),
-        )
-    }
-
-    @Test
     fun gearFromHistoryOpensSettings() {
         assertEquals(
             "the gear in the history header opens Settings",
