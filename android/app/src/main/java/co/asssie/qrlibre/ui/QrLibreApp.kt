@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
@@ -78,6 +79,7 @@ import co.asssie.qrlibre.notifications.shouldOpenAccessSettings
 import co.asssie.qrlibre.speaker.SpeakerService
 import co.asssie.qrlibre.speaker.shouldAnnounceAsFallback
 import co.asssie.qrlibre.speaker.shouldAnnounceLocally
+import com.journeyapps.barcodescanner.ScanContract
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -154,14 +156,54 @@ internal fun QrLibreApp(
             dest = Dest.LEGAL
         }
     }
+    // Receipt validation opens the camera directly from wherever it was
+    // requested and reports the result in a modal, without a dedicated screen.
+    var receiptOutcome by remember { mutableStateOf<ReceiptOutcome?>(null) }
+    var receiptUnpaired by remember { mutableStateOf(false) }
+    var receiptBusy by remember { mutableStateOf(false) }
+    val receiptScanner = rememberLauncherForActivityResult(ScanContract()) { result ->
+        val contents = result.contents
+        if (contents == null || receiptBusy) return@rememberLauncherForActivityResult
+        val stored = DeviceTokenStore(context).load()
+        if (stored == null) {
+            receiptUnpaired = true
+            return@rememberLauncherForActivityResult
+        }
+        receiptBusy = true
+        appScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                try {
+                    validateReceipt(context, BackendClient(), stored.token, contents)
+                } catch (_: Exception) {
+                    ReceiptOutcome.Unavailable
+                }
+            }
+            receiptOutcome = outcome
+            receiptBusy = false
+        }
+    }
+    val launchReceiptScan: () -> Unit = {
+        if (!receiptBusy) {
+            val stored = DeviceTokenStore(context).load()
+            if (stored == null) {
+                receiptUnpaired = true
+            } else {
+                try {
+                    receiptScanner.launch(receiptScanOptions(context))
+                } catch (_: Exception) {
+                    receiptOutcome = ReceiptOutcome.Unavailable
+                }
+            }
+        }
+    }
     // The same gate in front of receipt validation. The parent remembers where
-    // the screen was opened from so back returns there.
+    // the legal screen was opened from so back or «Ahora no» returns there.
     val requestReceipt: (Dest) -> Unit = { parent ->
         receiptParent = parent
         pendingValidation = false
         if (LegalGate.canUseDataFeatures(legalStore.acceptedVersion())) {
             pendingReceipt = false
-            dest = Dest.RECEIPT
+            launchReceiptScan()
         } else {
             pendingReceipt = true
             dest = Dest.LEGAL
@@ -382,8 +424,6 @@ internal fun QrLibreApp(
             // request and return to whoever asked for validation.
             pendingValidation = false
             dest = validationParent
-        } else if (dest == Dest.RECEIPT) {
-            dest = receiptParent
         } else if (dest == Dest.VALIDATION) {
             dest = validationParent
         } else {
@@ -736,7 +776,8 @@ internal fun QrLibreApp(
                             if (pendingReceipt) {
                                 pendingReceipt = false
                                 pendingValidation = false
-                                dest = Dest.RECEIPT
+                                dest = receiptParent
+                                launchReceiptScan()
                             } else if (pendingValidation) {
                                 pendingValidation = false
                                 dest = Dest.VALIDATION
@@ -846,13 +887,6 @@ internal fun QrLibreApp(
                         onBack = { dest = validationParent },
                     )
 
-                    Dest.RECEIPT -> ReceiptScreen(
-                        onBack = { dest = receiptParent },
-                        onOpenValidation = {
-                            validationParent = Dest.RECEIPT
-                            requestValidation()
-                        },
-                    )
                 }
             }
 
@@ -885,6 +919,23 @@ internal fun QrLibreApp(
                     Text(stringResource(R.string.crash_report_dismiss))
                 }
             },
+        )
+    }
+
+    if (receiptUnpaired) {
+        ReceiptUnpairedDialog(
+            onOpenValidation = {
+                receiptUnpaired = false
+                validationParent = dest
+                requestValidation()
+            },
+            onDismiss = { receiptUnpaired = false },
+        )
+    }
+    receiptOutcome?.let { outcome ->
+        ReceiptResultDialog(
+            outcome = outcome,
+            onDismiss = { receiptOutcome = null },
         )
     }
 
