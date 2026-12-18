@@ -53,10 +53,12 @@ import androidx.lifecycle.repeatOnLifecycle
 import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
+import co.asssie.qrlibre.data.network.AppNotice
 import co.asssie.qrlibre.data.network.AppVersionInfo
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.persistence.CapturesDb
 import co.asssie.qrlibre.data.network.ConsentResult
+import co.asssie.qrlibre.data.preferences.AppNoticeStore
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.persistence.EmailObservationsDb
 import co.asssie.qrlibre.domain.LegalGate
@@ -226,6 +228,8 @@ internal fun QrLibreApp(
     // gated on the accepted legal version, re-read when the destination
     // changes so accepting it enables the check without restarting the app.
     val acceptedLegalVersion = remember(dest) { legalStore.acceptedVersion() }
+    val appNoticeStore = remember(context) { AppNoticeStore(context) }
+    var appNotice by remember { mutableStateOf<AppNotice?>(null) }
     var updateInfo by remember { mutableStateOf<AppVersionInfo?>(null) }
     var showUpdate by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(acceptedLegalVersion) {
@@ -234,6 +238,7 @@ internal fun QrLibreApp(
         if (!shouldCheckForUpdates(acceptedLegalVersion)) return@LaunchedEffect
         val info = withContext(Dispatchers.IO) { BackendClient().appVersion() }
             ?: return@LaunchedEffect
+        appNotice = noticeToShow(info.notice, appNoticeStore.dismissedId())
         if (!isNewerVersion(info.latest, BuildConfig.VERSION_NAME)) return@LaunchedEffect
         val forced = isNewerVersion(info.minimum, BuildConfig.VERSION_NAME)
         if (!forced && !UpdatePromptStore(context).shouldPrompt(info.latest)) {
@@ -538,6 +543,15 @@ internal fun QrLibreApp(
                                 RootTab.INICIO -> Column(modifier = Modifier.fillMaxSize()) {
                                     if (devBannerVisible(BuildConfig.DEV_BUILD)) {
                                         DevBanner()
+                                    }
+                                    appNotice?.let { notice ->
+                                        AppNoticeBanner(
+                                            notice = notice,
+                                            onDismiss = {
+                                                appNoticeStore.dismiss(notice.id)
+                                                appNotice = null
+                                            },
+                                        )
                                     }
                                     HistoryScreen(
                                         status = listenerStatus,

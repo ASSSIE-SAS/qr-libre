@@ -13,3 +13,8 @@ the tint when the user enables themed icons; the ordinary icon uses the
 approved lime and black. App labels use the launcher's font, not the wordmark.
 
 This asset update does not change the app version or publish an APK release.
+
+`by-asssie.svg` is the editable source of the `by ASSSIE` lockup. Android
+uses `res/drawable-xxhdpi/splash_branding_by_asssie.png` for the system
+splash and `res/drawable-xxhdpi/by_asssie_mono.png` (tinted with the theme
+text colour) for the onboarding and settings footer.

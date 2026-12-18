@@ -562,4 +562,10 @@
     <string name="portfolio_how_title">Cómo se calcula</string>
     <string name="portfolio_how_body">Se estima el 4×1000 (0,4 %) sobre las salidas del mes que superan el cupo exento: 350 UVT si la cuenta de ahorro está marcada o 65 UVT en un depósito de bajo monto. Las cuentas corrientes y las de ahorro sin marcar pagan desde el primer peso.</string>
     <string name="portfolio_received_how_body">Suma los pagos recibidos verificados del mes, por apps o correo. No cuenta avisos sin verificar ni pagos duplicados.</string>
+    <string name="official_seal_title">Versión oficial de ASSSIE</string>
+    <string name="official_seal_detail">Firma verificada</string>
+    <string name="app_notice_dismiss">Entendido</string>
+    <string name="brand_by_asssie">by ASSSIE</string>
+    <string name="settings_tiktok_title">TikTok</string>
+    <string name="settings_tiktok_detail">@devconhijos</string>
 </resources>
