@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import co.asssie.qrlibre.attest.ensureDeviceAttestation
 import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
 import co.asssie.qrlibre.crash.CrashReport
 import co.asssie.qrlibre.crash.CrashStore
@@ -25,8 +26,10 @@ import co.asssie.qrlibre.data.preferences.OnboardingStore
 import co.asssie.qrlibre.data.preferences.ThemeStore
 import co.asssie.qrlibre.data.image.decodeQrFromImage
 import co.asssie.qrlibre.notifications.ListenerConnection
+import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.preferences.LegalStore
+import co.asssie.qrlibre.domain.LegalGate
 import co.asssie.qrlibre.email.EmailWatchSetting
 import co.asssie.qrlibre.email.canStartEmailWatch
 import co.asssie.qrlibre.email.notifyEmailWatchAlert
@@ -155,6 +158,27 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     R.string.email_watch_legal_title,
                     R.string.email_watch_legal_text,
                 )
+            }
+        }
+        // Existing paired phones attest once after the app update, without
+        // asking for the email or pairing code again (#248 phase 2). A failure
+        // is silent and retried on the next foreground.
+        val storedForAttestation = DeviceTokenStore(this).load()
+        if (storedForAttestation != null &&
+            LegalGate.canUseDataFeatures(LegalStore(this).acceptedVersion())
+        ) {
+            val appContext = applicationContext
+            lifecycleScope.launch {
+                withContext(Dispatchers.IO) {
+                    runCatching {
+                        ensureDeviceAttestation(
+                            appContext,
+                            BackendClient(),
+                            storedForAttestation.deviceId,
+                            storedForAttestation.token,
+                        )
+                    }
+                }
             }
         }
     }

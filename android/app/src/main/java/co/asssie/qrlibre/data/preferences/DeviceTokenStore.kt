@@ -9,6 +9,7 @@ import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+import co.asssie.qrlibre.attest.DeviceAttestation
 import co.asssie.qrlibre.data.network.PushToken
 import co.asssie.qrlibre.data.persistence.EmailObservationsDb
 
@@ -86,6 +87,7 @@ internal class DeviceTokenStore(context: Context) {
         prefs.edit().clear().apply()
         forgetObservations()
         PushToken.delete()
+        DeviceAttestation(appContext).reset()
         deleteKey()
     }
 

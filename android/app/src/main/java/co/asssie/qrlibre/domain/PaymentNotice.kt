@@ -165,6 +165,7 @@ internal data class DebitNotice(val entityKey: String, val amountMinor: Long)
  * transfer succeeded and the body carries the `envío de plata por $` amount.
  */
 internal fun parseDebitNotice(packageName: String, title: String, body: String): DebitNotice? {
+    if (packageName == DAVIPLATA_PACKAGE) return parseDaviplataDebit(body)
     if (packageName != NEQUI_PACKAGE) return null
 
     val folded = fold("$title\n$body")
@@ -186,6 +187,26 @@ internal fun parseDebitNotice(packageName: String, title: String, body: String):
     if (pesos <= 0) return null
 
     return DebitNotice(entityKey = "nequi", amountMinor = pesos * 100)
+}
+
+private const val DAVIPLATA_DEBIT_PREFIX = "Pasaste $"
+
+/**
+ * Recognises the Daviplata outgoing notification, e.g. "Pasaste $100 a otro
+ * DaviPlata. Para saber mas, consulta tus movimientos." Only the verified
+ * Daviplata package reaches here, and the amount uses Colombian grouping.
+ */
+private fun parseDaviplataDebit(body: String): DebitNotice? {
+    val trimmed = body.trim()
+    if (!fold(trimmed).startsWith(fold(DAVIPLATA_DEBIT_PREFIX))) return null
+    val dollarIndex = trimmed.indexOf('$')
+    if (dollarIndex < 0) return null
+    val after = trimmed.substring(dollarIndex + 1)
+    val run = after.takeWhile { it in '0'..'9' || it == '.' }.removeSuffix(".")
+    if (run.isEmpty()) return null
+    val pesos = parseGroupedPesos(run) ?: return null
+    if (pesos <= 0) return null
+    return DebitNotice(entityKey = "daviplata", amountMinor = pesos * 100)
 }
 
 /**

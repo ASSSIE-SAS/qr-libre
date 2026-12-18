@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.data.network
 import co.asssie.qrlibre.BuildConfig
+import co.asssie.qrlibre.attest.RequestSigner
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -63,6 +64,23 @@ internal sealed interface ReceiptRegisterResult {
     object Unauthorized : ReceiptRegisterResult
     object UpgradeRequired : ReceiptRegisterResult
     object Unavailable : ReceiptRegisterResult
+}
+
+/** Result of asking the backend for an Android Key Attestation challenge. */
+internal sealed interface AttestChallengeResult {
+    data class Success(val challenge: String) : AttestChallengeResult
+    object UpgradeRequired : AttestChallengeResult
+    object Unavailable : AttestChallengeResult
+}
+
+/** Result of registering the device's attested key chain. */
+internal sealed interface AttestRegisterResult {
+    object Registered : AttestRegisterResult
+    object InvalidChallenge : AttestRegisterResult
+    object Unauthorized : AttestRegisterResult
+    object Rejected : AttestRegisterResult
+    object UpgradeRequired : AttestRegisterResult
+    object Unavailable : AttestRegisterResult
 }
 
 /**
@@ -211,6 +229,7 @@ internal fun normalizePairingCode(code: String): String = code
  */
 internal class BackendClient(
     private val baseUrl: String = BACKEND_BASE_URL,
+    private val signer: RequestSigner? = null,
 ) {
     fun pair(code: String, deviceLabel: String): PairResult {
         val normalized = normalizePairingCode(code)
@@ -303,9 +322,58 @@ internal class BackendClient(
         }
     }
 
+    fun attestChallenge(): AttestChallengeResult {
+        val response = request("POST", "/v1/attest/challenge")
+        return when (response.code) {
+            200 -> try {
+                val challenge = JSONObject(response.body).string("challenge")
+                if (challenge.isBlank() || challenge.length > 200) {
+                    AttestChallengeResult.Unavailable
+                } else {
+                    AttestChallengeResult.Success(challenge)
+                }
+            } catch (_: JSONException) {
+                AttestChallengeResult.Unavailable
+            }
+            HTTP_UPGRADE_REQUIRED -> AttestChallengeResult.UpgradeRequired
+            else -> AttestChallengeResult.Unavailable
+        }
+    }
+
+    fun registerAttestation(
+        token: String,
+        challenge: String,
+        certificates: List<String>,
+    ): AttestRegisterResult {
+        if (challenge.isBlank() || certificates.isEmpty() || certificates.size > 8) {
+            return AttestRegisterResult.Rejected
+        }
+        val array = JSONArray()
+        certificates.forEach { array.put(it) }
+        val body = JSONObject()
+            .put("challenge", challenge)
+            .put("certificates", array)
+            .toString()
+        val response = request("POST", "/v1/attest/register", token = token, body = body)
+        return when (response.code) {
+            204 -> AttestRegisterResult.Registered
+            400 -> AttestRegisterResult.InvalidChallenge
+            401 -> AttestRegisterResult.Unauthorized
+            403 -> AttestRegisterResult.Rejected
+            HTTP_UPGRADE_REQUIRED -> AttestRegisterResult.UpgradeRequired
+            else -> AttestRegisterResult.Unavailable
+        }
+    }
+
     fun verifyReceipt(token: String, signature: String): ReceiptVerifyResult {
         val body = receiptRequestBody(signature) ?: return ReceiptVerifyResult.Invalid
-        val response = request("POST", "/v1/observations/verify-receipt", token = token, body = body)
+        val response = request(
+            "POST",
+            "/v1/observations/verify-receipt",
+            token = token,
+            body = body,
+            signed = true,
+        )
         return when (response.code) {
             200 -> parseVerifyReceipt(response.body)
             401 -> ReceiptVerifyResult.Unauthorized
@@ -317,7 +385,13 @@ internal class BackendClient(
 
     fun registerReceipt(token: String, signature: String): ReceiptRegisterResult {
         val body = receiptRequestBody(signature) ?: return ReceiptRegisterResult.Invalid
-        val response = request("POST", "/v1/observations/from-receipt", token = token, body = body)
+        val response = request(
+            "POST",
+            "/v1/observations/from-receipt",
+            token = token,
+            body = body,
+            signed = true,
+        )
         return when (response.code) {
             201 -> parseRegisteredReceipt(response.body, duplicate = false)
             200 -> parseRegisteredReceipt(response.body, duplicate = true)
@@ -590,6 +664,7 @@ internal class BackendClient(
         path: String,
         token: String? = null,
         body: String? = null,
+        signed: Boolean = false,
     ): Response {
         var connection: HttpURLConnection? = null
         return try {
@@ -604,6 +679,11 @@ internal class BackendClient(
             connection.setRequestProperty("X-App-Version", BuildConfig.VERSION_NAME)
             if (token != null) {
                 connection.setRequestProperty("Authorization", "Bearer $token")
+            }
+            if (signed) {
+                signer?.sign(method, path, body.orEmpty())?.forEach { (name, value) ->
+                    connection.setRequestProperty(name, value)
+                }
             }
             if (body != null) {
                 connection.doOutput = true

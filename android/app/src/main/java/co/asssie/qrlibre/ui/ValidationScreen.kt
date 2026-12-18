@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
+import co.asssie.qrlibre.attest.ensureDeviceAttestation
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.network.ConsentResult
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
@@ -280,6 +281,14 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     codeSent = false
                     otp = ""
                     val synced = withContext(Dispatchers.IO) {
+                        runCatching {
+                            ensureDeviceAttestation(
+                                context,
+                                client,
+                                stored.deviceId,
+                                stored.token,
+                            )
+                        }
                         val legalStore = LegalStore(context)
                         if (legalStore.acceptedVersion() >= LegalGate.LEGAL_VERSION &&
                             legalStore.syncedVersion() < LegalGate.LEGAL_VERSION
@@ -372,6 +381,14 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                     code = ""
                     operatorMode = false
                     val synced = withContext(Dispatchers.IO) {
+                        runCatching {
+                            ensureDeviceAttestation(
+                                context,
+                                client,
+                                stored.deviceId,
+                                stored.token,
+                            )
+                        }
                         val legalStore = LegalStore(context)
                         if (legalStore.acceptedVersion() >= LegalGate.LEGAL_VERSION &&
                             legalStore.syncedVersion() < LegalGate.LEGAL_VERSION

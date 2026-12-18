@@ -114,6 +114,33 @@ class RadarNoticeTest {
         assertEquals("Daviplata", account.displayName)
     }
 
+    @Test fun verifiedDaviplataOutgoingBecomesRecord() {
+        val record = radarRecordForNotification(
+            DAVIPLATA_PACKAGE,
+            "DaviPlata",
+            "Pasaste \$100 a otro DaviPlata. Para saber mas, consulta tus movimientos.",
+            2000L,
+            true,
+        )!!
+        assertEquals("daviplata", record.entityKey)
+        assertEquals("Daviplata", record.displayName)
+        assertEquals(10_000L, record.amountMinor)
+        assertEquals(2000L, record.occurredAtMs)
+        assertEquals("notification", record.source)
+    }
+
+    @Test fun unverifiedDaviplataOutgoingIsIgnored() {
+        assertNull(
+            radarRecordForNotification(
+                DAVIPLATA_PACKAGE,
+                "DaviPlata",
+                "Pasaste \$100 a otro DaviPlata. Para saber mas, consulta tus movimientos.",
+                2000L,
+                false,
+            ),
+        )
+    }
+
     @Test fun verifiedNequiIncomingNoticeRegistersAccount() {
         val account = radarAccountForPaymentNotice(
             NEQUI_PACKAGE,
