@@ -21,3 +21,17 @@ fun shouldWatchdogRebind(
     listenerConnected: Boolean,
     role: DeviceRole,
 ): Boolean = accessGranted && !listenerConnected && role == DeviceRole.CAPTURE
+
+/**
+ * Whether the process-wide watchdog should ask for a rebind right now.
+ *
+ * The lite edition never declares a listener, so it never asks the system for
+ * one. A full capture phone keeps the watchdog alive even when local voice is
+ * off or a speaker/display is paired and [SpeakerService] is not running.
+ */
+fun shouldRunRebindWatchdog(
+    lite: Boolean,
+    accessGranted: Boolean,
+    listenerConnected: Boolean,
+    role: DeviceRole,
+): Boolean = !lite && shouldWatchdogRebind(accessGranted, listenerConnected, role)

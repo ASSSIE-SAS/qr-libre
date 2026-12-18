@@ -5,6 +5,7 @@ import android.os.Build
 import co.asssie.qrlibre.crash.CrashReport
 import co.asssie.qrlibre.crash.CrashStore
 import co.asssie.qrlibre.crash.crashFile
+import co.asssie.qrlibre.notifications.ListenerRebindWatchdog
 
 /**
  * Installs a last-resort handler that saves a sanitized crash report in the
@@ -14,6 +15,7 @@ import co.asssie.qrlibre.crash.crashFile
 class QrLibreApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        ListenerRebindWatchdog.ensureStarted(this)
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             val version = runCatching {
