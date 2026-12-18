@@ -8,7 +8,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 /**
@@ -76,8 +78,15 @@ interface CueSink {
  */
 object LocalAnnouncer {
 
-    private val notices = Channel<LocalNotice>(Channel.UNLIMITED)
     private val lock = Any()
+
+    /**
+     * The queue of the current consumer, or of the next one while nobody is
+     * attached. [detach] replaces it: a consumer that was just cancelled can
+     * still take one element, and on a shared queue that would be a payment
+     * published for its successor.
+     */
+    private var notices = Channel<LocalNotice>(Channel.UNLIMITED)
 
     /**
      * The queue owns its thread: the caller may be the main thread (the
@@ -96,7 +105,9 @@ object LocalAnnouncer {
 
     /** Queues [message]; called only after the row exists in the table. */
     fun publish(packageName: String, message: CaptureMessage) {
-        notices.trySend(LocalNotice(packageName, message))
+        synchronized(lock) {
+            notices.trySend(LocalNotice(packageName, message))
+        }
     }
 
     /** Queues a fixed sentence for a foreground result, such as a duplicate scan. */
@@ -129,7 +140,8 @@ object LocalAnnouncer {
         synchronized(lock) {
             if (cueJob?.isActive == true) return sink === player
             sink = player
-            cueJob = consumerScope.launch { consume(player) }
+            val queue = notices
+            cueJob = consumerScope.launch { consume(player, queue) }
             return true
         }
     }
@@ -143,24 +155,30 @@ object LocalAnnouncer {
      * The running cue is cancelled and its tone and vibration are released, so
      * a mode change or a delegation leaves no sound behind. Returns the sink
      * that was detached (if any) so its owner can close it.
+     *
+     * With [owner], nothing happens unless that sink is the one playing: a
+     * listener or a service that shuts down must not silence the other one.
      */
-    fun detach(): CueSink? {
+    fun detach(owner: CueSink? = null): CueSink? {
         val active: CueSink?
         synchronized(lock) {
+            if (owner != null && sink !== owner) return null
             cueJob?.cancel()
             cueJob = null
             active = sink
             sink = null
+            notices = Channel(Channel.UNLIMITED)
         }
-        forget()
         active?.releaseCue()
         return active
     }
 
     /** Drops every queued notice, so a later start does not replay them. */
     fun forget() {
-        while (notices.tryReceive().isSuccess) {
-            // Draining only: the queue keeps accepting new notices.
+        synchronized(lock) {
+            while (notices.tryReceive().isSuccess) {
+                // Draining only: the queue keeps accepting new notices.
+            }
         }
     }
 
@@ -169,11 +187,11 @@ object LocalAnnouncer {
      * previous utterance. Up to 3 queued notices play in full order; when
      * more than 3 wait together, only the latest plays with "y N más".
      */
-    private suspend fun consume(player: CueSink) {
-        for (first in notices) {
+    private suspend fun consume(player: CueSink, queue: Channel<LocalNotice>) {
+        for (first in queue) {
             val batch = mutableListOf(first)
             while (true) {
-                val extra = notices.tryReceive().getOrNull() ?: break
+                val extra = queue.tryReceive().getOrNull() ?: break
                 batch += extra
             }
             val plans = batch.mapNotNull { notice ->
@@ -194,6 +212,8 @@ object LocalAnnouncer {
                 plans
             }
             for (cue in toPlay) {
+                // Detached while it was deciding: nothing may sound any more.
+                currentCoroutineContext().ensureActive()
                 if (cue.withCue) {
                     player.playCue()
                     try {

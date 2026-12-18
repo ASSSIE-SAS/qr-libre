@@ -35,9 +35,14 @@ internal data class WatchResume(val cursor: Long, val priming: Boolean)
  * filtered by [ownedCursor]) and the manual sync cursor [syncSeq]. With neither
  * set the pairing is fresh: the first pages are backend history, so they are
  * drained without being spoken or written as today's credit.
+ *
+ * [primed] says this pairing already drained that history. It has to be
+ * remembered apart from the cursor: a merchant with no payments yet has both
+ * cursors at zero, and without it the push that brings the very first payment
+ * would start the drain again and swallow that payment in silence.
  */
-internal fun watchResume(watchSeq: Long, syncSeq: Long): WatchResume =
+internal fun watchResume(watchSeq: Long, syncSeq: Long, primed: Boolean): WatchResume =
     WatchResume(
         cursor = watchSeq.takeIf { it > 0 } ?: syncSeq.coerceAtLeast(0),
-        priming = watchSeq <= 0L && syncSeq <= 0L,
+        priming = !primed && watchSeq <= 0L && syncSeq <= 0L,
     )

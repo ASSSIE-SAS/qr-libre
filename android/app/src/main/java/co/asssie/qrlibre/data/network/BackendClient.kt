@@ -4,7 +4,9 @@ import co.asssie.qrlibre.attest.RequestSigner
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -120,7 +122,7 @@ internal data class AppVersionInfo(
  * silently:
  * - `UpgradeRequired` (HTTP 426): this build is below the minimum version the
  *   backend accepts. Every route except the version check answers it.
- * - `RateLimited` (HTTP 429): too many pairing attempts. `retryAfterSeconds`
+ * - `RateLimited` (HTTP 429): too many requests. `retryAfterSeconds`
  *   is the server's `Retry-After` when it sent a number of seconds.
  */
 
@@ -145,6 +147,7 @@ internal sealed interface ObservationsResult {
     data class Success(val observations: List<EmailObservation>) : ObservationsResult
     object Unauthorized : ObservationsResult
     object UpgradeRequired : ObservationsResult
+    data class RateLimited(val retryAfterSeconds: Long?) : ObservationsResult
     object Unavailable : ObservationsResult
 }
 
@@ -300,6 +303,9 @@ internal class BackendClient(
         val response = request("GET", path, token = token)
         if (response.code == 401) return ObservationsResult.Unauthorized
         if (response.code == HTTP_UPGRADE_REQUIRED) return ObservationsResult.UpgradeRequired
+        if (response.code == HTTP_TOO_MANY_REQUESTS) {
+            return ObservationsResult.RateLimited(response.retryAfterSeconds())
+        }
         if (response.code != 200) return ObservationsResult.Unavailable
         return try {
             val array = JSONArray(response.body)
@@ -689,7 +695,7 @@ internal class BackendClient(
             }
             val code = connection.responseCode
             val stream = if (code in 200..299) connection.inputStream else connection.errorStream
-            val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            val text = stream?.use { it.readLimited(MAX_RESPONSE_BYTES) }.orEmpty()
             Response(code, text, connection.getHeaderField("Retry-After"))
         } catch (_: IOException) {
             Response(-1, "")
@@ -704,6 +710,18 @@ internal class BackendClient(
 
     private fun Response.retryAfterSeconds(): Long? = parseRetryAfterSeconds(retryAfter)
 
+    /** Reads the whole body, or fails like a broken connection past [limit]. */
+    private fun InputStream.readLimited(limit: Int): String {
+        val body = ByteArrayOutputStream()
+        val buffer = ByteArray(8 * 1024)
+        while (true) {
+            val read = read(buffer)
+            if (read < 0) return String(body.toByteArray(), Charsets.UTF_8)
+            if (body.size() + read > limit) throw IOException("response too large")
+            body.write(buffer, 0, read)
+        }
+    }
+
     private fun JSONObject.string(name: String): String =
         if (isNull(name)) "" else optString(name)
 
@@ -712,6 +730,9 @@ internal class BackendClient(
         const val HTTP_UPGRADE_REQUIRED = 426
         const val HTTP_TOO_MANY_REQUESTS = 429
         const val RECEIPT_CURRENCY = "COP"
+
+        /** Far above a full page of observations, far below the heap. */
+        const val MAX_RESPONSE_BYTES = 1024 * 1024
     }
 }
 

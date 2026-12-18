@@ -154,8 +154,10 @@ class QrLibreNotificationListener : NotificationListenerService() {
         observerScope.cancel()
         // Only the player this listener owns is detached and closed; a service
         // that owns the queue keeps speaking.
-        if (cuePlayer != null) LocalAnnouncer.detach()
-        cuePlayer?.close()
+        cuePlayer?.let { player ->
+            LocalAnnouncer.detach(player)
+            player.close()
+        }
         cuePlayer = null
         scope.cancel()
         super.onDestroy()

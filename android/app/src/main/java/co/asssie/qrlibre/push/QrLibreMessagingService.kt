@@ -3,10 +3,11 @@ package co.asssie.qrlibre.push
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import co.asssie.qrlibre.email.EMAIL_WATCH_ACTION_PUSH
+import co.asssie.qrlibre.data.preferences.DeviceTokenStore
+import co.asssie.qrlibre.data.preferences.LegalStore
 import co.asssie.qrlibre.email.EmailWatchService
 import co.asssie.qrlibre.email.EmailWatchSetting
-import co.asssie.qrlibre.email.shouldWakeWatchOnPush
-import co.asssie.qrlibre.data.preferences.DeviceTokenStore
+import co.asssie.qrlibre.email.shouldPollOnPush
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 
@@ -35,13 +36,12 @@ class QrLibreMessagingService : FirebaseMessagingService() {
      * the notice, so nothing is lost.
      */
     override fun onMessageReceived(message: RemoteMessage) {
-        if (!shouldWakeWatchOnPush(
-                watchEnabled = EmailWatchSetting.isEnabled(this),
-                hasDevice = DeviceTokenStore(this).load() != null,
-            )
-        ) {
-            return
-        }
+        val poll = shouldPollOnPush(
+            watchEnabled = EmailWatchSetting.isEnabled(this),
+            hasToken = DeviceTokenStore(this).hasToken(),
+            acceptedLegalVersion = LegalStore(this).acceptedVersion(),
+        )
+        if (!poll) return
         val intent = Intent(this, EmailWatchService::class.java)
             .setAction(EMAIL_WATCH_ACTION_PUSH)
         runCatching { ContextCompat.startForegroundService(this, intent) }

@@ -412,7 +412,7 @@
     <string name="validation_code_spam_hint">Not seeing it? Check Spam or Promotions.</string>
     <string name="validation_otp_limit">You asked for 3 codes. Wait an hour before requesting another, or link with an operator code.</string>
     <string name="validation_ingest_title">Your ingest address</string>
-    <string name="validation_ingest_body">Forward the bank emails to this address. It is not your token.</string>
+    <string name="validation_ingest_body">Forward only your bank\'s emails to this address and do not share it. It is not your token.</string>
     <string name="validation_ingest_copy">Copy address</string>
     <string name="validation_ingest_copy_short">Copy</string>
     <string name="validation_ingest_copied">Copied</string>
@@ -447,11 +447,23 @@
     <string name="email_watch_unpaired_text">Announcing email payments was turned off. Open QR Libre and link the phone again.</string>
     <string name="email_watch_legal_title">Legal update required</string>
     <string name="email_watch_legal_text">Email validation is paused. Open QR Libre to accept the current terms.</string>
-    <string name="email_watch_boot_paused_title">Email validation paused after reboot</string>
+    <string name="email_watch_offline_since">No connection to the server since %1$s</string>
+    <string name="email_watch_offline_hint">Email notices are stopped. Check the phone\'s internet; they resume on their own.</string>
+    <string name="email_watch_offline_speech">No connection. Email notices are stopped.</string>
+    <string name="email_watch_recovered_speech">Email notices are active.</string>
+    <string name="email_watch_stopped_speech">Email notices stopped. Update QR Libre.</string>
+    <plurals name="email_watch_late_speech">
+        <item quantity="one">%1$d late email notice arrived. Check it in the history.</item>
+        <item quantity="other">%1$d late email notices arrived. Check them in the history.</item>
+    </plurals>
+    <string name="voice_off_channel_name">Voice off</string>
+    <string name="voice_off_title">A notice could not be spoken</string>
+    <string name="voice_off_text">The phone\'s voice did not respond. Open QR Libre and check text-to-speech output in Android settings.</string>
+    <string name="email_watch_boot_paused_title">Email validation paused</string>
     <string name="email_watch_boot_paused_text">Tap to open QR Libre and resume email payment announcements.</string>
     <string name="legal_withdraw_action">Withdraw my authorization</string>
     <string name="legal_withdraw_title">Withdraw authorization</string>
-    <string name="legal_withdraw_body">Your merchant account will be revoked on the server, this phone will be unlinked, and your data will be deleted according to policy (30 days).</string>
+    <string name="legal_withdraw_body">Your merchant account will be revoked on the server, all of its phones will be unlinked, not just this one, and your data will be deleted according to policy (30 days). To remove only this phone, use “Disconnect” in Validation.</string>
     <string name="legal_withdraw_confirm">Confirm withdrawal</string>
     <string name="legal_withdraw_failed">Could not revoke on the server. Try again while connected.</string>
     <string name="validation_devices_title">Linked phones</string>

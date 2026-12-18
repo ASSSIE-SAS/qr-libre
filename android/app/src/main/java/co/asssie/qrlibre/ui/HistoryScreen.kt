@@ -99,6 +99,8 @@ import co.asssie.qrlibre.domain.localDayRange
 import co.asssie.qrlibre.domain.localWeekRange
 import co.asssie.qrlibre.domain.millisUntilNextLocalDayStart
 import co.asssie.qrlibre.email.EmailWatchSetting
+import co.asssie.qrlibre.email.EmailWatchStatus
+import co.asssie.qrlibre.email.clockTime
 import co.asssie.qrlibre.notifications.ListenerUiState
 import co.asssie.qrlibre.pairing.SpeakerConnection
 import co.asssie.qrlibre.pairing.SpeakerUiState
@@ -1093,6 +1095,9 @@ private fun ActiveSummary(
         else -> stringResource(R.string.hero_today_pending)
     }
     val appsText = pluralStringResource(R.plurals.hero_apps_count, selectedApps, selectedApps)
+    val context = LocalContext.current
+    val offlineSince by EmailWatchStatus.offlineSince.collectAsStateWithLifecycle()
+    val lostSince = offlineSince
     // Where this phone's notices go right now: out loud here, to the speaker
     // only while that link is up, or nowhere while it waits for one. While
     // the system binds the listener, that is the honest status instead.
@@ -1110,7 +1115,12 @@ private fun ActiveSummary(
                 localFallbackEnabled = localFallbackEnabled,
             )
         ) {
-            HeroStatus.EMAIL_WATCH_ON -> stringResource(R.string.hero_email_watch_on)
+            // Watching but cut off from the server: say since when (#102).
+            HeroStatus.EMAIL_WATCH_ON -> if (lostSince != null) {
+                stringResource(R.string.email_watch_offline_since, clockTime(context, lostSince))
+            } else {
+                stringResource(R.string.hero_email_watch_on)
+            }
             HeroStatus.EMAIL_WATCH_OFF -> stringResource(R.string.hero_email_watch_off)
             HeroStatus.ANNOUNCING_LOCAL -> stringResource(R.string.hero_announcing_local)
             HeroStatus.SENDING_TO_SPEAKER -> stringResource(R.string.hero_sending_to_speaker)

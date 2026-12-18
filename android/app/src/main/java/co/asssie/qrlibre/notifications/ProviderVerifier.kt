@@ -53,7 +53,7 @@ object ProviderVerifier {
         val pm = context.packageManager
         val info = try {
             pm.getPackageInfo(packageName, 0)
-        } catch (_: PackageManager.NameNotFoundException) {
+        } catch (_: Exception) {
             return false
         }
         return verifyCached(packageName, info.lastUpdateTime) {
@@ -77,12 +77,18 @@ object ProviderVerifier {
                 return cached.trusted
             }
         }
-        val trusted = try {
-            digests().any { digest ->
-                allowed.any { expected -> digest.equals(expected, ignoreCase = true) }
-            }
-        } catch (_: PackageManager.NameNotFoundException) {
-            false
+        val found = try {
+            digests()
+        } catch (_: Exception) {
+            // The package manager can fail for a moment. The notice is still
+            // stored, as unverified, instead of being lost with the exception.
+            emptyList()
+        }
+        // No certificate at all means the read failed, not that the app is
+        // fake: caching it would mute a real bank until its next update.
+        if (found.isEmpty()) return false
+        val trusted = found.any { digest ->
+            allowed.any { expected -> digest.equals(expected, ignoreCase = true) }
         }
         synchronized(cache) {
             cache[packageName] = CachedVerdict(lastUpdateTime, trusted)

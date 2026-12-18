@@ -56,6 +56,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.attest.ensureDeviceAttestation
@@ -76,6 +77,8 @@ import co.asssie.qrlibre.data.network.isValidEmail
 import co.asssie.qrlibre.data.network.normalizePairingCode
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.email.EmailWatchSetting
+import co.asssie.qrlibre.email.EmailWatchStatus
+import co.asssie.qrlibre.email.clockTime
 import co.asssie.qrlibre.email.correctEmailHistory
 import co.asssie.qrlibre.email.mirrorEmailObservationsToHistory
 import kotlinx.coroutines.Dispatchers
@@ -128,6 +131,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
     // owner from tapping into a silent no-op and explains why.
     var codeRequests by rememberSaveable { mutableStateOf(0) }
     var emailWatch by remember { mutableStateOf(EmailWatchSetting.isEnabled(context)) }
+    val offlineSince by EmailWatchStatus.offlineSince.collectAsStateWithLifecycle()
     var ingestAddress by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -186,6 +190,9 @@ internal fun ValidationScreen(onBack: () -> Unit) {
 
                 ObservationsResult.UpgradeRequired ->
                     error = context.getString(R.string.validation_upgrade_required)
+
+                is ObservationsResult.RateLimited ->
+                    error = rateLimitedMessage(context, result.retryAfterSeconds)
 
                 ObservationsResult.Unavailable ->
                     error = context.getString(R.string.validation_network)
@@ -575,6 +582,7 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                 ConnectedSummaryCard(
                     label = stored.label,
                     busy = busy,
+                    offlineSince = offlineSince,
                     onSync = ::sync,
                 )
                 Spacer(Modifier.height(12.dp))
@@ -914,8 +922,10 @@ private fun PairingCard(
 private fun ConnectedSummaryCard(
     label: String,
     busy: Boolean,
+    offlineSince: Long?,
     onSync: () -> Unit,
 ) {
+    val context = LocalContext.current
     FlatCard(containerColor = QrLibreColors.LimeSoft) {
         Column(
             modifier = Modifier
@@ -928,7 +938,9 @@ private fun ConnectedSummaryCard(
                     modifier = Modifier
                         .size(10.dp)
                         .clip(CircleShape)
-                        .background(QrLibreColors.Green),
+                        .background(
+                            if (offlineSince == null) QrLibreColors.Green else QrLibreColors.DangerText,
+                        ),
                 )
                 Spacer(Modifier.width(10.dp))
                 Column(
@@ -936,7 +948,16 @@ private fun ConnectedSummaryCard(
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(
-                        text = stringResource(R.string.validation_connected),
+                        // Linked is not the same as receiving: while the watch
+                        // gets no answer the card says since when (firmware #102).
+                        text = if (offlineSince == null) {
+                            stringResource(R.string.validation_connected)
+                        } else {
+                            stringResource(
+                                R.string.email_watch_offline_since,
+                                clockTime(context, offlineSince),
+                            )
+                        },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = QrLibreColors.OnLimeSoft,
@@ -951,7 +972,13 @@ private fun ConnectedSummaryCard(
                 }
             }
             Text(
-                text = stringResource(R.string.validation_connected_hint),
+                text = stringResource(
+                    if (offlineSince == null) {
+                        R.string.validation_connected_hint
+                    } else {
+                        R.string.email_watch_offline_hint
+                    },
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = QrLibreColors.OnLimeSoft,
             )

@@ -107,6 +107,17 @@ class ProviderVerifierTest {
         assertEquals(0, reads)
     }
 
+    @Test
+    fun aFailedReadIsNotRememberedAsAFakeApp() {
+        assertFalse(ProviderVerifier.verifyCached(NEQUI, 10L) { emptyList() })
+        assertFalse(ProviderVerifier.verifyCached(NEQUI, 10L) { throw IllegalStateException("busy") })
+
+        assertTrue(
+            "the real app must be accepted as soon as its certificate can be read",
+            ProviderVerifier.verifyCached(NEQUI, 10L) { listOf(ProviderVerifier.NEQUI_SIGNING_SHA256) },
+        )
+    }
+
     private companion object {
         const val NEQUI = "com.nequi.MobileApp"
         const val DAVIPLATA = "com.davivienda.daviplataapp"
