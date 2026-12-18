@@ -32,7 +32,7 @@ class EmailWatchHistoryTest {
 
     @Test
     fun mirroredNequiRowStaysAnIncomingNequiCredit() {
-        val row = emailHistoryRow(observation("Nequi", 777_700))
+        val row = emailHistoryRow(observation("Nequi", 777_700))!!
         assertEquals("com.nequi.MobileApp", row.packageName)
         assertEquals("Bre-B", row.title)
         assertEquals("Te enviaron $7.777.", row.body)
@@ -45,7 +45,7 @@ class EmailWatchHistoryTest {
 
     @Test
     fun mirroredBancolombiaRowIsAnIncomingCreditOfThatBank() {
-        val row = emailHistoryRow(observation("Bancolombia", 1_250_000))
+        val row = emailHistoryRow(observation("Bancolombia", 1_250_000))!!
         assertEquals(EMAIL_MIRROR_PACKAGE, row.packageName)
         assertEquals("Bancolombia", row.app)
         assertEquals("Te enviaron $12.500.", row.body)
@@ -99,7 +99,7 @@ class EmailWatchHistoryTest {
 
     @Test
     fun anUnknownBankRowShowsTheCleanedName() {
-        val row = emailHistoryRow(observation("Banco\n<b>X</b>", 100_000))
+        val row = emailHistoryRow(observation("Banco\n<b>X</b>", 100_000))!!
         assertEquals("BancobXb", row.title)
     }
 }

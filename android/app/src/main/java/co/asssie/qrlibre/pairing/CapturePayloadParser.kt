@@ -63,6 +63,18 @@ fun decodeCaptureFrame(payload: String): CaptureFrame? {
     }
     val counter = fields.longValue("counter") ?: return null
     if (counter <= 0) return null
+    val backfill = when (val value = fields["backfill"]) {
+        null -> false
+        JsonValue.Null -> false
+        is JsonValue.Flag -> value.value
+        else -> return null
+    }
+    val uid = when (val value = fields["uid"]) {
+        null -> ""
+        JsonValue.Null -> ""
+        is JsonValue.Text -> value.value
+        else -> return null
+    }
 
     return CaptureFrame(
         id = id,
@@ -73,6 +85,8 @@ fun decodeCaptureFrame(payload: String): CaptureFrame? {
         verdict = verdict,
         amountMinor = amountMinor,
         counter = counter,
+        backfill = backfill,
+        uid = uid,
     )
 }
 

@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.pairing
 
 import co.asssie.qrlibre.data.transfer.jsonString
+import co.asssie.qrlibre.domain.CaptureSource
 /**
  * One captured notification as it is stored and shown on the capture phone.
  *
@@ -19,6 +20,8 @@ data class CaptureMessage(
     val packageName: String = "",
     /** True only when the source package passed the trusted-installer check. */
     val providerVerified: Boolean = false,
+    /** Whether the notice came from a push notification or a mirrored email. */
+    val source: CaptureSource = CaptureSource.NOTIFICATION,
 )
 
 /**
@@ -39,6 +42,10 @@ data class CaptureFrame(
     val verdict: String?,
     val amountMinor: Long?,
     val counter: Long,
+    /** True for a synced credit sent after connecting; never spoken aloud. */
+    val backfill: Boolean = false,
+    /** Stable credit identity shared by live frames and backfill. */
+    val uid: String = "",
 )
 
 /**
@@ -57,7 +64,9 @@ fun encodeCaptureFrame(frame: CaptureFrame): String =
         "\"epoch_ms\":${frame.epochMs}," +
         "\"verdict\":${jsonVerdict(frame.verdict)}," +
         "\"amount_minor\":${jsonAmount(frame.amountMinor)}," +
-        "\"counter\":${frame.counter}" +
+        "\"counter\":${frame.counter}," +
+        "\"backfill\":${frame.backfill}," +
+        "\"uid\":${jsonString(frame.uid)}" +
         "}"
 
 /** The verdict field: a quoted wire token or a bare JSON null. */

@@ -2,6 +2,8 @@ package co.asssie.qrlibre.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -42,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -147,6 +150,39 @@ internal fun QrLibreApp(
     // The bottom bar's selection. Kept apart from [dest] so Settings and the
     // other pushed screens return to the root tab they were opened from.
     var rootTab by rememberSaveable { mutableStateOf(RootTab.INICIO) }
+    // The bar selection follows the finger immediately, while the shell's
+    // rootTab changes only when the pager has settled. Updating rootTab mid
+    // swipe recomposed both heavy pages and stalled the settle; the bar reads
+    // its own state so only the bar redraws during the gesture.
+    val barTab = remember { mutableStateOf(rootTab) }
+    // Pill taps swap Inicio <-> Cuentas instantly and the entering content
+    // rises into place, like the reference wallet. Finger swipes keep the
+    // horizontal pager motion.
+    val rise = remember { Animatable(0f) }
+    val density = LocalDensity.current
+    val risePx = with(density) { 96.dp.toPx() }
+    var riseTab by remember { mutableStateOf<RootTab?>(null) }
+    val selectRootTab: (RootTab) -> Unit = remember {
+        { next ->
+            barTab.value = next
+            rootTab = next
+        }
+    }
+    // Stable callbacks keep the two home pages skippable when the shell
+    // recomposes (a tab change, the bar state): passing fresh lambdas made
+    // Compose redraw and reload the screens mid-transition.
+    val openSettings: () -> Unit = remember { { dest = gearDestination(Dest.HISTORY) } }
+    val openApps: () -> Unit = remember { { dest = Dest.APPS } }
+    val openPairing: () -> Unit = remember { { dest = Dest.PAIRING } }
+    // The pager prefetches the page after its target, so a home swap also
+    // composes Historial off-screen. Its DB load waits until the owner is on
+    // QR or Historial, where that page is actually next in line.
+    // Settled page, separate from rootTab: a tab tap sets rootTab at once,
+    // but the history list only loads once its page has actually landed.
+    var settledTab by remember { mutableStateOf(rootTab) }
+    val historyListAllowed: () -> Boolean = remember {
+        { settledTab == RootTab.HISTORIAL }
+    }
     var showOnboarding by rememberSaveable { mutableStateOf(!onboardingSeen) }
     if (showOnboarding) {
         if (BuildConfig.LITE) {
@@ -207,7 +243,6 @@ internal fun QrLibreApp(
         showUpdate = true
     }
     val motionEnabled = rememberMotionEnabled()
-    val density = LocalDensity.current
     // The keyboard is measured in pixels. The apps list keeps collapsing its
     // chrome while it is up; the root bottom bar stays above the keyboard.
     val imeVisible = WindowInsets.ime.getBottom(density) > 0
@@ -229,6 +264,15 @@ internal fun QrLibreApp(
     // destination changes, so a role chosen on the pairing screen shows up on
     // the way back without another activity resume.
     val pairingStore = remember(context) { PairingStore(context) }
+    // Shared between Inicio and Cuentas so the eye masks money on both.
+    var hideBalance by remember { mutableStateOf(pairingStore.hideBalance()) }
+    val toggleHideBalance: () -> Unit = remember {
+        {
+            val hidden = !hideBalance
+            hideBalance = hidden
+            pairingStore.setHideBalance(hidden)
+        }
+    }
     val role = remember(dest) { pairingStore.role() }
     val peer = remember(dest) { pairingStore.peer() }
     val peerName = peer?.name
@@ -297,6 +341,7 @@ internal fun QrLibreApp(
     LaunchedEffect(breBShare) {
         if (breBShare != null) {
             dest = Dest.HISTORY
+            barTab.value = RootTab.QR
             rootTab = RootTab.QR
         }
     }
@@ -378,43 +423,82 @@ internal fun QrLibreApp(
                             // targetPage, not settledPage: the bar must answer
                             // the finger the moment the pager commits to a
                             // page (mid-drag crossing or right at release).
-                            // settledPage only flips after the whole settle
-                            // animation ends, which on slow settles read as
-                            // the selection lagging ~2s behind the screen.
+                            // Only the lightweight bar state changes here; the
+                            // shell's rootTab moves on settle below, so the
+                            // swipe never recomposes the two heavy pages.
                             snapshotFlow { pagerState.targetPage }.collect { page ->
                                 if (programmaticTarget.value == null) {
                                     val targeted = RootTab.entries[page]
-                                    if (targeted != rootTab) rootTab = targeted
+                                    if (barTab.value != targeted) barTab.value = targeted
+                                }
+                            }
+                        }
+                        LaunchedEffect(pagerState) {
+                            snapshotFlow {
+                                pagerState.isScrollInProgress to pagerState.settledPage
+                            }.collect { (scrolling, settled) ->
+                                if (!scrolling && programmaticTarget.value == null) {
+                                    val landed = RootTab.entries[settled]
+                                    if (barTab.value != landed) barTab.value = landed
+                                    if (settledTab != landed) settledTab = landed
+                                    if (landed != rootTab) rootTab = landed
                                 }
                             }
                         }
                         LaunchedEffect(rootTab) {
                             val target = rootTab.ordinal
                             if (pagerState.settledPage != target) {
-                                // A user gesture owns the pager until it
-                                // settles: the shell never fights the finger.
-                                // Once idle, re-check: the gesture may have
-                                // landed exactly where rootTab already
-                                // wanted, and no scroll is needed.
-                                snapshotFlow { pagerState.isScrollInProgress }.first { !it }
+                                // Only a live drag owns the pager: an idle tab
+                                // tap starts its slide at once, without an
+                                // extra snapshot-flow hop that read as a hitch.
+                                if (pagerState.isScrollInProgress) {
+                                    snapshotFlow { pagerState.isScrollInProgress }.first { !it }
+                                }
                                 if (pagerState.settledPage != target) {
                                     programmaticTarget.value = target
                                     try {
-                                        // The pager's default scroll spec is a slow
-                                        // spring that also walks through the middle
-                                        // page, so a bar tap took seconds to land.
-                                        // A short emphasized tween keeps the arrival
-                                        // visible but quick; with system animations
-                                        // off the page snaps instead of crawling.
-                                        if (motionEnabled) {
+                                        // Inicio <-> Cuentas: swap instantly and
+                                        // let the entering content rise into place,
+                                        // like the reference wallet's pill change.
+                                        // Other tabs slide sideways.
+                                        val settled = pagerState.settledPage
+                                        val homePair = target <= RootTab.PORTAFOLIO.ordinal &&
+                                            settled <= RootTab.PORTAFOLIO.ordinal
+                                        val adjacent = kotlin.math.abs(target - settled) == 1
+                                        if (homePair) {
+                                            if (motionEnabled) {
+                                                riseTab = rootTab
+                                                rise.snapTo(risePx)
+                                                pagerState.scrollToPage(target)
+                                                rise.animateTo(
+                                                    0f,
+                                                    tween(
+                                                        durationMillis = 360,
+                                                        easing = EmphasizedDecelerate,
+                                                    ),
+                                                )
+                                            } else {
+                                                riseTab = null
+                                                rise.snapTo(0f)
+                                                pagerState.scrollToPage(target)
+                                            }
+                                        } else if (motionEnabled && adjacent) {
+                                            riseTab = null
+                                            rise.snapTo(0f)
                                             pagerState.animateScrollToPage(
                                                 target,
                                                 animationSpec = tween(
-                                                    durationMillis = 280,
+                                                    durationMillis = 300,
                                                     easing = EmphasizedDecelerate,
                                                 ),
                                             )
                                         } else {
+                                            // A jump over a non-adjacent tab walks
+                                            // through intermediate pages and
+                                            // stutters; bottom-bar jumps land
+                                            // directly instead.
+                                            riseTab = null
+                                            rise.snapTo(0f)
                                             pagerState.scrollToPage(target)
                                         }
                                     } finally {
@@ -431,6 +515,10 @@ internal fun QrLibreApp(
                         HorizontalPager(
                             state = pagerState,
                             modifier = Modifier.fillMaxSize(),
+                            // Inicio and Portafolio stay composed next to each
+                            // other so switching tabs never reloads from the DB
+                            // (that reload painted a blank frame first).
+                            beyondViewportPageCount = 1,
                             // The default snap spring crawls on this device's
                             // vendor scale; a short emphasized tween makes the
                             // release settle crisp instead of drifting.
@@ -464,11 +552,16 @@ internal fun QrLibreApp(
                                         connectingGraceExpired = accessSettingsOpened,
                                         localFallbackEnabled = localFallbackEnabled,
                                         selectedApps = selectedApps,
+                                        hideBalance = hideBalance,
+                                        onToggleHideBalance = toggleHideBalance,
                                         emailOnly = BuildConfig.LITE,
                                         onOpenNotificationSettings = onOpenNotificationSettings,
-                                        onOpenApps = { dest = Dest.APPS },
-                                        onOpenSettings = { dest = gearDestination(target) },
-                                        onOpenPairing = { dest = Dest.PAIRING },
+                                        onOpenApps = openApps,
+                                        onOpenSettings = openSettings,
+                                        onOpenPairing = openPairing,
+                                        onSelectTab = selectRootTab,
+                                        rise = rise,
+                                        riseActive = riseTab == RootTab.INICIO,
                                     )
                                 }
 
@@ -477,6 +570,7 @@ internal fun QrLibreApp(
                                 RootTab.HISTORIAL -> HistoryScreen(
                                     status = listenerStatus,
                                     tab = HistoryTab.ALL,
+                                    loadAllowed = historyListAllowed,
                                     role = role,
                                     speakerState = speakerState,
                                     peerName = peerName,
@@ -487,10 +581,12 @@ internal fun QrLibreApp(
                                     connectingGraceExpired = accessSettingsOpened,
                                     localFallbackEnabled = localFallbackEnabled,
                                     selectedApps = selectedApps,
+                                    hideBalance = hideBalance,
+                                    onToggleHideBalance = toggleHideBalance,
                                     onOpenNotificationSettings = onOpenNotificationSettings,
-                                    onOpenApps = { dest = Dest.APPS },
-                                    onOpenSettings = { dest = gearDestination(target) },
-                                    onOpenPairing = { dest = Dest.PAIRING },
+                                    onOpenApps = openApps,
+                                    onOpenSettings = openSettings,
+                                    onOpenPairing = openPairing,
                                 )
 
                                 RootTab.QR -> QrScreen(
@@ -498,6 +594,21 @@ internal fun QrLibreApp(
                                     share = breBShare,
                                     onShareConsumed = onShareConsumed,
                                 )
+
+                                RootTab.PORTAFOLIO -> Column(modifier = Modifier.fillMaxSize()) {
+                                    if (devBannerVisible(BuildConfig.DEV_BUILD)) {
+                                        DevBanner()
+                                    }
+                                    PortafolioScreen(
+                                        role = role,
+                                        hideBalance = hideBalance,
+                                        onToggleHideBalance = toggleHideBalance,
+                                        rise = rise,
+                                        riseActive = riseTab == RootTab.PORTAFOLIO,
+                                        onSelectTab = selectRootTab,
+                                        onOpenSettings = openSettings,
+                                    )
+                                }
                             }
                         }
                     }
@@ -684,8 +795,8 @@ internal fun QrLibreApp(
             if (dest == Dest.HISTORY) {
                 FloatingBarOverflow(Modifier.matchParentSize())
                 QrLibreBottomBar(
-                    selected = rootTab,
-                    onSelect = { rootTab = it },
+                    selected = { barTab.value },
+                    onSelect = selectRootTab,
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
             }

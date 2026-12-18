@@ -26,9 +26,7 @@ jobs:
           HOOK: ${{ secrets.VERCEL_LANDING_DEPLOY_HOOK }}
         run: |
           if [ -z "$HOOK" ]; then
-            # Red on purpose: a green run that did nothing left the landing
-            # offering an old APK for several releases (#180).
-            echo "::error::VERCEL_LANDING_DEPLOY_HOOK is not set; the landing was not rebuilt."
+            echo "::error::VERCEL_LANDING_DEPLOY_HOOK is not set; the landing will not rebuild."
             exit 1
           fi
           curl -fsS -X POST "$HOOK" -o /dev/null

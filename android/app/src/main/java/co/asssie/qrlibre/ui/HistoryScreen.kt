@@ -6,10 +6,12 @@ import android.content.Intent
 import android.content.IntentFilter
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,11 +51,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
@@ -79,12 +83,15 @@ import co.asssie.qrlibre.domain.Capture
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.domain.CaptureSource
+import co.asssie.qrlibre.domain.creditNotices
+import co.asssie.qrlibre.domain.dedupeCrossChannelCredits
 import co.asssie.qrlibre.data.persistence.CapturesDb
 import co.asssie.qrlibre.data.preferences.DayCutoffStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.domain.NEQUI_PACKAGE
 import co.asssie.qrlibre.domain.NoticeKind
-import co.asssie.qrlibre.data.preferences.PairingStore
+import co.asssie.qrlibre.data.preferences.SpeakerCredit
+import co.asssie.qrlibre.data.preferences.SpeakerCreditStore
 import co.asssie.qrlibre.data.preferences.SpeakerTotalStore
 import co.asssie.qrlibre.domain.LocalDayRange
 import co.asssie.qrlibre.domain.classifyNotice
@@ -104,6 +111,7 @@ import java.util.Locale
 import java.time.ZoneId
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -123,19 +131,21 @@ internal fun HistoryScreen(
     connectingGraceExpired: Boolean = false,
     localFallbackEnabled: Boolean = false,
     selectedApps: Int,
+    hideBalance: Boolean,
+    onToggleHideBalance: () -> Unit,
     emailOnly: Boolean = false,
     onOpenNotificationSettings: () -> Unit,
     onOpenApps: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenPairing: () -> Unit,
+    onSelectTab: ((RootTab) -> Unit)? = null,
+    loadAllowed: () -> Boolean = { true },
+    rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
+    riseActive: Boolean = false,
 ) {
     val context = LocalContext.current
     val db = remember { CapturesDb.get(context) }
-    // The balance mask is a persisted owner choice: the screen paints it and
-    // writes it on every tap, so leaving Inicio and coming back keeps it.
-    val pairingStore = remember(context) { PairingStore(context) }
     val cutoffStore = remember(context) { DayCutoffStore(context) }
-    var hideBalance by remember { mutableStateOf(pairingStore.hideBalance()) }
     val version by CaptureEvents.version.collectAsStateWithLifecycle()
     val configVersion by ConfigEvents.version.collectAsStateWithLifecycle()
     var captures by remember { mutableStateOf<List<Capture>?>(null) }
@@ -152,11 +162,23 @@ internal fun HistoryScreen(
     var dayTick by remember { mutableStateOf(0) }
     // Read on resume so the panel reflects a toggle done in Settings.
     var emailWatch by remember { mutableStateOf(EmailWatchSetting.isEnabled(context)) }
+    val speakerMode = role == DeviceRole.SPEAKER
+    var speakerCredits by remember { mutableStateOf<List<SpeakerCredit>?>(null) }
 
     LaunchedEffect(role, version, dayTick, dayStartHour, dayEndHour, speakerState.lastMessage?.counter) {
+        // A prefetched page must not hit the DB until its tab is actually
+        // reachable; waiting here keeps home swaps free of off-screen work.
+        if (!loadAllowed()) {
+            snapshotFlow { loadAllowed() }.first { it }
+        }
         val loaded = withContext(Dispatchers.IO) {
-            val rows = db.recentCaptures()
+            val rows = if (role == DeviceRole.SPEAKER) emptyList() else db.recentCaptures()
             val now = System.currentTimeMillis()
+            val credits = if (role == DeviceRole.SPEAKER) {
+                SpeakerCreditStore(context).entries(now)
+            } else {
+                null
+            }
             val range = localDayRange(now, startHour = dayStartHour, endHour = dayEndHour)
             val weekRange = localWeekRange(now, startHour = dayStartHour)
             val daily: TodayVerifiedTotals?
@@ -198,9 +220,11 @@ internal fun HistoryScreen(
                 weekCount = weekly?.count,
                 dayRange = range,
                 weekRange = weekRange,
+                speakerCredits = credits,
             )
         }
         captures = loaded.recent
+        speakerCredits = loaded.speakerCredits
         todayTotal = loaded.total
         todayCount = loaded.count
         weekTotal = loaded.weekTotal
@@ -270,7 +294,9 @@ internal fun HistoryScreen(
     val list = captures
     // A notice that copies Nequi's wording but comes from another package is
     // an impostor; the credit rule already keeps it out of the day's total.
-    val lookalike = remember(list) { list?.let(::hasNequiLookalike) == true }
+    val lookalike = remember(list) {
+        if (speakerMode) false else list?.let(::hasNequiLookalike) == true
+    }
     var query by rememberSaveable { mutableStateOf("") }
     var appFilter by rememberSaveable { mutableStateOf("") }
     val historyCredits = remember(list) {
@@ -281,9 +307,20 @@ internal fun HistoryScreen(
             filterCaptures(rows, HistoryFilter(query, appFilter.ifBlank { null }))
         }
     }
-    val apps = remember(historyCredits) {
-        historyCredits?.map { capture -> capture.app }?.distinct()?.sorted().orEmpty()
+    val speakerFiltered = remember(speakerCredits, query, appFilter) {
+        speakerCredits?.let { rows ->
+            filterSpeakerCredits(rows, HistoryFilter(query, appFilter.ifBlank { null }))
+        }
     }
+    val apps = remember(historyCredits, speakerCredits, speakerMode) {
+        if (speakerMode) {
+            speakerCredits?.map { credit -> credit.app }?.distinct()?.sorted().orEmpty()
+        } else {
+            historyCredits?.map { capture -> capture.app }?.distinct()?.sorted().orEmpty()
+        }
+    }
+    val hasItems = if (speakerMode) !speakerCredits.isNullOrEmpty() else !list.isNullOrEmpty()
+    val historyLoading = if (speakerMode) speakerCredits == null else list == null
     // The stored rows stay untouched; the selected tab only decides what this
     // screen paints. Export, the detail view and the clear action still use
     // the full stored table. Only the credit count matters on "Hoy": it tells
@@ -293,16 +330,21 @@ internal fun HistoryScreen(
         list?.let { rows -> visibleTabCaptures(rows, HistoryTab.TODAY, ::classifyCapture) }
     }
     val hero = historyHeroFor(role)
-    val presentation = remember(status, todayCredits, hero) {
+    val presentation = remember(status, todayCredits, hero, speakerCredits, speakerMode) {
         resolveHistoryPresentation(
             status = status,
-            hasCaptures = !todayCredits.isNullOrEmpty(),
+            hasCaptures = if (speakerMode) {
+                !speakerCredits.isNullOrEmpty()
+            } else {
+                !todayCredits.isNullOrEmpty()
+            },
             hero = hero,
             listenerRequired = !emailOnly,
         )
     }
     val listState = rememberLazyListState()
     var openCapture by remember { mutableStateOf<Capture?>(null) }
+    var homeDetailsExpanded by rememberSaveable { mutableStateOf(false) }
     // System back closes the detail first; only an already-open list lets the
     // activity handle back and exit. The selected tab is untouched, so back
     // lands on the same half the capture was opened from.
@@ -371,17 +413,26 @@ internal fun HistoryScreen(
                     ) {
                     HistoryTitleRow(
                         tab = tab,
-                        hasList = !list.isNullOrEmpty(),
+                        hasList = hasItems,
                         onOpenSettings = onOpenSettings,
                         onClearRequested = { confirmClear = true },
                     )
-                    if (!list.isNullOrEmpty()) {
+                    if (hasItems) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
+                        shape = RoundedCornerShape(16.dp),
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_search),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        },
                         placeholder = { Text(stringResource(R.string.history_search_hint)) },
                     )
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -404,19 +455,22 @@ internal fun HistoryScreen(
                     // The count rides in the pinned block: it only leaves
                     // when the filter empties the list (the empty state
                     // below takes its place).
-                    val toolbarCount = filtered.orEmpty().size
+                    val toolbarCount = if (speakerMode) {
+                        speakerFiltered.orEmpty().size
+                    } else {
+                        filtered.orEmpty().size
+                    }
                     if (toolbarCount > 0) {
-                        AccentBand {
-                            Text(
-                                text = pluralStringResource(
-                                    R.plurals.history_all_count,
-                                    toolbarCount,
-                                    toolbarCount,
-                                ),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = QrLibreColors.HeroInk,
-                            )
-                        }
+                        Text(
+                            text = pluralStringResource(
+                                R.plurals.history_all_count,
+                                toolbarCount,
+                                toolbarCount,
+                            ),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
                     }
                     }
                     }
@@ -442,7 +496,7 @@ internal fun HistoryScreen(
             item {
                 HistoryTitleRow(
                     tab = tab,
-                    hasList = !list.isNullOrEmpty(),
+                    hasList = hasItems,
                     onOpenSettings = onOpenSettings,
                     onClearRequested = { confirmClear = true },
                 )
@@ -455,6 +509,22 @@ internal fun HistoryScreen(
 
         if (tab == HistoryTab.TODAY) {
             item {
+                // Tabs fused on top of the hero card, Lemon style: the pills
+                // are tall and the card, drawn on top, rounds its corner over
+                // the inactive half while merging with the active one.
+                Box(modifier = Modifier.fillMaxWidth()) {
+                if (onSelectTab != null) {
+                    InicioPortafolioTabRow(
+                        selected = RootTab.INICIO,
+                        onSelect = onSelectTab,
+                        modifier = Modifier.align(Alignment.TopCenter),
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = if (onSelectTab != null) TabsCardOverlap else 0.dp),
+                ) {
                 when (hero) {
                     HistoryHero.SPEAKER -> SpeakerHero(
                         connection = speakerState.connection,
@@ -464,11 +534,11 @@ internal fun HistoryScreen(
                         weekTotal = weekTotal,
                         weekCount = weekCount,
                         hideBalance = hideBalance,
-                        onToggleHideBalance = {
-                            val hidden = !hideBalance
-                            hideBalance = hidden
-                            pairingStore.setHideBalance(hidden)
-                        },
+                        onToggleHideBalance = onToggleHideBalance,
+                        onSelectTab = onSelectTab,
+                        onOpenSettings = onOpenSettings,
+                        detailsExpanded = homeDetailsExpanded,
+                        onOpenDetails = { homeDetailsExpanded = !homeDetailsExpanded },
                     )
 
                     HistoryHero.CAPTURE -> HeroCard(
@@ -487,15 +557,49 @@ internal fun HistoryScreen(
                         displayLinked = displayLinked,
                         localFallbackEnabled = localFallbackEnabled,
                         hideBalance = hideBalance,
-                        onToggleHideBalance = {
-                            val hidden = !hideBalance
-                            hideBalance = hidden
-                            pairingStore.setHideBalance(hidden)
-                        },
+                        onToggleHideBalance = onToggleHideBalance,
                         onOpenApps = onOpenApps,
                         onOpenNotificationSettings = onOpenNotificationSettings,
                         connectingGraceExpired = connectingGraceExpired,
+                        onSelectTab = onSelectTab,
+                        onOpenSettings = onOpenSettings,
+                        detailsExpanded = homeDetailsExpanded,
+                        onOpenDetails = { homeDetailsExpanded = !homeDetailsExpanded },
                     )
+                }
+                }
+                }
+            }
+        }
+
+        if (tab == HistoryTab.TODAY && homeDetailsExpanded) {
+            item(key = "home-details") {
+                Box(
+                    modifier = if (riseActive) {
+                        Modifier.graphicsLayer { translationY = rise.value }
+                    } else {
+                        Modifier
+                    },
+                ) {
+                HomeDetailsCard(
+                    role = role,
+                    todayCount = todayCount,
+                    weekTotal = weekTotal,
+                    weekCount = weekCount,
+                    selectedApps = selectedApps,
+                    announcingLocally = announcingLocally,
+                    peerName = peerName,
+                    speakerLinked = speakerLinked,
+                    displayBonded = displayBonded,
+                    displayLinked = displayLinked,
+                    localFallbackEnabled = localFallbackEnabled,
+                    hideBalance = hideBalance,
+                    emailOnly = emailOnly,
+                    emailWatch = emailWatch,
+                    dayRange = totalRanges?.first,
+                    weekRange = totalRanges?.second,
+                    latestEpochMs = todayCredits?.maxOfOrNull { it.epochMs },
+                )
                 }
             }
         }
@@ -503,49 +607,25 @@ internal fun HistoryScreen(
         if (tab == HistoryTab.TODAY) {
             if (showsSinglePhoneRecovery(role, peerName)) {
                 item {
-                    StatusCard(
-                        title = stringResource(R.string.hero_speaker_recovery_title),
-                        body = stringResource(R.string.hero_speaker_recovery_body),
-                        actionLabel = stringResource(R.string.hero_speaker_recovery_action),
-                        onAction = onOpenPairing,
-                    )
+                    Box(
+                        modifier = if (riseActive) {
+                            Modifier.graphicsLayer { translationY = rise.value }
+                        } else {
+                            Modifier
+                        },
+                    ) {
+                        StatusCard(
+                            title = stringResource(R.string.hero_speaker_recovery_title),
+                            body = stringResource(R.string.hero_speaker_recovery_body),
+                            actionLabel = stringResource(R.string.hero_speaker_recovery_action),
+                            onAction = onOpenPairing,
+                        )
+                    }
                 }
-            }
-            item {
-                // The data-freshness label lives here now, right-aligned in
-                // the quiet row: one metadata line instead of a header stack.
-                val latest = todayCredits?.maxOfOrNull { it.epochMs }
-                val freshnessLabel = when (
-                    val fresh = freshness(latest, System.currentTimeMillis())
-                ) {
-                    Freshness.None -> null
-                    Freshness.JustNow -> stringResource(R.string.history_freshness_now)
-                    is Freshness.Minutes -> pluralStringResource(
-                        R.plurals.history_freshness_minutes,
-                        fresh.value.toInt(),
-                        fresh.value,
-                    )
-                    is Freshness.Hours -> pluralStringResource(
-                        R.plurals.history_freshness_hours,
-                        fresh.value.toInt(),
-                        fresh.value,
-                    )
-                    is Freshness.Days -> pluralStringResource(
-                        R.plurals.history_freshness_days,
-                        fresh.value.toInt(),
-                        fresh.value,
-                    )
-                }
-                TotalCalculationDetails(
-                    role = role,
-                    dayRange = totalRanges?.first,
-                    weekRange = totalRanges?.second,
-                    freshnessLabel = freshnessLabel,
-                )
             }
         }
 
-        if (list == null) {
+        if (historyLoading) {
             // A mirror of the rows that are coming: the layout holds its
             // room and the pulse says "loading" without a bare spinner.
             items(skeletonRowCount(tab)) {
@@ -555,21 +635,28 @@ internal fun HistoryScreen(
             // "Historial": the stored evidence list, newest first, detail on
             // tap. The search and app filter only change what is painted; the
             // stored rows, export and clear action are untouched.
-            val visible = filtered.orEmpty()
-            if (visible.isEmpty()) {
+            val visibleCaptures = filtered.orEmpty()
+            val visibleCredits = speakerFiltered.orEmpty()
+            val visibleEmpty = if (speakerMode) visibleCredits.isEmpty() else visibleCaptures.isEmpty()
+            if (visibleEmpty) {
+                val emptyMessage = when {
+                    query.isNotBlank() || appFilter.isNotBlank() -> R.string.history_search_empty
+                    speakerMode -> R.string.history_speaker_empty
+                    else -> R.string.history_all_empty
+                }
                 item {
-                    TabEmpty(
-                        stringResource(
-                            if (query.isBlank() && appFilter.isBlank()) {
-                                R.string.history_all_empty
-                            } else {
-                                R.string.history_search_empty
-                            },
-                        ),
+                    TabEmpty(stringResource(emptyMessage))
+                }
+            } else if (speakerMode) {
+                items(visibleCredits, key = { credit -> credit.uid }) { credit ->
+                    SpeakerCreditRow(
+                        credit = credit,
+                        hideBalance = hideBalance,
+                        modifier = Modifier.animateItem(),
                     )
                 }
             } else {
-                items(visible, key = { capture -> capture.id }) { capture ->
+                items(visibleCaptures, key = { capture -> capture.id }) { capture ->
                     CaptureListRow(
                         capture = capture,
                         onOpen = { openCapture = capture },
@@ -595,7 +682,14 @@ internal fun HistoryScreen(
                     onClick = {
                         confirmClear = false
                         scope.launch {
-                            withContext(Dispatchers.IO) { db.clear() }
+                            withContext(Dispatchers.IO) {
+                                if (speakerMode) {
+                                    SpeakerCreditStore(context).clear()
+                                    SpeakerTotalStore(context).clear()
+                                } else {
+                                    db.clear()
+                                }
+                            }
                             CaptureEvents.notifyChanged()
                         }
                     },
@@ -626,156 +720,124 @@ private fun SpeakerHero(
     weekCount: Long?,
     hideBalance: Boolean,
     onToggleHideBalance: () -> Unit,
+    topTabs: (@Composable () -> Unit)? = null,
+    onSelectTab: ((RootTab) -> Unit)? = null,
+    onOpenSettings: () -> Unit = {},
+    detailsExpanded: Boolean = false,
+    onOpenDetails: () -> Unit = {},
 ) {
-    FlatCard(containerColor = QrLibreColors.HeroSurface) {
+    val connected = connection == SpeakerConnection.CONNECTED
+    val statusText = when (connection) {
+        SpeakerConnection.CONNECTED ->
+            peerName?.takeIf { it.isNotBlank() }?.let { name ->
+                stringResource(R.string.hero_speaker_linked, name)
+            } ?: stringResource(R.string.pairing_speaker_link_connected)
+
+        SpeakerConnection.CONNECTING,
+        SpeakerConnection.DISCONNECTED,
+        SpeakerConnection.IDLE,
+        -> peerName?.takeIf { it.isNotBlank() }?.let { name ->
+            stringResource(R.string.hero_speaker_searching_peer, name)
+        } ?: if (connection == SpeakerConnection.IDLE) {
+            stringResource(R.string.hero_speaker_unpaired)
+        } else {
+            stringResource(R.string.hero_speaker_searching)
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(
+                RoundedCornerShape(
+                    topStart = 0.dp,
+                    topEnd = 28.dp,
+                    bottomStart = 24.dp,
+                    bottomEnd = 24.dp,
+                ),
+            )
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        topTabs?.invoke()
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (connection == SpeakerConnection.CONNECTED) QrLibreColors.HeroInk
-                            else QrLibreColors.HeroMuted,
-                        ),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.hero_speaker_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = QrLibreColors.HeroInk,
-                )
-            }
-            if (!peerName.isNullOrBlank()) {
-                Text(
-                    text = peerName,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = QrLibreColors.HeroInk,
-                )
-            }
-            SpeakerLinkLine(connection = connection, peerName = peerName)
+            SpeakerStatusChip(connected = connected, text = statusText)
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 10.dp),
-                verticalAlignment = Alignment.Top,
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.history_label_today),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = QrLibreColors.HeroMuted,
-                    )
-                    Text(
-                        text = todayTotal?.let { heroAmountText(it, hideBalance) } ?: "—",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = QrLibreColors.HeroInk,
-                        maxLines = 1,
-                    )
-                    val quantity = todayCount?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt()
-                    if (showsTodayCount(quantity, hideBalance)) {
-                        Text(
-                            text = when {
-                                hideBalance && quantity != null ->
-                                    pluralStringResource(
-                                        R.plurals.hero_today_payments_spoken_hidden,
-                                        quantity,
-                                    )
-                                quantity == 0 -> stringResource(R.string.hero_today_zero)
-                                quantity != null ->
-                                    pluralStringResource(R.plurals.hero_today_payments, quantity, todayCount)
-                                else -> stringResource(R.string.hero_today_pending)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = QrLibreColors.HeroMuted,
-                        )
-                    }
-                }
+                Text(
+                    text = stringResource(R.string.history_label_today),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = QrLibreColors.Muted,
+                )
+                Spacer(Modifier.weight(1f))
                 val toggleLabel = stringResource(
                     if (hideBalance) R.string.hero_show_balance else R.string.hero_hide_balance,
                 )
                 IconButton(
                     onClick = onToggleHideBalance,
-                    modifier = Modifier.semantics { contentDescription = toggleLabel },
+                    modifier = Modifier
+                        .size(48.dp)
+                        .semantics {
+                            contentDescription = toggleLabel
+                        },
                 ) {
                     Icon(
                         painter = painterResource(
                             if (hideBalance) R.drawable.ic_eye_off else R.drawable.ic_eye,
                         ),
                         contentDescription = null,
-                        tint = QrLibreColors.HeroMuted,
+                        tint = QrLibreColors.Muted,
                         modifier = Modifier.size(24.dp),
                     )
                 }
             }
-            val weekAmount = weekTotal?.let { heroAmountText(it, hideBalance) } ?: "—"
-            val weekQuantity = weekCount?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt()
-            val weekPaymentsText = if (weekQuantity != null) {
-                pluralStringResource(R.plurals.hero_today_payments, weekQuantity, weekCount)
-            } else {
-                stringResource(R.string.hero_today_pending)
-            }
-            if (showsWeekSummary(weekCount)) {
-                Text(
-                    text = stringResource(R.string.hero_week_summary, weekAmount, weekPaymentsText),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.HeroMuted,
-                )
-            }
             Text(
-                text = stringResource(R.string.hero_speaker_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = QrLibreColors.HeroMuted,
-                modifier = Modifier.padding(top = 4.dp),
+                text = todayTotal?.let { heroAmountText(it, hideBalance) } ?: "—",
+                style = MaterialTheme.typography.displayMedium.copy(
+                    fontSize = 44.sp,
+                    lineHeight = 48.sp,
+                    letterSpacing = (-1.5).sp,
+                ),
+                color = QrLibreColors.Text,
+                maxLines = 1,
             )
+            DetailsLink(onClick = onOpenDetails, expanded = detailsExpanded)
         }
     }
 }
 
-/**
- * The single link line. An idle service with a stored peer is still looking
- * for it, so it must not claim the pairing is gone; only a phone with no peer
- * reads "Desemparejado".
- */
 @Composable
-private fun SpeakerLinkLine(connection: SpeakerConnection, peerName: String?) {
-    val text = when (connection) {
-        SpeakerConnection.CONNECTED ->
-            peerName?.takeIf { it.isNotBlank() }?.let { name ->
-                stringResource(R.string.hero_speaker_linked, name)
-            } ?: stringResource(R.string.pairing_speaker_link_connected)
-
-        SpeakerConnection.CONNECTING -> stringResource(R.string.hero_speaker_searching)
-
-        SpeakerConnection.DISCONNECTED -> stringResource(R.string.hero_speaker_searching)
-
-        SpeakerConnection.IDLE ->
-            if (peerName.isNullOrBlank()) {
-                stringResource(R.string.hero_speaker_unpaired)
+private fun SpeakerStatusChip(connected: Boolean, text: String) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (connected) QrLibreColors.LimeSoft else QrLibreColors.Elevated)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(if (connected) QrLibreColors.Green else QrLibreColors.Muted),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (connected) {
+                QrLibreColors.OnLimeSoft
             } else {
-                stringResource(R.string.hero_speaker_searching)
-            }
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        )
     }
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodySmall,
-        color = when (connection) {
-            // Ink keeps the linked state readable on the lime hero.
-            SpeakerConnection.CONNECTED -> QrLibreColors.HeroInk
-            SpeakerConnection.CONNECTING,
-            SpeakerConnection.DISCONNECTED,
-            SpeakerConnection.IDLE,
-            -> QrLibreColors.HeroMuted
-        },
-    )
 }
 
 @Composable
@@ -799,6 +861,11 @@ private fun HeroCard(
     onOpenApps: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     connectingGraceExpired: Boolean = false,
+    topTabs: (@Composable () -> Unit)? = null,
+    onSelectTab: ((RootTab) -> Unit)? = null,
+    onOpenSettings: () -> Unit = {},
+    detailsExpanded: Boolean = false,
+    onOpenDetails: () -> Unit = {},
 ) {
     // The lite edition has no listener to set up: its money arrives through
     // the email watch, so the panel is always the money summary.
@@ -819,20 +886,33 @@ private fun HeroCard(
             onToggleHideBalance = onToggleHideBalance,
             emailOnly = true,
             emailWatch = emailWatch,
+            topTabs = topTabs,
+            onSelectTab = onSelectTab,
+            onOpenSettings = onOpenSettings,
+            detailsExpanded = detailsExpanded,
+            onOpenDetails = onOpenDetails,
         )
         return
     }
     when (status) {
-        ListenerUiState.PERMISSION_MISSING -> PermissionCard(
-            onOpenNotificationSettings = onOpenNotificationSettings,
-        )
+        ListenerUiState.PERMISSION_MISSING -> Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            topTabs?.invoke()
+            PermissionCard(onOpenNotificationSettings = onOpenNotificationSettings)
+        }
 
-        ListenerUiState.NO_APPS -> SetupCard(
-            title = stringResource(R.string.apps_headline),
-            body = stringResource(R.string.apps_explanation),
-            actionLabel = stringResource(R.string.hero_no_apps_action),
-            onAction = onOpenApps,
-        )
+        ListenerUiState.NO_APPS -> Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            topTabs?.invoke()
+            SetupCard(
+                title = stringResource(R.string.apps_headline),
+                body = stringResource(R.string.apps_explanation),
+                actionLabel = stringResource(R.string.hero_no_apps_action),
+                onAction = onOpenApps,
+            )
+        }
 
         ListenerUiState.CONNECTING -> if (showsHeroWhileConnecting(connectingGraceExpired)) {
             // The stored totals do not need the listener, so the hero stays
@@ -853,14 +933,22 @@ private fun HeroCard(
                 hideBalance = hideBalance,
                 onToggleHideBalance = onToggleHideBalance,
                 connecting = true,
+                topTabs = topTabs,
+                onSelectTab = onSelectTab,
+                onOpenSettings = onOpenSettings,
+                detailsExpanded = detailsExpanded,
+                onOpenDetails = onOpenDetails,
             )
         } else {
-            StatusCard(
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                topTabs?.invoke()
+                StatusCard(
                 title = stringResource(R.string.hero_connecting),
-                body = stringResource(R.string.hero_connecting_body),
-                actionLabel = stringResource(R.string.hero_connecting_action),
-                onAction = onOpenNotificationSettings,
-            )
+                    body = stringResource(R.string.hero_connecting_body),
+                    actionLabel = stringResource(R.string.hero_connecting_action),
+                    onAction = onOpenNotificationSettings,
+                )
+            }
         }
 
         ListenerUiState.ACTIVE -> ActiveSummary(
@@ -877,6 +965,11 @@ private fun HeroCard(
             localFallbackEnabled = localFallbackEnabled,
             hideBalance = hideBalance,
             onToggleHideBalance = onToggleHideBalance,
+            topTabs = topTabs,
+            onSelectTab = onSelectTab,
+            onOpenSettings = onOpenSettings,
+            detailsExpanded = detailsExpanded,
+            onOpenDetails = onOpenDetails,
         )
     }
 }
@@ -971,6 +1064,11 @@ private fun ActiveSummary(
     emailOnly: Boolean = false,
     emailWatch: Boolean = false,
     connecting: Boolean = false,
+    topTabs: (@Composable () -> Unit)? = null,
+    onSelectTab: ((RootTab) -> Unit)? = null,
+    onOpenSettings: () -> Unit = {},
+    detailsExpanded: Boolean = false,
+    onOpenDetails: () -> Unit = {},
 ) {
     // An em dash means "not known yet": neither the total nor the count is
     // reported as a confirmed zero before the SQL read. A known total goes
@@ -1062,49 +1160,35 @@ private fun ActiveSummary(
             spokenApps,
         )
     }
-    val weekAmount = weekTotal?.let { heroAmountText(it, hideBalance) } ?: "—"
-    val weekQuantity = weekCount?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt()
-    val weekPaymentsText = if (weekQuantity != null) {
-        pluralStringResource(R.plurals.hero_today_payments, weekQuantity, weekCount)
-    } else {
-        stringResource(R.string.hero_today_pending)
-    }
-    val weekText = stringResource(R.string.hero_week_summary, weekAmount, weekPaymentsText)
-    val ink = QrLibreColors.HeroInk
-    val muted = QrLibreColors.HeroMuted
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .background(QrLibreColors.HeroSurface),
+            .clip(
+                RoundedCornerShape(
+                    topStart = 0.dp,
+                    topEnd = 28.dp,
+                    bottomStart = 24.dp,
+                    bottomEnd = 24.dp,
+                ),
+            )
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        topTabs?.invoke()
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            // The eye sits on the "HOY" row, right-aligned, with a full 48dp
-            // target. It stays outside the merged summary below: a screen
-            // reader must be able to focus and press it.
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(QrLibreColors.HeroInk)
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.history_label_today),
-                        style = MaterialTheme.typography.labelSmall,
-                        // Inverted pair: ink pill on the hero surface, with
-                        // the surface color as text in both themes.
-                        color = QrLibreColors.HeroSurface,
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.history_label_today),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = QrLibreColors.Muted,
+                )
                 Spacer(Modifier.weight(1f))
                 val toggleLabel = stringResource(
                     if (hideBalance) R.string.hero_show_balance else R.string.hero_hide_balance,
@@ -1122,7 +1206,7 @@ private fun ActiveSummary(
                             if (hideBalance) R.drawable.ic_eye_off else R.drawable.ic_eye,
                         ),
                         contentDescription = null,
-                        tint = muted,
+                        tint = QrLibreColors.Muted,
                         modifier = Modifier.size(24.dp),
                     )
                 }
@@ -1134,129 +1218,51 @@ private fun ActiveSummary(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
-                    // 44sp with tabular figures fits "$ 1.250.000" on one line
-                    // on a 392dp-wide phone without ever shrinking a real
-                    // amount. The bullet mask keeps the same weight.
                     text = totalText,
                     style = MaterialTheme.typography.displayMedium.copy(
                         fontSize = 44.sp,
                         lineHeight = 48.sp,
                         letterSpacing = (-1.5).sp,
                     ),
-                    color = ink,
+                    color = QrLibreColors.Text,
                     maxLines = 1,
                 )
-                if (showsTodayCount(quantity, hideBalance)) {
-                    Text(
-                        text = paymentsText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = muted,
-                    )
-                }
-                Text(
-                    text = statusLine,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = muted,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
             }
-            // A known-zero week is quiet: the "$ 0" figure and the empty-day
-            // line below already carry that answer without a third zero.
-            if (showsWeekSummary(weekCount)) {
-                Text(
-                    text = weekText,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = muted,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
+            DetailsLink(onClick = onOpenDetails, expanded = detailsExpanded)
         }
     }
 }
 
-/**
- * One quiet line under the hero. The long explanations stay behind a tap so
- * the total stays the only protagonist of "Hoy".
- */
 @Composable
-private fun TotalCalculationDetails(
-    role: DeviceRole,
-    dayRange: LocalDayRange?,
-    weekRange: LocalDayRange?,
-    freshnessLabel: String? = null,
-) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    Column {
-        Row(
+private fun DetailsLink(onClick: () -> Unit, expanded: Boolean = false) {
+    // No ripple: tapping only toggles the inline details, a gray press
+    // highlight over the card read as a glitch.
+    val interaction = remember { MutableInteractionSource() }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                onClick = onClick,
+            )
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.home_details_action),
+            style = MaterialTheme.typography.labelLarge,
+            color = QrLibreColors.Muted,
+        )
+        Icon(
+            painter = painterResource(R.drawable.ic_chevron_right),
+            contentDescription = null,
+            tint = QrLibreColors.Muted,
             modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .clickable { expanded = !expanded }
-                .padding(vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(R.string.hero_calculation_details),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Icon(
-                painter = painterResource(R.drawable.ic_chevron_right),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .size(14.dp)
-                    .rotate(if (expanded) 90f else 0f),
-            )
-            freshnessLabel?.let {
-                Spacer(Modifier.weight(1f))
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        AnimatedVisibility(visible = expanded) {
-            Column(
-                modifier = Modifier.padding(bottom = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = stringResource(
-                        if (role == DeviceRole.SPEAKER) R.string.hero_total_source_speaker
-                        else R.string.hero_total_source_local,
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                dayRange?.let {
-                    Text(
-                        text = if (isFullLocalDay(it, ZoneId.systemDefault())) {
-                            stringResource(R.string.hero_day_period_full, formatLocalDate(it.startMs))
-                        } else {
-                            stringResource(R.string.hero_day_period, formatTotalPeriod(it))
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                weekRange?.let {
-                    Text(
-                        text = stringResource(R.string.hero_week_period, formatTotalPeriod(it)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.hero_week_scope),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+                .size(16.dp)
+                .rotate(if (expanded) 90f else 0f),
+        )
     }
 }
 
@@ -1267,7 +1273,7 @@ private fun TotalCalculationDetails(
  * the whole header stays still while only the rows move.
  */
 @Composable
-private fun HistoryTitleRow(
+internal fun HistoryTitleRow(
     tab: HistoryTab,
     hasList: Boolean,
     onOpenSettings: () -> Unit,
@@ -1275,75 +1281,92 @@ private fun HistoryTitleRow(
     modifier: Modifier = Modifier,
 ) {
     val settingsLabel = stringResource(R.string.settings_open)
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            // The list's top padding is 0 so the pinned header can sit
-            // flush; the title row owns the 16dp here.
-            .padding(top = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val clearLabel = stringResource(R.string.history_clear)
+    if (tab == HistoryTab.ALL) {
         Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            // "Inicio" is one answer per screen: the hero already says
-            // it, so only "Historial" carries a big headline here.
-            if (tab == HistoryTab.ALL) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     text = stringResource(R.string.history_headline_history),
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
+                if (hasList) {
+                    IconButton(
+                        onClick = onClearRequested,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .semantics {
+                                contentDescription = clearLabel
+                            },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_trash),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(4.dp))
+                }
+                IconButton(
+                    onClick = onOpenSettings,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .semantics {
+                            contentDescription = settingsLabel
+                        },
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_settings),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
             }
-            // The disclaimer is one compact lime chip, not a long
-            // gray sentence: a glance reads it and moves on.
             HistoryNoteChip()
         }
-        // The chip ends here and the gear owns its own 48dp of
-        // breathing room: they can never crowd each other again.
-        Spacer(Modifier.width(12.dp))
-        if (tab == HistoryTab.ALL && hasList) {
-            val clearLabel = stringResource(R.string.history_clear)
+    } else {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(modifier = Modifier.weight(1f)) {
+                HistoryNoteChip()
+            }
+            Spacer(Modifier.width(12.dp))
             IconButton(
-                onClick = onClearRequested,
+                onClick = onOpenSettings,
                 modifier = Modifier
                     .size(48.dp)
                     .semantics {
-                        contentDescription = clearLabel
+                        contentDescription = settingsLabel
                     },
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_trash),
+                    painter = painterResource(R.drawable.ic_settings),
                     contentDescription = null,
-                    tint = QrLibreColors.DangerText,
+                    tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(24.dp),
                 )
             }
-            Spacer(Modifier.width(4.dp))
-        }
-        IconButton(
-            onClick = onOpenSettings,
-            modifier = Modifier
-                .size(48.dp)
-                .semantics {
-                    contentDescription = settingsLabel
-                },
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_settings),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(24.dp),
-            )
         }
     }
 }
 
-/**
- * The one-line disclaimer under the header: a compact lime chip with a bell,
- * so the honest caveat reads at a glance instead of as a gray sentence.
- */
 @Composable
 private fun HistoryNoteChip() {
     Row(
@@ -1460,54 +1483,148 @@ private fun CaptureListRow(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(
-                onClickLabel = stringResource(R.string.history_open_detail),
-                onClick = onOpen,
-            )
-            .padding(vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    val label = captureLabel(capture)
+    FlatCard(modifier = modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    onClickLabel = stringResource(R.string.history_open_detail),
+                    onClick = onOpen,
+                )
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(QrLibreColors.LimeSoft),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = capture.app.trim().take(1).uppercase().ifEmpty { "?" },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = capture.app,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = formatTimestamp(capture.epochMs),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (label != CaptureLabel.NONE) {
+                    Spacer(Modifier.width(8.dp))
+                    CaptureLabelPill(stringResource(captureLabelText(label)))
+                }
+            }
             Text(
-                text = capture.app,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
+                text = capture.body.ifEmpty { capture.title },
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Spacer(Modifier.width(12.dp))
-            Text(
-                text = formatTimestamp(capture.epochMs),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Text(
-            text = capture.body.ifEmpty { capture.title },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-        )
-        val label = captureLabel(capture)
-        if (label != CaptureLabel.NONE) {
-            Text(
-                text = stringResource(captureLabelText(label)),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 46.dp),
             )
         }
     }
 }
 
+@Composable
+private fun SpeakerCreditRow(
+    credit: SpeakerCredit,
+    hideBalance: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    FlatCard(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(QrLibreColors.LimeSoft),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = credit.app.trim().take(1).uppercase().ifEmpty { "?" },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = credit.app,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = formatTimestamp(credit.epochMs),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = heroAmountText(credit.amountMinor, hideBalance),
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontFeatureSettings = "tnum",
+                ),
+                color = QrLibreColors.Text,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun CaptureLabelPill(text: String) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
 @androidx.compose.runtime.Composable
-private fun captureLabelText(label: CaptureLabel): Int = when (label) {
+internal fun captureLabelText(label: CaptureLabel): Int = when (label) {
     CaptureLabel.UNVERIFIED -> R.string.history_label_unverified
     CaptureLabel.EMAIL -> R.string.history_label_email
     CaptureLabel.IMPORTED -> R.string.history_label_imported
@@ -1523,6 +1640,7 @@ private data class LoadedHistory(
     val weekCount: Long?,
     val dayRange: LocalDayRange,
     val weekRange: LocalDayRange,
+    val speakerCredits: List<SpeakerCredit>? = null,
 )
 
 /**
@@ -1534,45 +1652,6 @@ internal data class TodayVerifiedTotals(
     val totalMinor: Long,
     val count: Long,
 )
-
-/**
- * Pairs matching verified notification and email credits 1-to-1 within
- * [windowMs] so a payment observed on both channels is counted once in "Hoy"
- * while keeping two distinct same-amount payments counted separately.
- */
-internal fun dedupeCrossChannelCredits(
-    credits: List<Capture>,
-    amountOf: (Capture) -> Long?,
-    windowMs: Long = AnnouncementGate.WINDOW_MS,
-): List<Capture> {
-    val unmatchedEmails = mutableListOf<Int>()
-    val dropEmailIndices = mutableSetOf<Int>()
-    credits.forEachIndexed { index, capture ->
-        if (capture.source == CaptureSource.EMAIL) {
-            unmatchedEmails += index
-        }
-    }
-    credits.forEach { capture ->
-        if (capture.source != CaptureSource.NOTIFICATION) return@forEach
-        val amount = amountOf(capture)?.takeIf { it > 0L } ?: return@forEach
-        var bestIdx: Int? = null
-        var bestDiff = Long.MAX_VALUE
-        for (emailIndex in unmatchedEmails) {
-            if (emailIndex in dropEmailIndices) continue
-            val email = credits[emailIndex]
-            if (amountOf(email) != amount) continue
-            val diff = abs(capture.epochMs - email.epochMs)
-            if (diff <= windowMs && diff < bestDiff) {
-                bestDiff = diff
-                bestIdx = emailIndex
-            }
-        }
-        if (bestIdx != null) {
-            dropEmailIndices += bestIdx
-        }
-    }
-    return credits.filterIndexed { index, _ -> index !in dropEmailIndices }
-}
 
 /**
  * The verified credits and the figures "Hoy" paints for them. The counter is

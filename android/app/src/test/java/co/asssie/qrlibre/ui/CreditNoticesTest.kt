@@ -3,6 +3,7 @@ package co.asssie.qrlibre.ui
 import co.asssie.qrlibre.domain.Capture
 import co.asssie.qrlibre.domain.NoticeKind
 import co.asssie.qrlibre.domain.classifyNotice
+import co.asssie.qrlibre.domain.creditNotices
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

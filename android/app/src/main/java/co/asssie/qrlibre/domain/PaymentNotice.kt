@@ -112,6 +112,43 @@ fun parsePaymentNotice(packageName: String, title: String, body: String): Paymen
 }
 
 /**
+ * An outgoing transfer the app recognises well enough to read its amount.
+ *
+ * [amountMinor] is in centavos, so 500 pesos is 50_000.
+ */
+internal data class DebitNotice(val entityKey: String, val amountMinor: Long)
+
+/**
+ * Recognises the Nequi outgoing-transfer push and extracts its amount.
+ *
+ * Returns null unless the package is Nequi's own, the title or body says the
+ * transfer succeeded and the body carries the `envío de plata por $` amount.
+ */
+internal fun parseDebitNotice(packageName: String, title: String, body: String): DebitNotice? {
+    if (packageName != NEQUI_PACKAGE) return null
+
+    val folded = fold("$title\n$body")
+    if (!folded.contains("envio de plata exitoso")) return null
+
+    val foldedBody = fold(body)
+    val marker = "envio de plata por $"
+    val markerIndex = foldedBody.indexOf(marker)
+    if (markerIndex < 0) return null
+
+    val dollarIndex = body.indexOf('$', markerIndex)
+    if (dollarIndex < 0) return null
+
+    val rest = body.substring(dollarIndex + 1)
+    val run = rest.takeWhile { it in '0'..'9' || it == '.' }.removeSuffix(".")
+    if (run.isEmpty()) return null
+
+    val pesos = parseGroupedPesos(run) ?: return null
+    if (pesos <= 0) return null
+
+    return DebitNotice(entityKey = "nequi", amountMinor = pesos * 100)
+}
+
+/**
  * The sentence the phone says for [notice]: the received payment and only its
  * amount, with no thousands separator, so the engine says "mil pesos" instead
  * of reading the dots.

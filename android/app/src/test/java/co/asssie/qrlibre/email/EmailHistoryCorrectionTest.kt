@@ -19,6 +19,7 @@ class EmailHistoryCorrectionTest {
         status: ObservationStatus,
         provider: String = "Nequi",
         occurredAt: String? = "2026-11-25T11:15:00-05:00",
+        direction: String = "credit",
     ) = EmailObservation(
         seq = seq,
         provider = provider,
@@ -26,6 +27,7 @@ class EmailHistoryCorrectionTest {
         currency = "COP",
         occurredAt = occurredAt,
         status = status,
+        direction = direction,
     )
 
     @Test
@@ -40,6 +42,21 @@ class EmailHistoryCorrectionTest {
         )
 
         assertEquals(listOf(2L, 3L, 4L), demotions.map { it.seq })
+    }
+
+    @Test
+    fun debitObservationsAreNeverDemoted() {
+        val demotions = emailHistoryDemotions(
+            listOf(
+                observation(1, ObservationStatus.VERIFIED, direction = "debit"),
+                observation(2, ObservationStatus.UNVERIFIED, direction = "debit"),
+                observation(3, ObservationStatus.STALE, direction = "debit"),
+                observation(4, ObservationStatus.VERIFIED),
+                observation(5, ObservationStatus.UNVERIFIED),
+            ),
+        )
+
+        assertEquals(listOf(5L), demotions.map { it.seq })
     }
 
     @Test

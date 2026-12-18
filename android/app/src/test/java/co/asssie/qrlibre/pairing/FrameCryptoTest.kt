@@ -125,4 +125,14 @@ class FrameCryptoTest {
 
     private fun hex(text: String): ByteArray =
         text.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+
+    @Test
+    fun syncRequestRoundTripsAndRejectsOtherSecretOrGarbage() {
+        val request = sealSyncRequest(secret)
+        assertTrue(request.startsWith("sync1:"))
+        assertTrue(isSyncRequest(request, secret))
+        assertFalse(isSyncRequest(request, otherSecret))
+        assertFalse(isSyncRequest("sync1:garbage", secret))
+        assertFalse(isSyncRequest("", secret))
+    }
 }

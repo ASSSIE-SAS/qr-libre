@@ -159,6 +159,46 @@ class BackendClientTest {
     }
 
     @Test
+    fun observationsParseDirectionAndAccountLast4() {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody(
+                    """[{"seq":1,"provider":"Bancolombia","amount_minor":100,"currency":"COP","direction":"debit","account_last4":"2331"}]""",
+                ),
+        )
+
+        val result = client.observations("qrd_secret", 0)
+
+        assertTrue(result is ObservationsResult.Success)
+        val observation = (result as ObservationsResult.Success).observations.single()
+        assertEquals("debit", observation.direction)
+        assertEquals("2331", observation.accountLast4)
+    }
+
+    @Test
+    fun observationsDefaultMissingDirectionToCreditAndAccountLast4ToNull() {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody(
+                    """[
+                    {"seq":1,"provider":"Nequi","amount_minor":100,"currency":"COP"},
+                    {"seq":2,"provider":"Nequi","amount_minor":100,"currency":"COP","direction":"","account_last4":null}
+                    ]""",
+                ),
+        )
+
+        val result = client.observations("qrd_secret", 0)
+
+        assertTrue(result is ObservationsResult.Success)
+        val observations = (result as ObservationsResult.Success).observations
+        assertEquals(listOf("credit", "credit"), observations.map { it.direction })
+        assertNull(observations[0].accountLast4)
+        assertNull(observations[1].accountLast4)
+    }
+
+    @Test
     fun observationsMapsUnauthorizedAndServerErrors() {
         server.enqueue(MockResponse().setResponseCode(401))
         assertEquals(ObservationsResult.Unauthorized, client.observations("qrd_secret", 0))

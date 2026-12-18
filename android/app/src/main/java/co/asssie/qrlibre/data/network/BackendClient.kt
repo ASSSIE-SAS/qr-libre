@@ -32,6 +32,9 @@ internal data class EmailObservation(
     val currency: String,
     val occurredAt: String?,
     val status: ObservationStatus,
+    val direction: String = "credit",
+    val accountLast4: String? = null,
+    val counterparty: String? = null,
 )
 
 /**
@@ -275,6 +278,24 @@ internal class BackendClient(
                             status = ObservationStatus.parse(
                                 if (item.isNull("status")) null else item.optString("status"),
                             ),
+                            direction = if (item.isNull("direction")) {
+                                "credit"
+                            } else {
+                                item.optString("direction").ifBlank { "credit" }
+                            },
+                            accountLast4 = if (item.isNull("account_last4")) {
+                                null
+                            } else {
+                                item.optString("account_last4").takeIf { it.isNotBlank() }
+                            },
+                            counterparty = if (item.isNull("counterparty")) {
+                                null
+                            } else {
+                                item.optString("counterparty")
+                                    .trim()
+                                    .takeIf { it.isNotBlank() }
+                                    ?.take(80)
+                            },
                         ),
                     )
                 }

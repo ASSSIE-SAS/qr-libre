@@ -7,7 +7,15 @@ import co.asssie.qrlibre.data.network.ObservationStatus
 internal const val EMAIL_CURRENCY = "COP"
 
 /**
- * What the email watch does with one new observation. Only a verified
+ * Whether an observation is money coming in. An outgoing debit is never a
+ * received credit; a missing or unknown direction keeps the legacy credit
+ * behavior.
+ */
+internal fun isCreditObservation(observation: EmailObservation): Boolean =
+    observation.direction != "debit"
+
+/**
+ * What the email watch does with one new observation. Only a verified credit
  * observation in [EMAIL_CURRENCY] is announced and counted as money; anything
  * else is kept as an unverified row so the owner can check it by hand, and
  * never spoken.
@@ -18,7 +26,8 @@ internal data class EmailObservationHandling(
 )
 
 internal fun emailObservationHandling(observation: EmailObservation): EmailObservationHandling {
-    val trusted = observation.status == ObservationStatus.VERIFIED &&
+    val trusted = isCreditObservation(observation) &&
+        observation.status == ObservationStatus.VERIFIED &&
         observation.currency.trim() == EMAIL_CURRENCY
     return EmailObservationHandling(announce = trusted, recordAsVerified = trusted)
 }

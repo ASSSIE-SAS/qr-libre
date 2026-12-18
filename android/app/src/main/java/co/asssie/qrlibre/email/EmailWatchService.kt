@@ -24,6 +24,7 @@ import co.asssie.qrlibre.data.network.ConsentResult
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.data.persistence.EmailObservationsDb
+import co.asssie.qrlibre.data.persistence.RadarStore
 import co.asssie.qrlibre.domain.LegalGate
 import co.asssie.qrlibre.data.preferences.LegalStore
 import co.asssie.qrlibre.data.preferences.PairingStore
@@ -303,10 +304,12 @@ class EmailWatchService : Service() {
     ): Long {
         var cursor = from
         var late = 0
+        val radar = RadarStore(this)
         observations.forEach { observation ->
             if (observation.seq <= cursor) return@forEach
             try {
                 db.upsert(listOf(observation))
+                radar.recordEmailObservations(listOf(observation))
                 recordInHistory(observation)
             } catch (_: SQLiteException) {
                 // A full disk must not close the app: the payment is still
@@ -365,6 +368,7 @@ class EmailWatchService : Service() {
      * counts toward the verified daily total.
      */
     private fun recordInHistory(observation: EmailObservation) {
+        if (!isCreditObservation(observation)) return
         // The Home and History tabs read the captures database; without this
         // event a payment mirrored here only shows up after reopening the app.
         if (mirrorEmailObservationsToHistory(this, listOf(observation))) {
@@ -389,6 +393,7 @@ class EmailWatchService : Service() {
      * The same payment already announced from its notification stays silent.
      */
     private fun route(observation: EmailObservation) {
+        if (!isCreditObservation(observation)) return
         val now = System.currentTimeMillis()
         if (!AnnouncementGate.shouldAnnounce(observation.amountMinor, AnnouncementGate.Source.EMAIL, now)) {
             // The same payment was already announced from its notification.

@@ -23,11 +23,16 @@ import android.os.Handler
 import android.os.Looper
 import android.os.ParcelUuid
 import android.util.Log
+import co.asssie.qrlibre.data.events.CaptureEvents
+import co.asssie.qrlibre.data.preferences.CreditRecordOutcome
 import co.asssie.qrlibre.data.preferences.DayCutoffStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.PairedPeer
 import co.asssie.qrlibre.data.preferences.PairingStore
+import co.asssie.qrlibre.data.preferences.SpeakerCredit
+import co.asssie.qrlibre.data.preferences.SpeakerCreditStore
 import co.asssie.qrlibre.data.preferences.SpeakerTotalStore
+import co.asssie.qrlibre.data.preferences.cryptoUid
 import co.asssie.qrlibre.data.preferences.ThemeStore
 import co.asssie.qrlibre.pairing.CONFIG_PREFIX
 import co.asssie.qrlibre.pairing.CaptureConfig
@@ -38,6 +43,7 @@ import co.asssie.qrlibre.pairing.SpeakerUiState
 import co.asssie.qrlibre.pairing.openConfig
 import co.asssie.qrlibre.pairing.openFrame
 import co.asssie.qrlibre.pairing.reduce
+import co.asssie.qrlibre.pairing.sealSyncRequest
 import java.util.Base64
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -74,6 +80,7 @@ class CaptureReceiver private constructor(context: Context) {
     private val appContext = context.applicationContext
     private val store = PairingStore(appContext)
     private val totals = SpeakerTotalStore(appContext)
+    private val credits = SpeakerCreditStore(appContext)
     private val manager =
         appContext.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
     private val handler = Handler(Looper.getMainLooper())
@@ -90,6 +97,7 @@ class CaptureReceiver private constructor(context: Context) {
     val frames: SharedFlow<CaptureFrame> = _frames.asSharedFlow()
 
     private var gatt: BluetoothGatt? = null
+    private var captureCharacteristic: BluetoothGattCharacteristic? = null
     private var scanner: BluetoothLeScanner? = null
     private var scanCallback: ScanCallback? = null
     private var scanning = false
@@ -364,6 +372,7 @@ class CaptureReceiver private constructor(context: Context) {
                     dropLinkLocked()
                     return@synchronized
                 }
+                captureCharacteristic = target
 
                 val local = try {
                     gatt.setCharacteristicNotification(target, true)
@@ -386,11 +395,18 @@ class CaptureReceiver private constructor(context: Context) {
             descriptor: BluetoothGattDescriptor,
             status: Int,
         ) {
-            if (descriptor.uuid != CLIENT_CONFIG_UUID || status == BluetoothGatt.GATT_SUCCESS) {
+            if (descriptor.uuid != CLIENT_CONFIG_UUID) return
+            if (status != BluetoothGatt.GATT_SUCCESS) {
+                synchronized(lock) {
+                    if (gatt === this@CaptureReceiver.gatt) dropLinkLocked()
+                }
                 return
             }
             synchronized(lock) {
-                if (gatt === this@CaptureReceiver.gatt) dropLinkLocked()
+                if (gatt !== this@CaptureReceiver.gatt) return@synchronized
+                val secret = activeSecret ?: return@synchronized
+                val target = captureCharacteristic ?: return@synchronized
+                writeSyncRequest(gatt, target, secret)
             }
         }
 
@@ -444,6 +460,28 @@ class CaptureReceiver private constructor(context: Context) {
      * dropped, so neither the screen nor the voice can show an unauthenticated
      * notice.
      */
+    private fun writeSyncRequest(
+        gatt: BluetoothGatt,
+        characteristic: BluetoothGattCharacteristic,
+        secret: ByteArray,
+    ): Boolean = try {
+        val value = sealSyncRequest(secret).toByteArray(Charsets.UTF_8)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            gatt.writeCharacteristic(
+                characteristic,
+                value,
+                BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT,
+            ) == BluetoothStatusCodes.SUCCESS
+        } else {
+            @Suppress("DEPRECATION")
+            characteristic.value = value
+            @Suppress("DEPRECATION")
+            gatt.writeCharacteristic(characteristic)
+        }
+    } catch (_: Exception) {
+        false
+    }
+
     private fun handleFrame(
         source: BluetoothGatt,
         changed: BluetoothGattCharacteristic,
@@ -473,13 +511,40 @@ class CaptureReceiver private constructor(context: Context) {
                 _state.update { it.copy(droppedFrames = it.droppedFrames + 1) }
                 return
             }
-            frame.amountMinor?.takeIf { it > 0L }?.let { amount ->
+            val amount = frame.amountMinor?.takeIf { it > 0L }
+            if (amount != null) {
+                val credit = SpeakerCredit(
+                    uid = cryptoUid(frame),
+                    app = frame.app,
+                    pkg = frame.pkg,
+                    epochMs = frame.epochMs,
+                    amountMinor = amount,
+                )
+                val outcome = try {
+                    credits.record(credit)
+                } catch (_: Exception) {
+                    // A ledger write failure must not suppress the live notice.
+                    null
+                }
+                // A repeated backfill after reconnecting carries the same uid
+                // and must not double-count totals or rows.
+                if (outcome == CreditRecordOutcome.DUPLICATE) return
                 try {
                     totals.record(frame.epochMs, amount)
                 } catch (_: Exception) {
                     // A ledger write failure must not suppress the live notice.
                 }
+                if (outcome != null) {
+                    try {
+                        CaptureEvents.notifyChanged()
+                    } catch (_: Exception) {
+                        // UI refresh is best effort.
+                    }
+                }
             }
+            // Backfilled credits update the books and history only; they are
+            // never shown as the last live notice nor spoken aloud.
+            if (frame.backfill) return
             _state.update {
                 it.copy(
                     connection = SpeakerConnection.CONNECTED,
@@ -558,6 +623,7 @@ class CaptureReceiver private constructor(context: Context) {
     private fun closeGattLocked() {
         val open = gatt
         gatt = null
+        captureCharacteristic = null
         try {
             open?.disconnect()
             open?.close()
