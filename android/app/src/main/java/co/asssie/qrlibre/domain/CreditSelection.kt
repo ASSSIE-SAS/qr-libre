@@ -27,7 +27,11 @@ fun dedupeCrossChannelCredits(
         }
     }
     credits.forEach { capture ->
-        if (capture.source != CaptureSource.NOTIFICATION) return@forEach
+        if (capture.source != CaptureSource.NOTIFICATION &&
+            capture.source != CaptureSource.RECEIPT
+        ) {
+            return@forEach
+        }
         val amount = amountOf(capture)?.takeIf { it > 0L } ?: return@forEach
         var bestIdx: Int? = null
         var bestDiff = Long.MAX_VALUE
@@ -69,15 +73,18 @@ data class SyncCredit(
 
 /** Stable identity shared by a live frame and its backfill copy. */
 internal fun syncUid(capture: Capture): String = when {
-    capture.source == CaptureSource.EMAIL && capture.observationSeq != null ->
-        "e:${capture.observationSeq}"
+    (capture.source == CaptureSource.EMAIL || capture.source == CaptureSource.RECEIPT) &&
+        capture.observationSeq != null -> "e:${capture.observationSeq}"
     capture.source == CaptureSource.EMAIL -> "m:${capture.id}:${capture.epochMs}"
     else -> "n:${capture.id}"
 }
 
 /** The `id` the frame carries, matching what the live path sent. */
 internal fun syncFrameId(capture: Capture): Long =
-    if (capture.source == CaptureSource.EMAIL && capture.observationSeq != null) {
+    if (
+        (capture.source == CaptureSource.EMAIL || capture.source == CaptureSource.RECEIPT) &&
+        capture.observationSeq != null
+    ) {
         capture.observationSeq
     } else {
         capture.id

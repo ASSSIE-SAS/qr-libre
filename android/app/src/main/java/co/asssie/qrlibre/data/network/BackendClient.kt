@@ -33,7 +33,35 @@ internal data class EmailObservation(
     val direction: String = "credit",
     val accountLast4: String? = null,
     val counterparty: String? = null,
+    val source: String? = null,
 )
+
+/** The payment fields returned when a Nequi receipt is verified. */
+internal data class ReceiptPayment(
+    val tranId: String,
+    val amountMinor: Long,
+    val currency: String,
+    val occurredAt: String,
+    val duplicateSource: String? = null,
+)
+
+internal sealed interface ReceiptVerifyResult {
+    data class Valid(val payment: ReceiptPayment) : ReceiptVerifyResult
+    data class Duplicate(val payment: ReceiptPayment) : ReceiptVerifyResult
+    object Invalid : ReceiptVerifyResult
+    object Unauthorized : ReceiptVerifyResult
+    object UpgradeRequired : ReceiptVerifyResult
+    object Unavailable : ReceiptVerifyResult
+}
+
+internal sealed interface ReceiptRegisterResult {
+    data class Created(val observation: EmailObservation) : ReceiptRegisterResult
+    data class Duplicate(val observation: EmailObservation) : ReceiptRegisterResult
+    object Invalid : ReceiptRegisterResult
+    object Unauthorized : ReceiptRegisterResult
+    object UpgradeRequired : ReceiptRegisterResult
+    object Unavailable : ReceiptRegisterResult
+}
 
 /**
  * What the backend says about one observation. Only [VERIFIED] may be spoken
@@ -255,49 +283,150 @@ internal class BackendClient(
             val observations = buildList {
                 for (index in 0 until array.length()) {
                     val item = array.getJSONObject(index)
-                    val seq = item.optLong("seq", 0)
-                    val provider = item.optString("provider")
-                    if (seq <= 0 || provider.isBlank()) continue
-                    add(
-                        EmailObservation(
-                            seq = seq,
-                            provider = provider,
-                            amountMinor = item.optLong("amount_minor", 0),
-                            currency = item.optString("currency"),
-                            occurredAt = if (item.isNull("occurred_at")) {
-                                null
-                            } else {
-                                item.optString("occurred_at").takeIf { it.isNotBlank() }
-                            },
-                            status = ObservationStatus.parse(
-                                if (item.isNull("status")) null else item.optString("status"),
-                            ),
-                            direction = if (item.isNull("direction")) {
-                                "credit"
-                            } else {
-                                item.optString("direction").ifBlank { "credit" }
-                            },
-                            accountLast4 = if (item.isNull("account_last4")) {
-                                null
-                            } else {
-                                item.optString("account_last4").takeIf { it.isNotBlank() }
-                            },
-                            counterparty = if (item.isNull("counterparty")) {
-                                null
-                            } else {
-                                item.optString("counterparty")
-                                    .trim()
-                                    .takeIf { it.isNotBlank() }
-                                    ?.take(80)
-                            },
-                        ),
-                    )
+                    val observation = parseObservation(item) ?: continue
+                    add(observation)
                 }
             }
             ObservationsResult.Success(observations)
         } catch (_: JSONException) {
             ObservationsResult.Unavailable
         }
+    }
+
+    fun verifyReceipt(token: String, signature: String): ReceiptVerifyResult {
+        val body = receiptRequestBody(signature) ?: return ReceiptVerifyResult.Invalid
+        val response = request("POST", "/v1/observations/verify-receipt", token = token, body = body)
+        return when (response.code) {
+            200 -> parseVerifyReceipt(response.body)
+            401 -> ReceiptVerifyResult.Unauthorized
+            HTTP_UPGRADE_REQUIRED -> ReceiptVerifyResult.UpgradeRequired
+            400, 422 -> ReceiptVerifyResult.Invalid
+            else -> ReceiptVerifyResult.Unavailable
+        }
+    }
+
+    fun registerReceipt(token: String, signature: String): ReceiptRegisterResult {
+        val body = receiptRequestBody(signature) ?: return ReceiptRegisterResult.Invalid
+        val response = request("POST", "/v1/observations/from-receipt", token = token, body = body)
+        return when (response.code) {
+            201 -> parseRegisteredReceipt(response.body, duplicate = false)
+            200 -> parseRegisteredReceipt(response.body, duplicate = true)
+            400, 422 -> ReceiptRegisterResult.Invalid
+            401 -> ReceiptRegisterResult.Unauthorized
+            HTTP_UPGRADE_REQUIRED -> ReceiptRegisterResult.UpgradeRequired
+            else -> ReceiptRegisterResult.Unavailable
+        }
+    }
+
+    private fun parseVerifyReceipt(body: String): ReceiptVerifyResult = try {
+        val json = JSONObject(body)
+        when (json.string("status")) {
+            "valid" -> parseReceiptPayment(json)?.let(ReceiptVerifyResult::Valid)
+                ?: ReceiptVerifyResult.Unavailable
+            "duplicate" -> parseReceiptPayment(json, includeDuplicateSource = true)
+                ?.let(ReceiptVerifyResult::Duplicate)
+                ?: ReceiptVerifyResult.Unavailable
+            "invalid" -> ReceiptVerifyResult.Invalid
+            else -> ReceiptVerifyResult.Unavailable
+        }
+    } catch (_: JSONException) {
+        ReceiptVerifyResult.Unavailable
+    }
+
+    private fun parseReceiptPayment(
+        json: JSONObject,
+        includeDuplicateSource: Boolean = false,
+    ): ReceiptPayment? {
+        val tranId = json.string("tran_id")
+        val amountMinor = json.optLong("amount_minor", 0L)
+        val currency = json.string("currency")
+        val occurredAt = json.string("occurred_at")
+        if (
+            tranId.isEmpty() ||
+            amountMinor <= 0L ||
+            currency != RECEIPT_CURRENCY ||
+            occurredAt.isEmpty()
+        ) {
+            return null
+        }
+        val duplicateSource = if (includeDuplicateSource && !json.isNull("duplicate_source")) {
+            json.optString("duplicate_source").takeIf { it.isNotBlank() }
+        } else {
+            null
+        }
+        return ReceiptPayment(
+            tranId = tranId,
+            amountMinor = amountMinor,
+            currency = currency,
+            occurredAt = occurredAt,
+            duplicateSource = duplicateSource,
+        )
+    }
+
+    private fun parseRegisteredReceipt(
+        body: String,
+        duplicate: Boolean,
+    ): ReceiptRegisterResult = try {
+        val observation = parseObservation(JSONObject(body), requireReceiptFields = true)
+            ?: return ReceiptRegisterResult.Unavailable
+        if (duplicate) {
+            ReceiptRegisterResult.Duplicate(observation)
+        } else {
+            ReceiptRegisterResult.Created(observation)
+        }
+    } catch (_: JSONException) {
+        ReceiptRegisterResult.Unavailable
+    }
+
+    private fun parseObservation(
+        item: JSONObject,
+        requireReceiptFields: Boolean = false,
+    ): EmailObservation? {
+        val seq = item.optLong("seq", 0)
+        val provider = item.optString("provider")
+        if (seq <= 0 || provider.isBlank()) return null
+        val amountMinor = item.optLong("amount_minor", 0)
+        val currency = item.optString("currency")
+        if (requireReceiptFields && (amountMinor <= 0L || currency != RECEIPT_CURRENCY)) {
+            return null
+        }
+        return EmailObservation(
+            seq = seq,
+            provider = provider,
+            amountMinor = amountMinor,
+            currency = currency,
+            occurredAt = if (item.isNull("occurred_at")) {
+                null
+            } else {
+                item.optString("occurred_at").takeIf { it.isNotBlank() }
+            },
+            status = ObservationStatus.parse(
+                if (item.isNull("status")) null else item.optString("status"),
+            ),
+            direction = if (item.isNull("direction")) {
+                "credit"
+            } else {
+                item.optString("direction").ifBlank { "credit" }
+            },
+            accountLast4 = if (item.isNull("account_last4")) {
+                null
+            } else {
+                item.optString("account_last4").takeIf { it.isNotBlank() }
+            },
+            counterparty = if (item.isNull("counterparty")) {
+                null
+            } else {
+                item.optString("counterparty")
+                    .trim()
+                    .takeIf { it.isNotBlank() }
+                    ?.take(80)
+            },
+            source = if (item.isNull("source")) {
+                null
+            } else {
+                item.optString("source").takeIf { it.isNotBlank() }
+            },
+        )
     }
 
     /// The public release policy: minimum, latest, update URL and message.
@@ -491,8 +620,24 @@ internal class BackendClient(
         val DEVICE_ID = Regex("""[0-9a-fA-F-]{36}""")
         const val HTTP_UPGRADE_REQUIRED = 426
         const val HTTP_TOO_MANY_REQUESTS = 429
+        const val RECEIPT_CURRENCY = "COP"
     }
 }
+
+/**
+ * Body of the receipt endpoints: the scanned QR string. Null when it is blank,
+ * longer than 1024 UTF-8 bytes or carries control characters, so malformed
+ * input never reaches the network.
+ */
+internal fun receiptRequestBody(signature: String): String? {
+    val trimmed = signature.trim()
+    if (trimmed.isEmpty()) return null
+    if (trimmed.any(Char::isISOControl)) return null
+    if (trimmed.toByteArray(Charsets.UTF_8).size > RECEIPT_SIGNATURE_MAX_BYTES) return null
+    return JSONObject().put("detail_signature", trimmed).toString()
+}
+
+private const val RECEIPT_SIGNATURE_MAX_BYTES = 1024
 
 /**
  * Body of `PUT /v1/me/push` (#65): the FCM token of this device. Null for an

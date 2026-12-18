@@ -1613,11 +1613,11 @@ internal fun CaptureLabelPill(text: String) {
     }
 }
 
-@androidx.compose.runtime.Composable
 internal fun captureLabelText(label: CaptureLabel): Int = when (label) {
     CaptureLabel.UNVERIFIED -> R.string.history_label_unverified
     CaptureLabel.EMAIL -> R.string.history_label_email
     CaptureLabel.IMPORTED -> R.string.history_label_imported
+    CaptureLabel.RECEIPT -> R.string.history_label_receipt
     CaptureLabel.NONE -> error("no label")
 }
 

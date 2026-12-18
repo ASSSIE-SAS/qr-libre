@@ -231,6 +231,7 @@
     <string name="history_label_unverified">未验证</string>
     <string name="history_label_email">通过邮件</string>
     <string name="history_label_imported">已导入</string>
+    <string name="history_label_receipt">凭证</string>
     <string name="capture_detail_back">返回</string>
     <string name="capture_detail_copy">复制文本</string>
     <string name="capture_detail_copied">文本已复制。</string>
@@ -545,4 +546,29 @@
     <string name="portfolio_how_title">如何计算</string>
     <string name="portfolio_how_body">4×1000（0.4%）按本月超出免税额的支出估算：储蓄账户已标记则为 350 UVT，小额存款为 65 UVT。活期账户和未标记的储蓄账户从第一比索起缴纳。</string>
     <string name="portfolio_received_how_body">统计本月通过应用或邮件收到的已验证收款，不计未验证通知和重复付款。</string>
+
+    <string name="receipt_validation_title">验证凭证</string>
+    <string name="receipt_validation_intro">扫描 Nequi 收据上的二维码。如果付款有效且是新的，会记录到历史中；如果已经记录过，应用会提示你。</string>
+    <string name="receipt_validation_scan">扫描凭证</string>
+    <string name="receipt_validation_scan_prompt">请扫描 Nequi 收据上的二维码</string>
+    <string name="receipt_validation_validating">正在验证凭证…</string>
+    <string name="receipt_validation_scan_again">扫描另一张</string>
+    <string name="receipt_validation_unpaired_title">请先绑定这部手机</string>
+    <string name="receipt_validation_unpaired_body">凭证验证使用后端。请前往“验证”并绑定你的手机。</string>
+    <string name="receipt_validation_open_validation">前往“验证”</string>
+    <string name="receipt_validation_result_registered_title">付款已验证并记录</string>
+    <string name="receipt_validation_result_registered_body">已记录 %1$s 的付款。</string>
+    <string name="receipt_validation_result_duplicate_title">重复付款</string>
+    <string name="receipt_validation_result_duplicate_body">这笔付款已经记录过。</string>
+    <string name="receipt_validation_result_duplicate_channel">已通过%1$s记录过。</string>
+    <string name="receipt_validation_channel_email">邮件</string>
+    <string name="receipt_validation_channel_notification">通知</string>
+    <string name="receipt_validation_channel_receipt">之前的扫描</string>
+    <string name="receipt_validation_result_failed_title">转账未成功</string>
+    <string name="receipt_validation_result_failed_body">请查看 Nequi 应用。</string>
+    <string name="receipt_validation_unavailable">无法验证凭证。请检查网络后重试。</string>
+    <string name="receipt_validation_unauthorized">这部手机尚未绑定。请前往“验证”进行连接。</string>
+    <string name="receipt_validation_settings_detail">扫描 Nequi 收据上的二维码。</string>
+    <string name="privacy_receipt_title">验证凭证（可选）</string>
+    <string name="privacy_receipt_body">如果扫描 Nequi 收据上的二维码，二维码内容会发送到 ASSSIE SAS 后端，后端会查询 Nequi API 验证付款。不会保存原始二维码或付款人姓名；如果付款是新的，会作为观察记录保存金额、日期和参考号。</string>
 </resources>

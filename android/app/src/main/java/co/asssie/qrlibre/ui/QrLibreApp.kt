@@ -100,6 +100,8 @@ internal fun QrLibreApp(
     // Where back from Validación lands: Settings when it was opened there,
     // Home when the lite onboarding sent the owner straight to pairing.
     var validationParent by rememberSaveable { mutableStateOf(Dest.SETTINGS) }
+    // Where back from the receipt screen lands: Settings or the QR tab shell.
+    var receiptParent by rememberSaveable { mutableStateOf(Dest.SETTINGS) }
     val context = LocalContext.current
     // Acceptance of the legal version is persisted, and the store is cheap:
     // one instance reads it on every gate check instead of caching a stale
@@ -108,6 +110,7 @@ internal fun QrLibreApp(
     // True only while Legal was opened because a data feature asked for it, so
     // «Acepto» can continue to that feature and «Ahora no» can step back.
     var pendingValidation by rememberSaveable { mutableStateOf(false) }
+    var pendingReceipt by rememberSaveable { mutableStateOf(false) }
     var revokingLegal by remember { mutableStateOf(false) }
     var revokeLegalError by remember { mutableStateOf<String?>(null) }
     val appScope = rememberCoroutineScope()
@@ -123,6 +126,7 @@ internal fun QrLibreApp(
         legalStore.clear()
         withdrawCodeSent = false
         pendingValidation = false
+        pendingReceipt = false
         dest = Dest.SETTINGS
     }
     LaunchedEffect(Unit) {
@@ -140,10 +144,24 @@ internal fun QrLibreApp(
     // Historial, QR) is local and never asks; this only decides where the
     // Validación entry points actually go.
     val requestValidation: () -> Unit = {
+        pendingReceipt = false
         if (LegalGate.canUseDataFeatures(legalStore.acceptedVersion())) {
             dest = Dest.VALIDATION
         } else {
             pendingValidation = true
+            dest = Dest.LEGAL
+        }
+    }
+    // The same gate in front of receipt validation. The parent remembers where
+    // the screen was opened from so back returns there.
+    val requestReceipt: (Dest) -> Unit = { parent ->
+        receiptParent = parent
+        pendingValidation = false
+        if (LegalGate.canUseDataFeatures(legalStore.acceptedVersion())) {
+            pendingReceipt = false
+            dest = Dest.RECEIPT
+        } else {
+            pendingReceipt = true
             dest = Dest.LEGAL
         }
     }
@@ -349,11 +367,18 @@ internal fun QrLibreApp(
     // Back walks one level down to Historial and only then lets the activity
     // finish. HistoryScreen still owns back for an open capture detail.
     BackHandler(enabled = dest != Dest.HISTORY) {
-        if (dest == Dest.LEGAL && pendingValidation) {
+        if (dest == Dest.LEGAL && pendingReceipt) {
+            // Back inside the receipt gate matches «Ahora no»: drop the
+            // pending request and return to whoever asked for it.
+            pendingReceipt = false
+            dest = receiptParent
+        } else if (dest == Dest.LEGAL && pendingValidation) {
             // Back inside the gate matches «Ahora no»: drop the pending
             // request and return to whoever asked for validation.
             pendingValidation = false
             dest = validationParent
+        } else if (dest == Dest.RECEIPT) {
+            dest = receiptParent
         } else if (dest == Dest.VALIDATION) {
             dest = validationParent
         } else {
@@ -591,6 +616,11 @@ internal fun QrLibreApp(
 
                                 RootTab.QR -> QrScreen(
                                     onOpenSettings = { dest = gearDestination(target) },
+                                    onOpenReceipt = {
+                                        rootTab = RootTab.QR
+                                        barTab.value = RootTab.QR
+                                        requestReceipt(Dest.HISTORY)
+                                    },
                                     share = breBShare,
                                     onShareConsumed = onShareConsumed,
                                 )
@@ -622,11 +652,13 @@ internal fun QrLibreApp(
                             validationParent = Dest.SETTINGS
                             requestValidation()
                         },
+                        onOpenReceipt = { requestReceipt(Dest.SETTINGS) },
                         onOpenPrivacy = { dest = Dest.PRIVACY },
                         onOpenLegal = {
                             // Reached from Settings, so this is never a gate:
                             // accept here just returns to Settings.
                             pendingValidation = false
+                            pendingReceipt = false
                             dest = Dest.LEGAL
                         },
                         onOpenData = { dest = Dest.DATA },
@@ -664,7 +696,7 @@ internal fun QrLibreApp(
                     Dest.LEGAL -> LegalScreen(
                         acceptedVersion = legalStore.acceptedVersion(),
                         acceptedAt = legalStore.acceptedAt(),
-                        gate = pendingValidation,
+                        gate = pendingValidation || pendingReceipt,
                         onAccept = {
                             legalStore.markAccepted(LegalGate.LEGAL_VERSION)
                             appScope.launch {
@@ -686,7 +718,11 @@ internal fun QrLibreApp(
                                     }
                                 }
                             }
-                            if (pendingValidation) {
+                            if (pendingReceipt) {
+                                pendingReceipt = false
+                                pendingValidation = false
+                                dest = Dest.RECEIPT
+                            } else if (pendingValidation) {
                                 pendingValidation = false
                                 dest = Dest.VALIDATION
                             } else {
@@ -694,15 +730,23 @@ internal fun QrLibreApp(
                             }
                         },
                         onDecline = {
+                            val wasReceipt = pendingReceipt
+                            pendingReceipt = false
                             pendingValidation = false
-                            dest = validationParent
+                            dest = if (wasReceipt) receiptParent else validationParent
                         },
                         onBack = {
-                            val wasGate = pendingValidation
+                            val wasReceipt = pendingReceipt
+                            val wasValidation = pendingValidation
+                            pendingReceipt = false
                             pendingValidation = false
                             revokeLegalError = null
                             withdrawCodeSent = false
-                            dest = if (wasGate) validationParent else Dest.SETTINGS
+                            dest = when {
+                                wasReceipt -> receiptParent
+                                wasValidation -> validationParent
+                                else -> Dest.SETTINGS
+                            }
                         },
                         hasLinkedAccount = remember(dest, revokingLegal) {
                             DeviceTokenStore(context).hasToken()
@@ -785,6 +829,14 @@ internal fun QrLibreApp(
 
                     Dest.VALIDATION -> ValidationScreen(
                         onBack = { dest = validationParent },
+                    )
+
+                    Dest.RECEIPT -> ReceiptScreen(
+                        onBack = { dest = receiptParent },
+                        onOpenValidation = {
+                            validationParent = Dest.RECEIPT
+                            requestValidation()
+                        },
                     )
                 }
             }

@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.ui
 
+import co.asssie.qrlibre.R
 import co.asssie.qrlibre.domain.Capture
 import co.asssie.qrlibre.domain.CaptureSource
 import co.asssie.qrlibre.domain.NoticeKind
@@ -76,5 +77,20 @@ class VerifiedCreditTest {
 
         assertEquals(CaptureLabel.UNVERIFIED, captureLabel(email))
         assertEquals(emptyList<Long>(), verifiedCreditMinor(listOf(email), classify, amountOf))
+    }
+
+    @Test
+    fun aVerifiedReceiptIsLabelledReceiptAndContributesToTheTotal() {
+        val receipt = capture(600, verified = true, source = CaptureSource.RECEIPT)
+
+        assertEquals(CaptureLabel.RECEIPT, captureLabel(receipt))
+        assertEquals(R.string.history_label_receipt, captureLabelText(CaptureLabel.RECEIPT))
+        assertEquals(listOf(600L), verifiedCreditMinor(listOf(receipt), classify, amountOf))
+    }
+
+    @Test
+    fun receiptSourceWireValueRoundTrips() {
+        assertEquals("receipt", CaptureSource.RECEIPT.wire)
+        assertEquals(CaptureSource.RECEIPT, CaptureSource.fromWire("receipt"))
     }
 }
