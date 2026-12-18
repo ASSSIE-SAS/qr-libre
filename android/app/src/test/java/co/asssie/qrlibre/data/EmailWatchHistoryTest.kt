@@ -64,10 +64,10 @@ class EmailWatchHistoryTest {
     }
 
     @Test
-    fun observationTimeReadsTheBankIsoAndThePostgresText() {
+    fun observationTimeReadsTheBankIsoAndTheServerText() {
         val iso = observationEpochMillis("2026-12-10T06:51:00-05:00", 0)
-        val postgres = observationEpochMillis("2026-12-10 11:51:00+00", 0)
-        assertEquals(iso, postgres)
+        val serverText = observationEpochMillis("2026-12-10 11:51:00+00", 0)
+        assertEquals(iso, serverText)
         assertEquals(1_796_903_460_000, iso)
     }
 

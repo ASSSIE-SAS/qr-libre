@@ -13,16 +13,15 @@ el poll de 5/15 s queda como respaldo. Reemplaza el camino UnifiedPush/ntfy.
   `firebase-messaging`; `android/app/google-services.json` cubre **ambas**
   ediciones (`co.asssie.qrlibre` y `co.asssie.qrlibre.lite`).
 - **S2.** `QrLibreMessagingService` (no exportado, acción
-  `com.google.firebase.MESSAGING_EVENT`): `onNewToken` manda el token al backend
-  (`PUT /v1/me/push`); `onMessageReceived` despierta `EmailWatchService`.
+  `com.google.firebase.MESSAGING_EVENT`): `onNewToken` registra el token del
+  dispositivo con el cliente de la API; `onMessageReceived` despierta `EmailWatchService`.
 - **S3.** Al arrancar la vigilancia se pide el token actual
   (`FirebaseMessaging.token`) y se manda; sin dispositivo emparejado no se hace
   nada. Sin Play Services o sin Firebase configurado, falla en silencio y el
   poll sigue.
 - **S4.** El mensaje es **data-only sin contenido**: la app siempre lee el pago
   por la API autenticada.
-- **S5.** El cuerpo del endpoint (`{token}`, 16–4096 chars, charset seguro) tiene
-  test unitario.
+- **S5.** El registro del token tiene test unitario.
 - **S6.** Si el sistema rechaza el arranque en segundo plano, el poll de respaldo
   cubre el aviso.
 
@@ -33,8 +32,8 @@ el poll de 5/15 s queda como respaldo. Reemplaza el camino UnifiedPush/ntfy.
 - **T3.** `BackendClient.registerPush(token, pushToken)` + `pushTokenBody`. — done
 - **T4.** Test del cuerpo y compilación de la edición full. — done
 - **T5.** `google-services.json` con las dos apps y build de las dos ediciones. — done
-- **T6.** Prueba en el Samsung con la app cerrada (necesita el backend con la
-  cuenta de servicio cargada). — pending
+- **T6.** Prueba en el Samsung con la app cerrada (requiere el servicio de
+  envío configurado). — pending
 
 ## Log
 
