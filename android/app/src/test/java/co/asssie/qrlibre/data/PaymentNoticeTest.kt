@@ -264,22 +264,33 @@ class PaymentNoticeTest {
     // sentence, followed by marketing text.
     private val daviplataPackage = "com.davivienda.daviplataapp"
     private val daviplataBody =
-        "Recibiste \$172 desde una cuenta Davivienda. Usalos para pagar, comprar y mucho más! " +
-            "Conoce todo lo que puedes hacer con Daviplata."
+        "Recibiste \$1.000 desde una cuenta Davivienda. Usalos para pagar, comprar y mucho más! " +
+            "Conoce todo lo que puedes hacer en www.daviplata.com"
 
     @Test
     fun parsesTheRealDaviplataCreditNotification() {
         val notice = parse(packageName = daviplataPackage, title = "Daviplata", body = daviplataBody)
 
         assertEquals(
-            PaymentNotice(provider = "Daviplata", amountMinor = 17_200L, rawAmount = "172"),
+            PaymentNotice(provider = "Daviplata", amountMinor = 100_000L, rawAmount = "1.000"),
             notice,
         )
         assertEquals(NoticeKind.CREDIT, classifyNotice(daviplataPackage, "Daviplata", daviplataBody))
         assertEquals(
-            "Aviso de pago, 172 pesos",
+            "Aviso de pago, 1000 pesos",
             spokenAmount(notice!!, TestStrings.spanishSpeech.paymentReceived),
         )
+    }
+
+    @Test
+    fun parsesTheSmallDaviplataAmountToo() {
+        val notice = parse(
+            packageName = daviplataPackage,
+            title = "Daviplata",
+            body = "Recibiste \$172 desde una cuenta Davivienda. Usalos para pagar, comprar y mucho más!",
+        )
+
+        assertEquals(PaymentNotice(provider = "Daviplata", amountMinor = 17_200L, rawAmount = "172"), notice)
     }
 
     @Test
