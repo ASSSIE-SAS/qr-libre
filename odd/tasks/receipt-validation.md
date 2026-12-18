@@ -86,3 +86,4 @@ previo, y registra como pago nuevo los que no estaban.
   `ANDROID_HOME=/Users/erik/Library/Android/sdk ./gradlew --offline test
   assembleDebug`: BUILD SUCCESSFUL; 693 tests por variante, 0 fallos; APKs
   full y lite debug construidas.
+- **L5.** Código y plan en el commit `9ac2856` de `feat/receipt-validation`.
