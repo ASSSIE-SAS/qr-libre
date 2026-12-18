@@ -588,4 +588,10 @@
     <string name="receipt_validation_settings_detail">Escanea el QR del comprobante de Nequi.</string>
     <string name="privacy_receipt_title">Validar comprobantes (opcional)</string>
     <string name="privacy_receipt_body">Si escaneas el QR de un comprobante Nequi, el contenido del QR viaja al backend de ASSSIE SAS, que consulta la API de Nequi para verificar el pago. No se guarda el QR crudo ni el nombre del pagador; si el pago es nuevo se guarda como observación con monto, fecha y referencia.</string>
+    <string name="official_seal_title">Versión oficial de ASSSIE</string>
+    <string name="official_seal_detail">Firma verificada</string>
+    <string name="app_notice_dismiss">Entendido</string>
+    <string name="brand_by_asssie">by ASSSIE</string>
+    <string name="settings_tiktok_title">TikTok</string>
+    <string name="settings_tiktok_detail">@devconhijos</string>
 </resources>

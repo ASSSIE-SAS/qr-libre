@@ -52,6 +52,7 @@ import co.asssie.qrlibre.data.preferences.DayCutoffStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.preferences.LegalStore
+import co.asssie.qrlibre.data.persistence.OfficialInstall
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.network.AppVersionInfo
 import co.asssie.qrlibre.data.preferences.PairingStore
@@ -87,6 +88,7 @@ internal fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val official = remember(context) { OfficialInstall.isOfficial(context) }
     val configVersion by ConfigEvents.version.collectAsStateWithLifecycle()
     // Read on entry, so returning from Emparejamiento shows the current role
     // and peer. Leaving Settings drops this state with the composition.
@@ -285,6 +287,17 @@ internal fun SettingsScreen(
             }
 
             val legalRows = buildList<@Composable () -> Unit> {
+                if (official) {
+                    add {
+                        OfficialSealBadge(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 56.dp)
+                                .padding(horizontal = 20.dp, vertical = 14.dp),
+                            showDetail = true,
+                        )
+                    }
+                }
                 add {
                     SettingsRow(
                         title = stringResource(R.string.settings_check_updates),
@@ -343,6 +356,13 @@ internal fun SettingsScreen(
                         onClick = onOpenLegal,
                     )
                 }
+                add {
+                    SettingsRow(
+                        title = stringResource(R.string.settings_tiktok_title),
+                        detail = stringResource(R.string.settings_tiktok_detail),
+                        onClick = { openTikTok(context) },
+                    )
+                }
             }
             SettingsSectionCard(
                 title = stringResource(R.string.settings_section_legal),
@@ -361,6 +381,11 @@ internal fun SettingsScreen(
             SettingsSectionCard(
                 title = stringResource(R.string.settings_section_data),
                 rows = dataRows,
+            )
+            BrandFooter(
+                onOpenTikTok = { openTikTok(context) },
+                showTikTok = false,
+                modifier = Modifier.padding(top = 22.dp),
             )
         }
     }

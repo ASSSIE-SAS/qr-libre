@@ -25,7 +25,7 @@ build, `./gradlew --offline testDebugUnitTest assembleDebug`, reported **40
 Android tests, 0 failures, 0 errors**.
 
 **Independent verification.** A fresh DeepSeek verifier ran the baseline **36
-Android tests** and **50 backend tests**, and confirmed no `INTERNET`, no new
+Android tests** and **50 service tests**, and confirmed no `INTERNET`, no new
 dependencies and no schema change. It found the landscape + IME zero-list bug,
 which `c030819` corrected, then reverified on the actual phone at 2400x1080 and
 font scale 1.0: the IME-open list viewport was 284px with rows and scroll, the
@@ -94,7 +94,7 @@ no out-of-order combination was used.
 | S6 | AUP-6 | `2f8ffb9` | Parent diff read and `PrivacySectionsTest` rerun |
 
 Latest full parent build: **40 Android tests, 0 failures, 0 errors**. Independent
-baseline: **36 Android tests, 50 backend tests**, no `INTERNET`, no new
+baseline: **36 Android tests, 50 service tests**, no `INTERNET`, no new
 dependencies, schema unchanged. The independent verifier's IME/landscape defect
 is the reason for `c030819`; its post-fix phone check at 2400x1080 and font 1.0
 passed, with a 284px IME-open list viewport, visible rows and scroll, and the

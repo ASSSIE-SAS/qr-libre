@@ -8,6 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import co.asssie.qrlibre.data.network.AppNotice
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.network.ConsentResult
 import co.asssie.qrlibre.data.network.DevicesResult
@@ -778,6 +779,43 @@ class BackendClientTest {
         assertEquals("receipt_validation", observations[0].source)
         assertNull(observations[1].source)
         assertNull(observations[2].source)
+    }
+
+    @Test
+    fun appVersionReadsTheOptionalNotice() {
+        val body =
+            """{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"n1","text":"Estás usando una versión oficial de ASSSIE."}}"""
+        server.enqueue(MockResponse().setResponseCode(200).setBody(body))
+
+        val info = client.appVersion()
+
+        assertEquals(AppNotice("n1", "Estás usando una versión oficial de ASSSIE."), info?.notice)
+        val request = server.takeRequest()
+        assertEquals("GET", request.method)
+        assertEquals("/v1/app/version", request.path)
+    }
+
+    @Test
+    fun appVersionWithoutNoticeKeepsTheContractBackwardsCompatible() {
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":""}""",
+            ),
+        )
+        assertNull(client.appVersion()?.notice)
+    }
+
+    @Test
+    fun anEmptyNoticeIsIgnored() {
+        val bodies = listOf(
+            """{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"n1","text":"  "}}""",
+            """{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"","text":"Hola"}}""",
+            """{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":null}""",
+        )
+        for (body in bodies) {
+            server.enqueue(MockResponse().setResponseCode(200).setBody(body))
+            assertNull(client.appVersion()?.notice)
+        }
     }
 
     private companion object {

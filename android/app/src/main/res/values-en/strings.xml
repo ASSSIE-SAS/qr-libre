@@ -580,4 +580,10 @@
     <string name="receipt_validation_settings_detail">Scan the QR on the Nequi receipt.</string>
     <string name="privacy_receipt_title">Validate receipts (optional)</string>
     <string name="privacy_receipt_body">If you scan the QR on a Nequi receipt, the QR content goes to the ASSSIE SAS backend, which queries the Nequi API to verify the payment. The raw QR and the payer name are not stored; if the payment is new, it is stored as an observation with amount, date, and reference.</string>
+    <string name="official_seal_title">Official ASSSIE version</string>
+    <string name="official_seal_detail">Verified signature</string>
+    <string name="app_notice_dismiss">Got it</string>
+    <string name="brand_by_asssie">by ASSSIE</string>
+    <string name="settings_tiktok_title">TikTok</string>
+    <string name="settings_tiktok_detail">@devconhijos</string>
 </resources>

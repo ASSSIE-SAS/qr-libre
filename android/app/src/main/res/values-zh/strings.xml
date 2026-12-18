@@ -571,4 +571,10 @@
     <string name="receipt_validation_settings_detail">扫描 Nequi 收据上的二维码。</string>
     <string name="privacy_receipt_title">验证凭证（可选）</string>
     <string name="privacy_receipt_body">如果扫描 Nequi 收据上的二维码，二维码内容会发送到 ASSSIE SAS 后端，后端会查询 Nequi API 验证付款。不会保存原始二维码或付款人姓名；如果付款是新的，会作为观察记录保存金额、日期和参考号。</string>
+    <string name="official_seal_title">ASSSIE 官方版本</string>
+    <string name="official_seal_detail">签名已验证</string>
+    <string name="app_notice_dismiss">知道了</string>
+    <string name="brand_by_asssie">by ASSSIE</string>
+    <string name="settings_tiktok_title">TikTok</string>
+    <string name="settings_tiktok_detail">@devconhijos</string>
 </resources>
