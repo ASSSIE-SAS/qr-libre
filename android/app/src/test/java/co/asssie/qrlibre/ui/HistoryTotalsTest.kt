@@ -193,6 +193,30 @@ class HistoryTotalsTest {
     }
 
     @Test
+    fun matchingReceiptAndEmailWithinWindowCountOnce() {
+        val rows = listOf(
+            capture(
+                epochMs = 100_000L,
+                verified = true,
+                body = "Te enviaron \$20.000.",
+                source = CaptureSource.RECEIPT,
+            ),
+            capture(
+                epochMs = 145_000L,
+                verified = true,
+                packageName = EMAIL_MIRROR_PACKAGE,
+                body = "Te enviaron \$20.000.",
+                source = CaptureSource.EMAIL,
+            ),
+        )
+
+        val totals = todayVerifiedTotals(rows, classify) { 2_000_000L }
+
+        assertEquals(1L, totals.count)
+        assertEquals(2_000_000L, totals.totalMinor)
+    }
+
+    @Test
     fun twoDistinctSameAmountPaymentsCountSeparately() {
         val rows = listOf(
             capture(epochMs = 100_000L, verified = true, body = "Te enviaron \$20.000."),

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="240" viewBox="0 0 600 240">
+  <title>by ASSSIE</title>
+  <desc>Brand lockup for QR Libre splash and footer. Uses Geist Medium and Geist Bold.</desc>
+  <style>
+    @font-face { font-family: Geist; font-weight: 500; src: url('../../android/app/src/main/res/font/geist_medium.ttf'); }
+    @font-face { font-family: Geist; font-weight: 700; src: url('../../android/app/src/main/res/font/geist_bold.ttf'); }
+    .by { font: 500 42px Geist, sans-serif; fill: #000000; }
+    .name { font: 700 76px Geist, sans-serif; letter-spacing: 4px; fill: #000000; }
+  </style>
+  <rect x="96" y="87" width="126" height="66" rx="33" fill="#C8FF00" />
+  <text x="159" y="133" text-anchor="middle" class="by">by</text>
+  <text x="244" y="139" class="name">ASSSIE</text>
+</svg>

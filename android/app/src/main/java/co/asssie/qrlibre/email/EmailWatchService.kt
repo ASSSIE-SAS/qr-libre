@@ -317,7 +317,7 @@ class EmailWatchService : Service() {
             }
             cursor = observation.seq
             setting.lastSeq = cursor
-            if (!emailObservationHandling(observation).announce) return@forEach
+            if (!shouldAnnounceEmailObservation(observation)) return@forEach
             if (isLateObservation(observation.occurredAt, System.currentTimeMillis())) {
                 late++
             } else {
@@ -405,8 +405,8 @@ class EmailWatchService : Service() {
         )
         val pairing = PairingStore(this)
         val role = pairing.role()
-        val delivered = if (shouldForwardEmail(role)) forwardToAccessory(message) else false
-        if (shouldSpeakEmailHere(
+        val delivered = if (shouldForwardCredit(role)) forwardToAccessory(message) else false
+        if (shouldSpeakCreditHere(
                 role = role,
                 peer = pairing.peer(),
                 enabled = pairing.announceLocal(),

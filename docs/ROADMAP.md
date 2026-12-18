@@ -11,9 +11,9 @@
 - [x] Offline SQLite (`CapturesDb`) history; TTS; display merchant's issued Bre-B QR.
 - [ ] Tests: false positive rate, missing notifications, latency, device reboots.
 
-## Milestone 2 - Rust sync backend (repositorio privado)
-- [x] Authenticated device registration, HTTPS only, revocable credentials (`DeviceTokenStore`, `/v1/pair/*`).
-- [x] PostgreSQL multi-tenant event store, audit log, idempotency keys (`qr-libre-backend`).
+## Milestone 2 - Servicio de correo (repositorio privado)
+- [x] Registro de dispositivo autenticado, solo HTTPS y credenciales revocables.
+- [x] Almacenamiento multi-comercio, registro de auditoría y claves de idempotencia.
 - [ ] Background sync, report reconciliation states without claiming bank verification (polling en `EmailWatchService` hecho; push y conciliación pendientes).
 
 ## Milestone 3 - Official confirmations

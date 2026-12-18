@@ -138,6 +138,7 @@ internal fun HistoryScreen(
     onOpenApps: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenPairing: () -> Unit,
+    onOpenReceipt: (() -> Unit)? = null,
     onSelectTab: ((RootTab) -> Unit)? = null,
     loadAllowed: () -> Boolean = { true },
     rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
@@ -563,6 +564,7 @@ internal fun HistoryScreen(
                         connectingGraceExpired = connectingGraceExpired,
                         onSelectTab = onSelectTab,
                         onOpenSettings = onOpenSettings,
+                        onOpenReceipt = onOpenReceipt,
                         detailsExpanded = homeDetailsExpanded,
                         onOpenDetails = { homeDetailsExpanded = !homeDetailsExpanded },
                     )
@@ -864,6 +866,7 @@ private fun HeroCard(
     topTabs: (@Composable () -> Unit)? = null,
     onSelectTab: ((RootTab) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
+    onOpenReceipt: (() -> Unit)? = null,
     detailsExpanded: Boolean = false,
     onOpenDetails: () -> Unit = {},
 ) {
@@ -889,6 +892,7 @@ private fun HeroCard(
             topTabs = topTabs,
             onSelectTab = onSelectTab,
             onOpenSettings = onOpenSettings,
+            onOpenReceipt = onOpenReceipt,
             detailsExpanded = detailsExpanded,
             onOpenDetails = onOpenDetails,
         )
@@ -936,6 +940,7 @@ private fun HeroCard(
                 topTabs = topTabs,
                 onSelectTab = onSelectTab,
                 onOpenSettings = onOpenSettings,
+                onOpenReceipt = onOpenReceipt,
                 detailsExpanded = detailsExpanded,
                 onOpenDetails = onOpenDetails,
             )
@@ -968,6 +973,7 @@ private fun HeroCard(
             topTabs = topTabs,
             onSelectTab = onSelectTab,
             onOpenSettings = onOpenSettings,
+            onOpenReceipt = onOpenReceipt,
             detailsExpanded = detailsExpanded,
             onOpenDetails = onOpenDetails,
         )
@@ -1067,6 +1073,7 @@ private fun ActiveSummary(
     topTabs: (@Composable () -> Unit)? = null,
     onSelectTab: ((RootTab) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
+    onOpenReceipt: (() -> Unit)? = null,
     detailsExpanded: Boolean = false,
     onOpenDetails: () -> Unit = {},
 ) {
@@ -1229,6 +1236,20 @@ private fun ActiveSummary(
                 )
             }
             DetailsLink(onClick = onOpenDetails, expanded = detailsExpanded)
+            onOpenReceipt?.let { openReceipt ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    LemonActionButton(
+                        iconRes = R.drawable.ic_qr,
+                        label = stringResource(R.string.receipt_validation_title),
+                        onClick = openReceipt,
+                    )
+                }
+            }
         }
     }
 }
@@ -1623,11 +1644,11 @@ internal fun CaptureLabelPill(text: String) {
     }
 }
 
-@androidx.compose.runtime.Composable
 internal fun captureLabelText(label: CaptureLabel): Int = when (label) {
     CaptureLabel.UNVERIFIED -> R.string.history_label_unverified
     CaptureLabel.EMAIL -> R.string.history_label_email
     CaptureLabel.IMPORTED -> R.string.history_label_imported
+    CaptureLabel.RECEIPT -> R.string.history_label_receipt
     CaptureLabel.NONE -> error("no label")
 }
 

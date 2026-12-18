@@ -583,6 +583,7 @@ internal fun speechStringsOf(context: Context): SpeechStrings =
         noticeFrom = context.getString(R.string.speech_notice_from),
         notice = context.getString(R.string.speech_notice),
         paymentReceived = context.getString(R.string.speech_payment_received),
+        paymentValidated = context.getString(R.string.receipt_validation_speech),
         currency = context.getString(R.string.speech_currency),
     )
 
@@ -630,6 +631,7 @@ internal class AndroidCueSink(context: Context) : CueSink {
      * cross-channel gate before publishing.
      */
     override fun plan(notice: LocalNotice): CuePlan? {
+        notice.forcedText?.let { return CuePlan(text = it, withCue = false) }
         val announcement = localAnnouncement(notice.packageName, notice.message, speech)
         val text = announcement.text ?: return null
         return CuePlan(text = text, withCue = announcement.cue)

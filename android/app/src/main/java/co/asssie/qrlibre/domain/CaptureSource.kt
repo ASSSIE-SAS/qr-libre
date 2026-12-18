@@ -7,6 +7,7 @@ enum class CaptureSource(val wire: String) {
     NOTIFICATION("notification"),
     EMAIL("email"),
     IMPORTED("imported"),
+    RECEIPT("receipt"),
     ;
 
     companion object {

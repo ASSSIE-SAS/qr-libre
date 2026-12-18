@@ -70,6 +70,27 @@ class LegalTextsTest {
         }
     }
 
+    @Test
+    fun theAvisoAndPolicyDiscloseNequiReceiptValidation() {
+        val receiptDocs = (docs + raw).filter { file ->
+            "aviso" in file.name || "politica" in file.name
+        }
+        receiptDocs.forEach { file ->
+            val text = file.readText()
+            assertTrue("${file.name} does not mention Nequi", text.contains("Nequi"))
+            assertTrue("${file.name} does not mention the receipt QR", text.contains("QR"))
+            assertTrue(
+                "${file.name} does not say the raw QR is not stored",
+                text.contains("no se guarda", ignoreCase = true) ||
+                    text.contains("no se almacena", ignoreCase = true),
+            )
+            assertTrue(
+                "${file.name} does not say the payer name is not stored",
+                text.contains("nombre del pagador", ignoreCase = true),
+            )
+        }
+    }
+
     /**
      * The policy promises that an unlinked phone asks Google for nothing.
      * Firebase registers on first launch by default, so the promise depends on

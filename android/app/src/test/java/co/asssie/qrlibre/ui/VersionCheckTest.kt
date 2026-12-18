@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.ui
 
+import co.asssie.qrlibre.data.network.AppNotice
 import co.asssie.qrlibre.data.network.AppVersionInfo
 import co.asssie.qrlibre.domain.LegalGate
 import org.junit.Assert.assertEquals
@@ -133,6 +134,16 @@ class VersionCheckTest {
     @Test
     fun acceptingTheLegalVersionEnablesTheUpdateCheck() {
         assertTrue(shouldCheckForUpdates(LegalGate.LEGAL_VERSION))
+    }
+
+    @Test
+    fun aNoticeIsShownUnlessItsIdWasDismissed() {
+        val notice = AppNotice("n1", "Hola")
+
+        assertEquals(notice, noticeToShow(notice, dismissedId = null))
+        assertEquals(notice, noticeToShow(notice, dismissedId = "n0"))
+        assertNull(noticeToShow(notice, dismissedId = "n1"))
+        assertNull(noticeToShow(null, dismissedId = null))
     }
 
     @Test

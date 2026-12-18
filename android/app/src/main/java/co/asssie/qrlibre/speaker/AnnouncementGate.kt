@@ -16,7 +16,7 @@ package co.asssie.qrlibre.speaker
  */
 object AnnouncementGate {
 
-    enum class Source { NOTIFICATION, EMAIL }
+    enum class Source { NOTIFICATION, EMAIL, RECEIPT }
 
     /** Long enough for a bank email to land, short enough not to hide a sale. */
     const val WINDOW_MS = 120_000L
@@ -41,6 +41,18 @@ object AnnouncementGate {
         }
         entries.add(Entry(amountMinor, source.name, nowMillis))
         return true
+    }
+
+    /**
+     * Records a manual receipt validation. The owner asked for this scan on
+     * purpose, so an earlier notification entry (which may have stayed silent)
+     * must not hide it; any later channel for the same payment pairs with it.
+     */
+    @Synchronized
+    fun recordManualValidation(amountMinor: Long, nowMillis: Long) {
+        entries.removeAll { nowMillis - it.atMillis > WINDOW_MS }
+        entries.removeAll { it.amountMinor == amountMinor }
+        entries.add(Entry(amountMinor, Source.RECEIPT.name, nowMillis))
     }
 
     /** Clears the pairing state; exposed for tests and process-level resets. */

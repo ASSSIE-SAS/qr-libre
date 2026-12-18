@@ -4,7 +4,7 @@ Objective: take real device screenshots of the new features, fix the repository
 docs (README/AGENTS), bump the app to 0.8.15, publish signed full and lite
 releases, and update the public landing with the new features and captures.
 Branch: `feat/radar-4x1000`; delivery: feature PR, release PR, two GitHub
-releases, backend LATEST_APP_VERSION, landing PR. Runner: Android Gradle unit
+releases, published version notice, landing PR. Runner: Android Gradle unit
 tests + debug/release builds, landing `npm run verify`.
 
 ## Specs
@@ -16,8 +16,8 @@ tests + debug/release builds, landing `npm run verify`.
   llaves Bre-B ni secretos de emparejamiento; guardadas en `.github/assets` y en
   la landing.
 - S2: Versión 0.8.15 (versionCode 25) publicada: releases firmadas full y lite
-  con mapping, auditoría de permisos/versión/edición/firma y backend
-  `LATEST_APP_VERSION=0.8.15` (`MIN` sigue suave).
+  con mapping, auditoría de permisos/versión/edición/firma y aviso de versión
+  publicado (actualización mínima suave).
 - S3: Landing pública actualizada: contenido de QR Libre con Cuentas/Radar
   4×1000 y sincronización del parlante, sección de capturas, FAQ actualizada,
   `latest-release.json` en 0.8.15, `npm run verify` verde y despliegue.
@@ -31,7 +31,7 @@ tests + debug/release builds, landing `npm run verify`.
 
 - T1 | S1 | done | capturas reales tomadas; sin datos personales; `poco-account-detail` descartada por nombre personal.
 - T2 | S4,S5 | done | versionCode 25 / 0.8.15; README y AGENTS actualizados; Ajustes re-capturado con 0.8.15.
-- T3 | S2 | done | feature PR #263 mergeado (2150ccc); build firmado full/lite; auditorías de release verdes; releases v0.8.15-android y v0.8.15-lite-android; backend LATEST_APP_VERSION=0.8.15.
+- T3 | S2 | done | feature PR #263 mergeado (2150ccc); build firmado full/lite; auditorías de release verdes; releases v0.8.15-android y v0.8.15-lite-android; aviso de versión publicado.
 - T4 | S3 | done | landing PR #21 mergeado (a943d65); deploy público verificado; `npm run verify` verde.
 
 ## Log

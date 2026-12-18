@@ -185,6 +185,11 @@ class ResourceStringsTest {
             strings.paymentReceived,
             entries.value("speech_payment_received"),
         )
+        assertEquals(
+            "$folder receipt_validation_speech",
+            strings.paymentValidated,
+            entries.value("receipt_validation_speech"),
+        )
         assertEquals("$folder speech_currency", strings.currency, entries.value("speech_currency"))
     }
 

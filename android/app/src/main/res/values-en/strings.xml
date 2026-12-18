@@ -239,6 +239,7 @@
     <string name="history_label_unverified">Unverified</string>
     <string name="history_label_email">Via email</string>
     <string name="history_label_imported">Imported</string>
+    <string name="history_label_receipt">Receipt</string>
     <string name="capture_detail_back">Back</string>
     <string name="capture_detail_copy">Copy text</string>
     <string name="capture_detail_copied">Text copied.</string>
@@ -566,4 +567,37 @@
     <string name="portfolio_how_title">How it\'s calculated</string>
     <string name="portfolio_how_body">The 4×1000 (0.4%) is estimated on this month\'s outflows above the exempt allowance: 350 UVT if the savings account is marked or 65 UVT in a low-amount deposit. Checking accounts and unmarked savings accounts pay from the first peso.</string>
     <string name="portfolio_received_how_body">Adds up verified payments received this month from apps or email. It does not count unverified notices or duplicate payments.</string>
+
+    <string name="receipt_validation_title">Validate receipt</string>
+    <string name="receipt_validation_intro">Scan the QR on the Nequi receipt. If the payment is valid and new, it is added to your history; if it was already recorded, the app lets you know.</string>
+    <string name="receipt_validation_scan">Scan receipt</string>
+    <string name="receipt_validation_scan_prompt">Scan the QR on the Nequi receipt</string>
+    <string name="receipt_validation_validating">Validating receipt…</string>
+    <string name="receipt_validation_scan_again">Scan another</string>
+    <string name="receipt_validation_unpaired_title">Link this phone first</string>
+    <string name="receipt_validation_unpaired_body">Receipt validation uses the backend. Go to Validation and link your phone.</string>
+    <string name="receipt_validation_open_validation">Go to Validation</string>
+    <string name="receipt_validation_result_registered_title">Payment validated and recorded</string>
+    <string name="receipt_validation_result_registered_body">The %1$s payment was recorded.</string>
+    <string name="receipt_validation_result_duplicate_title">Duplicate payment</string>
+    <string name="receipt_validation_result_duplicate_body">This payment was already recorded.</string>
+    <string name="receipt_validation_result_duplicate_channel">It was already recorded via %1$s.</string>
+    <string name="receipt_validation_channel_email">email</string>
+    <string name="receipt_validation_channel_notification">notification</string>
+    <string name="receipt_validation_channel_receipt">previous scan</string>
+    <string name="receipt_validation_result_failed_title">Transfer unsuccessful</string>
+    <string name="receipt_validation_result_failed_body">Check the Nequi app.</string>
+    <string name="receipt_validation_unavailable">Could not validate the receipt. Check your internet connection and try again.</string>
+    <string name="receipt_validation_unauthorized">This phone is not linked. Go to Validation to connect it.</string>
+    <string name="receipt_validation_settings_detail">Scan the QR on the Nequi receipt.</string>
+    <string name="privacy_receipt_title">Validate receipts (optional)</string>
+    <string name="privacy_receipt_body">If you scan the QR on a Nequi receipt, the QR content goes to the ASSSIE SAS backend, which queries the Nequi API to verify the payment. The raw QR and the payer name are not stored; if the payment is new, it is stored as an observation with amount, date, and reference.</string>
+    <string name="official_seal_title">Official ASSSIE version</string>
+    <string name="official_seal_detail">Verified signature</string>
+    <string name="app_notice_dismiss">Got it</string>
+    <string name="brand_by_asssie">by ASSSIE</string>
+    <string name="settings_tiktok_title">TikTok</string>
+    <string name="settings_tiktok_detail">@devconhijos</string>
+    <string name="receipt_validation_speech">Validation notice, %1$d pesos</string>
+    <string name="receipt_validation_duplicate_speech">Duplicate payment.</string>
 </resources>

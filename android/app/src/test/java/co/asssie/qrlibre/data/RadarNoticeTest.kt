@@ -2,6 +2,7 @@ package co.asssie.qrlibre.data
 
 import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.data.network.ObservationStatus
+import co.asssie.qrlibre.domain.DAVIPLATA_PACKAGE
 import co.asssie.qrlibre.domain.EMAIL_MIRROR_PACKAGE
 import co.asssie.qrlibre.domain.NEQUI_PACKAGE
 import co.asssie.qrlibre.domain.RadarRecord
@@ -100,6 +101,17 @@ class RadarNoticeTest {
                 1_766_000_000_000L,
             ),
         )
+    }
+
+    @Test fun verifiedDaviplataIncomingNoticeRegistersAccount() {
+        val account = radarAccountForPaymentNotice(
+            DAVIPLATA_PACKAGE,
+            "Daviplata",
+            "Recibiste \$172 desde una cuenta Davivienda. Usalos para pagar, comprar y mucho más!",
+            true,
+        )!!
+        assertEquals("daviplata", account.entityKey)
+        assertEquals("Daviplata", account.displayName)
     }
 
     @Test fun verifiedNequiIncomingNoticeRegistersAccount() {

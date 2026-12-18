@@ -52,6 +52,7 @@ import co.asssie.qrlibre.data.preferences.DayCutoffStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.preferences.LegalStore
+import co.asssie.qrlibre.data.persistence.OfficialInstall
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.network.AppVersionInfo
 import co.asssie.qrlibre.data.preferences.PairingStore
@@ -77,6 +78,7 @@ internal fun SettingsScreen(
     onOpenPairing: () -> Unit,
     onOpenDisplay: () -> Unit,
     onOpenValidation: () -> Unit,
+    onOpenReceipt: () -> Unit,
     onOpenPrivacy: () -> Unit,
     onOpenLegal: () -> Unit,
     onOpenData: () -> Unit,
@@ -86,6 +88,7 @@ internal fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val official = remember(context) { OfficialInstall.isOfficial(context) }
     val configVersion by ConfigEvents.version.collectAsStateWithLifecycle()
     // Read on entry, so returning from Emparejamiento shows the current role
     // and peer. Leaving Settings drops this state with the composition.
@@ -183,6 +186,9 @@ internal fun SettingsScreen(
                             onOpenValidation = onOpenValidation,
                         )
                     }
+                    add {
+                        ReceiptSettingsRow(onOpenReceipt = onOpenReceipt)
+                    }
                 }
                 if (!isLite && isCapture) {
                     add {
@@ -270,6 +276,9 @@ internal fun SettingsScreen(
                             onOpenValidation = onOpenValidation,
                         )
                     }
+                    add {
+                        ReceiptSettingsRow(onOpenReceipt = onOpenReceipt)
+                    }
                 }
                 SettingsSectionCard(
                     title = stringResource(R.string.settings_section_devices),
@@ -278,6 +287,17 @@ internal fun SettingsScreen(
             }
 
             val legalRows = buildList<@Composable () -> Unit> {
+                if (official) {
+                    add {
+                        OfficialSealBadge(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 56.dp)
+                                .padding(horizontal = 20.dp, vertical = 14.dp),
+                            showDetail = true,
+                        )
+                    }
+                }
                 add {
                     SettingsRow(
                         title = stringResource(R.string.settings_check_updates),
@@ -336,6 +356,13 @@ internal fun SettingsScreen(
                         onClick = onOpenLegal,
                     )
                 }
+                add {
+                    SettingsRow(
+                        title = stringResource(R.string.settings_tiktok_title),
+                        detail = stringResource(R.string.settings_tiktok_detail),
+                        onClick = { openTikTok(context) },
+                    )
+                }
             }
             SettingsSectionCard(
                 title = stringResource(R.string.settings_section_legal),
@@ -354,6 +381,11 @@ internal fun SettingsScreen(
             SettingsSectionCard(
                 title = stringResource(R.string.settings_section_data),
                 rows = dataRows,
+            )
+            BrandFooter(
+                onOpenTikTok = { openTikTok(context) },
+                showTikTok = false,
+                modifier = Modifier.padding(top = 22.dp),
             )
         }
     }
@@ -538,6 +570,15 @@ private fun ValidationSettingsRow(
         ),
         enabled = validationAvailable,
         onClick = { if (validationAvailable) onOpenValidation() },
+    )
+}
+
+@Composable
+private fun ReceiptSettingsRow(onOpenReceipt: () -> Unit) {
+    SettingsRow(
+        title = stringResource(R.string.receipt_validation_title),
+        detail = stringResource(R.string.receipt_validation_settings_detail),
+        onClick = onOpenReceipt,
     )
 }
 
