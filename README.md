@@ -141,7 +141,7 @@ Lo que sigue es lo que la versión 0.8.15 hace de verdad, y lo que deliberadamen
 - **Sin cuenta.** Abres la app y ya.
 - **Sin anuncios, nunca.**
 - **Sin internet salvo la validación por correo opcional y la consulta de versión.** La validación se activa a mano y se puede desconectar y revocar cuando quieras.
-- **Tu historial es tuyo.** Se guarda en el teléfono y no se envía a ningún servidor. La validación por correo lee observaciones del backend, no tu historial local.
+- **Tu historial es tuyo.** Se guarda en el teléfono y no se envía a ningún servidor. La validación por correo lee observaciones del servicio, no tu historial local.
 - **Honestidad con el dato.** Un aviso es una observación, no un pago confirmado.
 - **Para todas las personas.** Voz, texto grande, alto contraste y etiquetas para TalkBack.
 - **Cuida tus datos móviles.** Nada se actualiza en segundo plano.
@@ -202,9 +202,9 @@ La APK de depuración de cada edición queda en `android/app/build/outputs/apk/f
 
 Para firmar una versión de release necesitas tu propio keystore, fuera del repositorio. El proyecto lo busca en `keystore.properties` o en la ruta que indique `QR_LIBRE_KEYSTORE_PROPERTIES`. Si falta ese archivo o alguno de sus campos, las tareas de empaquetado/firma de release fallan explícitamente; nunca producen un APK sin firmar ni usan la llave de depuración.
 
-### El backend
+### El servicio de correo
 
-El backend en Rust que ingiere avisos de correo y expone la API vive en el repositorio privado `qr-libre-backend` de la organización. No forma parte de este repositorio ni de su integración continua.
+El servicio que procesa los avisos por correo vive en un repositorio privado de la organización. No forma parte de este repositorio ni de su integración continua.
 
 ## Firmware
 
@@ -225,10 +225,10 @@ La app sigue funcionando sin internet. La validación por correo es opcional:
 
 1. El banco manda un correo por cada pago.
 2. Lo reenvías a tu **dirección de ingesta** (no es tu token).
-3. El backend lo guarda como observación `unverified`.
+3. El servicio lo guarda como observación `unverified`.
 4. Vinculas este teléfono con el **código de emparejamiento** y la app lee solo tus observaciones.
 
-El token no se usa para reenviar: identifica tu comercio para consultar tus pagos, es revocable y se guarda hasheado en el servidor. La app lo guarda en el Keystore del teléfono y no sube el texto de las notificaciones.
+El token no se usa para reenviar: identifica tu comercio para consultar tus pagos, es revocable y se guarda protegido en el servidor. La app lo guarda en el Keystore del teléfono y no sube el texto de las notificaciones.
 
 Un correo no es una confirmación bancaria: es una observación con procedencia. La app lo mostrará como **“observado por correo”**, nunca como pago confirmado.
 
@@ -267,7 +267,7 @@ En corto: los avisos se leen y se guardan en el teléfono y no se envían a ning
    Debe terminar con código 0 y `Signing certificate continuity passed`. Si la firma cambia, no publiques: las instalaciones existentes no podrían actualizarse normalmente.
 4. Conserva el mapa de R8 de cada edición para desofuscar trazas de producción: quedan en `android/app/build/outputs/mapping/fullRelease/mapping.txt` y `android/app/build/outputs/mapping/liteRelease/mapping.txt`.
 5. Publica **dos releases**, una APK cada una: `v<versión>-android` (full) y `v<versión>-lite-android` (lite), y adjunta el `mapping.txt` correspondiente con el nombre `mapping-<versión>-<full|lite>.txt` (`gh release upload <tag> ...`). La auditoría solo cuenta `*.apk`, así que un `.txt` adjunto no la rompe.
-6. En el servidor, actualiza `LATEST_APP_VERSION=<versión>` en el `.env` y recrea la API (`docker compose up -d --no-deps api`). Las apps instaladas muestran el aviso de versión nueva. Si la versión vieja deja de ser segura, sube también `MIN_APP_VERSION` para que el aviso sea obligatorio.
+6. Avisa al servicio de versiones que hay una versión nueva (paso fuera de este repositorio). Las apps instaladas muestran el aviso de versión nueva; si la versión vieja deja de ser segura, ese mismo servicio puede marcar la actualización como obligatoria.
 7. Actualiza los enlaces de Descarga de este README.
 
 El aviso de versión existe desde la 0.8.1: una 0.8.0 no puede avisar que hay una 0.8.1.
