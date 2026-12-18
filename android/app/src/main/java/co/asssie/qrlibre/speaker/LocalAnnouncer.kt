@@ -17,7 +17,12 @@ import kotlinx.coroutines.launch
  * [packageName] travels with the message because the payment rule needs the
  * exact source, and the Bluetooth [CaptureMessage] carries only the app label.
  */
-data class LocalNotice(val packageName: String, val message: CaptureMessage)
+data class LocalNotice(
+    val packageName: String,
+    val message: CaptureMessage,
+    /** A fixed sentence for a foreground result; captured notices leave it null. */
+    val forcedText: String? = null,
+)
 
 /**
  * One announcement decided and ready to play: [text] is the sentence and
@@ -92,6 +97,24 @@ object LocalAnnouncer {
     /** Queues [message]; called only after the row exists in the table. */
     fun publish(packageName: String, message: CaptureMessage) {
         notices.trySend(LocalNotice(packageName, message))
+    }
+
+    /** Queues a fixed sentence for a foreground result, such as a duplicate scan. */
+    fun publishSpeech(text: String) {
+        notices.trySend(
+            LocalNotice(
+                packageName = "",
+                message = CaptureMessage(
+                    id = 0,
+                    app = "",
+                    title = "",
+                    body = "",
+                    epochMs = 0,
+                    verdict = null,
+                ),
+                forcedText = text,
+            ),
+        )
     }
 
     /**

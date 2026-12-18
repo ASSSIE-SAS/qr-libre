@@ -666,6 +666,7 @@ internal class AndroidCueSink(context: Context) : CueSink {
      * cross-channel gate before publishing.
      */
     override fun plan(notice: LocalNotice): CuePlan? {
+        notice.forcedText?.let { return CuePlan(text = it, withCue = false) }
         val announcement = localAnnouncement(notice.packageName, notice.message, speech)
         val text = announcement.text ?: return null
         return CuePlan(text = text, withCue = announcement.cue)
