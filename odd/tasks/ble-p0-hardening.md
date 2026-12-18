@@ -5,7 +5,7 @@ Status: in progress. TDD ON. User authorized the P0 fixes on 2026-12-02.
 
 ## Why
 
-The capture -> speaker/display link sent the full notification `title` and
+The capture -> speaker link sent the full notification `title` and
 `body` as plaintext JSON with an HMAC. That protected authenticity but not
 confidentiality, and the speaker accepted any subscriber without bonding.
 The speaker also read the whole body of every selected notification instead of
@@ -29,7 +29,7 @@ could turn a beta utility into a real incident at a merchant's counter.
 - The spoken/local copy no longer says "Pago recibido"; it says "Aviso de pago".
 - The in-app privacy copy discloses that only the amount leaves the phone over
   Bluetooth to the paired second device, encrypted.
-- README, pairing contract and ESP32 contract are updated to the new wire.
+- README and pairing contract are updated to the new wire.
 - Release note: this wire is incompatible with 0.5.1. The next release must be
   0.6.0 (versionCode 7) and both phones must be updated and re-paired. This
   branch does not bump the build version; the release commit does.
@@ -55,7 +55,7 @@ could turn a beta utility into a real incident at a merchant's counter.
 - [x] Add `speakerAnnouncement` and wire it into `SpeakerService`; remove the
       body-reading path from speaker mode.
 - [x] Change `speech_payment_received` in es/en/zh and update fixtures/tests.
-- [x] Update privacy strings, README, pairing task and ESP32 contract.
+- [x] Update privacy strings, README and pairing task.
 - [x] Run `./gradlew testDebugUnitTest` and report the exact result.
 
 ## Acceptance
@@ -80,7 +80,7 @@ could turn a beta utility into a real incident at a merchant's counter.
   `android.permission.INTERNET` is absent.
 - Two-phone BLE test on hardware: pending. The unit surface covers the wire,
   the crypto, the counter and the speaker gate; Bluetooth itself still needs a
-  real capture phone + speaker/display pass.
+  real capture phone + speaker pass.
 
 ## Residual risk after this change
 

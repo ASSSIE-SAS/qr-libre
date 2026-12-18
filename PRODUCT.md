@@ -9,8 +9,8 @@ product
 Colombian small merchants and independent workers who receive QR payments while
 they keep working with their hands full. They open the app in a hurry, in
 bright daylight or behind a counter, to answer one question: how much came in
-today, and did the announcement sound? They also include a second phone or
-display used as a speaker, and email-only (lite) users.
+today, and did the announcement sound? They also include a second phone used as a speaker,
+and email-only (lite) users.
 
 ## Product Purpose
 

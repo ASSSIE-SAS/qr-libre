@@ -7,7 +7,7 @@ Cada regla vive en un solo documento:
 
 Si una regla técnica cambia, cámbiala aquí. Si cambia el flujo, cámbialo en `CONTRIBUTING.md`.
 
-> **Este repositorio es público.** Nunca publiques aquí detalles internos del protocolo BLE privado de `qr-libre-firmware`, vulnerabilidades explotables sin parchear ni datos reales de comercios (llaves Bre-B reales, capturas, correos o seriales de teléfonos de prueba).
+> **Este repositorio es público.** Nunca publiques aquí detalles de repositorios privados de la organización, vulnerabilidades explotables sin parchear ni datos reales de comercios (llaves Bre-B reales, capturas, correos o seriales de teléfonos de prueba).
 
 ## Mapa del código
 
@@ -15,15 +15,15 @@ Si una regla técnica cambia, cámbiala aquí. Si cambia el flujo, cámbialo en 
 |---|---|
 | `android/app/src/main/java/co/asssie/qrlibre/data/` | Almacenamiento (`CapturesDb`, `EmailObservationsDb`, `RadarStore`, `PairingStore`, `SpeakerCreditStore`, `DeviceTokenStore`, `KeystoreSecrets`), parser (`PaymentNotice`, `BreBPayload`), cliente HTTPS (`BackendClient`) |
 | `android/app/src/main/java/co/asssie/qrlibre/notifications/` | `QrLibreNotificationListener` (solo `full`), `ProviderVerifier` (pinning SHA-256) |
-| `android/app/src/main/java/co/asssie/qrlibre/bluetooth/` | `CaptureBroadcaster`, `CaptureReceiver`, `DisplayPairer` |
-| `android/app/src/main/java/co/asssie/qrlibre/pairing/` | Formato de tramas `v2:` (`FrameCrypto`, `CapturePayloadParser`, `DisplayPairing`) |
+| `android/app/src/main/java/co/asssie/qrlibre/bluetooth/` | `CaptureBroadcaster`, `CaptureReceiver` |
+| `android/app/src/main/java/co/asssie/qrlibre/pairing/` | Formato de tramas `v2:` (`FrameCrypto`, `CapturePayloadParser`) |
 | `android/app/src/main/java/co/asssie/qrlibre/email/` | `EmailWatchService`, `EmailWatchBootReceiver`, cursor y polling |
 | `android/app/src/main/java/co/asssie/qrlibre/speaker/` | `SpeakerService`, `LocalAnnouncer`, `AnnouncementGate` |
 | `android/app/src/main/java/co/asssie/qrlibre/domain/` | Reglas puras: parser (`PaymentNotice`), selección de créditos, Radar/GMF 4×1000, ventanas de día y semana |
 | `android/app/src/main/java/co/asssie/qrlibre/ui/` | Pantallas Compose (`HistoryScreen` para Inicio/Historial, `PortafolioScreen`, `QrScreen`, `SettingsScreen`, `PairingScreen`, `ValidationScreen`, `PrivacyScreen`, `LegalScreen`, `OnboardingScreen`, `LiteOnboardingScreen`) |
 | `android/app/src/lite/` | Overrides de la edición `lite` (sin `NotificationListenerService`) |
 | `.github/release-permissions.txt` | Lista exacta de permisos auditada en cada release (`release-audit.yml`) |
-| `odd/tasks/` | Especificaciones de tareas y contrato público `esp32-display.md` |
+| `odd/tasks/` | Especificaciones de tareas |
 
 ## Reglas técnicas
 
@@ -36,7 +36,8 @@ Si una regla técnica cambia, cámbiala aquí. Si cambia el flujo, cámbialo en 
 ### Secretos, firma y privacidad
 - **Nunca leas, imprimas ni subas:** `keystore.properties`, `*.jks`, `*.apk`, `*.aab`, secretos de emparejamiento reales ni llaves Bre-B reales.
 - Nunca registres en `Log.*` montos, textos de notificaciones, llaves Bre-B, tokens Bearer ni direcciones MAC/secretos.
-- Los reportes de seguridad sobre el enlace BLE o el protocolo con la pantalla se abren en el repositorio privado `ASSSIE-SAS/qr-libre-firmware`, no en las issues públicas de este repositorio.
+- Los reportes de seguridad se envían en privado al equipo de ASSSIE SAS, nunca en las issues públicas de este repositorio.
+- Este repositorio mantiene las funciones actuales de la app. No agregues funciones de administración ni de manejo de hardware.
 
 ### Calidad de código (#290)
 - Capas y fronteras: [`docs/architecture.md`](docs/architecture.md) (ui → domain ← data; `domain/` no importa `android.*`).
@@ -45,5 +46,4 @@ Si una regla técnica cambia, cámbiala aquí. Si cambia el flujo, cámbialo en 
 
 ### Verificación antes de abrir un PR
 1. Desde `android/`: `./gradlew test assembleDebug :app:detekt :app:ktlintCheck` en verde para `full` y `lite` (si no hay JDK/Android SDK en el entorno local, indícalo en el PR y verifica el check de CI), y `python3 scripts/check_file_sizes.py` desde `android/`.
-2. Si cambiaste el contrato público con la pantalla, actualiza `odd/tasks/esp32-display.md` en el mismo cambio.
-3. No dejes archivos temporales (`.kotlin/`, `build/`, `.gradle/`) rastreados en Git.
+2. No dejes archivos temporales (`.kotlin/`, `build/`, `.gradle/`) rastreados en Git.

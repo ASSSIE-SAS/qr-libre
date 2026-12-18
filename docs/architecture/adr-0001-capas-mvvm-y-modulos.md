@@ -89,7 +89,7 @@ data/
   events/        CaptureEvents  SelectionEvents
 
 ui/
-  home/  history/  validation/  pairing/  settings/  display/
+  home/  history/  validation/  pairing/  settings/
   components/  theme/
 ```
 
@@ -112,7 +112,7 @@ Un feature no depende de otro feature. `:core:domain` no declara el plugin de An
 |---|---|
 | MVVM con `UiState` | pantallas con estado |
 | Flujo unidireccional (UDF) | eventos hacia arriba, estado hacia abajo |
-| State holder | `SpeakerSession`, `PairingState`, `DisplayPairing` |
+| State holder | `SpeakerSession`, `PairingState` |
 | Repository | `CapturesDb`, `EmailObservationsDb`, `BackendClient` |
 | Adapter | `CueSink`, `ProviderVerifier`, motor de voz |
 | Strategy | `AnnouncePolicy`, `EmailObservationPolicy` |

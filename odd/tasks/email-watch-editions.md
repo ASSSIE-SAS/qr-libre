@@ -19,7 +19,7 @@ Objective: announce email payments by voice without reading notifications, and s
 ## Tasks
 
 - **T1** — `EmailWatchService` + `EmailWatchSetting` + toggle in Validation. Linked: S1. Route: inline. Commit `bdd00d9`. Done: the service polls for new email observations, speaks new payments and mirrors Nequi into the local history.
-- **T2** — Flavors `full`/`lite`, lite manifest without the listener, lite UI (Inicio = Validación, gear to Settings, hidden Apps/Pairing/Display/Announce). Linked: S2, S3. Route: inline. Commit `afbf5ea`.
+- **T2** — Flavors `full`/`lite`, lite manifest without the listener, lite UI (Inicio = Validación, gear to Settings, hidden Apps/Pairing/Announce). Linked: S2, S3. Route: inline. Commit `afbf5ea`.
 - **T3** — CI audits both editions, asserts the lite boundary, and the release audit checks the edition; README/CONTRIBUTING and the sync copy corrected. Linked: S2, S3, S4, S5. Commits `f454d41`, `eba8449`, `fc92397`. Done.
 - **T4** — Build the signed lite APK, install it on the Xiaomi, confirm Inicio=Validación, no listener, voice and history. Linked: S1, S2, S3. Done on the emulator: package `co.asssie.qrlibre.lite`, Inicio=Validación, no listener, pairing, watch enabled, history row `$7.777` and TTS synthesis observed. Pending on the Xiaomi: MIUI blocks new-package ADB installs (`INSTALL_FAILED_USER_RESTRICTED`); the signed lite APK is on the phone in `Download/qr-libre-lite.apk` for a manual install.
 - **T5** — Privacy policy and site: OTP by email, watch, two editions. Linked: S4. Pending.
@@ -31,7 +31,7 @@ Objective: announce email payments by voice without reading notifications, and s
 - **L2** — «si escuche».
 - **L3** — «si las dos variantes».
 - **E1** — 0.8.0 full installed on the Xiaomi `ace242eb`, paired with an operator code; test payments $1.234 and $4.321 appeared and the user heard the announcement. The phone TTS engine was `null`; set to `com.google.android.tts` / `es-US`.
-- **E3** — Lite validated on the `qrlibre` emulator (Android 15): Settings hides Apps/Pairing/Display/Announce, the watch mirrored `Nequi $7.777` into History, `last_seq` advanced and Google TTS synthesized the line.
+- **E3** — Lite validated on the `qrlibre` emulator (Android 15): Settings hides Apps/Pairing/Announce, the watch mirrored `Nequi $7.777` into History, `last_seq` advanced and Google TTS synthesized the line.
 - **E2** — `./gradlew test assembleDebug` green for both flavors; `aapt2` confirms the lite APK has no `QrLibreNotificationListener` and the full keeps it. Package names are `co.asssie.qrlibre` and `co.asssie.qrlibre.lite`.
 - **E4** — Independent verifier found two CI blockers (`| head -1` under `-o pipefail` exits 141) and flagged the fresh-install cursor flood. Fixed in `eba8449` (capture badging once; prime the cursor; `occurredAt` timestamps) and `fc92397` (drain every history page before priming ends, with `EmailWatchCursorTest`). Recheck: both blockers PASS under `bash --noprofile --norc -eo pipefail`.
 - **L4** — «si y mejoar el home asi como estaba en la otra version con el panel paneas se sincronice no el home aparece el historial y debe estar en la parte de historial y nas bien la sicronicacion y el conectado este en configuracion».
