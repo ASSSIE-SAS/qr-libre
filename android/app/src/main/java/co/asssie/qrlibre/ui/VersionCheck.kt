@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.ui
 
+import co.asssie.qrlibre.data.network.AppNotice
 import co.asssie.qrlibre.data.network.AppVersionInfo
 import co.asssie.qrlibre.domain.LegalGate
 import java.net.URI
@@ -36,6 +37,10 @@ internal fun isNewerVersion(latest: String, current: String): Boolean {
  */
 internal fun shouldCheckForUpdates(acceptedLegalVersion: Int): Boolean =
     LegalGate.canUseDataFeatures(acceptedLegalVersion)
+
+/** The notice to show, or null when absent or already dismissed by id. */
+internal fun noticeToShow(notice: AppNotice?, dismissedId: String?): AppNotice? =
+    notice?.takeIf { it.id.isNotBlank() && it.text.isNotBlank() && it.id != dismissedId }
 
 /** Re-show a dismissed optional update after a day, so it is never lost. */
 internal const val UPDATE_PROMPT_REPEAT_MS = 24 * 60 * 60 * 1000L

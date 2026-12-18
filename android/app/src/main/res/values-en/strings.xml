@@ -556,4 +556,5 @@
     <string name="portfolio_received_how_body">Adds up verified payments received this month from apps or email. It does not count unverified notices or duplicate payments.</string>
     <string name="official_seal_title">Official ASSSIE version</string>
     <string name="official_seal_detail">Verified signature</string>
+    <string name="app_notice_dismiss">Got it</string>
 </resources>

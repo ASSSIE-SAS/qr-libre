@@ -57,12 +57,16 @@ internal enum class ObservationStatus(val wire: String) {
     }
 }
 
+/** Optional message the version service asks every installed app to show. */
+internal data class AppNotice(val id: String, val text: String)
+
 /** What the backend says about the current release. */
 internal data class AppVersionInfo(
     val minimum: String,
     val latest: String,
     val updateUrl: String,
     val message: String,
+    val notice: AppNotice? = null,
 )
 
 /*
@@ -307,11 +311,18 @@ internal class BackendClient(
         if (response.code != 200) return null
         return try {
             val item = JSONObject(response.body)
+            val noticeJson = item.optJSONObject("notice")
+            val notice = noticeJson?.let { raw ->
+                val id = raw.optString("id").trim()
+                val text = raw.optString("text").trim()
+                if (id.isNotEmpty() && text.isNotEmpty()) AppNotice(id, text) else null
+            }
             AppVersionInfo(
                 minimum = item.string("minimum_version"),
                 latest = item.string("latest_version"),
                 updateUrl = item.string("update_url"),
                 message = item.string("message"),
+                notice = notice,
             )
         } catch (_: JSONException) {
             null

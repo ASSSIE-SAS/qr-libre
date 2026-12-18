@@ -564,4 +564,5 @@
     <string name="portfolio_received_how_body">Suma los pagos recibidos verificados del mes, por apps o correo. No cuenta avisos sin verificar ni pagos duplicados.</string>
     <string name="official_seal_title">Versión oficial de ASSSIE</string>
     <string name="official_seal_detail">Firma verificada</string>
+    <string name="app_notice_dismiss">Entendido</string>
 </resources>
