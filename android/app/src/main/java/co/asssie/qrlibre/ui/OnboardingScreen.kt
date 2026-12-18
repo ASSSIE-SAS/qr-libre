@@ -25,14 +25,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import co.asssie.qrlibre.R
+import co.asssie.qrlibre.data.persistence.OfficialInstall
 
 /**
  * Ordered first-run pages. Kept pure so the transition is unit-tested without
@@ -74,6 +77,8 @@ internal fun OnboardingScreen(
     onFinish: (openPairing: Boolean) -> Unit,
 ) {
     var stepIndex by rememberSaveable { mutableStateOf(0) }
+    val context = LocalContext.current
+    val official = remember(context) { OfficialInstall.isOfficial(context) }
     val steps = OnboardingStep.steps(pairingAvailable)
     val step = steps[stepIndex.coerceIn(0, steps.lastIndex)]
     val advance: () -> Unit = {
@@ -110,6 +115,10 @@ internal fun OnboardingScreen(
                     ) {
                         Spacer(Modifier.height(20.dp))
                         OnboardingNote(stringResource(R.string.onboarding_privacy))
+                        if (official) {
+                            Spacer(Modifier.height(12.dp))
+                            OfficialSealBadge()
+                        }
                     }
 
                     OnboardingStep.RADAR -> OnboardingStepHeader(
