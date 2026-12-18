@@ -209,6 +209,10 @@ internal fun OnboardingScreen(
                     }
                 }
             }
+            BrandFooter(
+                onOpenTikTok = { openTikTok(context) },
+                modifier = Modifier.padding(top = 2.dp),
+            )
         }
     }
 }

@@ -143,6 +143,10 @@ internal fun LiteOnboardingScreen(
                     }
                 }
             }
+            BrandFooter(
+                onOpenTikTok = { openTikTok(context) },
+                modifier = Modifier.padding(top = 2.dp),
+            )
         }
     }
 }

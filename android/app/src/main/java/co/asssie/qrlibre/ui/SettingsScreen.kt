@@ -349,6 +349,13 @@ internal fun SettingsScreen(
                         onClick = onOpenLegal,
                     )
                 }
+                add {
+                    SettingsRow(
+                        title = stringResource(R.string.settings_tiktok_title),
+                        detail = stringResource(R.string.settings_tiktok_detail),
+                        onClick = { openTikTok(context) },
+                    )
+                }
             }
             SettingsSectionCard(
                 title = stringResource(R.string.settings_section_legal),
@@ -367,6 +374,11 @@ internal fun SettingsScreen(
             SettingsSectionCard(
                 title = stringResource(R.string.settings_section_data),
                 rows = dataRows,
+            )
+            BrandFooter(
+                onOpenTikTok = { openTikTok(context) },
+                showTikTok = false,
+                modifier = Modifier.padding(top = 22.dp),
             )
         }
     }
