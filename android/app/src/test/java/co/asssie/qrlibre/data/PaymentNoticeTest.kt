@@ -259,4 +259,71 @@ class PaymentNoticeTest {
             assertFalse("still has a dollar sign: $spoken", spoken.contains("$"))
         }
     }
+
+    // Real Daviplata push shared by the owner (2026-12-17): amount in the first
+    // sentence, followed by marketing text.
+    private val daviplataPackage = "com.davivienda.daviplataapp"
+    private val daviplataBody =
+        "Recibiste \$172 desde una cuenta Davivienda. Usalos para pagar, comprar y mucho más! " +
+            "Conoce todo lo que puedes hacer con Daviplata."
+
+    @Test
+    fun parsesTheRealDaviplataCreditNotification() {
+        val notice = parse(packageName = daviplataPackage, title = "Daviplata", body = daviplataBody)
+
+        assertEquals(
+            PaymentNotice(provider = "Daviplata", amountMinor = 17_200L, rawAmount = "172"),
+            notice,
+        )
+        assertEquals(NoticeKind.CREDIT, classifyNotice(daviplataPackage, "Daviplata", daviplataBody))
+        assertEquals(
+            "Aviso de pago, 172 pesos",
+            spokenAmount(notice!!, TestStrings.spanishSpeech.paymentReceived),
+        )
+    }
+
+    @Test
+    fun parsesDaviplataAmountsWithThousandsGrouping() {
+        val notice = parse(
+            packageName = daviplataPackage,
+            title = "Daviplata",
+            body = "Recibiste \$1.250.000 desde una cuenta Davivienda. Usalos para pagar.",
+        )
+
+        assertEquals(125_000_000L, notice!!.amountMinor)
+        assertEquals("1.250.000", notice.rawAmount)
+    }
+
+    @Test
+    fun daviplataCreditRequiresItsExactPackageAndIncomingWording() {
+        assertNull(parse(packageName = nequiPackage, title = "Daviplata", body = daviplataBody))
+        assertNull(parse(packageName = daviplataPackage, title = "Daviplata", body = "Usalos para pagar, comprar y mucho más!"))
+        assertNull(
+            parse(
+                packageName = daviplataPackage,
+                title = "Daviplata",
+                body = "Transaccion exitosa: Recibiste Plata de otra entidad usando Llaves, consulta el detalle.",
+            ),
+        )
+        assertNull(parse(packageName = daviplataPackage, title = "Daviplata", body = "Recibiste \$172. Usalos para pagar."))
+        assertEquals(
+            NoticeKind.UNKNOWN,
+            classifyNotice(daviplataPackage, "Daviplata", "Descarga Daviplata y conoce tus beneficios."),
+        )
+    }
+
+    @Test
+    fun daviplataDebitAndMalformedAmountsStayOut() {
+        assertEquals(
+            NoticeKind.DEBIT,
+            classifyNotice(
+                daviplataPackage,
+                "Daviplata",
+                "Recibiste \$172 desde una cuenta Davivienda. Débito de tu cuenta.",
+            ),
+        )
+        assertNull(parse(packageName = daviplataPackage, title = "Daviplata", body = "Recibiste \$1,000 desde una cuenta Davivienda."))
+        assertNull(parse(packageName = daviplataPackage, title = "Daviplata", body = "Recibiste \$0 desde una cuenta Davivienda."))
+        assertNull(parse(packageName = daviplataPackage, title = "Daviplata", body = "Recibiste \$12.34 desde una cuenta Davivienda."))
+    }
 }

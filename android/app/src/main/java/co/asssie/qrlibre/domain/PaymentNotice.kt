@@ -18,11 +18,14 @@ data class PaymentNotice(val provider: String, val amountMinor: Long, val rawAmo
  */
 enum class NoticeKind { CREDIT, DEBIT, UNKNOWN }
 
-// The only push recognised today. A new provider gets its own exact package,
-// marker and prefix rather than a looser text match, so a lookalike message
-// from another app can never be read as this payment.
+// The pushes recognised today. A provider gets its own exact package, marker
+// and prefix rather than a looser text match, so a lookalike message from
+// another app can never be read as this payment.
 internal const val NEQUI_PACKAGE = "com.nequi.MobileApp"
 private const val NEQUI_PROVIDER = "Nequi"
+private const val DAVIPLATA_PROVIDER = "Daviplata"
+private const val DAVIPLATA_INCOMING_PREFIX = "Recibiste $"
+private const val DAVIPLATA_INCOMING_ORIGIN = " desde una cuenta Davivienda"
 
 /** Synthetic package for a bank payment mirrored from an email observation. */
 internal const val EMAIL_MIRROR_PACKAGE = "co.asssie.qrlibre.email"
@@ -56,8 +59,9 @@ private const val MAX_PESOS_DIGITS = 15
 /**
  * Decides whether a notice is an incoming payment, an outgoing one or unknown.
  *
- * [NoticeKind.CREDIT] is reserved for the exact Nequi Bre-B shape: Nequi's own
- * package, `Bre-B` in the title and a body that starts with `Te enviaron $`.
+ * [NoticeKind.CREDIT] is reserved for the exact recognised push shapes: the
+ * Nequi Bre-B notice (`Bre-B` title and body starting with `Te enviaron $`) and
+ * the Daviplata incoming notice (`Recibiste $… desde una cuenta Davivienda`).
  * Outgoing wording wins over that shape, so a notice that could be both is
  * always a [NoticeKind.DEBIT]. Matching ignores case and accents.
  */
@@ -74,12 +78,20 @@ fun classifyNotice(packageName: String, title: String, body: String): NoticeKind
     // show it where the owner looks, whatever the bank is.
     val mirroredEmail = packageName == EMAIL_MIRROR_PACKAGE &&
         body.trim().startsWith(NEQUI_INCOMING_PREFIX)
-    val credit = nequiPush || mirroredEmail
+    // Real Daviplata push (2026-12-17): "Recibiste $172 desde una cuenta
+    // Davivienda." followed by promotional text. Only the exact package and
+    // incoming wording qualify; the amount is read from the first sentence.
+    val foldedBody = fold(body.trim())
+    val daviplataPush = packageName == DAVIPLATA_PACKAGE &&
+        foldedBody.startsWith(fold(DAVIPLATA_INCOMING_PREFIX)) &&
+        foldedBody.contains(fold(DAVIPLATA_INCOMING_ORIGIN))
+    val credit = nequiPush || mirroredEmail || daviplataPush
     return if (credit) NoticeKind.CREDIT else NoticeKind.UNKNOWN
 }
 
 /**
- * Recognises the one Nequi Bre-B incoming-transfer push and extracts its amount.
+ * Recognises the Nequi Bre-B and Daviplata incoming pushes and extracts their
+ * amount.
  *
  * Returns null unless [classifyNotice] calls the push a credit, which already
  * covers the package, headline, wording and direction. The amount runs up to
@@ -88,6 +100,7 @@ fun classifyNotice(packageName: String, title: String, body: String): NoticeKind
  */
 fun parsePaymentNotice(packageName: String, title: String, body: String): PaymentNotice? {
     if (classifyNotice(packageName, title, body) != NoticeKind.CREDIT) return null
+    if (packageName == DAVIPLATA_PACKAGE) return parseDaviplataCredit(body)
 
     val rest = body.trim().removePrefix(NEQUI_INCOMING_PREFIX)
     val run = rest.takeWhile { it in '0'..'9' || it == '.' }
@@ -108,6 +121,33 @@ fun parsePaymentNotice(packageName: String, title: String, body: String): Paymen
         },
         amountMinor = pesos * 100,
         rawAmount = rawAmount,
+    )
+}
+
+/**
+ * Reads the Daviplata incoming push: `Recibiste $172 desde una cuenta
+ * Davivienda.` followed by marketing text. The amount ends at the space before
+ * the origin sentence, not at a sentence period.
+ */
+private fun parseDaviplataCredit(body: String): PaymentNotice? {
+    val trimmed = body.trim()
+    val dollarIndex = trimmed.indexOf('$')
+    if (dollarIndex < 0) return null
+
+    val after = trimmed.substring(dollarIndex + 1)
+    val run = after.takeWhile { it in '0'..'9' || it == '.' }
+    if (run.isEmpty()) return null
+
+    val remainder = fold(after.substring(run.length))
+    if (!remainder.startsWith(fold(DAVIPLATA_INCOMING_ORIGIN))) return null
+
+    val pesos = parseGroupedPesos(run) ?: return null
+    if (pesos <= 0 || pesos > Long.MAX_VALUE / 100) return null
+
+    return PaymentNotice(
+        provider = DAVIPLATA_PROVIDER,
+        amountMinor = pesos * 100,
+        rawAmount = run,
     )
 }
 
