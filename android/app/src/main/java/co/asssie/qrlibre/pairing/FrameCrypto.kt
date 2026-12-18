@@ -8,7 +8,7 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * The wire format of the capture -> speaker/display link.
+ * The wire format of the capture -> speaker link.
  *
  * `v1:` frames were plaintext JSON plus an HMAC. They exposed the whole
  * notification (including title and body) to any BLE central that subscribed,

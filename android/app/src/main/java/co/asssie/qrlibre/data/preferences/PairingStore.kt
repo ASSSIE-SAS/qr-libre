@@ -24,22 +24,6 @@ class PairingStore(
         context.applicationContext
             .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    private val displayStore =
-        DisplayBondStore(
-            object : DisplayPreferences {
-                override fun read(key: String): String? = prefs.getString(key, null)
-
-                override fun write(
-                    key: String,
-                    value: String?,
-                ) {
-                    val editor = prefs.edit()
-                    if (value == null) editor.remove(key) else editor.putString(key, value)
-                    editor.apply()
-                }
-            },
-        )
-
     /** Defaults to [DeviceRole.CAPTURE] so a fresh install keeps capturing as today. */
     fun role(): DeviceRole =
         when (prefs.getString(KEY_ROLE, null)) {
@@ -222,42 +206,6 @@ class PairingStore(
      * separate field to type or keep in sync with the payload.
      */
     fun breBKeyText(): String? = breBCode()?.let(::breBKey)
-
-    /**
-     * The BLE address of the provisioned external display, or null when no
-     * display is paired or the bond predates the address being stored.
-     *
-     * The address is the display's identity: every board advertises the same
-     * "QR Libre" name, so only the address tells a display from the speaker on
-     * the GATT server.
-     */
-    fun displayAddress(): String? = displayStore.bond()?.address
-
-    /** The human label the display advertised, or null when no display is paired. */
-    fun displayLabel(): String? = displayStore.bond()?.label
-
-    /**
-     * The provisioned external display as the owner saw it. Kept for the
-     * screens; [displayAddress] is the identity used on the link.
-     */
-    fun displayId(): String? = displayLabel()
-
-    /**
-     * Remembers the display that accepted the provisioning write, keeping its
-     * address and its label apart. A blank address is ignored because it can
-     * never match a connection.
-     */
-    fun saveDisplay(
-        address: String,
-        label: String,
-    ) {
-        displayStore.save(address = address, label = label)
-    }
-
-    /** Forgets the external display without touching the speaker peer. */
-    fun clearDisplay() {
-        displayStore.clear()
-    }
 
     /**
      * Observes every persisted pairing change. The speaker service uses it to

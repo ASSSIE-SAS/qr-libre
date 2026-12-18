@@ -27,11 +27,10 @@ internal class SpeakerSession {
         role: DeviceRole,
         peer: PairedPeer?,
         announceLocal: Boolean,
-        displayBonded: Boolean,
     ): SpeakerModes =
         SpeakerModes(
             speaker = shouldRunSpeakerService(role, peer),
-            local = shouldAnnounceLocally(role, peer, announceLocal, displayBonded),
+            local = shouldAnnounceLocally(role, peer, announceLocal),
         )
 
     /** Whether the foreground service still has voice work in the stored state. */
@@ -39,8 +38,7 @@ internal class SpeakerSession {
         role: DeviceRole,
         peer: PairedPeer?,
         announceLocal: Boolean,
-        displayBonded: Boolean,
-    ): Boolean = shouldRunVoiceService(role, peer, announceLocal, displayBonded)
+    ): Boolean = shouldRunVoiceService(role, peer, announceLocal)
 
     /** Seeds the dedupe key with the last message already shown before start. */
     fun seedLastFrame(frame: CaptureFrame?) {

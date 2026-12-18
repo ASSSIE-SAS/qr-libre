@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.notifications.ListenerUiState
@@ -31,8 +30,6 @@ internal fun QrLibreAppShell(
     peerName: String?,
     announcingLocally: Boolean,
     speakerLinked: Boolean,
-    displayBonded: Boolean,
-    displayLinked: Boolean,
     localFallbackEnabled: Boolean,
     speakerState: SpeakerUiState,
     motionEnabled: Boolean,
@@ -98,8 +95,6 @@ internal fun QrLibreAppShell(
                             peerName = peerName,
                             announcingLocally = announcingLocally,
                             speakerLinked = speakerLinked,
-                            displayBonded = displayBonded,
-                            displayLinked = displayLinked,
                             localFallbackEnabled = localFallbackEnabled,
                             speakerState = speakerState,
                             motionEnabled = motionEnabled,
@@ -114,7 +109,6 @@ internal fun QrLibreAppShell(
                             selectedApps = selectedApps,
                             onOpenApps = { state.dest = Dest.APPS },
                             onOpenPairing = { state.dest = Dest.PAIRING },
-                            onOpenDisplay = { state.dest = Dest.DISPLAY },
                             onOpenValidation = {
                                 state.validationParent = Dest.SETTINGS
                                 state.requestValidation()
@@ -142,11 +136,6 @@ internal fun QrLibreAppShell(
                             onBack = { backDestination(Dest.PAIRING)?.let { state.dest = it } },
                         )
 
-                    Dest.DISPLAY ->
-                        DisplayScreen(
-                            onBack = { backDestination(Dest.DISPLAY)?.let { state.dest = it } },
-                        )
-
                     Dest.APPS ->
                         AppsScreen(
                             imeVisible = imeVisible,
@@ -155,12 +144,6 @@ internal fun QrLibreAppShell(
 
                     Dest.PRIVACY ->
                         PrivacyScreen(
-                            displayAvailable =
-                                displayAvailable(
-                                    lite = BuildConfig.LITE,
-                                    enabled = BuildConfig.DISPLAY_ENABLED,
-                                    bonded = state.pairingStore.displayId() != null,
-                                ),
                             onBack = { backDestination(Dest.PRIVACY)?.let { state.dest = it } },
                         )
 

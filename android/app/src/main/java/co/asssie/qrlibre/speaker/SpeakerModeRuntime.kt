@@ -46,8 +46,7 @@ internal class SpeakerModeRuntime(
         role: DeviceRole,
         peer: PairedPeer?,
         announceLocal: Boolean,
-        displayBonded: Boolean,
-    ): Boolean = session.voiceRuns(role, peer, announceLocal, displayBonded)
+    ): Boolean = session.voiceRuns(role, peer, announceLocal)
 
     /**
      * Brings the two modes in line with the store without restarting the
@@ -60,7 +59,6 @@ internal class SpeakerModeRuntime(
                 store.role(),
                 store.peer(),
                 store.announceLocal(),
-                displayBonded = store.displayAddress() != null,
             )
         val wantSpeaker = modes.speaker
         val wantLocal = modes.local
@@ -95,8 +93,7 @@ internal class SpeakerModeRuntime(
         speakerJob = null
         stopLocalCue()
         // Only the speaker client stops. CaptureBroadcaster is process-wide
-        // and stays up: a bonded display depends on the emitter while the
-        // voice is off.
+        // and stays up while the voice is off.
         if (speakerMode) receiver.stop()
         speakerMode = false
         localMode = false

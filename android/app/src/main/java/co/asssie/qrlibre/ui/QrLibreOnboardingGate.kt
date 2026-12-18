@@ -30,7 +30,6 @@ internal fun QrLibreOnboardingGate(
         OnboardingScreen(
             notificationAccess = notificationAccess,
             pairingAvailable = BuildConfig.SPEAKER_ENABLED,
-            displayAvailable = BuildConfig.DISPLAY_ENABLED,
             onOpenNotificationSettings = onOpenNotificationSettings,
             onSkip = {
                 onOnboardingSeen()

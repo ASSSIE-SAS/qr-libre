@@ -59,7 +59,6 @@ internal fun PairingScreen(onBack: () -> Unit) {
         mutableStateOf(role != DeviceRole.CAPTURE || peer != null)
     }
     var announceLocal by remember { mutableStateOf(store.announceLocal()) }
-    val displayBonded = store.displayAddress() != null
     // Android 12+ asks for Bluetooth at runtime. Capture still works without
     // it; only the forward to the speaker stays off.
     var bluetoothGranted by remember { mutableStateOf(hasBluetoothSendPermissions(context)) }
@@ -205,21 +204,9 @@ internal fun PairingScreen(onBack: () -> Unit) {
                     announceLocal = announceLocal,
                     onAnnounceLocalChange = updateAnnounceLocal,
                     toggleTitle =
-                        stringResource(
-                            if (displayBonded) {
-                                R.string.announce_local_fallback_display_title
-                            } else {
-                                R.string.announce_local_title
-                            },
-                        ),
+                        stringResource(R.string.announce_local_title),
                     toggleDetail =
-                        stringResource(
-                            if (displayBonded) {
-                                R.string.announce_local_display_fallback
-                            } else {
-                                R.string.announce_local_local_detail
-                            },
-                        ),
+                        stringResource(R.string.announce_local_local_detail),
                     onConfigure = { showSetup = true },
                 )
                 return@Column
@@ -306,25 +293,13 @@ internal fun PairingScreen(onBack: () -> Unit) {
                             requestBluetooth.launch(bluetoothPermissions.toTypedArray())
                         },
                         announcementToggle =
-                            if (!BuildConfig.LITE && (summary.paired || displayBonded)) {
+                            if (!BuildConfig.LITE && summary.paired) {
                                 {
                                     LocalAnnounceToggle(
                                         title =
-                                            stringResource(
-                                                if (displayBonded) {
-                                                    R.string.announce_local_fallback_display_title
-                                                } else {
-                                                    R.string.announce_local_fallback_title
-                                                },
-                                            ),
+                                            stringResource(R.string.announce_local_fallback_title),
                                         detail =
-                                            stringResource(
-                                                if (displayBonded) {
-                                                    R.string.announce_local_display_fallback
-                                                } else {
-                                                    R.string.announce_local_delegated_fallback
-                                                },
-                                            ),
+                                            stringResource(R.string.announce_local_delegated_fallback),
                                         checked = announceLocal,
                                         onCheckedChange = updateAnnounceLocal,
                                     )

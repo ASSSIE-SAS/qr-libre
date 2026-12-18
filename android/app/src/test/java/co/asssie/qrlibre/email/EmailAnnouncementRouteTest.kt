@@ -33,7 +33,6 @@ class EmailAnnouncementRouteTest {
                 role = DeviceRole.CAPTURE,
                 peer = null,
                 enabled = true,
-                displayBonded = false,
                 delivered = false,
             ),
         )
@@ -47,7 +46,6 @@ class EmailAnnouncementRouteTest {
                 role = DeviceRole.CAPTURE,
                 peer = peer,
                 enabled = true,
-                displayBonded = false,
                 delivered = true,
             ),
         )
@@ -61,7 +59,6 @@ class EmailAnnouncementRouteTest {
                 role = DeviceRole.CAPTURE,
                 peer = peer,
                 enabled = true,
-                displayBonded = false,
                 delivered = false,
             ),
         )
@@ -74,7 +71,6 @@ class EmailAnnouncementRouteTest {
                 role = DeviceRole.CAPTURE,
                 peer = peer,
                 enabled = false,
-                displayBonded = false,
                 delivered = false,
             ),
         )
@@ -83,29 +79,6 @@ class EmailAnnouncementRouteTest {
                 role = DeviceRole.CAPTURE,
                 peer = null,
                 enabled = false,
-                displayBonded = false,
-                delivered = false,
-            ),
-        )
-    }
-
-    @Test
-    fun aBondedDisplayReceivesTheEmailAndThePhoneFallsBack() {
-        assertFalse(
-            shouldSpeakCreditHere(
-                role = DeviceRole.CAPTURE,
-                peer = null,
-                enabled = true,
-                displayBonded = true,
-                delivered = true,
-            ),
-        )
-        assertTrue(
-            shouldSpeakCreditHere(
-                role = DeviceRole.CAPTURE,
-                peer = null,
-                enabled = true,
-                displayBonded = true,
                 delivered = false,
             ),
         )
@@ -118,7 +91,6 @@ class EmailAnnouncementRouteTest {
                 role = DeviceRole.SPEAKER,
                 peer = peer,
                 enabled = true,
-                displayBonded = false,
                 delivered = false,
             ),
         )

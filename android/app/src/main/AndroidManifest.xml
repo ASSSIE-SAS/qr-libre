@@ -13,8 +13,7 @@
     <!--
       Both roles speak and listen over Bluetooth. Android 12+ splits Bluetooth
       into runtime permissions; older releases keep the install-time pair.
-      BLUETOOTH_SCAN is for the speaker looking for the capture service and for
-      the external display screen looking for the provisioning service, and
+      BLUETOOTH_SCAN is for the speaker looking for the capture service, and
       neverForLocation keeps it from implying location access. None grants
       network access.
 

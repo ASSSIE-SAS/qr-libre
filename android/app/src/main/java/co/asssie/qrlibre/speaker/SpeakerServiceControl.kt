@@ -56,7 +56,6 @@ internal object SpeakerServiceControl {
                 store.role(),
                 store.peer(),
                 store.announceLocal(),
-                store.displayAddress() != null,
             )
         if (run) {
             try {

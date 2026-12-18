@@ -27,7 +27,7 @@ fun shouldWatchdogRebind(
  *
  * The lite edition never declares a listener, so it never asks the system for
  * one. A full capture phone keeps the watchdog alive even when local voice is
- * off or a speaker/display is paired and [SpeakerService] is not running.
+ * off or a speaker is paired and [SpeakerService] is not running.
  */
 fun shouldRunRebindWatchdog(
     lite: Boolean,

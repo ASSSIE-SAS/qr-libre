@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
  * A granted listener can stay unbound after a force-stop, a reboot, an app
  * update or a MIUI battery sweep. The old watchdog belonged to
  * `SpeakerService` local mode, so it never ran on a capture phone paired to a
- * speaker/display or with local announcing off; only the single request from
+ * speaker or with local announcing off; only the single request from
  * `MainActivity.onResume` remained, and MIUI can ignore it.
  *
  * Starting with the application process covers every activation (activity,

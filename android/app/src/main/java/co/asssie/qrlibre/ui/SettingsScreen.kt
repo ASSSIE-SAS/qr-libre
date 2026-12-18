@@ -43,7 +43,6 @@ internal fun SettingsScreen(
     selectedApps: Int,
     onOpenApps: () -> Unit,
     onOpenPairing: () -> Unit,
-    onOpenDisplay: () -> Unit,
     onOpenValidation: () -> Unit,
     onOpenPrivacy: () -> Unit,
     onOpenLegal: () -> Unit,
@@ -110,9 +109,6 @@ internal fun SettingsScreen(
         dayStartHour = cutoffStore.startHour()
         dayEndHour = cutoffStore.endHour()
     }
-    // Read on every entry so returning from the display screen shows the name
-    // the pairer just persisted.
-    val displayId = pairingStore.displayId()
     var updateCheck by remember { mutableStateOf<UpdateCheckState>(UpdateCheckState.Idle) }
     var availableUpdate by remember { mutableStateOf<AppVersionInfo?>(null) }
 
@@ -143,12 +139,6 @@ internal fun SettingsScreen(
                     lite = BuildConfig.LITE,
                     enabled = BuildConfig.EMAIL_ENABLED,
                     linked = validationConnected,
-                )
-            val displayAvailableNow =
-                displayAvailable(
-                    lite = BuildConfig.LITE,
-                    enabled = BuildConfig.DISPLAY_ENABLED,
-                    bonded = displayId != null,
                 )
 
             val dailyRows =
@@ -236,11 +226,6 @@ internal fun SettingsScreen(
                                     pairing = pairing,
                                     onOpenPairing = onOpenPairing,
                                 )
-                            }
-                        }
-                        if (displayAvailableNow) {
-                            add {
-                                DisplaySettingsRow(displayId = displayId, onOpenDisplay = onOpenDisplay)
                             }
                         }
                         add {

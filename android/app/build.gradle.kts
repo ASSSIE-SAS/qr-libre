@@ -107,7 +107,6 @@ android {
             }
             buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
             buildConfigField("boolean", "DEV_BUILD", "true")
-            buildConfigField("boolean", "DISPLAY_ENABLED", "true")
             buildConfigField("boolean", "EMAIL_ENABLED", "true")
             buildConfigField("boolean", "SPEAKER_ENABLED", "true")
         }
@@ -117,8 +116,6 @@ android {
             // stable releases pass -Pqrlibre.stable=true to turn it off without editing code.
             val stable = (project.findProperty("qrlibre.stable") as String?)?.toBoolean() == true
             buildConfigField("boolean", "DEV_BUILD", if (stable) "false" else "true")
-            val displayEnabled = (project.findProperty("qrlibre.display") as String?)?.toBoolean() == true
-            buildConfigField("boolean", "DISPLAY_ENABLED", if (displayEnabled) "true" else "false")
             // Features outside the pilot stay off unless the build asks for
             // them, so a forgotten property hides a feature, never ships it.
             val emailEnabled = (project.findProperty("qrlibre.email") as String?)?.toBoolean() == true

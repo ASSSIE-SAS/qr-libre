@@ -39,7 +39,6 @@ import co.asssie.qrlibre.pairing.encodeBase64Url
 import co.asssie.qrlibre.pairing.hasAdvertisingCapacity
 import co.asssie.qrlibre.pairing.isAllowedSubscriber
 import co.asssie.qrlibre.pairing.isSyncRequest
-import co.asssie.qrlibre.pairing.isStoredDisplay
 import co.asssie.qrlibre.pairing.peerOnFirstConnection
 import co.asssie.qrlibre.pairing.refreshedPeerName
 import co.asssie.qrlibre.pairing.sealConfig
@@ -55,7 +54,7 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * The emitter side of the Bluetooth link: a GATT server that announces the
  * service named in the pairing QR and pushes signed capture frames to every
- * subscribed central (the speaker phone, a display, or both).
+ * subscribed central (the speaker phone).
  *
  * The class fails closed. Missing runtime permission, Bluetooth off, no
  * adapter, no local payload or a failed GATT call all end in a debug log line
@@ -111,15 +110,11 @@ class CaptureBroadcaster private constructor(context: Context) {
     private val _speakerLinked = MutableStateFlow(false)
 
     /**
-     * Whether a speaker phone (never the display) currently subscribed to
+     * Whether a speaker phone currently subscribed to
      * notifications. A stored peer that is off or out of range is not linked,
      * so the capture screen can show its local fallback instead.
      */
     val speakerLinked: StateFlow<Boolean> = _speakerLinked.asStateFlow()
-    private val _displayLinked = MutableStateFlow(false)
-
-    /** The stored display has subscribed; a bond alone is not a live link. */
-    val displayLinked: StateFlow<Boolean> = _displayLinked.asStateFlow()
 
     private val adapterReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -146,8 +141,7 @@ class CaptureBroadcaster private constructor(context: Context) {
 
     /**
      * Sends the capture phone's theme and day window to the paired speaker.
-     * Displays are skipped: they only consume payment frames. Called after a
-     * subscription and whenever the owner changes either setting.
+     * Called after a subscription and whenever the owner changes either setting.
      */
     fun notifyConfigChanged() {
         synchronized(lock) {
@@ -156,9 +150,7 @@ class CaptureBroadcaster private constructor(context: Context) {
                 val payload = store.localPayload() ?: return
                 val server = server ?: return
                 val characteristic = characteristic ?: return
-                val targets = subscribers.filter { device ->
-                    !isStoredDisplay(remoteAddressOf(device), store.displayAddress())
-                }
+                val targets = subscribers.toList()
                 if (targets.isEmpty()) return
                 val cutoff = DayCutoffStore(appContext)
                 val config = CaptureConfig(
@@ -180,8 +172,7 @@ class CaptureBroadcaster private constructor(context: Context) {
 
     /**
      * Sends [message] to every subscribed central when this phone captures and
-     * at least one subscriber is live. A stored peer is not required, so a
-     * display can receive frames without a speaker ever pairing.
+     * at least one subscriber is live.
      *
      * Returns true only when the Bluetooth stack accepted the frame for at
      * least one subscriber, so the caller can speak the notice itself when
@@ -322,36 +313,17 @@ class CaptureBroadcaster private constructor(context: Context) {
                 synchronized(lock) {
                     when (newState) {
                         BluetoothGatt.STATE_CONNECTED -> {
-                            // With a provisioned display, only that public
-                            // address may connect. Anything else is cancelled
-                            // before it can subscribe or become the peer.
-                            val displayAddress = store.displayAddress()
-                            if (device != null &&
-                                displayAddress != null &&
-                                !isStoredDisplay(remoteAddressOf(device), displayAddress)
-                            ) {
-                                debug("non-display connection rejected")
-                                server?.cancelConnection(device)
-                                return@synchronized
-                            }
                             if (device != null) connectedDevices += device
                             // Advertising may stay up while connections are
                             // active, so keep the door open until the cap is
-                            // reached; one speaker must not hide the phone
-                            // from the display, or the reverse.
+                            // reached so a reconnecting speaker still finds
+                            // the phone.
                             if (!hasAdvertisingCapacity(connectedDevices.size)) {
                                 stopAdvertisingLocked()
                             }
-                            if (isStoredDisplay(remoteAddressOf(device), store.displayAddress())) {
-                                // The display is a consumer, not the speaker.
-                                // Recording it as the peer would make
-                                // "Desemparejar" forget the wrong device.
-                                debug("display connected")
-                            } else {
-                                recordFirstPeerLocked(device)
-                                refreshPeerNameLocked(device)
-                                debug("peer connected")
-                            }
+                            recordFirstPeerLocked(device)
+                            refreshPeerNameLocked(device)
+                            debug("peer connected")
                         }
 
                         BluetoothGatt.STATE_DISCONNECTED -> {
@@ -396,7 +368,6 @@ class CaptureBroadcaster private constructor(context: Context) {
                 if (descriptor?.uuid == CLIENT_CONFIG_UUID && device != null) {
                     val allowed = isAllowedSubscriber(
                         remoteAddress = remoteAddressOf(device),
-                        displayAddress = store.displayAddress(),
                         peerAddress = store.peer()?.address,
                     )
                     if (enabled && !allowed) {
@@ -515,16 +486,11 @@ class CaptureBroadcaster private constructor(context: Context) {
      * with it, so reaching the service is the authorization; this only keeps
      * the persisted peer in step with the live link. An existing peer is never
      * replaced, and neither the remote name nor the secret reaches the log.
-     * The display is excluded by address before this runs, so it never becomes
-     * the stored speaker.
      */
     private fun recordFirstPeerLocked(device: BluetoothDevice?) {
         try {
             if (device == null) return
             if (store.role() != DeviceRole.CAPTURE) return
-            // A provisioned display is the only consumer; never let a
-            // non-display connection become the stored speaker.
-            if (store.displayAddress() != null) return
             val payload = store.localPayload() ?: return
             val peer = peerOnFirstConnection(
                 existing = store.peer(),
@@ -552,9 +518,6 @@ class CaptureBroadcaster private constructor(context: Context) {
         try {
             if (device == null) return
             if (store.role() != DeviceRole.CAPTURE) return
-            // A provisioned display is the only consumer; never let a
-            // non-display connection become the stored speaker.
-            if (store.displayAddress() != null) return
             val peer = store.peer() ?: return
             val refreshed = refreshedPeerName(peer, device.name) ?: return
             store.savePeer(refreshed)
@@ -630,13 +593,7 @@ class CaptureBroadcaster private constructor(context: Context) {
 
     /** Recomputes [speakerLinked] from the currently subscribed devices. */
     private fun publishLinkLocked() {
-        val displayAddress = store.displayAddress()
-        _speakerLinked.value = subscribers.any { device ->
-            !isStoredDisplay(remoteAddressOf(device), displayAddress)
-        }
-        _displayLinked.value = subscribers.any { device ->
-            isStoredDisplay(remoteAddressOf(device), displayAddress)
-        }
+        _speakerLinked.value = subscribers.isNotEmpty()
     }
 
     private fun stopAdvertisingLocked() {

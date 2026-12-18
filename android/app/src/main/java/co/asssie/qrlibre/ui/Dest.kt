@@ -3,7 +3,7 @@ package co.asssie.qrlibre.ui
 /**
  * Every surface the app can show. Historial is the shell's root surface: the
  * bottom bar's [RootTab] decides whether that root paints Inicio, QR or the
- * history list. Settings, Apps and Privacy are one level deep; Pairing, Display,
+ * history list. Settings, Apps and Privacy are one level deep; Pairing,
  * Legal and Validation live under Settings, so back there returns to Settings
  * instead of jumping home.
  */
@@ -11,7 +11,6 @@ internal enum class Dest {
     HISTORY,
     SETTINGS,
     PAIRING,
-    DISPLAY,
     APPS,
     PRIVACY,
     VALIDATION,
@@ -25,7 +24,7 @@ internal enum class Dest {
  */
 internal fun backDestination(current: Dest): Dest? = when (current) {
     Dest.HISTORY -> null
-    Dest.PAIRING, Dest.DISPLAY, Dest.VALIDATION, Dest.LEGAL, Dest.DATA -> Dest.SETTINGS
+    Dest.PAIRING, Dest.VALIDATION, Dest.LEGAL, Dest.DATA -> Dest.SETTINGS
     Dest.SETTINGS, Dest.APPS, Dest.PRIVACY -> Dest.HISTORY
 }
 
@@ -34,6 +33,6 @@ internal fun backDestination(current: Dest): Dest? = when (current) {
  * that screen. Tapping it again cannot stack a second copy.
  */
 internal fun gearDestination(current: Dest): Dest = when (current) {
-    Dest.HISTORY, Dest.SETTINGS, Dest.PAIRING, Dest.DISPLAY, Dest.APPS, Dest.PRIVACY,
+    Dest.HISTORY, Dest.SETTINGS, Dest.PAIRING, Dest.APPS, Dest.PRIVACY,
     Dest.VALIDATION, Dest.LEGAL, Dest.DATA -> Dest.SETTINGS
 }

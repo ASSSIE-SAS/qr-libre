@@ -32,8 +32,7 @@ class BluetoothSendPolicyTest {
 
     @Test
     fun sendNeedsNoStoredPeerAndOnlyOneSubscriber() {
-        // A display is just another subscriber; the stored speaker peer is not
-        // a precondition any more.
+        // The stored speaker peer is not a precondition any more.
         assertTrue(shouldSend(DeviceRole.CAPTURE, subscribersConnected = 1))
         assertTrue(shouldSend(DeviceRole.CAPTURE, subscribersConnected = 2))
     }
@@ -81,7 +80,7 @@ class BluetoothSendPolicyTest {
 
     @Test
     fun advertisingContinuesWhileSubscribersHaveRoom() {
-        assertEquals("the counter keeps a speaker and a display attached", 3, MAX_SUBSCRIBERS)
+        assertEquals("the counter keeps a speaker and room for a reconnect", 3, MAX_SUBSCRIBERS)
         assertTrue(hasAdvertisingCapacity(connectedDevices = 0))
         assertTrue(hasAdvertisingCapacity(connectedDevices = 1))
         assertTrue(hasAdvertisingCapacity(connectedDevices = 2))
@@ -99,42 +98,16 @@ class BluetoothSendPolicyTest {
     }
 
     @Test
-    fun onlyTheStoredDisplayOrPeerMaySubscribeOnceKnown() {
-        assertTrue(isAllowedSubscriber("AA:BB", "AA:BB", null))
-        assertTrue(isAllowedSubscriber("CC:DD", "AA:BB", "CC:DD"))
-        assertFalse(isAllowedSubscriber("EE:FF", "AA:BB", "CC:DD"))
-        assertFalse(isAllowedSubscriber(null, "AA:BB", null))
-        assertFalse(isAllowedSubscriber("", "AA:BB", null))
+    fun onlyTheStoredPeerMaySubscribeOnceKnown() {
+        assertTrue(isAllowedSubscriber("CC:DD", "CC:DD"))
+        assertTrue(isAllowedSubscriber("cc:dd", "CC:DD"))
+        assertFalse(isAllowedSubscriber("EE:FF", "CC:DD"))
+        assertFalse(isAllowedSubscriber(null, "CC:DD"))
+        assertFalse(isAllowedSubscriber("", null))
     }
 
     @Test
     fun theFirstConnectionIsAllowedBeforeAnyAddressIsKnown() {
-        assertTrue(isAllowedSubscriber("AA:BB", null, null))
-    }
-
-    @Test
-    fun theStoredDisplayIsRecognisedByItsAddress() {
-        assertTrue(
-            isStoredDisplay(
-                remoteAddress = "AA:BB:CC:DD:EE:FF",
-                displayAddress = "aa:bb:cc:dd:ee:ff",
-            ),
-        )
-        assertFalse(
-            isStoredDisplay(
-                remoteAddress = "11:22:33:44:55:66",
-                displayAddress = "AA:BB:CC:DD:EE:FF",
-            ),
-        )
-    }
-
-    @Test
-    fun anUnknownAddressNeverMatchesTheDisplay() {
-        assertFalse(
-            "a phone without a stored display must still become the peer",
-            isStoredDisplay(remoteAddress = "AA:BB:CC:DD:EE:FF", displayAddress = null),
-        )
-        assertFalse(isStoredDisplay(remoteAddress = null, displayAddress = "AA:BB:CC:DD:EE:FF"))
-        assertFalse(isStoredDisplay(remoteAddress = "", displayAddress = ""))
+        assertTrue(isAllowedSubscriber("AA:BB", null))
     }
 }
