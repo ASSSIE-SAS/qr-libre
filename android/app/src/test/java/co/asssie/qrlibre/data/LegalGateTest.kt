@@ -8,7 +8,7 @@ import co.asssie.qrlibre.domain.LegalGate
 
 class LegalGateTest {
     @Test fun the_legal_version_matches_the_receipt_validation_update() {
-        assertEquals(3, LegalGate.LEGAL_VERSION)
+        assertEquals(4, LegalGate.LEGAL_VERSION)
     }
 
     @Test fun no_acceptance_blocks_data_features() {
