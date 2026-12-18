@@ -36,6 +36,7 @@ import co.asssie.qrlibre.data.persistence.EmailObservationsDb
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.email.observationEpochMillis
 import co.asssie.qrlibre.receipt.ReceiptChannel
+import co.asssie.qrlibre.receipt.announceReceipt
 import co.asssie.qrlibre.receipt.findLocalReceiptDuplicate
 import co.asssie.qrlibre.receipt.receiptChannelFromSource
 import co.asssie.qrlibre.receipt.recordReceiptInHistory
@@ -110,7 +111,9 @@ internal fun ReceiptScreen(
                         } else {
                             when (val registered = client.registerReceipt(stored.token, contents)) {
                                 is ReceiptRegisterResult.Created -> {
-                                    recordReceiptInHistory(context, registered.observation)
+                                    if (recordReceiptInHistory(context, registered.observation)) {
+                                        announceReceipt(context, registered.observation)
+                                    }
                                     ReceiptOutcome.Registered(registered.observation.amountMinor)
                                 }
                                 is ReceiptRegisterResult.Duplicate -> ReceiptOutcome.Duplicate(

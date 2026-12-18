@@ -9,22 +9,22 @@ import co.asssie.qrlibre.speaker.shouldAnnounceAsFallback
 import co.asssie.qrlibre.speaker.shouldAnnounceLocally
 
 /**
- * Whether an email observation is forwarded to the paired speaker or display.
+ * Whether a validated credit is forwarded to the paired speaker or display.
  *
  * Only the capture phone forwards. A speaker phone that itself linked an email
  * has no destination to delegate to, so it keeps speaking on its own.
  */
-internal fun shouldForwardEmail(role: DeviceRole): Boolean = role == DeviceRole.CAPTURE
+internal fun shouldForwardCredit(role: DeviceRole): Boolean = role == DeviceRole.CAPTURE
 
 /**
- * Whether this phone reads an email observation out loud after the Bluetooth
+ * Whether this phone reads a validated credit out loud after the Bluetooth
  * attempt.
  *
  * A capture phone delegates to a paired speaker or display and only speaks
  * when nothing received the notice, following the same rule as captured
  * notifications. A speaker phone with its own linked email keeps its voice.
  */
-internal fun shouldSpeakEmailHere(
+internal fun shouldSpeakCreditHere(
     role: DeviceRole,
     peer: PairedPeer?,
     enabled: Boolean,
@@ -44,7 +44,11 @@ internal fun shouldSpeakEmailHere(
  * [emailObservationHandling]. The observation sequence is unique per merchant
  * and identifies the frame.
  */
-internal fun emailCaptureMessage(observation: EmailObservation, epochMs: Long): CaptureMessage {
+internal fun emailCaptureMessage(
+    observation: EmailObservation,
+    epochMs: Long,
+    source: CaptureSource = CaptureSource.EMAIL,
+): CaptureMessage {
     val row = emailHistoryRow(observation)
         ?: error("Only credit observations are announced")
     return CaptureMessage(
@@ -57,6 +61,6 @@ internal fun emailCaptureMessage(observation: EmailObservation, epochMs: Long): 
         amountMinor = observation.amountMinor,
         packageName = row.packageName,
         providerVerified = true,
-        source = CaptureSource.EMAIL,
+        source = source,
     )
 }

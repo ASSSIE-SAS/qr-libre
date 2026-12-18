@@ -5,6 +5,7 @@ import co.asssie.qrlibre.data.network.ObservationStatus
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.PairedPeer
 import co.asssie.qrlibre.domain.EMAIL_MIRROR_PACKAGE
+import co.asssie.qrlibre.domain.CaptureSource
 import co.asssie.qrlibre.domain.NEQUI_PACKAGE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -21,14 +22,14 @@ class EmailAnnouncementRouteTest {
 
     @Test
     fun onlyACapturePhoneForwardsEmailToTheAccessory() {
-        assertTrue(shouldForwardEmail(DeviceRole.CAPTURE))
-        assertFalse(shouldForwardEmail(DeviceRole.SPEAKER))
+        assertTrue(shouldForwardCredit(DeviceRole.CAPTURE))
+        assertFalse(shouldForwardCredit(DeviceRole.SPEAKER))
     }
 
     @Test
     fun anUnpairedCaptureSpeaksEmailLocally() {
         assertTrue(
-            shouldSpeakEmailHere(
+            shouldSpeakCreditHere(
                 role = DeviceRole.CAPTURE,
                 peer = null,
                 enabled = true,
@@ -42,7 +43,7 @@ class EmailAnnouncementRouteTest {
     fun aPairedCaptureLeavesADeliveredEmailToTheSpeaker() {
         assertFalse(
             "a delivered email must sound only on the speaker",
-            shouldSpeakEmailHere(
+            shouldSpeakCreditHere(
                 role = DeviceRole.CAPTURE,
                 peer = peer,
                 enabled = true,
@@ -56,7 +57,7 @@ class EmailAnnouncementRouteTest {
     fun aPairedCaptureSpeaksTheEmailWhenTheSpeakerDidNotGetIt() {
         assertTrue(
             "a speaker that is off must not leave the email unheard",
-            shouldSpeakEmailHere(
+            shouldSpeakCreditHere(
                 role = DeviceRole.CAPTURE,
                 peer = peer,
                 enabled = true,
@@ -69,7 +70,7 @@ class EmailAnnouncementRouteTest {
     @Test
     fun theOwnerCanTurnOffTheLocalEmailVoice() {
         assertFalse(
-            shouldSpeakEmailHere(
+            shouldSpeakCreditHere(
                 role = DeviceRole.CAPTURE,
                 peer = peer,
                 enabled = false,
@@ -78,7 +79,7 @@ class EmailAnnouncementRouteTest {
             ),
         )
         assertFalse(
-            shouldSpeakEmailHere(
+            shouldSpeakCreditHere(
                 role = DeviceRole.CAPTURE,
                 peer = null,
                 enabled = false,
@@ -91,7 +92,7 @@ class EmailAnnouncementRouteTest {
     @Test
     fun aBondedDisplayReceivesTheEmailAndThePhoneFallsBack() {
         assertFalse(
-            shouldSpeakEmailHere(
+            shouldSpeakCreditHere(
                 role = DeviceRole.CAPTURE,
                 peer = null,
                 enabled = true,
@@ -100,7 +101,7 @@ class EmailAnnouncementRouteTest {
             ),
         )
         assertTrue(
-            shouldSpeakEmailHere(
+            shouldSpeakCreditHere(
                 role = DeviceRole.CAPTURE,
                 peer = null,
                 enabled = true,
@@ -113,7 +114,7 @@ class EmailAnnouncementRouteTest {
     @Test
     fun aSpeakerPhoneWithItsOwnLinkedEmailStillSpeaksLocally() {
         assertTrue(
-            shouldSpeakEmailHere(
+            shouldSpeakCreditHere(
                 role = DeviceRole.SPEAKER,
                 peer = peer,
                 enabled = true,
@@ -144,6 +145,26 @@ class EmailAnnouncementRouteTest {
         assertEquals("Bancolombia", message.title)
         assertTrue(message.providerVerified)
         assertEquals(null, message.verdict)
+    }
+
+    @Test
+    fun aReceiptObservationBuildsACreditFrameMessageWithItsSource() {
+        val observation = EmailObservation(
+            seq = 9,
+            provider = "Nequi",
+            amountMinor = 30_000,
+            currency = "COP",
+            occurredAt = "2026-12-18T08:25:16-05:00",
+            status = ObservationStatus.VERIFIED,
+            source = "receipt_validation",
+        )
+
+        val message = emailCaptureMessage(observation, epochMs = 77L, source = CaptureSource.RECEIPT)
+
+        assertEquals(77L, message.epochMs)
+        assertEquals(CaptureSource.RECEIPT, message.source)
+        assertEquals(30_000L, message.amountMinor)
+        assertTrue(message.providerVerified)
     }
 
     @Test

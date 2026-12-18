@@ -598,6 +598,7 @@ internal fun QrLibreApp(
                                         onOpenApps = openApps,
                                         onOpenSettings = openSettings,
                                         onOpenPairing = openPairing,
+                                        onOpenReceipt = { requestReceipt(Dest.HISTORY) },
                                         onSelectTab = selectRootTab,
                                         rise = rise,
                                         riseActive = riseTab == RootTab.INICIO,
