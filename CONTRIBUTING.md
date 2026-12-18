@@ -1,6 +1,6 @@
 # Cómo contribuir a QR Libre
 
-QR Libre es un proyecto de código abierto de ASSSIE SAS: una app de Android que avisa en voz alta cuando entra un pago por QR. El firmware de la pantalla ESP32-C3 vive en un repositorio privado de la organización; este repositorio solo conserva la parte que se ejecuta en el teléfono. El backend en Rust vive en el repositorio privado `qr-libre-backend`. Las contribuciones son bienvenidas, siempre que respeten el flujo y las reglas descritas en este documento.
+QR Libre es un proyecto de código abierto de ASSSIE SAS: una app de Android que avisa en voz alta cuando entra un pago por QR. El firmware de la pantalla ESP32-C3 vive en un repositorio privado de la organización; este repositorio solo conserva la parte que se ejecuta en el teléfono. El servicio que procesa los avisos por correo vive en un repositorio privado de la organización. Las contribuciones son bienvenidas, siempre que respeten el flujo y las reglas descritas en este documento.
 
 ## El flujo: issue primero
 
