@@ -2,7 +2,7 @@
 
 La versión en español prevalece sobre cualquier traducción.
 
-**Versión:** 1.0 · **Vigente desde:** la publicación de esta versión
+**Versión:** 1.1 · **Vigente desde:** la publicación de esta versión
 **Titular del servicio:** ASSSIE SAS — NIT 901.007.152-1 — KR 90C # 6A 67, Casa 199, Bogotá — hola@asssie.co — 300 520 4177.
 
 ## 1. Aceptación
@@ -23,6 +23,8 @@ Esta es una **versión en desarrollo (beta)**. Puede contener errores, cambiar s
 
 Te comprometes a usar la app conforme a la ley y a no intentar vulnerar su seguridad ni la de terceros. Solo puedes reenviar avisos del banco de los que seas destinatario o tengas derecho a usar.
 
+Respecto del backend en `https://api.asssie.co`: solo está autorizado el uso por la app oficial de QR Libre firmada por ASSSIE SAS. No está permitido conectarse con apps modificadas, recompiladas con otra firma, renombradas, parcheadas o no oficiales, ni automatizar, raspar, revender, hacer proxy, sobrecargar, eludir límites de uso, autenticación o atestación, o suplantar a otro comercio o dispositivo. ASSSIE SAS puede aplicar cuotas, comprobaciones de atestación y suspender o revocar el acceso en cualquier momento. Ver `API_TERMS.md`.
+
 ## 5. Datos personales
 
 - El texto de tus notificaciones se queda en tu teléfono y no se envía a servidores.
@@ -32,18 +34,22 @@ Te comprometes a usar la app conforme a la ley y a no intentar vulnerar su segur
 - **Retención.** El correo completo no se almacena. Las observaciones de pago se conservan 90 días. El correo y el token, mientras la validación esté activa y hasta 30 días después de revocarla.
 - **Tus derechos.** Conocer, actualizar, rectificar, suprimir, revocar la autorización y presentar quejas ante la SIC. Canal: hola@asssie.co, 300 520 4177.
 
-## 6. Propiedad intelectual
+## 6. Propiedad intelectual y servicio alojado
 
-El nombre, el logo y el código de QR Libre pertenecen a ASSSIE SAS o a sus licenciantes. El proyecto es de código abierto conforme a la licencia del repositorio.
+El nombre, el logo y el código de QR Libre pertenecen a ASSSIE SAS o a sus licenciantes. El proyecto es de código abierto conforme a la licencia del repositorio. Esa licencia aplica al código y no otorga permiso para usar el backend alojado, las credenciales ni las marcas de ASSSIE SAS; los forks deben cambiar nombre e identidad visual. El backend en `https://api.asssie.co` es un servicio privado de ASSSIE SAS regulado además por `API_TERMS.md`.
 
-## 7. Límite de responsabilidad
+## 7. Servicio alojado (backend)
+
+El backend en `https://api.asssie.co` es infraestructura privada de ASSSIE SAS para la app oficial. ASSSIE SAS puede aplicar cuotas, límites, atestación de la app, registro de actividad técnica y suspender o revocar el acceso de comercios, dispositivos o clientes no autorizados, sin perjuicio de las acciones legales que correspondan. Las conductas prohibidas y las condiciones del servicio están en `API_TERMS.md`.
+
+## 8. Límite de responsabilidad
 
 En la medida en que la ley lo permita, ASSSIE SAS no responde por decisiones que tomes basándote en un aviso que no fue confirmado por el banco, ni por fallos de la versión en desarrollo. Nada en estos Términos limita los derechos que la ley te reconoce como consumidor ni como titular de datos personales.
 
-## 8. Cambios
+## 9. Cambios
 
 Podemos actualizar estos Términos. Los cambios sustanciales se comunicarán en la app antes de aplicarse. La versión vigente y su fecha se muestran en Ajustes → Legal.
 
-## 9. Ley aplicable
+## 10. Ley aplicable
 
 Estos Términos se rigen por las leyes de la República de Colombia. Cualquier controversia se someterá a los jueces competentes de Colombia, sin perjuicio de los derechos del consumidor.

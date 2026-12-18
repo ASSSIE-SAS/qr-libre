@@ -27,6 +27,15 @@ Se instalan a mano. Al abrir el archivo, Android pide permiso para instalar apps
 
 Si venías de una compilación de depuración, desinstala antes de instalar: la firma cambia y Android no deja actualizar entre firmas distintas.
 
+## App oficial y backend
+
+El backend en `https://api.asssie.co` es un servicio privado operado por ASSSIE SAS
+para la app oficial de QR Libre (ediciones full y lite firmadas por ASSSIE SAS).
+El código de este repositorio está bajo su licencia de código; esa licencia no
+otorga acceso al backend alojado. Las builds modificadas, renombradas o no
+oficiales no están autorizadas a conectarse al API. Ver
+[API_TERMS.md](API_TERMS.md) y [TRADEMARKS.md](TRADEMARKS.md).
+
 ## Estado
 
 Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
