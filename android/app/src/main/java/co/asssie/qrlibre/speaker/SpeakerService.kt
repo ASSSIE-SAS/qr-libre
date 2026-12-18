@@ -30,10 +30,6 @@ import co.asssie.qrlibre.bluetooth.CaptureReceiver
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.domain.SpeechStrings
-import co.asssie.qrlibre.notifications.ListenerConnection
-import co.asssie.qrlibre.notifications.NotificationAccess
-import co.asssie.qrlibre.notifications.REBIND_WATCHDOG_INTERVAL_MS
-import co.asssie.qrlibre.notifications.shouldWatchdogRebind
 import co.asssie.qrlibre.pairing.CaptureFrame
 import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.pairing.SpeakerConnection
@@ -107,9 +103,6 @@ class SpeakerService : Service() {
     private var speakerMode = false
     private var localMode = false
     private var speakerJob: Job? = null
-
-    /** Asks the system to bind the listener while local mode needs it. */
-    private var watchdogJob: Job? = null
 
     /**
      * The player this service attached to [LocalAnnouncer], when it is the
@@ -198,7 +191,6 @@ class SpeakerService : Service() {
         store.stopObserving(storeListener)
         scope.cancel()
         speakerJob = null
-        watchdogJob = null
         stopLocalCue()
         // Only the speaker client stops. CaptureBroadcaster is process-wide
         // and stays up: a bonded display depends on the emitter while the
@@ -275,7 +267,6 @@ class SpeakerService : Service() {
                 // Leaving local mode, e.g. because a speaker just paired, must
                 // not let a queued cue sound after the delegation.
                 stopLocalCue()
-                stopRebindWatchdog()
             }
         }
     }
@@ -319,7 +310,6 @@ class SpeakerService : Service() {
                 player.close()
             }
         }
-        startRebindWatchdog()
     }
 
     /**
@@ -333,45 +323,6 @@ class SpeakerService : Service() {
         LocalAnnouncer.detach()
         cuePlayer?.close()
         cuePlayer = null
-    }
-
-    /**
-     * Asks for one rebind now, then keeps asking every
-     * [REBIND_WATCHDOG_INTERVAL_MS] while the local mode needs the listener.
-     *
-     * MIUI can leave the listener unbound even though the access setting is on,
-     * and the single `requestRebind` from the activity is not always enough.
-     * The loop belongs to this service and to the shared scope, so it stops
-     * with the service; the policy keeps it silent on a speaker phone and once
-     * the system delivered the binding. Only the fact is ever logged.
-     */
-    private fun startRebindWatchdog() {
-        if (watchdogJob != null) return
-        requestListenerRebind()
-        watchdogJob = scope.launch {
-            while (isActive) {
-                delay(REBIND_WATCHDOG_INTERVAL_MS)
-                val needsRebind = shouldWatchdogRebind(
-                    accessGranted = NotificationAccess.isGranted(this@SpeakerService),
-                    listenerConnected = ListenerConnection.connected.value,
-                    role = store.role(),
-                )
-                if (needsRebind) requestListenerRebind()
-            }
-        }
-    }
-
-    private fun stopRebindWatchdog() {
-        watchdogJob?.cancel()
-        watchdogJob = null
-    }
-
-    private fun requestListenerRebind() {
-        // Requested only when the setting grants access; a refusal by the
-        // system is still a request, and the next tick tries again later.
-        if (NotificationAccess.requestRebind(this)) {
-            Log.d(TAG, "listener rebind requested")
-        }
     }
 
     private fun createChannel() {

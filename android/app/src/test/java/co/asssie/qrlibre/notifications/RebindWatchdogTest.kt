@@ -76,4 +76,41 @@ class RebindWatchdogTest {
         }
         assertTrue("exactly one combination may rebind", trueCount == 1)
     }
+
+    @Test
+    fun theFullCaptureBuildRunsTheWatchdogWithoutTheVoiceService() {
+        assertTrue(
+            "capture mode must rebind even when local voice is off or a speaker is paired",
+            shouldRunRebindWatchdog(
+                lite = false,
+                accessGranted = true,
+                listenerConnected = false,
+                role = DeviceRole.CAPTURE,
+            ),
+        )
+    }
+
+    @Test
+    fun theLiteBuildNeverRunsTheWatchdog() {
+        listOf(true, false).forEach { granted ->
+            listOf(true, false).forEach { connected ->
+                assertFalse(
+                    "lite has no listener (granted=$granted, connected=$connected)",
+                    shouldRunRebindWatchdog(
+                        lite = true,
+                        accessGranted = granted,
+                        listenerConnected = connected,
+                        role = DeviceRole.CAPTURE,
+                    ),
+                )
+            }
+        }
+    }
+
+    @Test
+    fun theWatchdogStillObeysGrantConnectionAndRole() {
+        assertFalse(shouldRunRebindWatchdog(false, false, false, DeviceRole.CAPTURE))
+        assertFalse(shouldRunRebindWatchdog(false, true, true, DeviceRole.CAPTURE))
+        assertFalse(shouldRunRebindWatchdog(false, true, false, DeviceRole.SPEAKER))
+    }
 }
