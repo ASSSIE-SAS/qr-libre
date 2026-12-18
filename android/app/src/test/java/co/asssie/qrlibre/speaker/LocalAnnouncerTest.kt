@@ -30,7 +30,7 @@ class LocalAnnouncerTest {
 
         override fun plan(notice: LocalNotice): CuePlan? {
             if (quiet) return null
-            return CuePlan(text = "pay-${notice.message.id}", withCue = true)
+            return CuePlan(text = notice.forcedText ?: "pay-${notice.message.id}", withCue = true)
         }
 
         override fun playCue() {
@@ -80,6 +80,17 @@ class LocalAnnouncerTest {
             assertTrue("queue did not finish $expected cues", System.currentTimeMillis() < deadline)
             Thread.sleep(5)
         }
+    }
+
+    @Test
+    fun aForcedSentenceIsQueuedForAManualResult() {
+        val sink = RecordingSink()
+        assertTrue(LocalAnnouncer.ensure(sink))
+
+        LocalAnnouncer.publishSpeech("Pago duplicado.")
+        awaitCompleted(sink, 1)
+
+        assertTrue("the result must be spoken", sink.events.contains("speak:Pago duplicado."))
     }
 
     @Test

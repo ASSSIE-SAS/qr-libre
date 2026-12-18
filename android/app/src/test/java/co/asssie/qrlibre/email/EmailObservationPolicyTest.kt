@@ -18,6 +18,7 @@ class EmailObservationPolicyTest {
         provider: String = "Nequi",
         currency: String = "COP",
         direction: String = "credit",
+        source: String? = null,
     ) = EmailObservation(
         seq = 1,
         provider = provider,
@@ -26,6 +27,7 @@ class EmailObservationPolicyTest {
         occurredAt = null,
         status = status,
         direction = direction,
+        source = source,
     )
 
     @Test
@@ -103,6 +105,19 @@ class EmailObservationPolicyTest {
 
         assertFalse(handling.announce)
         assertFalse(handling.recordAsVerified)
+    }
+
+    @Test
+    fun theEmailWatchNeverAnnouncesAReceiptValidationObservation() {
+        val receipt = observation(
+            ObservationStatus.VERIFIED,
+            source = "receipt_validation",
+        )
+
+        assertTrue(emailObservationHandling(receipt).announce)
+        assertFalse(shouldAnnounceEmailObservation(receipt))
+        assertTrue(shouldAnnounceEmailObservation(observation(ObservationStatus.VERIFIED)))
+        assertTrue(shouldAnnounceEmailObservation(observation(ObservationStatus.VERIFIED, source = "email")))
     }
 
     @Test

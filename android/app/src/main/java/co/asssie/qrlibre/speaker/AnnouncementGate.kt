@@ -43,6 +43,18 @@ object AnnouncementGate {
         return true
     }
 
+    /**
+     * Records a manual receipt validation. The owner asked for this scan on
+     * purpose, so an earlier notification entry (which may have stayed silent)
+     * must not hide it; any later channel for the same payment pairs with it.
+     */
+    @Synchronized
+    fun recordManualValidation(amountMinor: Long, nowMillis: Long) {
+        entries.removeAll { nowMillis - it.atMillis > WINDOW_MS }
+        entries.removeAll { it.amountMinor == amountMinor }
+        entries.add(Entry(amountMinor, Source.RECEIPT.name, nowMillis))
+    }
+
     /** Clears the pairing state; exposed for tests and process-level resets. */
     @Synchronized
     fun reset() {

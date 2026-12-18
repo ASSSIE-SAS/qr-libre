@@ -37,6 +37,7 @@ import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.email.observationEpochMillis
 import co.asssie.qrlibre.receipt.ReceiptChannel
 import co.asssie.qrlibre.receipt.announceReceipt
+import co.asssie.qrlibre.receipt.announceReceiptDuplicate
 import co.asssie.qrlibre.receipt.findLocalReceiptDuplicate
 import co.asssie.qrlibre.receipt.receiptChannelFromSource
 import co.asssie.qrlibre.receipt.recordReceiptInHistory
@@ -91,9 +92,12 @@ internal fun ReceiptScreen(
                     ReceiptVerifyResult.Unauthorized -> ReceiptOutcome.Unauthorized
                     ReceiptVerifyResult.UpgradeRequired -> ReceiptOutcome.UpgradeRequired
                     ReceiptVerifyResult.Unavailable -> ReceiptOutcome.Unavailable
-                    is ReceiptVerifyResult.Duplicate -> ReceiptOutcome.Duplicate(
-                        receiptChannelFromSource(verified.payment.duplicateSource),
-                    )
+                    is ReceiptVerifyResult.Duplicate -> {
+                        announceReceiptDuplicate(context)
+                        ReceiptOutcome.Duplicate(
+                            receiptChannelFromSource(verified.payment.duplicateSource),
+                        )
+                    }
                     is ReceiptVerifyResult.Valid -> {
                         val payment = verified.payment
                         val now = System.currentTimeMillis()
@@ -107,6 +111,7 @@ internal fun ReceiptScreen(
                             observations = observations,
                         )
                         if (local != null) {
+                            announceReceiptDuplicate(context)
                             ReceiptOutcome.Duplicate(local.channel)
                         } else {
                             when (val registered = client.registerReceipt(stored.token, contents)) {
@@ -116,9 +121,12 @@ internal fun ReceiptScreen(
                                     }
                                     ReceiptOutcome.Registered(registered.observation.amountMinor)
                                 }
-                                is ReceiptRegisterResult.Duplicate -> ReceiptOutcome.Duplicate(
-                                    receiptChannelFromSource(registered.observation.source),
-                                )
+                                is ReceiptRegisterResult.Duplicate -> {
+                                    announceReceiptDuplicate(context)
+                                    ReceiptOutcome.Duplicate(
+                                        receiptChannelFromSource(registered.observation.source),
+                                    )
+                                }
                                 ReceiptRegisterResult.Invalid -> ReceiptOutcome.Failed
                                 ReceiptRegisterResult.Unauthorized -> ReceiptOutcome.Unauthorized
                                 ReceiptRegisterResult.UpgradeRequired -> ReceiptOutcome.UpgradeRequired

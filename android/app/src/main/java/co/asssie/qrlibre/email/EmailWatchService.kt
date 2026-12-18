@@ -196,9 +196,8 @@ class EmailWatchService : Service() {
                                     radar.recordEmailObservations(listOf(observation))
                                     lastSpoken = observation.seq
                                     EmailWatchSetting(this@EmailWatchService).lastSeq = lastSpoken
-                                    val handling = emailObservationHandling(observation)
                                     if (isCreditObservation(observation)) recordInHistory(observation)
-                                    if (handling.announce) announce(observation)
+                                    if (shouldAnnounceEmailObservation(observation)) announce(observation)
                                 }
                             }
                         }

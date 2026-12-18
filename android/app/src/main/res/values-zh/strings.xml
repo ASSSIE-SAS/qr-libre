@@ -578,4 +578,5 @@
     <string name="settings_tiktok_title">TikTok</string>
     <string name="settings_tiktok_detail">@devconhijos</string>
     <string name="receipt_validation_speech">验证通知，%1$d 比索</string>
+    <string name="receipt_validation_duplicate_speech">重复付款。</string>
 </resources>

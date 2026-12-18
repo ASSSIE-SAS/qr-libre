@@ -25,6 +25,15 @@ internal data class EmailObservationHandling(
     val recordAsVerified: Boolean,
 )
 
+/**
+ * Receipt validation has its own foreground announcement path. The email
+ * watch still stores the observation, but must not announce it again as an
+ * email payment or burn the cross-channel gate on it.
+ */
+internal fun shouldAnnounceEmailObservation(observation: EmailObservation): Boolean =
+    emailObservationHandling(observation).announce &&
+        observation.source != "receipt_validation"
+
 internal fun emailObservationHandling(observation: EmailObservation): EmailObservationHandling {
     val trusted = isCreditObservation(observation) &&
         observation.status == ObservationStatus.VERIFIED &&
