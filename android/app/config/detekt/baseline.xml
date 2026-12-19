@@ -2,12 +2,10 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:BackendClient.kt$BackendClient$tranId.isEmpty() || amountMinor &lt;= 0L || currency != RECEIPT_CURRENCY || occurredAt.isEmpty()</ID>
     <ID>ComplexCondition:CaptureBroadcaster.kt$CaptureBroadcaster$payload != null &amp;&amp; server != null &amp;&amp; characteristic != null &amp;&amp; store.role() == DeviceRole.CAPTURE</ID>
     <ID>ComplexCondition:QrLibreApp.kt$state.dest != Dest.HISTORY || state.rootTab != RootTab.INICIO || heroForRole != HistoryHero.CAPTURE || listenerStatus != ListenerUiState.CONNECTING || state.accessSettingsOpened</ID>
     <ID>CyclomaticComplexMethod:AppsScreen.kt$@Composable private fun AppsContent( chrome: AppsChrome, apps: List&lt;AppEntry&gt;?, selected: Set&lt;String&gt;, query: String, onQueryChange: (String) -&gt; Unit, onCheckedChange: (String, Boolean) -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:BackendClient.kt$BackendClient$fun registerAttestation( token: String, challenge: String, certificates: List&lt;String&gt;, ): AttestRegisterResult</ID>
-    <ID>CyclomaticComplexMethod:BackendClient.kt$BackendClient$private fun parseObservation( item: JSONObject, requireReceiptFields: Boolean = false, ): EmailObservation?</ID>
     <ID>CyclomaticComplexMethod:BackendClient.kt$BackendClient$private fun request( method: String, path: String, token: String? = null, body: String? = null, signed: Boolean = true, ): Response</ID>
     <ID>CyclomaticComplexMethod:BreBKey.kt$fun breBKey(payload: String): String?</ID>
     <ID>CyclomaticComplexMethod:CaptureBroadcaster.kt$CaptureBroadcaster$fun onCaptured(message: CaptureMessage): Boolean</ID>
@@ -46,9 +44,6 @@
     <ID>CyclomaticComplexMethod:QrLibreHomePager.kt$@Composable internal fun QrLibreHomePager( state: QrLibreAppState, listenerStatus: ListenerUiState, selectedApps: Int, role: DeviceRole, peerName: String?, announcingLocally: Boolean, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, speakerState: SpeakerUiState, motionEnabled: Boolean, breBShare: BreBShare?, onShareConsumed: () -&gt; Unit, onOpenNotificationSettings: () -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:QrLibreNotificationListener.kt$QrLibreNotificationListener$private suspend fun handleNotification( sourcePackage: String, title: String, body: String, epochMs: Long, announce: Boolean = true, )</ID>
     <ID>CyclomaticComplexMethod:QrScreen.kt$@Composable internal fun QrScreen( onOpenSettings: () -&gt; Unit, share: BreBShare? = null, onShareConsumed: () -&gt; Unit = {}, )</ID>
-    <ID>CyclomaticComplexMethod:ReceiptLocalMatch.kt$internal fun findLocalReceiptDuplicate( amountMinor: Long, occurredAtMs: Long, captures: List&lt;Capture&gt;, observations: List&lt;EmailObservation&gt;, windowMs: Long = RECEIPT_MATCH_WINDOW_MS, ): ReceiptLocalMatch?</ID>
-    <ID>CyclomaticComplexMethod:ReceiptScreen.kt$@Composable internal fun ReceiptResultDialog( outcome: ReceiptOutcome, onDismiss: () -&gt; Unit, )</ID>
-    <ID>CyclomaticComplexMethod:ReceiptScreen.kt$internal suspend fun validateReceipt( context: Context, client: BackendClient, token: String, contents: String, ): ReceiptOutcome</ID>
     <ID>CyclomaticComplexMethod:ResourceStringsTest.kt$ResourceStringsTest$private fun entries(folder: String): Map&lt;String, Entry&gt;</ID>
     <ID>CyclomaticComplexMethod:SettingsScreen.kt$@Composable internal fun SettingsScreen( selectedApps: Int, onOpenApps: () -&gt; Unit, onOpenPairing: () -&gt; Unit, onOpenDisplay: () -&gt; Unit, onOpenValidation: () -&gt; Unit, onOpenPrivacy: () -&gt; Unit, onOpenLegal: () -&gt; Unit, onOpenData: () -&gt; Unit, onBack: () -&gt; Unit, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
     <ID>CyclomaticComplexMethod:SpeakerCreditStore.kt$internal fun decodeSpeakerCredits(raw: String?): List&lt;SpeakerCredit&gt;</ID>
@@ -159,14 +154,11 @@
     <ID>FunctionNaming:QrScreenParts.kt$@Composable internal fun ImportErrorLine(error: ImportError)</ID>
     <ID>FunctionNaming:QrScreenParts.kt$@Composable internal fun InvalidLine()</ID>
     <ID>FunctionNaming:QrScreenParts.kt$@Composable internal fun QrHeader(onOpenSettings: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:ReceiptScreen.kt$@Composable internal fun ReceiptResultDialog( outcome: ReceiptOutcome, onDismiss: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:ReceiptScreen.kt$@Composable internal fun ReceiptUnpairedDialog( onOpenValidation: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:SettingsDialogs.kt$@Composable internal fun SettingsDayScheduleDialog( visible: Boolean, startHour: Int, endHour: Int, onStartHourChange: (Int) -&gt; Unit, onEndHourChange: (Int) -&gt; Unit, onDismiss: () -&gt; Unit, onConfirm: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:SettingsDialogs.kt$@Composable internal fun SettingsUpdateDialog( info: AppVersionInfo?, onDismiss: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun DisplaySettingsRow( displayId: String?, onOpenDisplay: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun HourChipRow( selected: Int, onSelect: (Int) -&gt; Unit, )</ID>
     <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun PairingSettingsRow( pairingAvailable: Boolean, pairing: PairingSummary, onOpenPairing: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun ReceiptSettingsRow(onOpenReceipt: () -&gt; Unit)</ID>
     <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun SettingsDivider()</ID>
     <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun SettingsReadOnlyRow( title: String, detail: String?, )</ID>
     <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun SettingsRow( title: String, onClick: () -&gt; Unit, detail: String? = null, enabled: Boolean = true, )</ID>
@@ -226,12 +218,10 @@
     <ID>LongMethod:QrCards.kt$@Composable internal fun QrEmptyCard( pasteOpen: Boolean, pasteText: String, invalid: Boolean, importError: ImportError, onScan: () -&gt; Unit, onPasteToggle: () -&gt; Unit, onPasteTextChange: (String) -&gt; Unit, onSavePaste: () -&gt; Unit, onImport: () -&gt; Unit, )</ID>
     <ID>LongMethod:QrCards.kt$@Composable internal fun QrStoredCard( storedCode: String, invalid: Boolean, importError: ImportError, onScan: () -&gt; Unit, onDelete: () -&gt; Unit, )</ID>
     <ID>LongMethod:QrLibreApp.kt$@Composable internal fun QrLibreApp( notificationAccess: Boolean, listenerConnected: Boolean, onOpenNotificationSettings: () -&gt; Unit, breBShare: BreBShare? = null, onShareConsumed: () -&gt; Unit = {}, crashReport: String? = null, onReportCrash: (String) -&gt; Unit = {}, onDismissCrash: () -&gt; Unit = {}, onboardingSeen: Boolean = true, onOnboardingSeen: () -&gt; Unit = {}, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
-    <ID>LongMethod:QrLibreAppDialogs.kt$@Composable internal fun QrLibreAppDialogs( state: QrLibreAppState, crashReport: String?, onReportCrash: (String) -&gt; Unit, onDismissCrash: () -&gt; Unit, )</ID>
     <ID>LongMethod:QrLibreAppShell.kt$@Composable internal fun QrLibreAppShell( state: QrLibreAppState, listenerStatus: ListenerUiState, selectedApps: Int, role: DeviceRole, peerName: String?, announcingLocally: Boolean, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, speakerState: SpeakerUiState, motionEnabled: Boolean, imeVisible: Boolean, breBShare: BreBShare?, onShareConsumed: () -&gt; Unit, onOpenNotificationSettings: () -&gt; Unit, darkTheme: Boolean, onDarkThemeChange: (Boolean) -&gt; Unit, )</ID>
     <ID>LongMethod:QrLibreHomePager.kt$@Composable internal fun QrLibreHomePager( state: QrLibreAppState, listenerStatus: ListenerUiState, selectedApps: Int, role: DeviceRole, peerName: String?, announcingLocally: Boolean, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, speakerState: SpeakerUiState, motionEnabled: Boolean, breBShare: BreBShare?, onShareConsumed: () -&gt; Unit, onOpenNotificationSettings: () -&gt; Unit, )</ID>
     <ID>LongMethod:QrLibreNotificationListener.kt$QrLibreNotificationListener$private suspend fun handleNotification( sourcePackage: String, title: String, body: String, epochMs: Long, announce: Boolean = true, )</ID>
     <ID>LongMethod:QrScreen.kt$@Composable internal fun QrScreen( onOpenSettings: () -&gt; Unit, share: BreBShare? = null, onShareConsumed: () -&gt; Unit = {}, )</ID>
-    <ID>LongMethod:ReceiptScreen.kt$@Composable internal fun ReceiptResultDialog( outcome: ReceiptOutcome, onDismiss: () -&gt; Unit, )</ID>
     <ID>LongMethod:SettingsScreen.kt$@Composable internal fun SettingsScreen( selectedApps: Int, onOpenApps: () -&gt; Unit, onOpenPairing: () -&gt; Unit, onOpenDisplay: () -&gt; Unit, onOpenValidation: () -&gt; Unit, onOpenPrivacy: () -&gt; Unit, onOpenLegal: () -&gt; Unit, onOpenData: () -&gt; Unit, onBack: () -&gt; Unit, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
     <ID>LongMethod:TopTabs.kt$@Composable internal fun InicioPortafolioTabRow( selected: RootTab, onSelect: (RootTab) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:ValidationConnectedCards.kt$@Composable internal fun ConnectedSummaryCard( label: String, busy: Boolean, onSync: () -&gt; Unit, )</ID>
@@ -266,7 +256,6 @@
     <ID>LongParameterList:QrLibreAppShell.kt$( state: QrLibreAppState, listenerStatus: ListenerUiState, selectedApps: Int, role: DeviceRole, peerName: String?, announcingLocally: Boolean, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, speakerState: SpeakerUiState, motionEnabled: Boolean, imeVisible: Boolean, breBShare: BreBShare?, onShareConsumed: () -&gt; Unit, onOpenNotificationSettings: () -&gt; Unit, darkTheme: Boolean, onDarkThemeChange: (Boolean) -&gt; Unit, )</ID>
     <ID>LongParameterList:QrLibreHomePager.kt$( state: QrLibreAppState, listenerStatus: ListenerUiState, selectedApps: Int, role: DeviceRole, peerName: String?, announcingLocally: Boolean, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, speakerState: SpeakerUiState, motionEnabled: Boolean, breBShare: BreBShare?, onShareConsumed: () -&gt; Unit, onOpenNotificationSettings: () -&gt; Unit, )</ID>
     <ID>LongParameterList:RadarNoticeTest.kt$RadarNoticeTest$( provider: String = "Bancolombia", amountMinor: Long = 20_000, direction: String = "debit", status: ObservationStatus = ObservationStatus.VERIFIED, occurredAt: String? = "2026-12-13T16:02:00-05:00", counterparty: String? = null, )</ID>
-    <ID>LongParameterList:ReceiptLocalMatchTest.kt$ReceiptLocalMatchTest$( source: CaptureSource = CaptureSource.NOTIFICATION, epochMs: Long = occurredAtMs, packageName: String = NEQUI_PACKAGE, title: String = "Bre-B", body: String = "Te enviaron \$1.500.", verified: Boolean = true, )</ID>
     <ID>LongParameterList:SettingsDialogs.kt$( visible: Boolean, startHour: Int, endHour: Int, onStartHourChange: (Int) -&gt; Unit, onEndHourChange: (Int) -&gt; Unit, onDismiss: () -&gt; Unit, onConfirm: () -&gt; Unit, )</ID>
     <ID>LongParameterList:SettingsScreen.kt$( selectedApps: Int, onOpenApps: () -&gt; Unit, onOpenPairing: () -&gt; Unit, onOpenDisplay: () -&gt; Unit, onOpenValidation: () -&gt; Unit, onOpenPrivacy: () -&gt; Unit, onOpenLegal: () -&gt; Unit, onOpenData: () -&gt; Unit, onBack: () -&gt; Unit, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:SyncCreditsTest.kt$SyncCreditsTest$( id: Long, pkg: String, app: String, title: String, body: String, epochMs: Long, verified: Boolean = true, source: CaptureSource = CaptureSource.NOTIFICATION, observationSeq: Long? = null, )</ID>
@@ -336,8 +325,6 @@
     <ID>MagicNumber:PortafolioDetail.kt$90f</ID>
     <ID>MagicNumber:ProviderVerifier.kt$ProviderVerifier$0xFF</ID>
     <ID>MagicNumber:QrCards.kt$0.92f</ID>
-    <ID>MagicNumber:QrLibreAppState.kt$QrLibreAppState$7</ID>
-    <ID>MagicNumber:ReceiptScreen.kt$500</ID>
     <ID>MagicNumber:SettingsRows.kt$0.38f</ID>
     <ID>MagicNumber:SettingsRows.kt$23</ID>
     <ID>MagicNumber:Theme.kt$0xFFFCEEEE</ID>
@@ -357,7 +344,6 @@
     <ID>MatchingDeclarationName:ObservationStatusTag.kt$ObservationTag</ID>
     <ID>MatchingDeclarationName:OnboardingScreen.kt$OnboardingStep</ID>
     <ID>MatchingDeclarationName:PrivacyScreen.kt$PrivacySection</ID>
-    <ID>MatchingDeclarationName:ReceiptScreen.kt$ReceiptOutcome</ID>
     <ID>MatchingDeclarationName:SettingsRows.kt$UpdateCheckState</ID>
     <ID>MatchingDeclarationName:SpokenText.kt$LocalAnnouncement</ID>
     <ID>MatchingDeclarationName:ValidationModels.kt$ValidationStep</ID>
@@ -367,15 +353,6 @@
     <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"","text":"Hola"}}"""</ID>
     <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"n1","text":" "}}"""</ID>
     <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"n1","text":"Estás usando una versión oficial de ASSSIE."}}"""</ID>
-    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"seq":7,"provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00","status":"verified","direction":"credit","source":"receipt_validation"}"""</ID>
-    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"seq":8,"provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00","status":"verified","source":"email"}"""</ID>
-    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"status":"duplicate","tran_id":"M123","provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00","duplicate_source":"email","duplicate_matched_by":"reference","duplicate_occurred_at":"2026-12-18T08:26:10-05:00"}"""</ID>
-    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"status":"valid","tran_id":"","provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00"}"""</ID>
-    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"status":"valid","tran_id":"M1","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00"}"""</ID>
-    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"status":"valid","tran_id":"M1","provider":"Nequi","amount_minor":0,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00"}"""</ID>
-    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"status":"valid","tran_id":"M1","provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":""}"""</ID>
-    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"status":"valid","tran_id":"M1","provider":"Nequi","amount_minor":15000,"currency":"USD","occurred_at":"2026-12-18T08:25:16-05:00"}"""</ID>
-    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"status":"valid","tran_id":"M123","provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00"}"""</ID>
     <ID>MaxLineLength:CaptureImportTest.kt$CaptureImportTest$"""[{"package":"","app":"","title":"","body":"","epoch_ms":0},{"package":"p","app":"a","title":"t","body":"b","epoch_ms":10}]"""</ID>
     <ID>MaxLineLength:CapturesDb.kt$CapturesDb$existingSource = CaptureSource.fromWire(if (cursor.isNull(0)) null else cursor.getString(0))</ID>
     <ID>MaxLineLength:EmailWatchQueueAndGateTest.kt$EmailWatchQueueAndGateTest$assertFalse(shouldPromptLegalAcceptanceOnLaunch(watchEnabled = false, hasToken = true, acceptedLegalVersion = old))</ID>
@@ -415,16 +392,13 @@
     <ID>NestedBlockDepth:RadarStore.kt$RadarStore$fun setAccountConfig(entityKey: String, product: AccountProduct, marked: Boolean)</ID>
     <ID>NestedBlockDepth:RadarStore.kt$RadarStore$internal fun recordEmailObservations(observations: List&lt;EmailObservation&gt;): Int</ID>
     <ID>NestedBlockDepth:RebindWatchdogTest.kt$RebindWatchdogTest$@Test fun everyOtherCombinationIsFalse()</ID>
-    <ID>NestedBlockDepth:ReceiptScreen.kt$internal suspend fun validateReceipt( context: Context, client: BackendClient, token: String, contents: String, ): ReceiptOutcome</ID>
     <ID>NestedBlockDepth:ResourceStringsTest.kt$ResourceStringsTest$@Test fun everyTranslationIsNotEmpty()</ID>
     <ID>NestedBlockDepth:ResourceStringsTest.kt$ResourceStringsTest$@Test fun formatPlaceholdersStayTheSameInEveryLanguage()</ID>
     <ID>NestedBlockDepth:ResourceStringsTest.kt$ResourceStringsTest$private fun entries(folder: String): Map&lt;String, Entry&gt;</ID>
     <ID>ReturnCount:BackendClient.kt$BackendClient$fun listDevices(token: String): DevicesResult</ID>
     <ID>ReturnCount:BackendClient.kt$BackendClient$fun observations(token: String, since: Long, limit: Int = 100): ObservationsResult</ID>
-    <ID>ReturnCount:BackendClient.kt$BackendClient$private fun parseObservation( item: JSONObject, requireReceiptFields: Boolean = false, ): EmailObservation?</ID>
     <ID>ReturnCount:BackendClient.kt$internal fun isValidEmail(value: String): Boolean</ID>
     <ID>ReturnCount:BackendClient.kt$internal fun pushTokenBody(token: String): String?</ID>
-    <ID>ReturnCount:BackendClient.kt$internal fun receiptRequestBody(signature: String): String?</ID>
     <ID>ReturnCount:BluetoothSendPolicy.kt$fun isAllowedSubscriber( remoteAddress: String?, displayAddress: String?, peerAddress: String?, ): Boolean</ID>
     <ID>ReturnCount:BreBCode.kt$fun normalizeBreBCode(raw: String?): String?</ID>
     <ID>ReturnCount:BreBConfirm.kt$internal fun breBDestinationAccountChanged( current: BreBMerchant, candidate: BreBMerchant, ): Boolean</ID>
@@ -475,15 +449,12 @@
     <ID>ReturnCount:ProviderVerifier.kt$ProviderVerifier$internal fun verifyCached( packageName: String, lastUpdateTime: Long, digests: () -&gt; List&lt;String&gt;, ): Boolean</ID>
     <ID>ReturnCount:ProviderVerifier.kt$ProviderVerifier$private fun signingDigests(pm: PackageManager, packageName: String): List&lt;String&gt;</ID>
     <ID>ReturnCount:QrImageDecoder.kt$fun decodeQrFromImage(context: Context, uri: Uri): String?</ID>
-    <ID>ReturnCount:QrLibreAppState.kt$QrLibreAppState$fun launchReceiptScan()</ID>
     <ID>ReturnCount:QrLibreNotificationListener.kt$QrLibreNotificationListener$private fun payloadFrom(posted: StatusBarNotification?): NotificationPayload?</ID>
     <ID>ReturnCount:QrScreen.kt$fun requestSave(candidate: String): Boolean</ID>
     <ID>ReturnCount:RadarNotice.kt$internal fun radarAccountForObservation(observation: EmailObservation): RadarAccountRef?</ID>
     <ID>ReturnCount:RadarNotice.kt$internal fun radarAccountForPaymentNotice( packageName: String, title: String, body: String, providerVerified: Boolean, ): RadarAccountRef?</ID>
     <ID>ReturnCount:RadarNotice.kt$internal fun radarRecordForNotification( packageName: String, title: String, body: String, occurredAtMs: Long, providerVerified: Boolean, ): RadarRecord?</ID>
     <ID>ReturnCount:RadarNotice.kt$internal fun radarRecordForObservation( observation: EmailObservation, occurredAtMs: Long, ): RadarRecord?</ID>
-    <ID>ReturnCount:ReceiptHistory.kt$internal fun recordReceiptInHistory( context: Context, observation: EmailObservation, ): Boolean</ID>
-    <ID>ReturnCount:ReceiptLocalMatch.kt$private fun observationMatchesWindow( observation: EmailObservation, occurredAtMs: Long, windowMs: Long, ): Boolean</ID>
     <ID>ReturnCount:SpeakerCreditStore.kt$SpeakerCreditStore$fun record( credit: SpeakerCredit, nowMs: Long = System.currentTimeMillis(), ): CreditRecordOutcome</ID>
     <ID>ReturnCount:SpeakerService.kt$SpeakerService$override fun onStartCommand( intent: Intent?, flags: Int, startId: Int, ): Int</ID>
     <ID>ReturnCount:SpeakerTotalStore.kt$internal fun mergeSpeakerTotals( entries: List&lt;SpeakerTotalEntry&gt;, epochMs: Long, amountMinor: Long, ): List&lt;SpeakerTotalEntry&gt;</ID>
