@@ -1,35 +1,14 @@
 package co.asssie.qrlibre.data.preferences
 import android.content.Context
 import android.content.SharedPreferences
-import co.asssie.qrlibre.pairing.PairingPayload
-import co.asssie.qrlibre.pairing.randomPairingSecret
-import java.util.Base64
-import java.util.UUID
 import co.asssie.qrlibre.data.persistence.KeystoreSecrets
 import co.asssie.qrlibre.domain.FrameCounter
 import co.asssie.qrlibre.domain.breBKey
 import co.asssie.qrlibre.domain.decodeBreBCode
 import co.asssie.qrlibre.domain.encodeBreBCode
-
-/** What this phone does in a capture/speaker pair. */
-enum class DeviceRole {
-    CAPTURE,
-    SPEAKER,
-}
-
-/**
- * The other phone in the pair, as carried by the pairing QR.
- *
- * [secretBase64Url] is the HMAC key, base64url without padding. It is kept
- * encoded everywhere outside the crypto code and must never be logged.
- */
-data class PairedPeer(
-    val name: String,
-    val secretBase64Url: String,
-    val serviceUuid: String,
-    /** Public BLE address recorded on the first connection, when available. */
-    val address: String? = null,
-)
+import co.asssie.qrlibre.pairing.PairingPayload
+import co.asssie.qrlibre.pairing.randomPairingSecret
+import java.util.UUID
 
 /**
  * Persisted pairing state: the role this phone plays, the single stored peer,
@@ -38,22 +17,28 @@ data class PairedPeer(
  * Preferences are private to the app and the HMAC secret is sealed with an
  * AES-256-GCM Keystore key when written; backups are off.
  */
-class PairingStore(context: Context) {
+class PairingStore(
+    context: Context,
+) {
+    private val prefs =
+        context.applicationContext
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    private val prefs = context.applicationContext
-        .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val displayStore =
+        DisplayBondStore(
+            object : DisplayPreferences {
+                override fun read(key: String): String? = prefs.getString(key, null)
 
-    private val displayStore = DisplayBondStore(
-        object : DisplayPreferences {
-            override fun read(key: String): String? = prefs.getString(key, null)
-
-            override fun write(key: String, value: String?) {
-                val editor = prefs.edit()
-                if (value == null) editor.remove(key) else editor.putString(key, value)
-                editor.apply()
-            }
-        },
-    )
+                override fun write(
+                    key: String,
+                    value: String?,
+                ) {
+                    val editor = prefs.edit()
+                    if (value == null) editor.remove(key) else editor.putString(key, value)
+                    editor.apply()
+                }
+            },
+        )
 
     /** Defaults to [DeviceRole.CAPTURE] so a fresh install keeps capturing as today. */
     fun role(): DeviceRole =
@@ -105,15 +90,20 @@ class PairingStore(context: Context) {
 
     /** The stored peer, or null when unpaired or when the stored data is unusable. */
     fun peer(): PairedPeer? {
-        val name = prefs.getString(KEY_PEER_NAME, null)
-            ?.takeIf { it.isNotBlank() }
-            ?: return null
-        val secret = readSecret(KEY_PEER_SECRET)
-            ?.takeIf { decodesToSecret(it) }
-            ?: return null
-        val uuid = prefs.getString(KEY_PEER_UUID, null)
-            ?.takeIf(::isUuid)
-            ?: return null
+        val name =
+            prefs
+                .getString(KEY_PEER_NAME, null)
+                ?.takeIf { it.isNotBlank() }
+                ?: return null
+        val secret =
+            readSecret(KEY_PEER_SECRET)
+                ?.takeIf { decodesToSecret(it) }
+                ?: return null
+        val uuid =
+            prefs
+                .getString(KEY_PEER_UUID, null)
+                ?.takeIf(::isUuid)
+                ?: return null
         return PairedPeer(
             name = name,
             secretBase64Url = secret,
@@ -126,12 +116,12 @@ class PairingStore(context: Context) {
      * Whether an unpaired capture phone reads its own notices out loud.
      * Defaults to true, so a fresh install announces without visiting settings.
      */
-    fun announceLocal(): Boolean =
-        decodeAnnounceLocal(prefs.getString(KEY_ANNOUNCE_LOCAL, null))
+    fun announceLocal(): Boolean = decodeAnnounceLocal(prefs.getString(KEY_ANNOUNCE_LOCAL, null))
 
     /** Persists [enabled] for the local announcer. */
     fun setAnnounceLocal(enabled: Boolean) {
-        prefs.edit()
+        prefs
+            .edit()
             .putString(KEY_ANNOUNCE_LOCAL, encodeAnnounceLocal(enabled))
             .apply()
     }
@@ -141,12 +131,12 @@ class PairingStore(context: Context) {
      * incoming payments are shown, while outgoing and marketing rows stay
      * stored for the learning corpus and the export.
      */
-    fun showAllNotices(): Boolean =
-        decodeShowAllNotices(prefs.getString(KEY_SHOW_ALL_NOTICES, null))
+    fun showAllNotices(): Boolean = decodeShowAllNotices(prefs.getString(KEY_SHOW_ALL_NOTICES, null))
 
     /** Persists [enabled] for the history filter. No row is ever deleted. */
     fun setShowAllNotices(enabled: Boolean) {
-        prefs.edit()
+        prefs
+            .edit()
             .putString(KEY_SHOW_ALL_NOTICES, encodeShowAllNotices(enabled))
             .apply()
     }
@@ -155,12 +145,12 @@ class PairingStore(context: Context) {
      * Whether the Inicio hero masks the day's total. Defaults to false: the
      * amount is shown until the owner chooses to hide it.
      */
-    fun hideBalance(): Boolean =
-        decodeHideBalance(prefs.getString(KEY_HIDE_BALANCE, null))
+    fun hideBalance(): Boolean = decodeHideBalance(prefs.getString(KEY_HIDE_BALANCE, null))
 
     /** Persists [hidden] for the hero's amount. */
     fun setHideBalance(hidden: Boolean) {
-        prefs.edit()
+        prefs
+            .edit()
             .putString(KEY_HIDE_BALANCE, encodeHideBalance(hidden))
             .apply()
     }
@@ -187,8 +177,7 @@ class PairingStore(context: Context) {
     }
 
     /** When the stored Bre-B payload last changed, or null when never stored. */
-    fun breBCodeChangedAt(): Long? =
-        prefs.getLong(KEY_BREB_CHANGED_AT, 0L).takeIf { it > 0 }
+    fun breBCodeChangedAt(): Long? = prefs.getLong(KEY_BREB_CHANGED_AT, 0L).takeIf { it > 0 }
 
     /**
      * Forgets the stored Bre-B payload without touching pairing or settings.
@@ -216,7 +205,8 @@ class PairingStore(context: Context) {
      */
     @Synchronized
     fun rotateLocalPayload(): Boolean =
-        prefs.edit()
+        prefs
+            .edit()
             .remove(KEY_LOCAL_NAME)
             .remove(KEY_LOCAL_SECRET)
             .remove(KEY_LOCAL_UUID)
@@ -257,7 +247,10 @@ class PairingStore(context: Context) {
      * address and its label apart. A blank address is ignored because it can
      * never match a connection.
      */
-    fun saveDisplay(address: String, label: String) {
+    fun saveDisplay(
+        address: String,
+        label: String,
+    ) {
         displayStore.save(address = address, label = label)
     }
 
@@ -284,7 +277,8 @@ class PairingStore(context: Context) {
     /** Stores [peer], replacing any previous one. There is only ever one. */
     fun savePeer(peer: PairedPeer) {
         val sealedSecret = KeystoreSecrets.seal(peer.secretBase64Url) ?: peer.secretBase64Url
-        prefs.edit()
+        prefs
+            .edit()
             .putString(KEY_PEER_NAME, peer.name)
             .putString(KEY_PEER_SECRET, sealedSecret)
             .putString(KEY_PEER_UUID, peer.serviceUuid)
@@ -305,16 +299,21 @@ class PairingStore(context: Context) {
      * ever been created. The secret is only minted for the capture role.
      */
     fun localPayload(): PairingPayload? {
-        val name = prefs.getString(KEY_LOCAL_NAME, null)
-            ?.takeIf { it.isNotBlank() }
-            ?: return null
-        val secret = readSecret(KEY_LOCAL_SECRET)
-            ?.takeIf { decodesToSecret(it) }
-            ?.let(::decodeSecret)
-            ?: return null
-        val uuid = prefs.getString(KEY_LOCAL_UUID, null)
-            ?.takeIf(::isUuid)
-            ?: return null
+        val name =
+            prefs
+                .getString(KEY_LOCAL_NAME, null)
+                ?.takeIf { it.isNotBlank() }
+                ?: return null
+        val secret =
+            readSecret(KEY_LOCAL_SECRET)
+                ?.takeIf { decodesToSecret(it) }
+                ?.let(::decodeSecret)
+                ?: return null
+        val uuid =
+            prefs
+                .getString(KEY_LOCAL_UUID, null)
+                ?.takeIf(::isUuid)
+                ?: return null
         return PairingPayload(deviceName = name, secret = secret, serviceUuid = uuid)
     }
 
@@ -328,13 +327,15 @@ class PairingStore(context: Context) {
     fun localPayloadOrCreate(deviceName: String): PairingPayload {
         localPayload()?.let { return it }
 
-        val payload = PairingPayload(
-            deviceName = deviceName.ifBlank { FALLBACK_DEVICE_NAME }.take(MAX_DEVICE_NAME),
-            secret = randomPairingSecret(),
-            serviceUuid = UUID.randomUUID().toString(),
-        )
+        val payload =
+            PairingPayload(
+                deviceName = deviceName.ifBlank { FALLBACK_DEVICE_NAME }.take(MAX_DEVICE_NAME),
+                secret = randomPairingSecret(),
+                serviceUuid = UUID.randomUUID().toString(),
+            )
         val encodedSecret = encodeSecret(payload.secret)
-        prefs.edit()
+        prefs
+            .edit()
             .putString(KEY_LOCAL_NAME, payload.deviceName)
             .putString(KEY_LOCAL_SECRET, KeystoreSecrets.seal(encodedSecret) ?: encodedSecret)
             .putString(KEY_LOCAL_UUID, payload.serviceUuid)
@@ -360,9 +361,7 @@ class PairingStore(context: Context) {
         return KeystoreSecrets.open(stored)
     }
 
-    private fun removePeer(
-        editor: android.content.SharedPreferences.Editor,
-    ): android.content.SharedPreferences.Editor =
+    private fun removePeer(editor: android.content.SharedPreferences.Editor): android.content.SharedPreferences.Editor =
         editor
             .remove(KEY_PEER_NAME)
             .remove(KEY_PEER_SECRET)
@@ -394,23 +393,3 @@ class PairingStore(context: Context) {
         const val FALLBACK_DEVICE_NAME = "QR Libre"
     }
 }
-
-private fun encodeSecret(secret: ByteArray): String =
-    Base64.getUrlEncoder().withoutPadding().encodeToString(secret)
-
-private fun decodeSecret(text: String): ByteArray? =
-    try {
-        Base64.getUrlDecoder().decode(text)
-    } catch (_: IllegalArgumentException) {
-        null
-    }
-
-private fun decodesToSecret(text: String): Boolean = decodeSecret(text)?.size == 16
-
-private fun isUuid(text: String): Boolean =
-    try {
-        UUID.fromString(text)
-        true
-    } catch (_: IllegalArgumentException) {
-        false
-    }

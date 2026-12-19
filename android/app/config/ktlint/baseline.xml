@@ -1037,44 +1037,6 @@
         <error line="5" column="23" source="standard:class-signature" />
         <error line="5" column="39" source="standard:class-signature" />
     </file>
-    <file name="src/main/java/co/asssie/qrlibre/data/preferences/PairingStore.kt">
-        <error line="2" column="1" source="standard:import-ordering" />
-        <error line="41" column="20" source="standard:class-signature" />
-        <error line="41" column="36" source="standard:class-signature" />
-        <error line="42" column="1" source="standard:no-empty-first-line-in-class-body" />
-        <error line="43" column="25" source="standard:multiline-expression-wrapping" />
-        <error line="46" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="50" column="32" source="standard:function-signature" />
-        <error line="50" column="45" source="standard:function-signature" />
-        <error line="50" column="59" source="standard:function-signature" />
-        <error line="108" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="108" column="25" source="standard:chain-method-continuation" />
-        <error line="111" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="114" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="114" column="25" source="standard:chain-method-continuation" />
-        <error line="129" column="35" source="standard:function-signature" />
-        <error line="134" column="14" source="standard:chain-method-continuation" />
-        <error line="144" column="36" source="standard:function-signature" />
-        <error line="149" column="14" source="standard:chain-method-continuation" />
-        <error line="158" column="33" source="standard:function-signature" />
-        <error line="163" column="14" source="standard:chain-method-continuation" />
-        <error line="190" column="37" source="standard:function-signature" />
-        <error line="219" column="14" source="standard:chain-method-continuation" />
-        <error line="260" column="21" source="standard:function-signature" />
-        <error line="260" column="38" source="standard:function-signature" />
-        <error line="260" column="51" source="standard:function-signature" />
-        <error line="287" column="14" source="standard:chain-method-continuation" />
-        <error line="308" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="308" column="25" source="standard:chain-method-continuation" />
-        <error line="311" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="315" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="315" column="25" source="standard:chain-method-continuation" />
-        <error line="331" column="23" source="standard:multiline-expression-wrapping" />
-        <error line="337" column="14" source="standard:chain-method-continuation" />
-        <error line="364" column="9" source="standard:function-signature" />
-        <error line="364" column="58" source="standard:function-signature" />
-        <error line="398" column="54" source="standard:function-signature" />
-    </file>
     <file name="src/main/java/co/asssie/qrlibre/data/preferences/SelectedApps.kt">
         <error line="8" column="20" source="standard:class-signature" />
         <error line="8" column="36" source="standard:class-signature" />
