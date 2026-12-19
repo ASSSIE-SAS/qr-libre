@@ -50,6 +50,10 @@
     <ID>CyclomaticComplexMethod:SettingsScreen.kt$@Composable internal fun SettingsScreen( selectedApps: Int, onOpenApps: () -&gt; Unit, onOpenPairing: () -&gt; Unit, onOpenDisplay: () -&gt; Unit, onOpenValidation: () -&gt; Unit, onOpenReceipt: () -&gt; Unit, onOpenPrivacy: () -&gt; Unit, onOpenLegal: () -&gt; Unit, onOpenData: () -&gt; Unit, onBack: () -&gt; Unit, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
     <ID>CyclomaticComplexMethod:SpeakerCreditStore.kt$internal fun decodeSpeakerCredits(raw: String?): List&lt;SpeakerCredit&gt;</ID>
     <ID>CyclomaticComplexMethod:TopTabs.kt$@Composable internal fun InicioPortafolioTabRow( selected: RootTab, onSelect: (RootTab) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>CyclomaticComplexMethod:ValidationAccountActions.kt$internal fun ValidationScreenState.sync()</ID>
+    <ID>CyclomaticComplexMethod:ValidationPairingActions.kt$internal fun ValidationScreenState.connect()</ID>
+    <ID>CyclomaticComplexMethod:ValidationPairingActions.kt$internal fun ValidationScreenState.sendCode( codeRequests: Int, onCodeRequest: () -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:ValidationPairingActions.kt$internal fun ValidationScreenState.verifyCode()</ID>
     <ID>CyclomaticComplexMethod:ValidationScreen.kt$@Composable internal fun ValidationScreen(onBack: () -&gt; Unit)</ID>
     <ID>CyclomaticComplexMethod:VersionCheck.kt$internal fun trustedReleaseUrl(raw: String): String?</ID>
     <ID>FunctionNaming:AppNoticeBanner.kt$@Composable internal fun AppNoticeBanner( notice: AppNotice, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
@@ -161,17 +165,17 @@
     <ID>FunctionNaming:Theme.kt$@Composable fun QrLibreTheme( darkTheme: Boolean = false, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:TopTabs.kt$@Composable internal fun InicioPortafolioTabRow( selected: RootTab, onSelect: (RootTab) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:TopTabs.kt$@Composable internal fun LemonActionButton( iconRes: Int, label: String, onClick: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ValidationConnectedCards.kt$@Composable internal fun ConnectedSummaryCard( label: String, busy: Boolean, onSync: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ValidationConnectedCards.kt$@Composable internal fun IngestAddressCard(address: String?)</ID>
+    <ID>FunctionNaming:ValidationConnectedCards.kt$@Composable internal fun WatchCard( enabled: Boolean, onToggle: (Boolean) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ValidationEmailCards.kt$@Composable internal fun CodeCard( email: String, code: String, busy: Boolean, resendRemaining: Int, onCodeChange: (String) -&gt; Unit, onVerify: () -&gt; Unit, onResend: () -&gt; Unit, onChangeEmail: () -&gt; Unit, sendLimitReached: Boolean, )</ID>
+    <ID>FunctionNaming:ValidationEmailCards.kt$@Composable internal fun EmailCard( email: String, busy: Boolean, onEmailChange: (String) -&gt; Unit, onSend: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ValidationEmailCards.kt$@Composable internal fun PairingCard( code: String, busy: Boolean, onCodeChange: (String) -&gt; Unit, onConnect: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ValidationHelpCards.kt$@Composable internal fun DangerActions( busy: Boolean, onDisconnect: () -&gt; Unit, onDeleteLocal: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ValidationHelpCards.kt$@Composable internal fun HelpSection()</ID>
+    <ID>FunctionNaming:ValidationHelpCards.kt$@Composable internal fun ValidationNotice( message: String, isError: Boolean, )</ID>
+    <ID>FunctionNaming:ValidationHelpCards.kt$@Composable internal fun ValidationStepCard( number: Int, step: ValidationStep, )</ID>
     <ID>FunctionNaming:ValidationScreen.kt$@Composable internal fun ValidationScreen(onBack: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun CodeCard( email: String, code: String, busy: Boolean, resendRemaining: Int, onCodeChange: (String) -&gt; Unit, onVerify: () -&gt; Unit, onResend: () -&gt; Unit, onChangeEmail: () -&gt; Unit, sendLimitReached: Boolean, )</ID>
-    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun ConnectedSummaryCard( label: String, busy: Boolean, onSync: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun DangerActions( busy: Boolean, onDisconnect: () -&gt; Unit, onDeleteLocal: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun EmailCard( email: String, busy: Boolean, onEmailChange: (String) -&gt; Unit, onSend: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun HelpSection()</ID>
-    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun IngestAddressCard(address: String?)</ID>
-    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun PairingCard( code: String, busy: Boolean, onCodeChange: (String) -&gt; Unit, onConnect: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun ValidationNotice(message: String, isError: Boolean)</ID>
-    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun ValidationStepCard(number: Int, step: ValidationStep)</ID>
-    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun WatchCard(enabled: Boolean, onToggle: (Boolean) -&gt; Unit)</ID>
     <ID>FunctionOnlyReturningConstant:PaymentModeTotals.kt$internal fun skeletonRowCount(@Suppress("UNUSED_PARAMETER") tab: HistoryTab): Int</ID>
     <ID>LargeClass:BackendClient.kt$BackendClient</ID>
     <ID>LargeClass:BackendClientTest.kt$BackendClientTest</ID>
@@ -211,13 +215,13 @@
     <ID>LongMethod:ReceiptScreen.kt$@Composable internal fun ReceiptResultDialog( outcome: ReceiptOutcome, onDismiss: () -&gt; Unit, )</ID>
     <ID>LongMethod:SettingsScreen.kt$@Composable internal fun SettingsScreen( selectedApps: Int, onOpenApps: () -&gt; Unit, onOpenPairing: () -&gt; Unit, onOpenDisplay: () -&gt; Unit, onOpenValidation: () -&gt; Unit, onOpenReceipt: () -&gt; Unit, onOpenPrivacy: () -&gt; Unit, onOpenLegal: () -&gt; Unit, onOpenData: () -&gt; Unit, onBack: () -&gt; Unit, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
     <ID>LongMethod:TopTabs.kt$@Composable internal fun InicioPortafolioTabRow( selected: RootTab, onSelect: (RootTab) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:ValidationConnectedCards.kt$@Composable internal fun ConnectedSummaryCard( label: String, busy: Boolean, onSync: () -&gt; Unit, )</ID>
+    <ID>LongMethod:ValidationConnectedCards.kt$@Composable internal fun IngestAddressCard(address: String?)</ID>
+    <ID>LongMethod:ValidationEmailCards.kt$@Composable internal fun CodeCard( email: String, code: String, busy: Boolean, resendRemaining: Int, onCodeChange: (String) -&gt; Unit, onVerify: () -&gt; Unit, onResend: () -&gt; Unit, onChangeEmail: () -&gt; Unit, sendLimitReached: Boolean, )</ID>
+    <ID>LongMethod:ValidationHelpCards.kt$@Composable internal fun DangerActions( busy: Boolean, onDisconnect: () -&gt; Unit, onDeleteLocal: () -&gt; Unit, )</ID>
+    <ID>LongMethod:ValidationPairingActions.kt$internal fun ValidationScreenState.connect()</ID>
+    <ID>LongMethod:ValidationPairingActions.kt$internal fun ValidationScreenState.verifyCode()</ID>
     <ID>LongMethod:ValidationScreen.kt$@Composable internal fun ValidationScreen(onBack: () -&gt; Unit)</ID>
-    <ID>LongMethod:ValidationScreen.kt$@Composable private fun CodeCard( email: String, code: String, busy: Boolean, resendRemaining: Int, onCodeChange: (String) -&gt; Unit, onVerify: () -&gt; Unit, onResend: () -&gt; Unit, onChangeEmail: () -&gt; Unit, sendLimitReached: Boolean, )</ID>
-    <ID>LongMethod:ValidationScreen.kt$@Composable private fun ConnectedSummaryCard( label: String, busy: Boolean, onSync: () -&gt; Unit, )</ID>
-    <ID>LongMethod:ValidationScreen.kt$@Composable private fun DangerActions( busy: Boolean, onDisconnect: () -&gt; Unit, onDeleteLocal: () -&gt; Unit, )</ID>
-    <ID>LongMethod:ValidationScreen.kt$@Composable private fun IngestAddressCard(address: String?)</ID>
-    <ID>LongMethod:ValidationScreen.kt$fun connect()</ID>
-    <ID>LongMethod:ValidationScreen.kt$fun verifyCode()</ID>
     <ID>LongParameterList:AppsScreen.kt$( chrome: AppsChrome, apps: List&lt;AppEntry&gt;?, selected: Set&lt;String&gt;, query: String, onQueryChange: (String) -&gt; Unit, onCheckedChange: (String, Boolean) -&gt; Unit, )</ID>
     <ID>LongParameterList:CaptureDedupe.kt$( existingPackage: String, existingTitle: String, existingBody: String, existingEpochMs: Long, packageName: String, title: String, body: String, epochMs: Long, windowMs: Long = 3_000, )</ID>
     <ID>LongParameterList:CaptureDedupeTest.kt$CaptureDedupeTest$( existingEpochMs: Long = epochMs, newEpochMs: Long = epochMs, newPackage: String = packageName, newTitle: String = title, newBody: String = body, windowMs: Long = 3_000, )</ID>
@@ -243,7 +247,7 @@
     <ID>LongParameterList:ReceiptLocalMatchTest.kt$ReceiptLocalMatchTest$( source: CaptureSource = CaptureSource.NOTIFICATION, epochMs: Long = occurredAtMs, packageName: String = NEQUI_PACKAGE, title: String = "Bre-B", body: String = "Te enviaron \$1.500.", verified: Boolean = true, )</ID>
     <ID>LongParameterList:SettingsScreen.kt$( selectedApps: Int, onOpenApps: () -&gt; Unit, onOpenPairing: () -&gt; Unit, onOpenDisplay: () -&gt; Unit, onOpenValidation: () -&gt; Unit, onOpenReceipt: () -&gt; Unit, onOpenPrivacy: () -&gt; Unit, onOpenLegal: () -&gt; Unit, onOpenData: () -&gt; Unit, onBack: () -&gt; Unit, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:SyncCreditsTest.kt$SyncCreditsTest$( id: Long, pkg: String, app: String, title: String, body: String, epochMs: Long, verified: Boolean = true, source: CaptureSource = CaptureSource.NOTIFICATION, observationSeq: Long? = null, )</ID>
-    <ID>LongParameterList:ValidationScreen.kt$( email: String, code: String, busy: Boolean, resendRemaining: Int, onCodeChange: (String) -&gt; Unit, onVerify: () -&gt; Unit, onResend: () -&gt; Unit, onChangeEmail: () -&gt; Unit, sendLimitReached: Boolean, )</ID>
+    <ID>LongParameterList:ValidationEmailCards.kt$( email: String, code: String, busy: Boolean, resendRemaining: Int, onCodeChange: (String) -&gt; Unit, onVerify: () -&gt; Unit, onResend: () -&gt; Unit, onChangeEmail: () -&gt; Unit, sendLimitReached: Boolean, )</ID>
     <ID>LoopWithTooManyJumpStatements:AppsScreen.kt$for</ID>
     <ID>LoopWithTooManyJumpStatements:BreBKey.kt$for</ID>
     <ID>LoopWithTooManyJumpStatements:CaptureImport.kt$for</ID>
@@ -315,7 +319,7 @@
     <ID>MagicNumber:Theme.kt$0xFFFCEEEE</ID>
     <ID>MagicNumber:TopTabs.kt$180f</ID>
     <ID>MagicNumber:TopTabs.kt$90f</ID>
-    <ID>MagicNumber:ValidationScreen.kt$254</ID>
+    <ID>MagicNumber:ValidationPairingActions.kt$254</ID>
     <ID>MatchingDeclarationName:AppsChromePolicy.kt$AppsChrome</ID>
     <ID>MatchingDeclarationName:BreBConfirm.kt$BreBAuthError</ID>
     <ID>MatchingDeclarationName:DayWindow.kt$LocalDayRange</ID>
@@ -330,7 +334,7 @@
     <ID>MatchingDeclarationName:PrivacyScreen.kt$PrivacySection</ID>
     <ID>MatchingDeclarationName:ReceiptScreen.kt$ReceiptOutcome</ID>
     <ID>MatchingDeclarationName:SpokenText.kt$LocalAnnouncement</ID>
-    <ID>MatchingDeclarationName:ValidationScreen.kt$ValidationStep</ID>
+    <ID>MatchingDeclarationName:ValidationModels.kt$ValidationStep</ID>
     <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""[{"seq":1,"provider":"Bancolombia","amount_minor":100,"currency":"COP","direction":"debit","account_last4":"2331"}]"""</ID>
     <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""[{"seq":3,"provider":"Nequi","amount_minor":300000000,"currency":"COP","occurred_at":"2026-11-25T11:15:00-05:00","status":"unverified"}]"""</ID>
     <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"device_id":"00000000-0000-0000-0000-000000000001","merchant_id":"merchant-1","token":"qrd_secret"}"""</ID>
@@ -459,7 +463,7 @@
     <ID>ReturnCount:SpeakerTotalStore.kt$internal fun mergeSpeakerTotals( entries: List&lt;SpeakerTotalEntry&gt;, epochMs: Long, amountMinor: Long, ): List&lt;SpeakerTotalEntry&gt;</ID>
     <ID>ReturnCount:SpokenText.kt$fun localAnnouncement( packageName: String, message: CaptureMessage, strings: SpeechStrings, ): LocalAnnouncement</ID>
     <ID>ReturnCount:SpokenText.kt$fun speakerAnnouncement( frame: CaptureFrame, strings: SpeechStrings, ): LocalAnnouncement</ID>
-    <ID>ReturnCount:ValidationScreen.kt$fun sendCode()</ID>
+    <ID>ReturnCount:ValidationPairingActions.kt$internal fun ValidationScreenState.sendCode( codeRequests: Int, onCodeRequest: () -&gt; Unit, )</ID>
     <ID>ReturnCount:VersionCheck.kt$internal fun trustedReleaseUrl(raw: String): String?</ID>
     <ID>SwallowedException:QrLibreNotificationListener.kt$QrLibreNotificationListener$error: Exception</ID>
     <ID>TooGenericExceptionCaught:CaptureBroadcaster.kt$CaptureBroadcaster$error: Exception</ID>

@@ -13,5 +13,4 @@ app/src/main/java/co/asssie/qrlibre/ui/QrLibreApp.kt 999
 app/src/main/java/co/asssie/qrlibre/ui/QrScreen.kt 682
 app/src/main/java/co/asssie/qrlibre/ui/SettingsScreen.kt 721
 app/src/main/java/co/asssie/qrlibre/ui/Theme.kt 445
-app/src/main/java/co/asssie/qrlibre/ui/ValidationScreen.kt 1260
 app/src/test/java/co/asssie/qrlibre/data/BackendClientTest.kt 952
