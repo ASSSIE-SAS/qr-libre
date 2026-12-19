@@ -2315,60 +2315,25 @@
         <error line="198" column="68" source="standard:multiline-expression-wrapping" />
         <error line="198" column="68" source="standard:function-signature" />
     </file>
+    <file name="src/main/java/co/asssie/qrlibre/ui/SettingsDialogs.kt">
+        <error line="20" column="14" source="standard:function-naming" />
+        <error line="61" column="14" source="standard:function-naming" />
+    </file>
+    <file name="src/main/java/co/asssie/qrlibre/ui/SettingsRows.kt">
+        <error line="50" column="14" source="standard:function-naming" />
+        <error line="73" column="14" source="standard:function-naming" />
+        <error line="96" column="14" source="standard:function-naming" />
+        <error line="130" column="14" source="standard:function-naming" />
+        <error line="151" column="14" source="standard:function-naming" />
+        <error line="160" column="14" source="standard:function-naming" />
+        <error line="179" column="14" source="standard:function-naming" />
+        <error line="198" column="14" source="standard:function-naming" />
+        <error line="243" column="14" source="standard:function-naming" />
+        <error line="293" column="14" source="standard:function-naming" />
+        <error line="301" column="14" source="standard:function-naming" />
+    </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/SettingsScreen.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="69" column="5" source="standard:blank-line-before-declaration" />
-        <error line="70" column="5" source="standard:blank-line-before-declaration" />
-        <error line="71" column="5" source="standard:blank-line-before-declaration" />
-        <error line="72" column="5" source="standard:blank-line-before-declaration" />
-        <error line="76" column="14" source="standard:function-naming" />
-        <error line="109" column="19" source="standard:multiline-expression-wrapping" />
-        <error line="114" column="26" source="standard:multiline-expression-wrapping" />
-        <error line="123" column="29" source="standard:multiline-expression-wrapping" />
-        <error line="128" column="26" source="standard:multiline-expression-wrapping" />
-        <error line="157" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="165" column="36" source="standard:multiline-expression-wrapping" />
-        <error line="170" column="39" source="standard:multiline-expression-wrapping" />
-        <error line="175" column="39" source="standard:multiline-expression-wrapping" />
-        <error line="181" column="29" source="standard:multiline-expression-wrapping" />
-        <error line="198" column="38" source="standard:multiline-expression-wrapping" />
-        <error line="258" column="34" source="standard:multiline-expression-wrapping" />
-        <error line="290" column="29" source="standard:multiline-expression-wrapping" />
-        <error line="294" column="40" source="standard:multiline-expression-wrapping" />
-        <error line="305" column="34" source="standard:multiline-expression-wrapping" />
-        <error line="328" column="48" source="standard:multiline-expression-wrapping" />
-        <error line="373" column="28" source="standard:multiline-expression-wrapping" />
-        <error line="416" column="29" source="standard:multiline-expression-wrapping" />
-        <error line="474" column="30" source="standard:multiline-expression-wrapping" />
-        <error line="486" column="13" source="standard:function-naming" />
-        <error line="486" column="25" source="standard:function-signature" />
-        <error line="486" column="40" source="standard:function-signature" />
-        <error line="486" column="63" source="standard:function-signature" />
-        <error line="487" column="17" source="standard:multiline-expression-wrapping" />
-        <error line="505" column="13" source="standard:function-naming" />
-        <error line="528" column="13" source="standard:function-naming" />
-        <error line="528" column="33" source="standard:function-signature" />
-        <error line="528" column="48" source="standard:function-signature" />
-        <error line="528" column="63" source="standard:function-signature" />
-        <error line="530" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="558" column="13" source="standard:function-naming" />
-        <error line="565" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="578" column="13" source="standard:function-naming" />
-        <error line="587" column="13" source="standard:function-naming" />
-        <error line="594" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="605" column="13" source="standard:function-naming" />
-        <error line="605" column="32" source="standard:function-signature" />
-        <error line="605" column="52" source="standard:function-signature" />
-        <error line="605" column="77" source="standard:function-signature" />
-        <error line="608" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="617" column="52" source="standard:function-signature" />
-        <error line="620" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="622" column="13" source="standard:function-naming" />
-        <error line="630" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="666" column="13" source="standard:function-naming" />
-        <error line="674" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="683" column="13" source="standard:chain-method-continuation" />
-        <error line="716" column="13" source="standard:function-naming" />
+        <error line="42" column="14" source="standard:function-naming" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/Theme.kt">
         <error line="31" column="15" source="standard:property-naming" />

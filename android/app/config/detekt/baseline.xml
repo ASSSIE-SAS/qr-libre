@@ -159,17 +159,20 @@
     <ID>FunctionNaming:QrScreen.kt$@Composable private fun QrHeader( onOpenSettings: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:ReceiptScreen.kt$@Composable internal fun ReceiptResultDialog( outcome: ReceiptOutcome, onDismiss: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:ReceiptScreen.kt$@Composable internal fun ReceiptUnpairedDialog( onOpenValidation: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SettingsDialogs.kt$@Composable internal fun SettingsDayScheduleDialog( visible: Boolean, startHour: Int, endHour: Int, onStartHourChange: (Int) -&gt; Unit, onEndHourChange: (Int) -&gt; Unit, onDismiss: () -&gt; Unit, onConfirm: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SettingsDialogs.kt$@Composable internal fun SettingsUpdateDialog( info: AppVersionInfo?, onDismiss: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun DisplaySettingsRow( displayId: String?, onOpenDisplay: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun HourChipRow( selected: Int, onSelect: (Int) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun PairingSettingsRow( pairingAvailable: Boolean, pairing: PairingSummary, onOpenPairing: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun ReceiptSettingsRow(onOpenReceipt: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun SettingsDivider()</ID>
+    <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun SettingsReadOnlyRow( title: String, detail: String?, )</ID>
+    <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun SettingsRow( title: String, onClick: () -&gt; Unit, detail: String? = null, enabled: Boolean = true, )</ID>
+    <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun SettingsSectionCard( title: String, rows: List&lt;@Composable () -&gt; Unit&gt;, )</ID>
+    <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun SettingsToggleRow( title: String, checked: Boolean, enabled: Boolean, onCheckedChange: (Boolean) -&gt; Unit, detail: String? = null, )</ID>
+    <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun SettingsUpdateCheckRow( updateCheck: UpdateCheckState, onCheck: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun ValidationSettingsRow( validationConnected: Boolean, validationAvailable: Boolean, onOpenValidation: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:SettingsScreen.kt$@Composable internal fun SettingsScreen( selectedApps: Int, onOpenApps: () -&gt; Unit, onOpenPairing: () -&gt; Unit, onOpenDisplay: () -&gt; Unit, onOpenValidation: () -&gt; Unit, onOpenReceipt: () -&gt; Unit, onOpenPrivacy: () -&gt; Unit, onOpenLegal: () -&gt; Unit, onOpenData: () -&gt; Unit, onBack: () -&gt; Unit, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
-    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun DisplaySettingsRow(displayId: String?, onOpenDisplay: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun HourChipRow(selected: Int, onSelect: (Int) -&gt; Unit)</ID>
-    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun PairingSettingsRow( pairingAvailable: Boolean, pairing: PairingSummary, onOpenPairing: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun ReceiptSettingsRow(onOpenReceipt: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun SettingsDivider()</ID>
-    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun SettingsReadOnlyRow(title: String, detail: String?)</ID>
-    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun SettingsRow( title: String, onClick: () -&gt; Unit, detail: String? = null, enabled: Boolean = true, )</ID>
-    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun SettingsSectionCard( title: String, rows: List&lt;@Composable () -&gt; Unit&gt;, )</ID>
-    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun SettingsToggleRow( title: String, checked: Boolean, enabled: Boolean, onCheckedChange: (Boolean) -&gt; Unit, detail: String? = null, )</ID>
-    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun ValidationSettingsRow( validationConnected: Boolean, validationAvailable: Boolean, onOpenValidation: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:Theme.kt$@Composable fun QrLibreTheme( darkTheme: Boolean = false, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:TopTabs.kt$@Composable internal fun InicioPortafolioTabRow( selected: RootTab, onSelect: (RootTab) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:TopTabs.kt$@Composable internal fun LemonActionButton( iconRes: Int, label: String, onClick: () -&gt; Unit, )</ID>
@@ -259,6 +262,7 @@
     <ID>LongParameterList:QrLibreHomePager.kt$( state: QrLibreAppState, listenerStatus: ListenerUiState, selectedApps: Int, role: DeviceRole, peerName: String?, announcingLocally: Boolean, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, speakerState: SpeakerUiState, motionEnabled: Boolean, breBShare: BreBShare?, onShareConsumed: () -&gt; Unit, onOpenNotificationSettings: () -&gt; Unit, )</ID>
     <ID>LongParameterList:RadarNoticeTest.kt$RadarNoticeTest$( provider: String = "Bancolombia", amountMinor: Long = 20_000, direction: String = "debit", status: ObservationStatus = ObservationStatus.VERIFIED, occurredAt: String? = "2026-12-13T16:02:00-05:00", counterparty: String? = null, )</ID>
     <ID>LongParameterList:ReceiptLocalMatchTest.kt$ReceiptLocalMatchTest$( source: CaptureSource = CaptureSource.NOTIFICATION, epochMs: Long = occurredAtMs, packageName: String = NEQUI_PACKAGE, title: String = "Bre-B", body: String = "Te enviaron \$1.500.", verified: Boolean = true, )</ID>
+    <ID>LongParameterList:SettingsDialogs.kt$( visible: Boolean, startHour: Int, endHour: Int, onStartHourChange: (Int) -&gt; Unit, onEndHourChange: (Int) -&gt; Unit, onDismiss: () -&gt; Unit, onConfirm: () -&gt; Unit, )</ID>
     <ID>LongParameterList:SettingsScreen.kt$( selectedApps: Int, onOpenApps: () -&gt; Unit, onOpenPairing: () -&gt; Unit, onOpenDisplay: () -&gt; Unit, onOpenValidation: () -&gt; Unit, onOpenReceipt: () -&gt; Unit, onOpenPrivacy: () -&gt; Unit, onOpenLegal: () -&gt; Unit, onOpenData: () -&gt; Unit, onBack: () -&gt; Unit, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:SyncCreditsTest.kt$SyncCreditsTest$( id: Long, pkg: String, app: String, title: String, body: String, epochMs: Long, verified: Boolean = true, source: CaptureSource = CaptureSource.NOTIFICATION, observationSeq: Long? = null, )</ID>
     <ID>LongParameterList:ValidationEmailCards.kt$( email: String, code: String, busy: Boolean, resendRemaining: Int, onCodeChange: (String) -&gt; Unit, onVerify: () -&gt; Unit, onResend: () -&gt; Unit, onChangeEmail: () -&gt; Unit, sendLimitReached: Boolean, )</ID>
@@ -329,8 +333,8 @@
     <ID>MagicNumber:QrLibreAppState.kt$QrLibreAppState$7</ID>
     <ID>MagicNumber:QrScreen.kt$0.92f</ID>
     <ID>MagicNumber:ReceiptScreen.kt$500</ID>
-    <ID>MagicNumber:SettingsScreen.kt$0.38f</ID>
-    <ID>MagicNumber:SettingsScreen.kt$23</ID>
+    <ID>MagicNumber:SettingsRows.kt$0.38f</ID>
+    <ID>MagicNumber:SettingsRows.kt$23</ID>
     <ID>MagicNumber:Theme.kt$0xFFFCEEEE</ID>
     <ID>MagicNumber:TopTabs.kt$180f</ID>
     <ID>MagicNumber:TopTabs.kt$90f</ID>
@@ -348,6 +352,7 @@
     <ID>MatchingDeclarationName:OnboardingScreen.kt$OnboardingStep</ID>
     <ID>MatchingDeclarationName:PrivacyScreen.kt$PrivacySection</ID>
     <ID>MatchingDeclarationName:ReceiptScreen.kt$ReceiptOutcome</ID>
+    <ID>MatchingDeclarationName:SettingsRows.kt$UpdateCheckState</ID>
     <ID>MatchingDeclarationName:SpokenText.kt$LocalAnnouncement</ID>
     <ID>MatchingDeclarationName:ValidationModels.kt$ValidationStep</ID>
     <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""[{"seq":1,"provider":"Bancolombia","amount_minor":100,"currency":"COP","direction":"debit","account_last4":"2331"}]"""</ID>
