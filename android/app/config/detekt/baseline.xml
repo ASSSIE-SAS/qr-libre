@@ -445,8 +445,7 @@
     <ID>ReturnCount:ReceiptHistory.kt$internal fun recordReceiptInHistory( context: Context, observation: EmailObservation, ): Boolean</ID>
     <ID>ReturnCount:ReceiptLocalMatch.kt$private fun observationMatchesWindow( observation: EmailObservation, occurredAtMs: Long, windowMs: Long, ): Boolean</ID>
     <ID>ReturnCount:SpeakerCreditStore.kt$SpeakerCreditStore$fun record( credit: SpeakerCredit, nowMs: Long = System.currentTimeMillis(), ): CreditRecordOutcome</ID>
-    <ID>ReturnCount:SpeakerService.kt$AndroidCueSink$override fun plan(notice: LocalNotice): CuePlan?</ID>
-    <ID>ReturnCount:SpeakerService.kt$SpeakerService$override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int</ID>
+    <ID>ReturnCount:SpeakerService.kt$SpeakerService$override fun onStartCommand( intent: Intent?, flags: Int, startId: Int, ): Int</ID>
     <ID>ReturnCount:SpeakerTotalStore.kt$internal fun mergeSpeakerTotals( entries: List&lt;SpeakerTotalEntry&gt;, epochMs: Long, amountMinor: Long, ): List&lt;SpeakerTotalEntry&gt;</ID>
     <ID>ReturnCount:SpokenText.kt$fun localAnnouncement( packageName: String, message: CaptureMessage, strings: SpeechStrings, ): LocalAnnouncement</ID>
     <ID>ReturnCount:SpokenText.kt$fun speakerAnnouncement( frame: CaptureFrame, strings: SpeechStrings, ): LocalAnnouncement</ID>
@@ -466,7 +465,6 @@
     <ID>TooManyFunctions:DisplayPairer.kt$DisplayPairer</ID>
     <ID>TooManyFunctions:HistoryScreen.kt$co.asssie.qrlibre.ui.HistoryScreen.kt</ID>
     <ID>TooManyFunctions:PairingStore.kt$PairingStore</ID>
-    <ID>TooManyFunctions:SpeakerService.kt$SpeakerService : Service</ID>
     <ID>UnusedParameter:BluetoothSendPolicy.kt$peer: PairedPeer?</ID>
     <ID>UnusedParameter:HistoryScreen.kt$onOpenSettings: () -&gt; Unit = {}</ID>
     <ID>UnusedParameter:HistoryScreen.kt$onSelectTab: ((RootTab) -&gt; Unit)? = null</ID>
