@@ -19,10 +19,15 @@ import co.asssie.qrlibre.email.observationEpochMillis
 private const val CAPTURE_LIMIT = 1000
 private const val OBSERVATION_LIMIT = 500
 
-internal class ReceiptHostImpl(private val context: Context) : ReceiptExtensionHost {
+internal class ReceiptHostImpl(
+    private val context: Context,
+) : ReceiptExtensionHost {
     override fun hasDeviceToken(): Boolean = DeviceTokenStore(context).load() != null
 
-    override suspend fun signedPost(path: String, body: String): ReceiptHttpResponse? {
+    override suspend fun signedPost(
+        path: String,
+        body: String,
+    ): ReceiptHttpResponse? {
         val stored = DeviceTokenStore(context).load()
         val client = BackendClient(signer = DeviceAttestation(context))
         val response =

@@ -40,12 +40,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import co.asssie.qrlibre.R
-import co.asssie.qrlibre.ext.QrLibreExtension
-import co.asssie.qrlibre.ext.ReceiptHostImpl
 import co.asssie.qrlibre.data.image.decodeQrFromImage
 import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.domain.breBMerchant
 import co.asssie.qrlibre.domain.isBreBPayload
+import co.asssie.qrlibre.ext.QrLibreExtension
+import co.asssie.qrlibre.ext.ReceiptHostImpl
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.Dispatchers

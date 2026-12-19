@@ -1,0 +1,16 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /Users/erik/Desktop/qr-libre-approved-logo/android/ext/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest2661818314913439665.xml:2:13-83
+INJECTED from /Users/erik/Desktop/qr-libre-approved-logo/android/ext/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest2661818314913439665.xml:2:13-83
+	package
+		INJECTED from /Users/erik/Desktop/qr-libre-approved-logo/android/ext/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest2661818314913439665.xml
+	xmlns:android
+		ADDED from /Users/erik/Desktop/qr-libre-approved-logo/android/ext/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest2661818314913439665.xml:2:23-81
+uses-sdk
+INJECTED from /Users/erik/Desktop/qr-libre-approved-logo/android/ext/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest2661818314913439665.xml reason: use-sdk injection requested
+INJECTED from /Users/erik/Desktop/qr-libre-approved-logo/android/ext/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest2661818314913439665.xml
+INJECTED from /Users/erik/Desktop/qr-libre-approved-logo/android/ext/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest2661818314913439665.xml
+	android:targetSdkVersion
+		INJECTED from /Users/erik/Desktop/qr-libre-approved-logo/android/ext/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest2661818314913439665.xml
+	android:minSdkVersion
+		INJECTED from /Users/erik/Desktop/qr-libre-approved-logo/android/ext/build/intermediates/tmp/ProcessLibraryManifest/release/tempAndroidManifest2661818314913439665.xml
