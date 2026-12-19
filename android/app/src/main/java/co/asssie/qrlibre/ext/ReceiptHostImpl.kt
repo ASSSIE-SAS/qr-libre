@@ -16,44 +16,60 @@ import co.asssie.qrlibre.email.EMAIL_CURRENCY
 import co.asssie.qrlibre.email.isCreditObservation
 import co.asssie.qrlibre.email.observationEpochMillis
 
+private const val CAPTURE_LIMIT = 1000
+private const val OBSERVATION_LIMIT = 500
+
 internal class ReceiptHostImpl(private val context: Context) : ReceiptExtensionHost {
     override fun hasDeviceToken(): Boolean = DeviceTokenStore(context).load() != null
 
     override suspend fun signedPost(path: String, body: String): ReceiptHttpResponse? {
-        val stored = DeviceTokenStore(context).load() ?: return null
+        val stored = DeviceTokenStore(context).load()
         val client = BackendClient(signer = DeviceAttestation(context))
-        runCatching { ensureDeviceAttestation(context, client, stored.deviceId, stored.token) }
-        val (code, responseBody) = client.signedPostRaw(stored.token, path, body) ?: return null
-        return ReceiptHttpResponse(code, responseBody)
+        val response =
+            if (stored == null) {
+                null
+            } else {
+                runCatching { ensureDeviceAttestation(context, client, stored.deviceId, stored.token) }
+                client.signedPostRaw(stored.token, path, body)
+            }
+        return response?.let { (code, responseBody) -> ReceiptHttpResponse(code, responseBody) }
     }
 
-    override suspend fun recentAlerts(): List<ReceiptAlert> {
-        val alerts = mutableListOf<ReceiptAlert>()
-        for (capture in CapturesDb.get(context).recentCaptures(1000)) {
-            if (classifyNotice(capture.packageName, capture.title, capture.body) != NoticeKind.CREDIT) continue
-            val notice = parsePaymentNotice(capture.packageName, capture.title, capture.body) ?: continue
-            val channel = when (capture.source) {
-                CaptureSource.EMAIL -> "email"
-                CaptureSource.RECEIPT -> "receipt"
-                else -> "notification"
+    override suspend fun recentAlerts(): List<ReceiptAlert> = captureAlerts() + observationAlerts()
+
+    private fun captureAlerts(): List<ReceiptAlert> =
+        CapturesDb.get(context).recentCaptures(CAPTURE_LIMIT).mapNotNull { capture ->
+            val credit =
+                classifyNotice(capture.packageName, capture.title, capture.body) == NoticeKind.CREDIT
+            val notice =
+                if (credit) {
+                    parsePaymentNotice(capture.packageName, capture.title, capture.body)
+                } else {
+                    null
+                }
+            notice?.let {
+                ReceiptAlert(it.provider, it.amountMinor, capture.epochMs, channelOf(capture.source))
             }
-            alerts.add(ReceiptAlert(notice.provider, notice.amountMinor, capture.epochMs, channel))
         }
-        for (observation in EmailObservationsDb.get(context).recent(500)) {
-            if (!isCreditObservation(observation)) continue
-            if (observation.status != ObservationStatus.VERIFIED) continue
-            if (observation.currency.trim() != EMAIL_CURRENCY) continue
-            val epochMs = observationEpochMillis(observation.occurredAt, 0L)
-            if (epochMs <= 0L) continue
-            alerts.add(
-                ReceiptAlert(
-                    provider = observation.provider,
-                    amountMinor = observation.amountMinor,
-                    epochMs = epochMs,
-                    channel = "email",
-                ),
-            )
+
+    private fun observationAlerts(): List<ReceiptAlert> =
+        EmailObservationsDb.get(context).recent(OBSERVATION_LIMIT).mapNotNull { observation ->
+            val valid =
+                isCreditObservation(observation) &&
+                    observation.status == ObservationStatus.VERIFIED &&
+                    observation.currency.trim() == EMAIL_CURRENCY
+            val epochMs = if (valid) observationEpochMillis(observation.occurredAt, 0L) else 0L
+            if (epochMs > 0L) {
+                ReceiptAlert(observation.provider, observation.amountMinor, epochMs, "email")
+            } else {
+                null
+            }
         }
-        return alerts
-    }
+
+    private fun channelOf(source: CaptureSource): String =
+        when (source) {
+            CaptureSource.EMAIL -> "email"
+            CaptureSource.RECEIPT -> "receipt"
+            else -> "notification"
+        }
 }

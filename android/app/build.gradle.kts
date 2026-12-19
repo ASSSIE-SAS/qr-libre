@@ -205,7 +205,6 @@ dependencies {
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
 }
 
-
 // Calidad de codigo (#290): umbrales con baseline congelado.
 detekt {
     buildUponDefaultConfig = true
