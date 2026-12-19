@@ -52,8 +52,8 @@ android {
         applicationId = "co.asssie.qrlibre"
         minSdk = 26
         targetSdk = 35
-        versionCode = 25
-        versionName = "0.8.15"
+        versionCode = 26
+        versionName = "0.8.16"
     }
 
     signingConfigs {
@@ -188,6 +188,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.fragment:fragment:1.7.1")
+    implementation(project(":ext"))
     implementation("com.google.zxing:core:3.5.3")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     // FCM: the phone needs no extra app and Google wakes QR Libre while it is
@@ -203,7 +204,6 @@ dependencies {
     testImplementation("org.json:json:20240303")
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
 }
-
 
 // Calidad de codigo (#290): umbrales con baseline congelado.
 detekt {

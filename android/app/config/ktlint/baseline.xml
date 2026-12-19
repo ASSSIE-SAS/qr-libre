@@ -7,7 +7,6 @@
         <error line="64" column="29" source="standard:multiline-expression-wrapping" />
         <error line="101" column="30" source="standard:multiline-expression-wrapping" />
         <error line="170" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="207" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/MainActivity.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -349,12 +348,16 @@
         <error line="527" column="22" source="standard:function-signature" />
         <error line="527" column="37" source="standard:function-signature" />
         <error line="527" column="54" source="standard:function-signature" />
-        <error line="579" column="33" source="standard:class-signature" />
-        <error line="579" column="48" source="standard:class-signature" />
-        <error line="579" column="66" source="standard:class-signature" />
-        <error line="579" column="96" source="standard:class-signature" />
-        <error line="583" column="58" source="standard:function-signature" />
-        <error line="608" column="61" source="standard:function-signature" />
+        <error line="580" column="32" source="standard:function-signature" />
+        <error line="580" column="47" source="standard:function-signature" />
+        <error line="580" column="61" source="standard:function-signature" />
+        <error line="580" column="73" source="standard:function-signature" />
+        <error line="586" column="33" source="standard:class-signature" />
+        <error line="586" column="48" source="standard:class-signature" />
+        <error line="586" column="66" source="standard:class-signature" />
+        <error line="586" column="96" source="standard:class-signature" />
+        <error line="590" column="58" source="standard:function-signature" />
+        <error line="615" column="61" source="standard:function-signature" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/data/network/PushToken.kt">
         <error line="15" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -1728,7 +1731,7 @@
         <error line="37" column="1" source="standard:no-unused-imports" />
         <error line="38" column="1" source="standard:no-unused-imports" />
         <error line="39" column="1" source="standard:no-unused-imports" />
-        <error line="64" column="14" source="standard:function-naming" />
+        <error line="67" column="14" source="standard:function-naming" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/QrScreenParts.kt">
         <error line="28" column="1" source="standard:no-consecutive-comments" />
