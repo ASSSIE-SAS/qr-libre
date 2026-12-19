@@ -4,5 +4,4 @@ app/src/main/java/co/asssie/qrlibre/bluetooth/CaptureReceiver.kt 723
 app/src/main/java/co/asssie/qrlibre/bluetooth/DisplayPairer.kt 738
 app/src/main/java/co/asssie/qrlibre/data/network/BackendClient.kt 757
 app/src/main/java/co/asssie/qrlibre/data/persistence/CapturesDb.kt 409
-app/src/main/java/co/asssie/qrlibre/email/EmailWatchService.kt 460
 app/src/test/java/co/asssie/qrlibre/data/BackendClientTest.kt 952

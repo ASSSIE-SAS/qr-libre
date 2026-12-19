@@ -22,7 +22,7 @@
     <ID>CyclomaticComplexMethod:CreditSelection.kt$fun dedupeCrossChannelCredits( credits: List&lt;Capture&gt;, amountOf: (Capture) -&gt; Long?, windowMs: Long = AnnouncementGate.WINDOW_MS, ): List&lt;Capture&gt;</ID>
     <ID>CyclomaticComplexMethod:DataScreen.kt$@Composable internal fun DataScreen(onBack: () -&gt; Unit)</ID>
     <ID>CyclomaticComplexMethod:DisplayScreen.kt$@Composable internal fun DisplayScreen(onBack: () -&gt; Unit)</ID>
-    <ID>CyclomaticComplexMethod:EmailWatchService.kt$EmailWatchService$override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int</ID>
+    <ID>CyclomaticComplexMethod:EmailWatchService.kt$EmailWatchService$override fun onStartCommand( intent: Intent?, flags: Int, startId: Int, ): Int</ID>
     <ID>CyclomaticComplexMethod:GmfEngine.kt$internal fun summarize( accounts: List&lt;RadarAccount&gt;, debits: List&lt;RadarDebit&gt;, nowMs: Long, rule: GmfRule, ): RadarSummary</ID>
     <ID>CyclomaticComplexMethod:HistoryActiveSummary.kt$@Composable internal fun ActiveSummary( todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, selectedApps: Int, announcingLocally: Boolean, peerName: String?, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, emailOnly: Boolean = false, emailWatch: Boolean = false, connecting: Boolean = false, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, onOpenReceipt: (() -&gt; Unit)? = null, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
     <ID>CyclomaticComplexMethod:HistoryHero.kt$@Composable internal fun SpeakerHero( connection: SpeakerConnection, peerName: String?, todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
@@ -201,7 +201,7 @@
     <ID>LongMethod:CapturePayloadParser.kt$fun decodeCaptureFrame(payload: String): CaptureFrame?</ID>
     <ID>LongMethod:DataScreen.kt$@Composable internal fun DataScreen(onBack: () -&gt; Unit)</ID>
     <ID>LongMethod:DisplayScreen.kt$@Composable internal fun DisplayScreen(onBack: () -&gt; Unit)</ID>
-    <ID>LongMethod:EmailWatchService.kt$EmailWatchService$override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int</ID>
+    <ID>LongMethod:EmailWatchService.kt$EmailWatchService$override fun onStartCommand( intent: Intent?, flags: Int, startId: Int, ): Int</ID>
     <ID>LongMethod:GmfEngine.kt$internal fun summarize( accounts: List&lt;RadarAccount&gt;, debits: List&lt;RadarDebit&gt;, nowMs: Long, rule: GmfRule, ): RadarSummary</ID>
     <ID>LongMethod:HistoryActiveSummary.kt$@Composable internal fun ActiveSummary( todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, selectedApps: Int, announcingLocally: Boolean, peerName: String?, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, emailOnly: Boolean = false, emailWatch: Boolean = false, connecting: Boolean = false, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, onOpenReceipt: (() -&gt; Unit)? = null, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
     <ID>LongMethod:HistoryHeader.kt$@Composable internal fun HistoryTitleRow( tab: HistoryTab, hasList: Boolean, onOpenSettings: () -&gt; Unit, onClearRequested: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
@@ -452,7 +452,7 @@
     <ID>ReturnCount:DisplayPairer.kt$DisplayPairer$fun startScan()</ID>
     <ID>ReturnCount:DisplayPairer.kt$DisplayPairer.&lt;no name provided&gt;$override fun onReceive(context: Context?, intent: Intent?)</ID>
     <ID>ReturnCount:EmailWatchBootReceiver.kt$EmailWatchBootReceiver$override fun onReceive(context: Context, intent: Intent)</ID>
-    <ID>ReturnCount:EmailWatchService.kt$EmailWatchService$override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int</ID>
+    <ID>ReturnCount:EmailWatchService.kt$EmailWatchService$override fun onStartCommand( intent: Intent?, flags: Int, startId: Int, ): Int</ID>
     <ID>ReturnCount:FrameCrypto.kt$private fun openText(raw: String, secret: ByteArray, prefix: String): String?</ID>
     <ID>ReturnCount:HistoryFilter.kt$private fun matches(capture: Capture, query: String): Boolean</ID>
     <ID>ReturnCount:HistoryPresentation.kt$private fun speakerMatches(credit: SpeakerCredit, query: String): Boolean</ID>
