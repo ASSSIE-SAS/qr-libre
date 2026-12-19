@@ -2309,57 +2309,19 @@
         <error line="145" column="24" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/QrLibreApp.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="7" column="1" source="standard:no-unused-imports" />
-        <error line="9" column="1" source="standard:no-unused-imports" />
-        <error line="10" column="1" source="standard:no-unused-imports" />
-        <error line="11" column="1" source="standard:no-unused-imports" />
-        <error line="12" column="1" source="standard:no-unused-imports" />
-        <error line="18" column="1" source="standard:no-unused-imports" />
-        <error line="20" column="1" source="standard:no-unused-imports" />
-        <error line="62" column="1" source="standard:no-unused-imports" />
-        <error line="70" column="1" source="standard:no-unused-imports" />
-        <error line="91" column="14" source="standard:function-naming" />
-        <error line="166" column="26" source="standard:multiline-expression-wrapping" />
-        <error line="176" column="27" source="standard:multiline-expression-wrapping" />
-        <error line="238" column="44" source="standard:multiline-expression-wrapping" />
-        <error line="256" column="45" source="standard:multiline-expression-wrapping" />
-        <error line="310" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="328" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="331" column="26" source="standard:multiline-expression-wrapping" />
-        <error line="345" column="41" source="standard:multiline-expression-wrapping" />
-        <error line="359" column="29" source="standard:multiline-expression-wrapping" />
-        <error line="367" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="453" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="467" column="28" source="standard:multiline-expression-wrapping" />
-        <error line="493" column="42" source="standard:multiline-expression-wrapping" />
-        <error line="546" column="56" source="standard:multiline-expression-wrapping" />
-        <error line="571" column="65" source="standard:multiline-expression-wrapping" />
-        <error line="606" column="45" source="standard:multiline-expression-wrapping" />
-        <error line="608" column="53" source="standard:multiline-expression-wrapping" />
-        <error line="619" column="51" source="standard:multiline-expression-wrapping" />
-        <error line="661" column="54" source="standard:multiline-expression-wrapping" />
-        <error line="683" column="47" source="standard:multiline-expression-wrapping" />
-        <error line="694" column="55" source="standard:multiline-expression-wrapping" />
-        <error line="712" column="38" source="standard:multiline-expression-wrapping" />
-        <error line="736" column="34" source="standard:multiline-expression-wrapping" />
-        <error line="740" column="37" source="standard:multiline-expression-wrapping" />
-        <error line="744" column="37" source="standard:multiline-expression-wrapping" />
-        <error line="748" column="34" source="standard:multiline-expression-wrapping" />
-        <error line="753" column="37" source="standard:multiline-expression-wrapping" />
-        <error line="754" column="44" source="standard:multiline-expression-wrapping" />
-        <error line="762" column="35" source="standard:multiline-expression-wrapping" />
-        <error line="769" column="46" source="standard:multiline-expression-wrapping" />
-        <error line="773" column="51" source="standard:multiline-expression-wrapping" />
-        <error line="812" column="36" source="standard:multiline-expression-wrapping" />
-        <error line="818" column="44" source="standard:multiline-expression-wrapping" />
-        <error line="829" column="51" source="standard:multiline-expression-wrapping" />
-        <error line="830" column="54" source="standard:multiline-expression-wrapping" />
-        <error line="863" column="51" source="standard:multiline-expression-wrapping" />
-        <error line="864" column="54" source="standard:multiline-expression-wrapping" />
-        <error line="897" column="40" source="standard:multiline-expression-wrapping" />
-        <error line="900" column="1" source="standard:no-blank-line-before-rbrace" />
-        <error line="960" column="54" source="standard:multiline-expression-wrapping" />
+        <error line="27" column="14" source="standard:function-naming" />
+    </file>
+    <file name="src/main/java/co/asssie/qrlibre/ui/QrLibreAppDialogs.kt">
+        <error line="13" column="14" source="standard:function-naming" />
+    </file>
+    <file name="src/main/java/co/asssie/qrlibre/ui/QrLibreAppShell.kt">
+        <error line="26" column="14" source="standard:function-naming" />
+    </file>
+    <file name="src/main/java/co/asssie/qrlibre/ui/QrLibreHomePager.kt">
+        <error line="24" column="14" source="standard:function-naming" />
+    </file>
+    <file name="src/main/java/co/asssie/qrlibre/ui/QrLibreOnboardingGate.kt">
+        <error line="8" column="14" source="standard:function-naming" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/QrScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
