@@ -1,7 +1,7 @@
 package co.asssie.qrlibre.email
 
-import co.asssie.qrlibre.data.network.EmailObservation
-import co.asssie.qrlibre.data.network.ObservationStatus
+import co.asssie.qrlibre.domain.EmailObservation
+import co.asssie.qrlibre.domain.ObservationStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

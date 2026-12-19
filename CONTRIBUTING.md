@@ -28,9 +28,10 @@ Seguimos Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, 
 
 ## Qué se revisa
 
-La integración continua ejecuta tres jobs:
+La integración continua ejecuta cuatro jobs:
 
-- `android`: pruebas unitarias de ambas ediciones y compilación de las APK de depuración con `./gradlew test assembleDebug`. El job también comprueba que la lite no declare el listener de notificaciones.
+- `quality`: límite de tamaño de archivos y composables, y fronteras entre capas y módulos (ver [`docs/architecture.md`](docs/architecture.md)).
+- `android`: Detekt con las reglas de ktlint, pruebas unitarias de ambas ediciones y compilación de las APK de depuración con `./gradlew detekt test assembleDebug`. El job también comprueba que la lite no declare el listener de notificaciones.
 - `release-r8`: verifica que la compilación de release falle sin `keystore.properties`, compila ambas ediciones con R8 y una llave de prueba desechable, y archiva los `mapping.txt` resultantes.
 - `linked-issue`: verifica que el pull request enlace una issue.
 

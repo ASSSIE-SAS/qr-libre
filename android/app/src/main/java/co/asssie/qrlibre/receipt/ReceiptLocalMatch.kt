@@ -1,8 +1,8 @@
 package co.asssie.qrlibre.receipt
 
-import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.domain.Capture
 import co.asssie.qrlibre.domain.CaptureSource
+import co.asssie.qrlibre.domain.EmailObservation
 import co.asssie.qrlibre.domain.NoticeKind
 import co.asssie.qrlibre.domain.classifyNotice
 import co.asssie.qrlibre.domain.parsePaymentNotice

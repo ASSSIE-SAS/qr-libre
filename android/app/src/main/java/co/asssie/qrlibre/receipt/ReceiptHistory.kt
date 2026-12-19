@@ -2,9 +2,9 @@ package co.asssie.qrlibre.receipt
 
 import android.content.Context
 import co.asssie.qrlibre.data.events.CaptureEvents
-import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.data.persistence.CapturesDb
 import co.asssie.qrlibre.domain.CaptureSource
+import co.asssie.qrlibre.domain.EmailObservation
 import co.asssie.qrlibre.email.emailHistoryRow
 import co.asssie.qrlibre.email.isCreditObservation
 import co.asssie.qrlibre.email.observationEpochMillis

@@ -29,11 +29,14 @@ internal fun formatMovementStamp(
 /** How the monthly 4x1000 allowance of one account reads on screen. */
 internal enum class CupoStatus { REMAINING, EXHAUSTED, NO_EXEMPTION, NOT_CONFIGURED }
 
-internal fun cupoStatus(usage: AccountUsage): CupoStatus = when {
-    !usage.configured -> CupoStatus.NOT_CONFIGURED
-    usage.remainingMinor == null -> CupoStatus.NO_EXEMPTION
-    usage.remainingMinor <= 0L -> CupoStatus.EXHAUSTED
-    else -> CupoStatus.REMAINING
+internal fun cupoStatus(usage: AccountUsage): CupoStatus {
+    val remaining = usage.remainingMinor
+    return when {
+        !usage.configured -> CupoStatus.NOT_CONFIGURED
+        remaining == null -> CupoStatus.NO_EXEMPTION
+        remaining <= 0L -> CupoStatus.EXHAUSTED
+        else -> CupoStatus.REMAINING
+    }
 }
 
 /**
@@ -43,8 +46,8 @@ internal fun cupoStatus(usage: AccountUsage): CupoStatus = when {
  */
 internal fun limitingUsage(usages: List<AccountUsage>): AccountUsage? =
     usages
-        .filter { it.configured && it.remainingMinor != null && it.remainingMinor > 0L }
-        .minByOrNull { it.remainingMinor!! }
+        .filter { usage -> usage.configured && (usage.remainingMinor ?: 0L) > 0L }
+        .minByOrNull { it.remainingMinor ?: Long.MAX_VALUE }
 
 /**
  * The full edition shows an honest partial-coverage note unless email

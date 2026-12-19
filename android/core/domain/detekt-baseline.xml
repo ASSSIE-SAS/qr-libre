@@ -1,0 +1,68 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>ArgumentListWrapping:GmfEngineTest.kt$GmfEngineTest$( listOf( account("a", AccountProduct.AHORRO, marked = true), account("b", AccountProduct.AHORRO, marked = true), ), listOf( RadarDebit("a", 1_000_000_000L, dec5), // $10.000.000 RadarDebit("b", 900_000_000L, dec10), // $9.000.000 ), nowDec, rule, )</ID>
+    <ID>ArgumentListWrapping:GmfEngineTest.kt$GmfEngineTest$( listOf(account("bancolombia", AccountProduct.AHORRO, marked = true)), listOf(RadarDebit("bancolombia", 1_000_000_000L, dec5)), // $10.000.000 nowDec, rule, )</ID>
+    <ID>ArgumentListWrapping:GmfEngineTest.kt$GmfEngineTest$( listOf(account("bancolombia", AccountProduct.AHORRO, marked = true)), listOf(RadarDebit("bancolombia", 1_900_000_000L, dec5)), // $19.000.000 nowDec, rule, )</ID>
+    <ID>ArgumentListWrapping:GmfEngineTest.kt$GmfEngineTest$( listOf(account("bancolombia", AccountProduct.CORRIENTE)), listOf(RadarDebit("bancolombia", 100_000_000L, dec5)), nowDec, rule, )</ID>
+    <ID>ArgumentListWrapping:GmfEngineTest.kt$GmfEngineTest$( listOf(account("bancolombia", AccountProduct.DESCONOCIDO)), listOf(RadarDebit("bancolombia", 100_000_000L, dec5)), nowDec, rule, )</ID>
+    <ID>ArgumentListWrapping:GmfEngineTest.kt$GmfEngineTest$( listOf(account("nequi", AccountProduct.AHORRO, marked = false)), listOf(RadarDebit("nequi", 100_000_000L, dec5)), nowDec, rule, )</ID>
+    <ID>ArgumentListWrapping:GmfEngineTest.kt$GmfEngineTest$( listOf(account("nequi", AccountProduct.BAJO_MONTO)), listOf(RadarDebit("nequi", 100_000_000L, dec5)), // $1.000.000 nowDec, rule, )</ID>
+    <ID>ArgumentListWrapping:GmfEngineTest.kt$GmfEngineTest$( listOf(account("nequi", AccountProduct.BAJO_MONTO)), listOf(RadarDebit("nequi", 400_000_000L, dec5)), // $4.000.000 nowDec, rule, )</ID>
+    <ID>ArgumentListWrapping:GmfEngineTest.kt$GmfEngineTest$( listOf(account("nequi", AccountProduct.CORRIENTE)), listOf(RadarDebit("nequi", 100_000_000L, 1_796_101_199_000L)), nowDec, rule, )</ID>
+    <ID>ArgumentListWrapping:GmfEngineTest.kt$GmfEngineTest$( listOf(account("nequi", AccountProduct.CORRIENTE)), listOf(RadarDebit("nequi", 100_000_000L, 1_796_101_200_000L)), nowDec, rule, )</ID>
+    <ID>CyclomaticComplexMethod:BreBKey.kt$fun breBKey(payload: String): String?</ID>
+    <ID>CyclomaticComplexMethod:CreditSelection.kt$fun dedupeCrossChannelCredits( credits: List&lt;Capture&gt;, amountOf: (Capture) -&gt; Long?, windowMs: Long = ANNOUNCEMENT_PAIRING_WINDOW_MS, ): List&lt;Capture&gt;</ID>
+    <ID>CyclomaticComplexMethod:GmfEngine.kt$fun summarize( accounts: List&lt;RadarAccount&gt;, debits: List&lt;RadarDebit&gt;, nowMs: Long, rule: GmfRule, ): RadarSummary</ID>
+    <ID>CyclomaticComplexMethod:PaymentNotice.kt$fun classifyNotice(packageName: String, title: String, body: String): NoticeKind</ID>
+    <ID>ImportOrdering:GmfEngineTest.kt$import java.time.ZoneId import org.junit.Assert.assertEquals import org.junit.Assert.assertFalse import org.junit.Assert.assertNull import org.junit.Assert.assertTrue import org.junit.Test</ID>
+    <ID>LongMethod:GmfEngine.kt$fun summarize( accounts: List&lt;RadarAccount&gt;, debits: List&lt;RadarDebit&gt;, nowMs: Long, rule: GmfRule, ): RadarSummary</ID>
+    <ID>LongParameterList:CaptureDedupe.kt$( existingPackage: String, existingTitle: String, existingBody: String, existingEpochMs: Long, packageName: String, title: String, body: String, epochMs: Long, windowMs: Long = 3_000, )</ID>
+    <ID>LoopWithTooManyJumpStatements:BreBKey.kt$for</ID>
+    <ID>LoopWithTooManyJumpStatements:CreditSelection.kt$for</ID>
+    <ID>MagicNumber:BreBKey.kt$4</ID>
+    <ID>MagicNumber:BreBPayload.kt$0x1021</ID>
+    <ID>MagicNumber:BreBPayload.kt$0x8000</ID>
+    <ID>MagicNumber:BreBPayload.kt$0xFF</ID>
+    <ID>MagicNumber:BreBPayload.kt$0xFFFF</ID>
+    <ID>MagicNumber:BreBPayload.kt$16</ID>
+    <ID>MagicNumber:BreBPayload.kt$20</ID>
+    <ID>MagicNumber:BreBPayload.kt$4</ID>
+    <ID>MagicNumber:BreBPayload.kt$6</ID>
+    <ID>MagicNumber:BreBPayload.kt$8</ID>
+    <ID>MagicNumber:GmfEngine.kt$100</ID>
+    <ID>MagicNumber:GmfRule.kt$1000</ID>
+    <ID>MagicNumber:GmfRule.kt$500</ID>
+    <ID>MagicNumber:GmfRule.kt$GmfRules$2025</ID>
+    <ID>MagicNumber:GmfRule.kt$GmfRules$2026</ID>
+    <ID>MagicNumber:PaymentNotice.kt$0x2FF</ID>
+    <ID>MagicNumber:PaymentNotice.kt$100</ID>
+    <ID>MagicNumber:PaymentNotice.kt$3</ID>
+    <ID>MatchingDeclarationName:DayWindow.kt$LocalDayRange</ID>
+    <ID>MatchingDeclarationName:GmfEngine.kt$MonthWindow</ID>
+    <ID>NoConsecutiveBlankLines:RadarNotice.kt$ </ID>
+    <ID>NoMultipleSpaces:GmfEngineTest.kt$GmfEngineTest$ </ID>
+    <ID>ReturnCount:BreBCode.kt$fun normalizeBreBCode(raw: String?): String?</ID>
+    <ID>ReturnCount:BreBKey.kt$fun breBKey(payload: String): String?</ID>
+    <ID>ReturnCount:BreBKey.kt$private fun readTlv(text: String): Map&lt;String, String&gt;?</ID>
+    <ID>ReturnCount:BreBPayload.kt$fun breBCrcValid(payload: String): Boolean</ID>
+    <ID>ReturnCount:BreBPayload.kt$fun isBreBPayload(text: String): Boolean</ID>
+    <ID>ReturnCount:BreBPayload.kt$private fun readBreBTlv(text: String): Map&lt;String, String&gt;?</ID>
+    <ID>ReturnCount:CaptureDedupe.kt$fun isDuplicateCapture( existingPackage: String, existingTitle: String, existingBody: String, existingEpochMs: Long, packageName: String, title: String, body: String, epochMs: Long, windowMs: Long = 3_000, ): Boolean</ID>
+    <ID>ReturnCount:PaymentNotice.kt$fun classifyNotice(packageName: String, title: String, body: String): NoticeKind</ID>
+    <ID>ReturnCount:PaymentNotice.kt$fun parseDebitNotice(packageName: String, title: String, body: String): DebitNotice?</ID>
+    <ID>ReturnCount:PaymentNotice.kt$fun parsePaymentNotice(packageName: String, title: String, body: String): PaymentNotice?</ID>
+    <ID>ReturnCount:PaymentNotice.kt$private fun parseDaviplataCredit(body: String): PaymentNotice?</ID>
+    <ID>ReturnCount:PaymentNotice.kt$private fun parseDaviplataDebit(body: String): DebitNotice?</ID>
+    <ID>ReturnCount:PaymentNotice.kt$private fun parseGroupedPesos(rawAmount: String): Long?</ID>
+    <ID>ReturnCount:RadarNotice.kt$fun radarAccountForObservation(observation: EmailObservation): RadarAccountRef?</ID>
+    <ID>ReturnCount:RadarNotice.kt$fun radarAccountForPaymentNotice( packageName: String, title: String, body: String, providerVerified: Boolean, ): RadarAccountRef?</ID>
+    <ID>ReturnCount:RadarNotice.kt$fun radarRecordForNotification( packageName: String, title: String, body: String, occurredAtMs: Long, providerVerified: Boolean, ): RadarRecord?</ID>
+    <ID>ReturnCount:RadarNotice.kt$fun radarRecordForObservation( observation: EmailObservation, occurredAtMs: Long, ): RadarRecord?</ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:DebitDedupeTest.kt$DebitDedupeTest$@Test fun differentAmountOrEntityIsNotDuplicate()</ID>
+    <ID>SpacingBetweenDeclarationsWithAnnotations:DebitDedupeTest.kt$DebitDedupeTest$@Test fun windowBoundaryIsInclusiveAndOneMsAfterIsNot()</ID>
+    <ID>StringTemplate:SyncCreditsTest.kt$SyncCreditsTest$${i}</ID>
+    <ID>Wrapping:GmfEngineTest.kt$GmfEngineTest$;</ID>
+  </CurrentIssues>
+</SmellBaseline>

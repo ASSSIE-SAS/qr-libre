@@ -14,6 +14,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  quality:
+    name: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pruebas de los scripts de calidad
+        run: python -m unittest discover -s scripts/quality -p 'test_*.py'
+      - name: Límite de tamaño (archivos y composables)
+        # New files over 600 lines and new composables over 120 fail; the
+        # frozen ones in android/config/quality/size-baseline.txt may only shrink.
+        run: python scripts/quality/kotlin_size.py
+      - name: Fronteras de capas y módulos
+        run: python scripts/quality/check_boundaries.py
+
   android:
     name: android
     runs-on: ubuntu-latest
@@ -24,9 +41,11 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Pruebas unitarias y APKs de depuración
+      - name: Detekt, pruebas unitarias y APKs de depuración
         working-directory: android
-        run: ./gradlew --no-daemon test assembleDebug
+        # detekt runs the static analysis and the ktlint formatting rules
+        # against each module's frozen baseline (#290).
+        run: ./gradlew --no-daemon detekt test assembleDebug
       - name: Permissions
         working-directory: android
         shell: bash

@@ -1,0 +1,32 @@
+# Kotlin sources over the hard cap when the size gate was introduced (#290).
+# Each entry may shrink but never grow; remove it once it is under the cap.
+# Regenerate with: scripts/quality/kotlin_size.py --update
+android/app/src/main/java/co/asssie/qrlibre/bluetooth/CaptureBroadcaster.kt 871
+android/app/src/main/java/co/asssie/qrlibre/bluetooth/CaptureReceiver.kt 723
+android/app/src/main/java/co/asssie/qrlibre/bluetooth/DisplayPairer.kt 738
+android/app/src/main/java/co/asssie/qrlibre/data/network/BackendClient.kt 723
+android/app/src/main/java/co/asssie/qrlibre/ui/AppsScreen.kt::AppsContent 121
+android/app/src/main/java/co/asssie/qrlibre/ui/CaptureDetail.kt::CaptureDetailScreen 198
+android/app/src/main/java/co/asssie/qrlibre/ui/DataScreen.kt::DataScreen 232
+android/app/src/main/java/co/asssie/qrlibre/ui/DisplayScreen.kt::DisplayScreen 151
+android/app/src/main/java/co/asssie/qrlibre/ui/HistoryHero.kt::HeroCard 136
+android/app/src/main/java/co/asssie/qrlibre/ui/HistoryScreen.kt 677
+android/app/src/main/java/co/asssie/qrlibre/ui/HistoryScreen.kt::HistoryScreen 589
+android/app/src/main/java/co/asssie/qrlibre/ui/HistorySummary.kt::ActiveSummary 192
+android/app/src/main/java/co/asssie/qrlibre/ui/HomeDetailsScreen.kt::HomeDetailsCard 232
+android/app/src/main/java/co/asssie/qrlibre/ui/LegalScreen.kt::LegalScreen 240
+android/app/src/main/java/co/asssie/qrlibre/ui/LinkedDevicesSection.kt::LinkedDevicesSection 196
+android/app/src/main/java/co/asssie/qrlibre/ui/OnboardingScreen.kt::OnboardingScreen 148
+android/app/src/main/java/co/asssie/qrlibre/ui/PairingScreen.kt 1018
+android/app/src/main/java/co/asssie/qrlibre/ui/PairingScreen.kt::PairingScreen 312
+android/app/src/main/java/co/asssie/qrlibre/ui/PortafolioScreen.kt 984
+android/app/src/main/java/co/asssie/qrlibre/ui/PortafolioScreen.kt::PortafolioDetail 376
+android/app/src/main/java/co/asssie/qrlibre/ui/PortafolioScreen.kt::PortafolioScreen 221
+android/app/src/main/java/co/asssie/qrlibre/ui/QrLibreApp.kt 999
+android/app/src/main/java/co/asssie/qrlibre/ui/QrLibreApp.kt::QrLibreApp 902
+android/app/src/main/java/co/asssie/qrlibre/ui/QrScreen.kt 682
+android/app/src/main/java/co/asssie/qrlibre/ui/QrScreen.kt::QrScreen 507
+android/app/src/main/java/co/asssie/qrlibre/ui/SettingsScreen.kt 721
+android/app/src/main/java/co/asssie/qrlibre/ui/SettingsScreen.kt::SettingsScreen 408
+android/app/src/main/java/co/asssie/qrlibre/ui/ValidationScreen.kt 658
+android/app/src/main/java/co/asssie/qrlibre/ui/ValidationScreen.kt::ValidationScreen 548

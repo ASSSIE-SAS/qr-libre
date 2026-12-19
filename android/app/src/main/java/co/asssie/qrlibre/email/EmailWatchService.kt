@@ -25,7 +25,7 @@ import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.data.network.ConsentResult
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
-import co.asssie.qrlibre.data.network.EmailObservation
+import co.asssie.qrlibre.domain.EmailObservation
 import co.asssie.qrlibre.data.persistence.EmailObservationsDb
 import co.asssie.qrlibre.data.persistence.RadarStore
 import co.asssie.qrlibre.domain.LegalGate

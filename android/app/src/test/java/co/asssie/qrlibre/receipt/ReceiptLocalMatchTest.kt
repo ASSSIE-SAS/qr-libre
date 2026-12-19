@@ -1,7 +1,7 @@
 package co.asssie.qrlibre.receipt
 
-import co.asssie.qrlibre.data.network.EmailObservation
-import co.asssie.qrlibre.data.network.ObservationStatus
+import co.asssie.qrlibre.domain.EmailObservation
+import co.asssie.qrlibre.domain.ObservationStatus
 import co.asssie.qrlibre.domain.Capture
 import co.asssie.qrlibre.domain.CaptureSource
 import co.asssie.qrlibre.domain.DAVIPLATA_PACKAGE

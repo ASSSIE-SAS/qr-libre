@@ -15,9 +15,9 @@ import co.asssie.qrlibre.data.network.AttestRegisterResult
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.network.ConsentResult
 import co.asssie.qrlibre.data.network.DevicesResult
-import co.asssie.qrlibre.data.network.EmailObservation
+import co.asssie.qrlibre.domain.EmailObservation
 import co.asssie.qrlibre.data.network.LinkedDevice
-import co.asssie.qrlibre.data.network.ObservationStatus
+import co.asssie.qrlibre.domain.ObservationStatus
 import co.asssie.qrlibre.data.network.ObservationsResult
 import co.asssie.qrlibre.data.network.PairResult
 import co.asssie.qrlibre.data.network.ReceiptPayment
