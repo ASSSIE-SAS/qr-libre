@@ -2196,6 +2196,20 @@
         <error line="82" column="54" source="standard:function-signature" />
         <error line="82" column="91" source="standard:function-signature" />
     </file>
+    <file name="src/main/java/co/asssie/qrlibre/ui/PortafolioAccounts.kt">
+        <error line="35" column="14" source="standard:function-naming" />
+        <error line="114" column="14" source="standard:function-naming" />
+    </file>
+    <file name="src/main/java/co/asssie/qrlibre/ui/PortafolioDetail.kt">
+        <error line="52" column="14" source="standard:function-naming" />
+    </file>
+    <file name="src/main/java/co/asssie/qrlibre/ui/PortafolioDetailCards.kt">
+        <error line="27" column="14" source="standard:function-naming" />
+    </file>
+    <file name="src/main/java/co/asssie/qrlibre/ui/PortafolioHero.kt">
+        <error line="32" column="14" source="standard:function-naming" />
+        <error line="77" column="14" source="standard:function-naming" />
+    </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/PortafolioPresentation.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="20" column="63" source="standard:function-signature" />
@@ -2210,88 +2224,7 @@
         <error line="96" column="9" source="standard:chain-method-continuation" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/PortafolioScreen.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="101" column="30" source="standard:multiline-expression-wrapping" />
-        <error line="112" column="14" source="standard:function-naming" />
-        <error line="130" column="17" source="standard:multiline-expression-wrapping" />
-        <error line="138" column="36" source="standard:multiline-expression-wrapping" />
-        <error line="164" column="36" source="standard:multiline-expression-wrapping" />
-        <error line="167" column="40" source="standard:multiline-expression-wrapping" />
-        <error line="186" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="193" column="27" source="standard:multiline-expression-wrapping" />
-        <error line="197" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="203" column="23" source="standard:multiline-expression-wrapping" />
-        <error line="213" column="28" source="standard:multiline-expression-wrapping" />
-        <error line="224" column="26" source="standard:multiline-expression-wrapping" />
-        <error line="251" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="269" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="282" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="305" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="311" column="37" source="standard:multiline-expression-wrapping" />
-        <error line="317" column="39" source="standard:multiline-expression-wrapping" />
-        <error line="335" column="13" source="standard:function-naming" />
-        <error line="338" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="344" column="28" source="standard:multiline-expression-wrapping" />
-        <error line="378" column="13" source="standard:function-naming" />
-        <error line="400" column="28" source="standard:multiline-expression-wrapping" />
-        <error line="408" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="414" column="28" source="standard:multiline-expression-wrapping" />
-        <error line="421" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="436" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="440" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="445" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="450" column="35" source="standard:multiline-expression-wrapping" />
-        <error line="462" column="36" source="standard:multiline-expression-wrapping" />
-        <error line="493" column="37" source="standard:multiline-expression-wrapping" />
-        <error line="502" column="36" source="standard:multiline-expression-wrapping" />
-        <error line="522" column="41" source="standard:multiline-expression-wrapping" />
-        <error line="530" column="40" source="standard:multiline-expression-wrapping" />
-        <error line="561" column="45" source="standard:multiline-expression-wrapping" />
-        <error line="568" column="61" source="standard:multiline-expression-wrapping" />
-        <error line="569" column="48" source="standard:multiline-expression-wrapping" />
-        <error line="581" column="61" source="standard:multiline-expression-wrapping" />
-        <error line="588" column="64" source="standard:multiline-expression-wrapping" />
-        <error line="610" column="36" source="standard:multiline-expression-wrapping" />
-        <error line="611" column="52" source="standard:if-else-wrapping" />
-        <error line="611" column="52" source="standard:multiline-if-else" />
-        <error line="612" column="38" source="standard:if-else-wrapping" />
-        <error line="612" column="38" source="standard:multiline-if-else" />
-        <error line="616" column="40" source="standard:multiline-expression-wrapping" />
-        <error line="623" column="31" source="standard:multiline-expression-wrapping" />
-        <error line="628" column="33" source="standard:multiline-expression-wrapping" />
-        <error line="636" column="36" source="standard:multiline-expression-wrapping" />
-        <error line="661" column="40" source="standard:multiline-expression-wrapping" />
-        <error line="668" column="40" source="standard:multiline-expression-wrapping" />
-        <error line="731" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="734" column="30" source="standard:multiline-expression-wrapping" />
-        <error line="742" column="1" source="standard:indent" />
-        <error line="743" column="1" source="standard:indent" />
-        <error line="744" column="1" source="standard:indent" />
-        <error line="745" column="1" source="standard:indent" />
-        <error line="746" column="1" source="standard:indent" />
-        <error line="747" column="1" source="standard:indent" />
-        <error line="748" column="1" source="standard:indent" />
-        <error line="749" column="1" source="standard:indent" />
-        <error line="750" column="1" source="standard:indent" />
-        <error line="756" column="13" source="standard:function-naming" />
-        <error line="756" column="25" source="standard:function-signature" />
-        <error line="756" column="44" source="standard:function-signature" />
-        <error line="756" column="64" source="standard:function-signature" />
-        <error line="757" column="23" source="standard:multiline-expression-wrapping" />
-        <error line="764" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="808" column="58" source="standard:multiline-expression-wrapping" />
-        <error line="808" column="58" source="standard:function-signature" />
-        <error line="816" column="13" source="standard:function-naming" />
-        <error line="824" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="828" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="838" column="13" source="standard:chain-method-continuation" />
-        <error line="874" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="879" column="35" source="standard:multiline-expression-wrapping" />
-        <error line="912" column="13" source="standard:function-naming" />
-        <error line="925" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="960" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="970" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="972" column="37" source="standard:multiline-expression-wrapping" />
+        <error line="79" column="14" source="standard:function-naming" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/PrivacyScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
