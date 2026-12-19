@@ -11,7 +11,6 @@ class PrivacySectionsTest {
         val expectedTitles = listOf(
             R.string.privacy_stays_title,
             R.string.privacy_email_title,
-            R.string.privacy_receipt_title,
             R.string.privacy_reads_title,
             R.string.privacy_limit_title,
             R.string.privacy_delete_title,
@@ -20,7 +19,7 @@ class PrivacySectionsTest {
 
         for (displayAvailable in listOf(false, true)) {
             assertEquals(
-                "privacy must lead with where the data stays and keep all seven disclosures",
+                "privacy must lead with where the data stays and keep all six disclosures",
                 expectedTitles,
                 privacySections(displayAvailable).map { it.title },
             )
@@ -32,7 +31,6 @@ class PrivacySectionsTest {
         val expectedBodies = mapOf(
             R.string.privacy_stays_title to R.string.privacy_stays_body,
             R.string.privacy_email_title to R.string.privacy_email_body,
-            R.string.privacy_receipt_title to R.string.privacy_receipt_body,
             R.string.privacy_reads_title to R.string.privacy_reads_body,
             R.string.privacy_limit_title to R.string.privacy_limit_body,
             R.string.privacy_delete_title to R.string.privacy_delete_body,
@@ -40,7 +38,7 @@ class PrivacySectionsTest {
         )
 
         val sections = privacySections(displayAvailable = true)
-        assertEquals("exactly seven disclosures are rendered", 7, sections.size)
+        assertEquals("exactly six disclosures are rendered", 6, sections.size)
         sections.forEach { section ->
             assertEquals(
                 "section ${section.title} must keep its own body",
