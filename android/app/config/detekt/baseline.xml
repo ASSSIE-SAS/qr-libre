@@ -122,19 +122,19 @@
     <ID>FunctionNaming:OnboardingChrome.kt$@Composable internal fun OnboardingTopBar( onBack: (() -&gt; Unit)?, onSkip: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:OnboardingScreen.kt$@Composable internal fun OnboardingScreen( notificationAccess: Boolean, pairingAvailable: Boolean, displayAvailable: Boolean, onOpenNotificationSettings: () -&gt; Unit, onSkip: () -&gt; Unit, onFinish: (openPairing: Boolean) -&gt; Unit, )</ID>
     <ID>FunctionNaming:OnboardingScreen.kt$@Composable private fun AccessStatus(granted: Boolean)</ID>
+    <ID>FunctionNaming:PairingCaptureSection.kt$@Composable internal fun CaptureSection( payload: PairingPayload?, summary: PairingSummary, onUnpair: () -&gt; Unit, bluetoothNeedsPermission: Boolean, onRequestBluetooth: () -&gt; Unit, announcementToggle: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>FunctionNaming:PairingCards.kt$@Composable internal fun DefaultSinglePhoneCard( showAnnounceToggle: Boolean, announceLocal: Boolean, onAnnounceLocalChange: (Boolean) -&gt; Unit, toggleTitle: String, toggleDetail: String, onConfigure: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:PairingCards.kt$@Composable internal fun LocalAnnounceToggle( title: String, detail: String, checked: Boolean, onCheckedChange: (Boolean) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:PairingCards.kt$@Composable internal fun RoleOption( title: String, body: String, selected: Boolean, onSelect: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:PairingCards.kt$@Composable internal fun SecondaryActionButton( text: String, onClick: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:PairingScreen.kt$@Composable internal fun PairingScreen(onBack: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:PairingScreen.kt$@Composable internal fun PermissionCard( title: String, body: String, action: String, onRequest: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:PairingScreen.kt$@Composable internal fun UnpairButton(onClick: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun CaptureSection( payload: PairingPayload?, summary: PairingSummary, onUnpair: () -&gt; Unit, bluetoothNeedsPermission: Boolean, onRequestBluetooth: () -&gt; Unit, announcementToggle: (@Composable () -&gt; Unit)? = null, )</ID>
-    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun DefaultSinglePhoneCard( showAnnounceToggle: Boolean, announceLocal: Boolean, onAnnounceLocalChange: (Boolean) -&gt; Unit, toggleTitle: String, toggleDetail: String, onConfigure: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun LocalAnnounceToggle( title: String, detail: String, checked: Boolean, onCheckedChange: (Boolean) -&gt; Unit, )</ID>
-    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun PairingStatusLine(summary: PairingSummary)</ID>
-    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun RoleOption( title: String, body: String, selected: Boolean, onSelect: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun SecondaryActionButton(text: String, onClick: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun SpeakerLastMessage(receiverState: SpeakerUiState)</ID>
-    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun SpeakerLinkLine(connection: SpeakerConnection)</ID>
-    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun SpeakerMessageBody(message: CaptureFrame)</ID>
-    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun SpeakerSection( summary: PairingSummary, receiverState: SpeakerUiState, scanError: Boolean, bluetoothNeedsPermission: Boolean, onRequestBluetooth: () -&gt; Unit, notificationNeedsPermission: Boolean, onRequestNotifications: () -&gt; Unit, onScan: () -&gt; Unit, onUnpair: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:PairingSpeakerSection.kt$@Composable internal fun SpeakerLastMessage(receiverState: SpeakerUiState)</ID>
+    <ID>FunctionNaming:PairingSpeakerSection.kt$@Composable internal fun SpeakerLinkLine(connection: SpeakerConnection)</ID>
+    <ID>FunctionNaming:PairingSpeakerSection.kt$@Composable internal fun SpeakerMessageBody(message: CaptureFrame)</ID>
+    <ID>FunctionNaming:PairingSpeakerSection.kt$@Composable internal fun SpeakerSection( summary: PairingSummary, receiverState: SpeakerUiState, scanError: Boolean, bluetoothNeedsPermission: Boolean, onRequestBluetooth: () -&gt; Unit, notificationNeedsPermission: Boolean, onRequestNotifications: () -&gt; Unit, onScan: () -&gt; Unit, onUnpair: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:PairingStatus.kt$@Composable internal fun PairingStatusLine(summary: PairingSummary)</ID>
+    <ID>FunctionNaming:PairingStatus.kt$@Composable internal fun PermissionCard( title: String, body: String, action: String, onRequest: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:PairingStatus.kt$@Composable internal fun UnpairButton(onClick: () -&gt; Unit)</ID>
     <ID>FunctionNaming:PortafolioScreen.kt$@Composable internal fun PortafolioScreen( role: DeviceRole, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, rise: Animatable&lt;Float, AnimationVector1D&gt; = remember { Animatable(0f) }, riseActive: Boolean = false, onSelectTab: (RootTab) -&gt; Unit, onOpenSettings: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:PortafolioScreen.kt$@Composable private fun MovementRow(debit: RadarDebit, hideBalance: Boolean)</ID>
     <ID>FunctionNaming:PortafolioScreen.kt$@Composable private fun PortafolioAccountCard( account: RadarAccount, usage: AccountUsage?, credits: TodayVerifiedTotals, hideBalance: Boolean, isSelected: Boolean, onSelect: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
@@ -202,9 +202,9 @@
     <ID>LongMethod:LinkedDevicesSection.kt$@Composable internal fun LinkedDevicesSection( stored: StoredDevice, client: BackendClient, onUnauthorized: () -&gt; Unit, )</ID>
     <ID>LongMethod:LiteOnboardingScreen.kt$@Composable internal fun LiteOnboardingScreen( onSkip: () -&gt; Unit, onFinish: (openPairing: Boolean) -&gt; Unit, )</ID>
     <ID>LongMethod:OnboardingScreen.kt$@Composable internal fun OnboardingScreen( notificationAccess: Boolean, pairingAvailable: Boolean, displayAvailable: Boolean, onOpenNotificationSettings: () -&gt; Unit, onSkip: () -&gt; Unit, onFinish: (openPairing: Boolean) -&gt; Unit, )</ID>
+    <ID>LongMethod:PairingCaptureSection.kt$@Composable internal fun CaptureSection( payload: PairingPayload?, summary: PairingSummary, onUnpair: () -&gt; Unit, bluetoothNeedsPermission: Boolean, onRequestBluetooth: () -&gt; Unit, announcementToggle: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:PairingScreen.kt$@Composable internal fun PairingScreen(onBack: () -&gt; Unit)</ID>
-    <ID>LongMethod:PairingScreen.kt$@Composable private fun CaptureSection( payload: PairingPayload?, summary: PairingSummary, onUnpair: () -&gt; Unit, bluetoothNeedsPermission: Boolean, onRequestBluetooth: () -&gt; Unit, announcementToggle: (@Composable () -&gt; Unit)? = null, )</ID>
-    <ID>LongMethod:PairingScreen.kt$@Composable private fun SpeakerSection( summary: PairingSummary, receiverState: SpeakerUiState, scanError: Boolean, bluetoothNeedsPermission: Boolean, onRequestBluetooth: () -&gt; Unit, notificationNeedsPermission: Boolean, onRequestNotifications: () -&gt; Unit, onScan: () -&gt; Unit, onUnpair: () -&gt; Unit, )</ID>
+    <ID>LongMethod:PairingSpeakerSection.kt$@Composable internal fun SpeakerSection( summary: PairingSummary, receiverState: SpeakerUiState, scanError: Boolean, bluetoothNeedsPermission: Boolean, onRequestBluetooth: () -&gt; Unit, notificationNeedsPermission: Boolean, onRequestNotifications: () -&gt; Unit, onScan: () -&gt; Unit, onUnpair: () -&gt; Unit, )</ID>
     <ID>LongMethod:PortafolioScreen.kt$@Composable internal fun PortafolioScreen( role: DeviceRole, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, rise: Animatable&lt;Float, AnimationVector1D&gt; = remember { Animatable(0f) }, riseActive: Boolean = false, onSelectTab: (RootTab) -&gt; Unit, onOpenSettings: () -&gt; Unit, )</ID>
     <ID>LongMethod:PortafolioScreen.kt$@Composable private fun PortafolioAccountCard( account: RadarAccount, usage: AccountUsage?, credits: TodayVerifiedTotals, hideBalance: Boolean, isSelected: Boolean, onSelect: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:PortafolioScreen.kt$@Composable private fun PortafolioDetail( account: RadarAccount, usage: AccountUsage?, credits: TodayVerifiedTotals, debits: List&lt;RadarDebit&gt;, store: RadarStore, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, onBack: () -&gt; Unit, )</ID>
@@ -236,9 +236,9 @@
     <ID>LongParameterList:LegalScreen.kt$( acceptedVersion: Int, acceptedAt: Long, gate: Boolean, onAccept: () -&gt; Unit, onDecline: () -&gt; Unit, onBack: () -&gt; Unit, hasLinkedAccount: Boolean = false, revoking: Boolean = false, revokeError: String? = null, onWithdrawAuthorization: () -&gt; Unit = {}, withdrawCodeSent: Boolean = false, onConfirmWithdrawCode: (String) -&gt; Unit = {}, onCancelWithdrawCode: () -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:OnboardingChrome.kt$( stepLabel: String, @DrawableRes iconRes: Int, title: String, body: String, modifier: Modifier = Modifier, support: @Composable ColumnScope.() -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:OnboardingScreen.kt$( notificationAccess: Boolean, pairingAvailable: Boolean, displayAvailable: Boolean, onOpenNotificationSettings: () -&gt; Unit, onSkip: () -&gt; Unit, onFinish: (openPairing: Boolean) -&gt; Unit, )</ID>
-    <ID>LongParameterList:PairingScreen.kt$( payload: PairingPayload?, summary: PairingSummary, onUnpair: () -&gt; Unit, bluetoothNeedsPermission: Boolean, onRequestBluetooth: () -&gt; Unit, announcementToggle: (@Composable () -&gt; Unit)? = null, )</ID>
-    <ID>LongParameterList:PairingScreen.kt$( showAnnounceToggle: Boolean, announceLocal: Boolean, onAnnounceLocalChange: (Boolean) -&gt; Unit, toggleTitle: String, toggleDetail: String, onConfigure: () -&gt; Unit, )</ID>
-    <ID>LongParameterList:PairingScreen.kt$( summary: PairingSummary, receiverState: SpeakerUiState, scanError: Boolean, bluetoothNeedsPermission: Boolean, onRequestBluetooth: () -&gt; Unit, notificationNeedsPermission: Boolean, onRequestNotifications: () -&gt; Unit, onScan: () -&gt; Unit, onUnpair: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:PairingCaptureSection.kt$( payload: PairingPayload?, summary: PairingSummary, onUnpair: () -&gt; Unit, bluetoothNeedsPermission: Boolean, onRequestBluetooth: () -&gt; Unit, announcementToggle: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>LongParameterList:PairingCards.kt$( showAnnounceToggle: Boolean, announceLocal: Boolean, onAnnounceLocalChange: (Boolean) -&gt; Unit, toggleTitle: String, toggleDetail: String, onConfigure: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:PairingSpeakerSection.kt$( summary: PairingSummary, receiverState: SpeakerUiState, scanError: Boolean, bluetoothNeedsPermission: Boolean, onRequestBluetooth: () -&gt; Unit, notificationNeedsPermission: Boolean, onRequestNotifications: () -&gt; Unit, onScan: () -&gt; Unit, onUnpair: () -&gt; Unit, )</ID>
     <ID>LongParameterList:PortafolioScreen.kt$( account: RadarAccount, usage: AccountUsage?, credits: TodayVerifiedTotals, debits: List&lt;RadarDebit&gt;, store: RadarStore, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, onBack: () -&gt; Unit, )</ID>
     <ID>LongParameterList:PortafolioScreen.kt$( account: RadarAccount, usage: AccountUsage?, credits: TodayVerifiedTotals, hideBalance: Boolean, isSelected: Boolean, onSelect: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:PortafolioScreen.kt$( role: DeviceRole, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, rise: Animatable&lt;Float, AnimationVector1D&gt; = remember { Animatable(0f) }, riseActive: Boolean = false, onSelectTab: (RootTab) -&gt; Unit, onOpenSettings: () -&gt; Unit, )</ID>
@@ -308,7 +308,7 @@
     <ID>MagicNumber:Motion.kt$0.7f</ID>
     <ID>MagicNumber:Motion.kt$20</ID>
     <ID>MagicNumber:OnboardingChrome.kt$50</ID>
-    <ID>MagicNumber:PairingScreen.kt$0.92f</ID>
+    <ID>MagicNumber:PairingCaptureSection.kt$0.92f</ID>
     <ID>MagicNumber:PaymentNotice.kt$0x2FF</ID>
     <ID>MagicNumber:PortafolioScreen.kt$90f</ID>
     <ID>MagicNumber:ProviderVerifier.kt$ProviderVerifier$0xFF</ID>
@@ -384,7 +384,7 @@
     <ID>NestedBlockDepth:FeatureAvailabilityTest.kt$FeatureAvailabilityTest$@Test fun pairing_is_hidden_only_for_an_unpaired_capture_phone_without_the_flag()</ID>
     <ID>NestedBlockDepth:HeroStatusTest.kt$HeroStatusTest$@Test fun displayLinkAndFallbackAreReportedWithoutPretendingItIsASpeaker()</ID>
     <ID>NestedBlockDepth:LocalAnnouncer.kt$LocalAnnouncer$private suspend fun consume(player: CueSink)</ID>
-    <ID>NestedBlockDepth:PairingScreen.kt$private fun pairingQrImage(encodedPayload: String)</ID>
+    <ID>NestedBlockDepth:PairingQr.kt$internal fun pairingQrImage(encodedPayload: String)</ID>
     <ID>NestedBlockDepth:QrLibreApp.kt$@Composable internal fun QrLibreApp( notificationAccess: Boolean, listenerConnected: Boolean, onOpenNotificationSettings: () -&gt; Unit, breBShare: BreBShare? = null, onShareConsumed: () -&gt; Unit = {}, crashReport: String? = null, onReportCrash: (String) -&gt; Unit = {}, onDismissCrash: () -&gt; Unit = {}, onboardingSeen: Boolean = true, onOnboardingSeen: () -&gt; Unit = {}, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
     <ID>NestedBlockDepth:QrScreen.kt$private fun breBQrImage(payload: String)</ID>
     <ID>NestedBlockDepth:RadarStore.kt$RadarStore$fun setAccountConfig(entityKey: String, product: AccountProduct, marked: Boolean)</ID>
