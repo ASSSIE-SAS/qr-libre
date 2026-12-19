@@ -8,7 +8,7 @@ import androidx.compose.ui.res.stringResource
 import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
 
-/** Modal dialogs owned by the app shell: crash, receipt outcomes and updates. */
+/** Modal dialogs owned by the app shell: crash and updates. */
 @Composable
 internal fun QrLibreAppDialogs(
     state: QrLibreAppState,
@@ -32,23 +32,6 @@ internal fun QrLibreAppDialogs(
                     Text(stringResource(R.string.crash_report_dismiss))
                 }
             },
-        )
-    }
-
-    if (state.receiptUnpaired) {
-        ReceiptUnpairedDialog(
-            onOpenValidation = {
-                state.receiptUnpaired = false
-                state.validationParent = state.dest
-                state.requestValidation()
-            },
-            onDismiss = { state.receiptUnpaired = false },
-        )
-    }
-    state.receiptOutcome?.let { outcome ->
-        ReceiptResultDialog(
-            outcome = outcome,
-            onDismiss = { state.receiptOutcome = null },
         )
     }
 

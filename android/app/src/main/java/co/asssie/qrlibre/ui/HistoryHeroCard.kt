@@ -32,7 +32,6 @@ internal fun HeroCard(
     topTabs: (@Composable () -> Unit)? = null,
     onSelectTab: ((RootTab) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
-    onOpenReceipt: (() -> Unit)? = null,
     detailsExpanded: Boolean = false,
     onOpenDetails: () -> Unit = {},
 ) {
@@ -58,7 +57,6 @@ internal fun HeroCard(
             topTabs = topTabs,
             onSelectTab = onSelectTab,
             onOpenSettings = onOpenSettings,
-            onOpenReceipt = onOpenReceipt,
             detailsExpanded = detailsExpanded,
             onOpenDetails = onOpenDetails,
         )
@@ -109,8 +107,7 @@ internal fun HeroCard(
                     topTabs = topTabs,
                     onSelectTab = onSelectTab,
                     onOpenSettings = onOpenSettings,
-                    onOpenReceipt = onOpenReceipt,
-                    detailsExpanded = detailsExpanded,
+                            detailsExpanded = detailsExpanded,
                     onOpenDetails = onOpenDetails,
                 )
             } else {
@@ -143,8 +140,7 @@ internal fun HeroCard(
                 topTabs = topTabs,
                 onSelectTab = onSelectTab,
                 onOpenSettings = onOpenSettings,
-                onOpenReceipt = onOpenReceipt,
-                detailsExpanded = detailsExpanded,
+                    detailsExpanded = detailsExpanded,
                 onOpenDetails = onOpenDetails,
             )
     }

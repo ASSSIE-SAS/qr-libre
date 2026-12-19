@@ -55,7 +55,6 @@ internal fun ActiveSummary(
     topTabs: (@Composable () -> Unit)? = null,
     onSelectTab: ((RootTab) -> Unit)? = null,
     onOpenSettings: () -> Unit = {},
-    onOpenReceipt: (() -> Unit)? = null,
     detailsExpanded: Boolean = false,
     onOpenDetails: () -> Unit = {},
 ) {
@@ -223,21 +222,6 @@ internal fun ActiveSummary(
                 )
             }
             DetailsLink(onClick = onOpenDetails, expanded = detailsExpanded)
-            onOpenReceipt?.let { openReceipt ->
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    LemonActionButton(
-                        iconRes = R.drawable.ic_qr,
-                        label = stringResource(R.string.receipt_validation_title),
-                        onClick = openReceipt,
-                    )
-                }
-            }
         }
     }
 }

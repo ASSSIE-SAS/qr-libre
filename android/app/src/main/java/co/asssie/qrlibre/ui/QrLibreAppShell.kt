@@ -119,13 +119,11 @@ internal fun QrLibreAppShell(
                                 state.validationParent = Dest.SETTINGS
                                 state.requestValidation()
                             },
-                            onOpenReceipt = { state.requestReceipt(Dest.SETTINGS) },
                             onOpenPrivacy = { state.dest = Dest.PRIVACY },
                             onOpenLegal = {
                                 // Reached from Settings, so this is never a gate:
                                 // accept here just returns to Settings.
                                 state.pendingValidation = false
-                                state.pendingReceipt = false
                                 state.dest = Dest.LEGAL
                             },
                             onOpenData = { state.dest = Dest.DATA },
@@ -170,7 +168,7 @@ internal fun QrLibreAppShell(
                         LegalScreen(
                             acceptedVersion = state.legalStore.acceptedVersion(),
                             acceptedAt = state.legalStore.acceptedAt(),
-                            gate = state.pendingValidation || state.pendingReceipt,
+                            gate = state.pendingValidation,
                             onAccept = state::acceptLegal,
                             onDecline = state::declineLegal,
                             onBack = state::backFromLegal,

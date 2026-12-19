@@ -67,7 +67,6 @@ internal fun HistoryScreen(
     onOpenApps: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenPairing: () -> Unit,
-    onOpenReceipt: (() -> Unit)? = null,
     onSelectTab: ((RootTab) -> Unit)? = null,
     loadAllowed: () -> Boolean = { true },
     rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
@@ -257,7 +256,6 @@ internal fun HistoryScreen(
                                     connectingGraceExpired = connectingGraceExpired,
                                     onSelectTab = onSelectTab,
                                     onOpenSettings = onOpenSettings,
-                                    onOpenReceipt = onOpenReceipt,
                                     detailsExpanded = homeDetailsExpanded,
                                     onOpenDetails = { homeDetailsExpanded = !homeDetailsExpanded },
                                 )

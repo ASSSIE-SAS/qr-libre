@@ -1,9 +1,7 @@
 package co.asssie.qrlibre.ui
 
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
@@ -16,13 +14,12 @@ import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.preferences.UpdatePromptStore
 import co.asssie.qrlibre.email.EmailWatchSetting
 import co.asssie.qrlibre.email.shouldPromptLegalAcceptanceOnLaunch
-import com.journeyapps.barcodescanner.ScanContract
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Remembers the app shell state with its saveable fields, runs the launch
- * checks (legal prompt and update notice) and wires the receipt scanner.
+ * Remembers the app shell state with its saveable fields and runs the launch
+ * checks (legal prompt and update notice).
  */
 @Composable
 internal fun rememberQrLibreAppState(onboardingSeen: Boolean): QrLibreAppState {
@@ -44,14 +41,6 @@ internal fun rememberQrLibreAppState(onboardingSeen: Boolean): QrLibreAppState {
         ) {
             QrLibreAppState(context, scope, initialShowOnboarding = !onboardingSeen)
         }
-    val receiptScanner =
-        rememberLauncherForActivityResult(ScanContract()) { result ->
-            state.onReceiptScanned(result.contents)
-        }
-    SideEffect {
-        state.scannerLauncher = { receiptScanner.launch(receiptScanOptions(context)) }
-    }
-
     LaunchedEffect(Unit) {
         if (
             shouldPromptLegalAcceptanceOnLaunch(

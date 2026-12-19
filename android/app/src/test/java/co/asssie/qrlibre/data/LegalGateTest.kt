@@ -7,7 +7,7 @@ import org.junit.Test
 import co.asssie.qrlibre.domain.LegalGate
 
 class LegalGateTest {
-    @Test fun the_legal_version_matches_the_receipt_validation_update() {
+    @Test fun the_legal_version_matches_the_current_update() {
         assertEquals(4, LegalGate.LEGAL_VERSION)
     }
 
