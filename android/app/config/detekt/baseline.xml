@@ -18,7 +18,7 @@
     <ID>CyclomaticComplexMethod:CapturePayloadParser.kt$fun decodeCaptureFrame(payload: String): CaptureFrame?</ID>
     <ID>CyclomaticComplexMethod:CaptureReceiver.kt$CaptureReceiver$private fun handleFrame( source: BluetoothGatt, changed: BluetoothGattCharacteristic, value: ByteArray, )</ID>
     <ID>CyclomaticComplexMethod:CaptureReceiver.kt$CaptureReceiver$private fun startLocked()</ID>
-    <ID>CyclomaticComplexMethod:CapturesDb.kt$CapturesDb$override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int)</ID>
+    <ID>CyclomaticComplexMethod:CapturesDb.kt$CapturesDb$override fun onUpgrade( db: SQLiteDatabase, oldVersion: Int, newVersion: Int, )</ID>
     <ID>CyclomaticComplexMethod:CreditSelection.kt$fun dedupeCrossChannelCredits( credits: List&lt;Capture&gt;, amountOf: (Capture) -&gt; Long?, windowMs: Long = AnnouncementGate.WINDOW_MS, ): List&lt;Capture&gt;</ID>
     <ID>CyclomaticComplexMethod:DataScreen.kt$@Composable internal fun DataScreen(onBack: () -&gt; Unit)</ID>
     <ID>CyclomaticComplexMethod:DisplayScreen.kt$@Composable internal fun DisplayScreen(onBack: () -&gt; Unit)</ID>
@@ -377,6 +377,7 @@
     <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"status":"valid","tran_id":"M1","provider":"Nequi","amount_minor":15000,"currency":"USD","occurred_at":"2026-12-18T08:25:16-05:00"}"""</ID>
     <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"status":"valid","tran_id":"M123","provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00"}"""</ID>
     <ID>MaxLineLength:CaptureImportTest.kt$CaptureImportTest$"""[{"package":"","app":"","title":"","body":"","epoch_ms":0},{"package":"p","app":"a","title":"t","body":"b","epoch_ms":10}]"""</ID>
+    <ID>MaxLineLength:CapturesDb.kt$CapturesDb$existingSource = CaptureSource.fromWire(if (cursor.isNull(0)) null else cursor.getString(0))</ID>
     <ID>MaxLineLength:EmailWatchQueueAndGateTest.kt$EmailWatchQueueAndGateTest$assertFalse(shouldPromptLegalAcceptanceOnLaunch(watchEnabled = false, hasToken = true, acceptedLegalVersion = old))</ID>
     <ID>MaxLineLength:EmailWatchQueueAndGateTest.kt$EmailWatchQueueAndGateTest$assertFalse(shouldPromptLegalAcceptanceOnLaunch(watchEnabled = true, hasToken = false, acceptedLegalVersion = old))</ID>
     <ID>MaxLineLength:EmailWatchQueueAndGateTest.kt$EmailWatchQueueAndGateTest$assertFalse(shouldPromptLegalAcceptanceOnLaunch(watchEnabled = true, hasToken = true, acceptedLegalVersion = current))</ID>
@@ -401,7 +402,7 @@
     <ID>NestedBlockDepth:CaptureExport.kt$internal fun jsonString(value: String): String</ID>
     <ID>NestedBlockDepth:CapturesDb.kt$CapturesDb$fun importCaptures(captures: List&lt;Capture&gt;): ImportSummary</ID>
     <ID>NestedBlockDepth:CapturesDb.kt$CapturesDb$internal fun demoteEmailRows(demotions: List&lt;EmailHistoryDemotion&gt;): Int</ID>
-    <ID>NestedBlockDepth:CapturesDb.kt$CapturesDb$override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int)</ID>
+    <ID>NestedBlockDepth:CapturesDb.kt$CapturesDb$override fun onUpgrade( db: SQLiteDatabase, oldVersion: Int, newVersion: Int, )</ID>
     <ID>NestedBlockDepth:CreditSelection.kt$fun dedupeCrossChannelCredits( credits: List&lt;Capture&gt;, amountOf: (Capture) -&gt; Long?, windowMs: Long = AnnouncementGate.WINDOW_MS, ): List&lt;Capture&gt;</ID>
     <ID>NestedBlockDepth:DomainBoundaryTest.kt$DomainBoundaryTest$@Test fun domainFilesDoNotImportAndroidOrDataOrUi()</ID>
     <ID>NestedBlockDepth:EmailObservationsDb.kt$EmailObservationsDb$fun upsert(observations: List&lt;EmailObservation&gt;)</ID>
@@ -513,6 +514,7 @@
     <ID>UnusedParameter:HistoryHero.kt$weekCount: Long?</ID>
     <ID>UnusedParameter:HistoryHero.kt$weekTotal: Long?</ID>
     <ID>UnusedPrivateProperty:CapturePayloadParser.kt$JsonReader$val escaped = text[index++]</ID>
+    <ID>UnusedPrivateProperty:CapturesSchema.kt$CapturesSchema$private const val DEFAULT_LIMIT = 500</ID>
     <ID>UnusedPrivateProperty:HistoryActiveSummary.kt$val statusLine = if (emailOnly) { statusText } else { stringResource(R.string.hero_status_line, statusText, appsText) }</ID>
   </CurrentIssues>
 </SmellBaseline>
