@@ -38,7 +38,12 @@ Si una regla técnica cambia, cámbiala aquí. Si cambia el flujo, cámbialo en 
 - Nunca registres en `Log.*` montos, textos de notificaciones, llaves Bre-B, tokens Bearer ni direcciones MAC/secretos.
 - Los reportes de seguridad sobre el enlace BLE o el protocolo con la pantalla se abren en el repositorio privado `ASSSIE-SAS/qr-libre-firmware`, no en las issues públicas de este repositorio.
 
+### Calidad de código (#290)
+- Capas y fronteras: [`docs/architecture.md`](docs/architecture.md) (ui → domain ← data; `domain/` no importa `android.*`).
+- Límites: archivo nuevo ≤ 300 líneas (nunca > 600), función ≤ 30 (Detekt 60), Composable ≤ 80, parámetros ≤ 6; archivos grandes congelados en `android/config/quality/line-baseline.txt`.
+- Desde `android/`: `./gradlew --no-daemon :app:detekt :app:ktlintCheck` y `python3 scripts/check_file_sizes.py`. Los baselines de Detekt/ktlint están en `android/app/config/`.
+
 ### Verificación antes de abrir un PR
-1. Desde `android/`: `./gradlew test assembleDebug` en verde para `full` y `lite` (si no hay JDK/Android SDK en el entorno local, indícalo en el PR y verifica el check de CI).
+1. Desde `android/`: `./gradlew test assembleDebug :app:detekt :app:ktlintCheck` en verde para `full` y `lite` (si no hay JDK/Android SDK en el entorno local, indícalo en el PR y verifica el check de CI), y `python3 scripts/check_file_sizes.py` desde `android/`.
 2. Si cambiaste el contrato público con la pantalla, actualiza `odd/tasks/esp32-display.md` en el mismo cambio.
 3. No dejes archivos temporales (`.kotlin/`, `build/`, `.gradle/`) rastreados en Git.

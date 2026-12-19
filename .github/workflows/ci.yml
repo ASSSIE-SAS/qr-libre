@@ -26,7 +26,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Pruebas unitarias y APKs de depuración
         working-directory: android
-        run: ./gradlew --no-daemon test assembleDebug
+        run: ./gradlew --no-daemon test assembleDebug :app:detekt :app:ktlintCheck
+
+      - name: Ratchet de tamaño de archivos Kotlin
+        run: python3 android/scripts/check_file_sizes.py
       - name: Permissions
         working-directory: android
         shell: bash

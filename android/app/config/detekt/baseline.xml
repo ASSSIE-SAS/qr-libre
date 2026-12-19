@@ -1,0 +1,480 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:BackendClient.kt$BackendClient$tranId.isEmpty() || amountMinor &lt;= 0L || currency != RECEIPT_CURRENCY || occurredAt.isEmpty()</ID>
+    <ID>ComplexCondition:CaptureBroadcaster.kt$CaptureBroadcaster$payload != null &amp;&amp; server != null &amp;&amp; characteristic != null &amp;&amp; store.role() == DeviceRole.CAPTURE</ID>
+    <ID>ComplexCondition:QrLibreApp.kt$dest != Dest.HISTORY || rootTab != RootTab.INICIO || heroForRole != HistoryHero.CAPTURE || listenerStatus != ListenerUiState.CONNECTING || accessSettingsOpened</ID>
+    <ID>CyclomaticComplexMethod:AppsScreen.kt$@Composable private fun AppsContent( chrome: AppsChrome, apps: List&lt;AppEntry&gt;?, selected: Set&lt;String&gt;, query: String, onQueryChange: (String) -&gt; Unit, onCheckedChange: (String, Boolean) -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:BackendClient.kt$BackendClient$fun registerAttestation( token: String, challenge: String, certificates: List&lt;String&gt;, ): AttestRegisterResult</ID>
+    <ID>CyclomaticComplexMethod:BackendClient.kt$BackendClient$private fun parseObservation( item: JSONObject, requireReceiptFields: Boolean = false, ): EmailObservation?</ID>
+    <ID>CyclomaticComplexMethod:BackendClient.kt$BackendClient$private fun request( method: String, path: String, token: String? = null, body: String? = null, signed: Boolean = true, ): Response</ID>
+    <ID>CyclomaticComplexMethod:BreBKey.kt$fun breBKey(payload: String): String?</ID>
+    <ID>CyclomaticComplexMethod:CaptureBroadcaster.kt$CaptureBroadcaster$fun onCaptured(message: CaptureMessage): Boolean</ID>
+    <ID>CyclomaticComplexMethod:CaptureBroadcaster.kt$CaptureBroadcaster$private fun drainOneLocked()</ID>
+    <ID>CyclomaticComplexMethod:CaptureExport.kt$internal fun jsonString(value: String): String</ID>
+    <ID>CyclomaticComplexMethod:CaptureImport.kt$fun parseImport(json: String): ParsedImport</ID>
+    <ID>CyclomaticComplexMethod:CapturePayloadParser.kt$JsonReader$private fun readEscape(): Char</ID>
+    <ID>CyclomaticComplexMethod:CapturePayloadParser.kt$fun decodeCaptureFrame(payload: String): CaptureFrame?</ID>
+    <ID>CyclomaticComplexMethod:CaptureReceiver.kt$CaptureReceiver$private fun handleFrame( source: BluetoothGatt, changed: BluetoothGattCharacteristic, value: ByteArray, )</ID>
+    <ID>CyclomaticComplexMethod:CaptureReceiver.kt$CaptureReceiver$private fun startLocked()</ID>
+    <ID>CyclomaticComplexMethod:CapturesDb.kt$CapturesDb$override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int)</ID>
+    <ID>CyclomaticComplexMethod:CreditSelection.kt$fun dedupeCrossChannelCredits( credits: List&lt;Capture&gt;, amountOf: (Capture) -&gt; Long?, windowMs: Long = AnnouncementGate.WINDOW_MS, ): List&lt;Capture&gt;</ID>
+    <ID>CyclomaticComplexMethod:DataScreen.kt$@Composable internal fun DataScreen(onBack: () -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:DisplayScreen.kt$@Composable internal fun DisplayScreen(onBack: () -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:EmailWatchService.kt$EmailWatchService$override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int</ID>
+    <ID>CyclomaticComplexMethod:GmfEngine.kt$internal fun summarize( accounts: List&lt;RadarAccount&gt;, debits: List&lt;RadarDebit&gt;, nowMs: Long, rule: GmfRule, ): RadarSummary</ID>
+    <ID>CyclomaticComplexMethod:HistoryPresentation.kt$fun heroStatus( emailOnly: Boolean, emailWatch: Boolean, announcingLocally: Boolean, peerPaired: Boolean, speakerConnected: Boolean, localFallbackEnabled: Boolean, displayBonded: Boolean = false, displayConnected: Boolean = false, ): HeroStatus</ID>
+    <ID>CyclomaticComplexMethod:HistoryScreen.kt$@Composable private fun ActiveSummary( todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, selectedApps: Int, announcingLocally: Boolean, peerName: String?, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, emailOnly: Boolean = false, emailWatch: Boolean = false, connecting: Boolean = false, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, onOpenReceipt: (() -&gt; Unit)? = null, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
+    <ID>CyclomaticComplexMethod:HistoryScreen.kt$@Composable private fun SpeakerHero( connection: SpeakerConnection, peerName: String?, todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
+    <ID>CyclomaticComplexMethod:HistoryScreen.kt$@OptIn(ExperimentalFoundationApi::class) @Composable internal fun HistoryScreen( status: ListenerUiState, tab: HistoryTab, role: DeviceRole, speakerState: SpeakerUiState, peerName: String?, announcingLocally: Boolean, speakerLinked: Boolean = false, displayBonded: Boolean = false, displayLinked: Boolean = false, connectingGraceExpired: Boolean = false, localFallbackEnabled: Boolean = false, selectedApps: Int, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, emailOnly: Boolean = false, onOpenNotificationSettings: () -&gt; Unit, onOpenApps: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenPairing: () -&gt; Unit, onOpenReceipt: (() -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, loadAllowed: () -&gt; Boolean = { true }, rise: Animatable&lt;Float, AnimationVector1D&gt; = remember { Animatable(0f) }, riseActive: Boolean = false, )</ID>
+    <ID>CyclomaticComplexMethod:HomeDetailsScreen.kt$@Composable internal fun HomeDetailsCard( role: DeviceRole, todayCount: Long?, weekTotal: Long?, weekCount: Long?, selectedApps: Int, announcingLocally: Boolean, peerName: String?, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, hideBalance: Boolean, emailOnly: Boolean, emailWatch: Boolean, dayRange: LocalDayRange?, weekRange: LocalDayRange?, latestEpochMs: Long?, )</ID>
+    <ID>CyclomaticComplexMethod:LegalScreen.kt$@Composable internal fun LegalScreen( acceptedVersion: Int, acceptedAt: Long, gate: Boolean, onAccept: () -&gt; Unit, onDecline: () -&gt; Unit, onBack: () -&gt; Unit, hasLinkedAccount: Boolean = false, revoking: Boolean = false, revokeError: String? = null, onWithdrawAuthorization: () -&gt; Unit = {}, withdrawCodeSent: Boolean = false, onConfirmWithdrawCode: (String) -&gt; Unit = {}, onCancelWithdrawCode: () -&gt; Unit = {}, )</ID>
+    <ID>CyclomaticComplexMethod:LinkedDevicesSection.kt$@Composable internal fun LinkedDevicesSection( stored: StoredDevice, client: BackendClient, onUnauthorized: () -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:LocalAnnouncer.kt$LocalAnnouncer$private suspend fun consume(player: CueSink)</ID>
+    <ID>CyclomaticComplexMethod:OnboardingScreen.kt$@Composable internal fun OnboardingScreen( notificationAccess: Boolean, pairingAvailable: Boolean, displayAvailable: Boolean, onOpenNotificationSettings: () -&gt; Unit, onSkip: () -&gt; Unit, onFinish: (openPairing: Boolean) -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:PairingPayload.kt$fun decodePairingPayload(raw: String): PairingPayload?</ID>
+    <ID>CyclomaticComplexMethod:PairingScreen.kt$@Composable internal fun PairingScreen(onBack: () -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:PaymentNotice.kt$fun classifyNotice(packageName: String, title: String, body: String): NoticeKind</ID>
+    <ID>CyclomaticComplexMethod:PaymentNotice.kt$fun parsePaymentNotice(packageName: String, title: String, body: String): PaymentNotice?</ID>
+    <ID>CyclomaticComplexMethod:PaymentNotice.kt$internal fun parseDebitNotice(packageName: String, title: String, body: String): DebitNotice?</ID>
+    <ID>CyclomaticComplexMethod:PortafolioScreen.kt$@Composable internal fun PortafolioScreen( role: DeviceRole, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, rise: Animatable&lt;Float, AnimationVector1D&gt; = remember { Animatable(0f) }, riseActive: Boolean = false, onSelectTab: (RootTab) -&gt; Unit, onOpenSettings: () -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:PortafolioScreen.kt$@Composable private fun PortafolioDetail( account: RadarAccount, usage: AccountUsage?, credits: TodayVerifiedTotals, debits: List&lt;RadarDebit&gt;, store: RadarStore, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, onBack: () -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:QrLibreApp.kt$@Composable internal fun QrLibreApp( notificationAccess: Boolean, listenerConnected: Boolean, onOpenNotificationSettings: () -&gt; Unit, breBShare: BreBShare? = null, onShareConsumed: () -&gt; Unit = {}, crashReport: String? = null, onReportCrash: (String) -&gt; Unit = {}, onDismissCrash: () -&gt; Unit = {}, onboardingSeen: Boolean = true, onOnboardingSeen: () -&gt; Unit = {}, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
+    <ID>CyclomaticComplexMethod:QrLibreNotificationListener.kt$QrLibreNotificationListener$private suspend fun handleNotification( sourcePackage: String, title: String, body: String, epochMs: Long, announce: Boolean = true, )</ID>
+    <ID>CyclomaticComplexMethod:QrScreen.kt$@Composable internal fun QrScreen( onOpenSettings: () -&gt; Unit, onOpenReceipt: () -&gt; Unit = {}, share: BreBShare? = null, onShareConsumed: () -&gt; Unit = {}, )</ID>
+    <ID>CyclomaticComplexMethod:ReceiptLocalMatch.kt$internal fun findLocalReceiptDuplicate( amountMinor: Long, occurredAtMs: Long, captures: List&lt;Capture&gt;, observations: List&lt;EmailObservation&gt;, windowMs: Long = RECEIPT_MATCH_WINDOW_MS, ): ReceiptLocalMatch?</ID>
+    <ID>CyclomaticComplexMethod:ReceiptScreen.kt$@Composable internal fun ReceiptResultDialog( outcome: ReceiptOutcome, onDismiss: () -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:ReceiptScreen.kt$internal suspend fun validateReceipt( context: Context, client: BackendClient, token: String, contents: String, ): ReceiptOutcome</ID>
+    <ID>CyclomaticComplexMethod:ResourceStringsTest.kt$ResourceStringsTest$private fun entries(folder: String): Map&lt;String, Entry&gt;</ID>
+    <ID>CyclomaticComplexMethod:SettingsScreen.kt$@Composable internal fun SettingsScreen( selectedApps: Int, onOpenApps: () -&gt; Unit, onOpenPairing: () -&gt; Unit, onOpenDisplay: () -&gt; Unit, onOpenValidation: () -&gt; Unit, onOpenReceipt: () -&gt; Unit, onOpenPrivacy: () -&gt; Unit, onOpenLegal: () -&gt; Unit, onOpenData: () -&gt; Unit, onBack: () -&gt; Unit, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
+    <ID>CyclomaticComplexMethod:SpeakerCreditStore.kt$internal fun decodeSpeakerCredits(raw: String?): List&lt;SpeakerCredit&gt;</ID>
+    <ID>CyclomaticComplexMethod:TopTabs.kt$@Composable internal fun InicioPortafolioTabRow( selected: RootTab, onSelect: (RootTab) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>CyclomaticComplexMethod:ValidationScreen.kt$@Composable internal fun ValidationScreen(onBack: () -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:VersionCheck.kt$internal fun trustedReleaseUrl(raw: String): String?</ID>
+    <ID>FunctionNaming:AppNoticeBanner.kt$@Composable internal fun AppNoticeBanner( notice: AppNotice, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:AppsScreen.kt$@Composable internal fun AppsScreen(imeVisible: Boolean, onBack: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:AppsScreen.kt$@Composable private fun AppRow( app: AppEntry, checked: Boolean, showDivider: Boolean, onCheckedChange: (Boolean) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:AppsScreen.kt$@Composable private fun AppsContent( chrome: AppsChrome, apps: List&lt;AppEntry&gt;?, selected: Set&lt;String&gt;, query: String, onQueryChange: (String) -&gt; Unit, onCheckedChange: (String, Boolean) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:AppsScreen.kt$@Composable private fun AppsHeader(compact: Boolean)</ID>
+    <ID>FunctionNaming:AppsScreen.kt$@Composable private fun SearchField( query: String, onQueryChange: (String) -&gt; Unit, tight: Boolean, )</ID>
+    <ID>FunctionNaming:AppsScreen.kt$@Composable private fun SelectionSummary(count: Int)</ID>
+    <ID>FunctionNaming:BottomBar.kt$@Composable internal fun FloatingBarOverflow(modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:BottomBar.kt$@Composable internal fun QrLibreBottomBar( selected: () -&gt; RootTab, onSelect: (RootTab) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:BottomBar.kt$@Composable private fun BottomBarItem( tab: RootTab, selected: Boolean, onClick: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:BrandFooter.kt$@Composable internal fun BrandFooter( onOpenTikTok: () -&gt; Unit, modifier: Modifier = Modifier, showTikTok: Boolean = true, )</ID>
+    <ID>FunctionNaming:BreBConfirm.kt$@Composable internal fun ConfirmBrebDeleteDialog( current: BreBMerchant, onDismiss: () -&gt; Unit, onConfirm: () -&gt; Unit, error: BreBAuthError? = null, )</ID>
+    <ID>FunctionNaming:BreBConfirm.kt$@Composable internal fun ConfirmBrebDialog( current: BreBMerchant, candidate: BreBMerchant, onDismiss: () -&gt; Unit, onConfirm: () -&gt; Unit, error: BreBAuthError? = null, )</ID>
+    <ID>FunctionNaming:BreBConfirm.kt$@Composable private fun AuthErrorText(error: BreBAuthError)</ID>
+    <ID>FunctionNaming:CaptureDetail.kt$@Composable private fun VerdictToggle( label: String, isSelected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:CaptureDetail.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun CaptureDetailScreen( capture: Capture, onBack: () -&gt; Unit, onSetVerdict: (Verdict?) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:Components.kt$@Composable internal fun AccentBand( modifier: Modifier = Modifier, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
+    <ID>FunctionNaming:Components.kt$@Composable internal fun BackHeader( onBack: () -&gt; Unit, modifier: Modifier = Modifier, title: String? = null, )</ID>
+    <ID>FunctionNaming:Components.kt$@Composable internal fun CaptureListSkeletonRow(modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:Components.kt$@Composable internal fun EmptyCard(text: String)</ID>
+    <ID>FunctionNaming:Components.kt$@Composable internal fun FlatCard( modifier: Modifier = Modifier, containerColor: Color = MaterialTheme.colorScheme.surface, contentColor: Color = MaterialTheme.colorScheme.onSurface, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
+    <ID>FunctionNaming:Components.kt$@Composable internal fun LimeChip(text: String, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:Components.kt$@Composable internal fun SkeletonBlock( height: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:DataScreen.kt$@Composable internal fun DataScreen(onBack: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:DataScreen.kt$@Composable private fun DataFeedback(text: String, success: Boolean)</ID>
+    <ID>FunctionNaming:DevBanner.kt$@Composable internal fun DevBanner()</ID>
+    <ID>FunctionNaming:DisplayScreen.kt$@Composable internal fun DisplayScreen(onBack: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:DisplayScreen.kt$@Composable private fun DisplayList( devices: List&lt;FoundDisplay&gt;, onSelect: (FoundDisplay) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DisplayScreen.kt$@Composable private fun SearchAction(onClick: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:HistoryScreen.kt$@Composable internal fun CaptureLabelPill(text: String)</ID>
+    <ID>FunctionNaming:HistoryScreen.kt$@Composable internal fun HistoryTitleRow( tab: HistoryTab, hasList: Boolean, onOpenSettings: () -&gt; Unit, onClearRequested: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:HistoryScreen.kt$@Composable private fun ActiveSummary( todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, selectedApps: Int, announcingLocally: Boolean, peerName: String?, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, emailOnly: Boolean = false, emailWatch: Boolean = false, connecting: Boolean = false, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, onOpenReceipt: (() -&gt; Unit)? = null, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
+    <ID>FunctionNaming:HistoryScreen.kt$@Composable private fun CaptureListRow( capture: Capture, onOpen: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:HistoryScreen.kt$@Composable private fun DetailsLink(onClick: () -&gt; Unit, expanded: Boolean = false)</ID>
+    <ID>FunctionNaming:HistoryScreen.kt$@Composable private fun HeroCard( status: ListenerUiState, emailOnly: Boolean, emailWatch: Boolean, todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, selectedApps: Int, announcingLocally: Boolean, peerName: String?, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, onOpenApps: () -&gt; Unit, onOpenNotificationSettings: () -&gt; Unit, connectingGraceExpired: Boolean = false, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, onOpenReceipt: (() -&gt; Unit)? = null, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
+    <ID>FunctionNaming:HistoryScreen.kt$@Composable private fun HistoryNoteChip()</ID>
+    <ID>FunctionNaming:HistoryScreen.kt$@Composable private fun NequiLookalikeWarning()</ID>
+    <ID>FunctionNaming:HistoryScreen.kt$@Composable private fun PermissionCard(onOpenNotificationSettings: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:HistoryScreen.kt$@Composable private fun SetupCard( title: String, body: String, actionLabel: String, onAction: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:HistoryScreen.kt$@Composable private fun SpeakerCreditRow( credit: SpeakerCredit, hideBalance: Boolean, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:HistoryScreen.kt$@Composable private fun SpeakerHero( connection: SpeakerConnection, peerName: String?, todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
+    <ID>FunctionNaming:HistoryScreen.kt$@Composable private fun SpeakerStatusChip(connected: Boolean, text: String)</ID>
+    <ID>FunctionNaming:HistoryScreen.kt$@Composable private fun StatusCard( title: String, body: String, actionLabel: String, onAction: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:HistoryScreen.kt$@Composable private fun TabEmpty(message: String)</ID>
+    <ID>FunctionNaming:HistoryScreen.kt$@OptIn(ExperimentalFoundationApi::class) @Composable internal fun HistoryScreen( status: ListenerUiState, tab: HistoryTab, role: DeviceRole, speakerState: SpeakerUiState, peerName: String?, announcingLocally: Boolean, speakerLinked: Boolean = false, displayBonded: Boolean = false, displayLinked: Boolean = false, connectingGraceExpired: Boolean = false, localFallbackEnabled: Boolean = false, selectedApps: Int, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, emailOnly: Boolean = false, onOpenNotificationSettings: () -&gt; Unit, onOpenApps: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenPairing: () -&gt; Unit, onOpenReceipt: (() -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, loadAllowed: () -&gt; Boolean = { true }, rise: Animatable&lt;Float, AnimationVector1D&gt; = remember { Animatable(0f) }, riseActive: Boolean = false, )</ID>
+    <ID>FunctionNaming:HomeDetailsScreen.kt$@Composable internal fun HomeDetailsCard( role: DeviceRole, todayCount: Long?, weekTotal: Long?, weekCount: Long?, selectedApps: Int, announcingLocally: Boolean, peerName: String?, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, hideBalance: Boolean, emailOnly: Boolean, emailWatch: Boolean, dayRange: LocalDayRange?, weekRange: LocalDayRange?, latestEpochMs: Long?, )</ID>
+    <ID>FunctionNaming:HomeDetailsScreen.kt$@Composable private fun TooltipDetailRow(label: String, value: String)</ID>
+    <ID>FunctionNaming:InfoTooltip.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun InfoTooltip( title: String, modifier: Modifier = Modifier, buttonSize: Dp = 48.dp, iconSize: Dp = 20.dp, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
+    <ID>FunctionNaming:LegalScreen.kt$@Composable internal fun LegalScreen( acceptedVersion: Int, acceptedAt: Long, gate: Boolean, onAccept: () -&gt; Unit, onDecline: () -&gt; Unit, onBack: () -&gt; Unit, hasLinkedAccount: Boolean = false, revoking: Boolean = false, revokeError: String? = null, onWithdrawAuthorization: () -&gt; Unit = {}, withdrawCodeSent: Boolean = false, onConfirmWithdrawCode: (String) -&gt; Unit = {}, onCancelWithdrawCode: () -&gt; Unit = {}, )</ID>
+    <ID>FunctionNaming:LegalScreen.kt$@Composable private fun WithdrawCodeDialog( busy: Boolean, error: String?, onConfirm: (String) -&gt; Unit, onResend: () -&gt; Unit, onCancel: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:LinkedDevicesSection.kt$@Composable internal fun LinkedDevicesSection( stored: StoredDevice, client: BackendClient, onUnauthorized: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:LiteOnboardingScreen.kt$@Composable internal fun LiteOnboardingScreen( onSkip: () -&gt; Unit, onFinish: (openPairing: Boolean) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ObservationStatusTag.kt$@Composable internal fun ObservationStatusTag(status: ObservationStatus, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:OfficialSeal.kt$@Composable internal fun OfficialSealBadge( modifier: Modifier = Modifier, showDetail: Boolean = false, )</ID>
+    <ID>FunctionNaming:OnboardingChrome.kt$@Composable internal fun OnboardingNote(text: String, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:OnboardingChrome.kt$@Composable internal fun OnboardingPrimaryButton( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:OnboardingChrome.kt$@Composable internal fun OnboardingProgress(current: Int, total: Int, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:OnboardingChrome.kt$@Composable internal fun OnboardingSecondaryButton( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:OnboardingChrome.kt$@Composable internal fun OnboardingStepHeader( stepLabel: String, @DrawableRes iconRes: Int, title: String, body: String, modifier: Modifier = Modifier, support: @Composable ColumnScope.() -&gt; Unit = {}, )</ID>
+    <ID>FunctionNaming:OnboardingChrome.kt$@Composable internal fun OnboardingTopBar( onBack: (() -&gt; Unit)?, onSkip: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:OnboardingScreen.kt$@Composable internal fun OnboardingScreen( notificationAccess: Boolean, pairingAvailable: Boolean, displayAvailable: Boolean, onOpenNotificationSettings: () -&gt; Unit, onSkip: () -&gt; Unit, onFinish: (openPairing: Boolean) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:OnboardingScreen.kt$@Composable private fun AccessStatus(granted: Boolean)</ID>
+    <ID>FunctionNaming:PairingScreen.kt$@Composable internal fun PairingScreen(onBack: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:PairingScreen.kt$@Composable internal fun PermissionCard( title: String, body: String, action: String, onRequest: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:PairingScreen.kt$@Composable internal fun UnpairButton(onClick: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun CaptureSection( payload: PairingPayload?, summary: PairingSummary, onUnpair: () -&gt; Unit, bluetoothNeedsPermission: Boolean, onRequestBluetooth: () -&gt; Unit, announcementToggle: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun DefaultSinglePhoneCard( showAnnounceToggle: Boolean, announceLocal: Boolean, onAnnounceLocalChange: (Boolean) -&gt; Unit, toggleTitle: String, toggleDetail: String, onConfigure: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun LocalAnnounceToggle( title: String, detail: String, checked: Boolean, onCheckedChange: (Boolean) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun PairingStatusLine(summary: PairingSummary)</ID>
+    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun RoleOption( title: String, body: String, selected: Boolean, onSelect: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun SecondaryActionButton(text: String, onClick: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun SpeakerLastMessage(receiverState: SpeakerUiState)</ID>
+    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun SpeakerLinkLine(connection: SpeakerConnection)</ID>
+    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun SpeakerMessageBody(message: CaptureFrame)</ID>
+    <ID>FunctionNaming:PairingScreen.kt$@Composable private fun SpeakerSection( summary: PairingSummary, receiverState: SpeakerUiState, scanError: Boolean, bluetoothNeedsPermission: Boolean, onRequestBluetooth: () -&gt; Unit, notificationNeedsPermission: Boolean, onRequestNotifications: () -&gt; Unit, onScan: () -&gt; Unit, onUnpair: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:PortafolioScreen.kt$@Composable internal fun PortafolioScreen( role: DeviceRole, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, rise: Animatable&lt;Float, AnimationVector1D&gt; = remember { Animatable(0f) }, riseActive: Boolean = false, onSelectTab: (RootTab) -&gt; Unit, onOpenSettings: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:PortafolioScreen.kt$@Composable private fun MovementRow(debit: RadarDebit, hideBalance: Boolean)</ID>
+    <ID>FunctionNaming:PortafolioScreen.kt$@Composable private fun PortafolioAccountCard( account: RadarAccount, usage: AccountUsage?, credits: TodayVerifiedTotals, hideBalance: Boolean, isSelected: Boolean, onSelect: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:PortafolioScreen.kt$@Composable private fun PortafolioDetail( account: RadarAccount, usage: AccountUsage?, credits: TodayVerifiedTotals, debits: List&lt;RadarDebit&gt;, store: RadarStore, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, onBack: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:PortafolioScreen.kt$@Composable private fun PortafolioHero( credits: TodayVerifiedTotals?, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:PortafolioScreen.kt$@Composable private fun SpeakerPortfolioNote()</ID>
+    <ID>FunctionNaming:PrivacyScreen.kt$@Composable internal fun PrivacyScreen(displayAvailable: Boolean, onBack: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:PrivacyScreen.kt$@Composable private fun ClosingLine()</ID>
+    <ID>FunctionNaming:PrivacyScreen.kt$@Composable private fun PrivacySectionCard(section: PrivacySection)</ID>
+    <ID>FunctionNaming:QrLibreApp.kt$@Composable internal fun QrLibreApp( notificationAccess: Boolean, listenerConnected: Boolean, onOpenNotificationSettings: () -&gt; Unit, breBShare: BreBShare? = null, onShareConsumed: () -&gt; Unit = {}, crashReport: String? = null, onReportCrash: (String) -&gt; Unit = {}, onDismissCrash: () -&gt; Unit = {}, onboardingSeen: Boolean = true, onOnboardingSeen: () -&gt; Unit = {}, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
+    <ID>FunctionNaming:QrScreen.kt$@Composable internal fun QrScreen( onOpenSettings: () -&gt; Unit, onOpenReceipt: () -&gt; Unit = {}, share: BreBShare? = null, onShareConsumed: () -&gt; Unit = {}, )</ID>
+    <ID>FunctionNaming:QrScreen.kt$@Composable private fun ImportErrorLine(error: ImportError)</ID>
+    <ID>FunctionNaming:QrScreen.kt$@Composable private fun InvalidLine()</ID>
+    <ID>FunctionNaming:QrScreen.kt$@Composable private fun QrHeader( onOpenSettings: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ReceiptScreen.kt$@Composable internal fun ReceiptResultDialog( outcome: ReceiptOutcome, onDismiss: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ReceiptScreen.kt$@Composable internal fun ReceiptUnpairedDialog( onOpenValidation: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable internal fun SettingsScreen( selectedApps: Int, onOpenApps: () -&gt; Unit, onOpenPairing: () -&gt; Unit, onOpenDisplay: () -&gt; Unit, onOpenValidation: () -&gt; Unit, onOpenReceipt: () -&gt; Unit, onOpenPrivacy: () -&gt; Unit, onOpenLegal: () -&gt; Unit, onOpenData: () -&gt; Unit, onBack: () -&gt; Unit, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun DisplaySettingsRow(displayId: String?, onOpenDisplay: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun HourChipRow(selected: Int, onSelect: (Int) -&gt; Unit)</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun PairingSettingsRow( pairingAvailable: Boolean, pairing: PairingSummary, onOpenPairing: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun ReceiptSettingsRow(onOpenReceipt: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun SettingsDivider()</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun SettingsReadOnlyRow(title: String, detail: String?)</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun SettingsRow( title: String, onClick: () -&gt; Unit, detail: String? = null, enabled: Boolean = true, )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun SettingsSectionCard( title: String, rows: List&lt;@Composable () -&gt; Unit&gt;, )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun SettingsToggleRow( title: String, checked: Boolean, enabled: Boolean, onCheckedChange: (Boolean) -&gt; Unit, detail: String? = null, )</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun ValidationSettingsRow( validationConnected: Boolean, validationAvailable: Boolean, onOpenValidation: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:Theme.kt$@Composable fun QrLibreTheme( darkTheme: Boolean = false, content: @Composable () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:TopTabs.kt$@Composable internal fun InicioPortafolioTabRow( selected: RootTab, onSelect: (RootTab) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:TopTabs.kt$@Composable internal fun LemonActionButton( iconRes: Int, label: String, onClick: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ValidationScreen.kt$@Composable internal fun ValidationScreen(onBack: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun CodeCard( email: String, code: String, busy: Boolean, resendRemaining: Int, onCodeChange: (String) -&gt; Unit, onVerify: () -&gt; Unit, onResend: () -&gt; Unit, onChangeEmail: () -&gt; Unit, sendLimitReached: Boolean, )</ID>
+    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun ConnectedSummaryCard( label: String, busy: Boolean, onSync: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun DangerActions( busy: Boolean, onDisconnect: () -&gt; Unit, onDeleteLocal: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun EmailCard( email: String, busy: Boolean, onEmailChange: (String) -&gt; Unit, onSend: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun HelpSection()</ID>
+    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun IngestAddressCard(address: String?)</ID>
+    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun PairingCard( code: String, busy: Boolean, onCodeChange: (String) -&gt; Unit, onConnect: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun ValidationNotice(message: String, isError: Boolean)</ID>
+    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun ValidationStepCard(number: Int, step: ValidationStep)</ID>
+    <ID>FunctionNaming:ValidationScreen.kt$@Composable private fun WatchCard(enabled: Boolean, onToggle: (Boolean) -&gt; Unit)</ID>
+    <ID>FunctionOnlyReturningConstant:PaymentModeTotals.kt$internal fun skeletonRowCount(@Suppress("UNUSED_PARAMETER") tab: HistoryTab): Int</ID>
+    <ID>LargeClass:BackendClient.kt$BackendClient</ID>
+    <ID>LargeClass:BackendClientTest.kt$BackendClientTest</ID>
+    <ID>LargeClass:CaptureBroadcaster.kt$CaptureBroadcaster</ID>
+    <ID>LargeClass:CaptureReceiver.kt$CaptureReceiver</ID>
+    <ID>LargeClass:DisplayPairer.kt$DisplayPairer</ID>
+    <ID>LongMethod:AppsScreen.kt$@Composable private fun AppRow( app: AppEntry, checked: Boolean, showDivider: Boolean, onCheckedChange: (Boolean) -&gt; Unit, )</ID>
+    <ID>LongMethod:AppsScreen.kt$@Composable private fun AppsContent( chrome: AppsChrome, apps: List&lt;AppEntry&gt;?, selected: Set&lt;String&gt;, query: String, onQueryChange: (String) -&gt; Unit, onCheckedChange: (String, Boolean) -&gt; Unit, )</ID>
+    <ID>LongMethod:CaptureDetail.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun CaptureDetailScreen( capture: Capture, onBack: () -&gt; Unit, onSetVerdict: (Verdict?) -&gt; Unit, )</ID>
+    <ID>LongMethod:CapturePayloadParser.kt$fun decodeCaptureFrame(payload: String): CaptureFrame?</ID>
+    <ID>LongMethod:DataScreen.kt$@Composable internal fun DataScreen(onBack: () -&gt; Unit)</ID>
+    <ID>LongMethod:DisplayScreen.kt$@Composable internal fun DisplayScreen(onBack: () -&gt; Unit)</ID>
+    <ID>LongMethod:EmailWatchService.kt$EmailWatchService$override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int</ID>
+    <ID>LongMethod:GmfEngine.kt$internal fun summarize( accounts: List&lt;RadarAccount&gt;, debits: List&lt;RadarDebit&gt;, nowMs: Long, rule: GmfRule, ): RadarSummary</ID>
+    <ID>LongMethod:HistoryScreen.kt$@Composable internal fun HistoryTitleRow( tab: HistoryTab, hasList: Boolean, onOpenSettings: () -&gt; Unit, onClearRequested: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:HistoryScreen.kt$@Composable private fun ActiveSummary( todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, selectedApps: Int, announcingLocally: Boolean, peerName: String?, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, emailOnly: Boolean = false, emailWatch: Boolean = false, connecting: Boolean = false, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, onOpenReceipt: (() -&gt; Unit)? = null, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:HistoryScreen.kt$@Composable private fun CaptureListRow( capture: Capture, onOpen: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:HistoryScreen.kt$@Composable private fun HeroCard( status: ListenerUiState, emailOnly: Boolean, emailWatch: Boolean, todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, selectedApps: Int, announcingLocally: Boolean, peerName: String?, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, onOpenApps: () -&gt; Unit, onOpenNotificationSettings: () -&gt; Unit, connectingGraceExpired: Boolean = false, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, onOpenReceipt: (() -&gt; Unit)? = null, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:HistoryScreen.kt$@Composable private fun SpeakerHero( connection: SpeakerConnection, peerName: String?, todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:HistoryScreen.kt$@OptIn(ExperimentalFoundationApi::class) @Composable internal fun HistoryScreen( status: ListenerUiState, tab: HistoryTab, role: DeviceRole, speakerState: SpeakerUiState, peerName: String?, announcingLocally: Boolean, speakerLinked: Boolean = false, displayBonded: Boolean = false, displayLinked: Boolean = false, connectingGraceExpired: Boolean = false, localFallbackEnabled: Boolean = false, selectedApps: Int, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, emailOnly: Boolean = false, onOpenNotificationSettings: () -&gt; Unit, onOpenApps: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenPairing: () -&gt; Unit, onOpenReceipt: (() -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, loadAllowed: () -&gt; Boolean = { true }, rise: Animatable&lt;Float, AnimationVector1D&gt; = remember { Animatable(0f) }, riseActive: Boolean = false, )</ID>
+    <ID>LongMethod:HomeDetailsScreen.kt$@Composable internal fun HomeDetailsCard( role: DeviceRole, todayCount: Long?, weekTotal: Long?, weekCount: Long?, selectedApps: Int, announcingLocally: Boolean, peerName: String?, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, hideBalance: Boolean, emailOnly: Boolean, emailWatch: Boolean, dayRange: LocalDayRange?, weekRange: LocalDayRange?, latestEpochMs: Long?, )</ID>
+    <ID>LongMethod:LegalScreen.kt$@Composable internal fun LegalScreen( acceptedVersion: Int, acceptedAt: Long, gate: Boolean, onAccept: () -&gt; Unit, onDecline: () -&gt; Unit, onBack: () -&gt; Unit, hasLinkedAccount: Boolean = false, revoking: Boolean = false, revokeError: String? = null, onWithdrawAuthorization: () -&gt; Unit = {}, withdrawCodeSent: Boolean = false, onConfirmWithdrawCode: (String) -&gt; Unit = {}, onCancelWithdrawCode: () -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:LinkedDevicesSection.kt$@Composable internal fun LinkedDevicesSection( stored: StoredDevice, client: BackendClient, onUnauthorized: () -&gt; Unit, )</ID>
+    <ID>LongMethod:LiteOnboardingScreen.kt$@Composable internal fun LiteOnboardingScreen( onSkip: () -&gt; Unit, onFinish: (openPairing: Boolean) -&gt; Unit, )</ID>
+    <ID>LongMethod:OnboardingScreen.kt$@Composable internal fun OnboardingScreen( notificationAccess: Boolean, pairingAvailable: Boolean, displayAvailable: Boolean, onOpenNotificationSettings: () -&gt; Unit, onSkip: () -&gt; Unit, onFinish: (openPairing: Boolean) -&gt; Unit, )</ID>
+    <ID>LongMethod:PairingScreen.kt$@Composable internal fun PairingScreen(onBack: () -&gt; Unit)</ID>
+    <ID>LongMethod:PairingScreen.kt$@Composable private fun CaptureSection( payload: PairingPayload?, summary: PairingSummary, onUnpair: () -&gt; Unit, bluetoothNeedsPermission: Boolean, onRequestBluetooth: () -&gt; Unit, announcementToggle: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>LongMethod:PairingScreen.kt$@Composable private fun SpeakerSection( summary: PairingSummary, receiverState: SpeakerUiState, scanError: Boolean, bluetoothNeedsPermission: Boolean, onRequestBluetooth: () -&gt; Unit, notificationNeedsPermission: Boolean, onRequestNotifications: () -&gt; Unit, onScan: () -&gt; Unit, onUnpair: () -&gt; Unit, )</ID>
+    <ID>LongMethod:PortafolioScreen.kt$@Composable internal fun PortafolioScreen( role: DeviceRole, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, rise: Animatable&lt;Float, AnimationVector1D&gt; = remember { Animatable(0f) }, riseActive: Boolean = false, onSelectTab: (RootTab) -&gt; Unit, onOpenSettings: () -&gt; Unit, )</ID>
+    <ID>LongMethod:PortafolioScreen.kt$@Composable private fun PortafolioAccountCard( account: RadarAccount, usage: AccountUsage?, credits: TodayVerifiedTotals, hideBalance: Boolean, isSelected: Boolean, onSelect: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:PortafolioScreen.kt$@Composable private fun PortafolioDetail( account: RadarAccount, usage: AccountUsage?, credits: TodayVerifiedTotals, debits: List&lt;RadarDebit&gt;, store: RadarStore, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, onBack: () -&gt; Unit, )</ID>
+    <ID>LongMethod:PortafolioScreen.kt$@Composable private fun PortafolioHero( credits: TodayVerifiedTotals?, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, )</ID>
+    <ID>LongMethod:QrLibreApp.kt$@Composable internal fun QrLibreApp( notificationAccess: Boolean, listenerConnected: Boolean, onOpenNotificationSettings: () -&gt; Unit, breBShare: BreBShare? = null, onShareConsumed: () -&gt; Unit = {}, crashReport: String? = null, onReportCrash: (String) -&gt; Unit = {}, onDismissCrash: () -&gt; Unit = {}, onboardingSeen: Boolean = true, onOnboardingSeen: () -&gt; Unit = {}, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:QrLibreNotificationListener.kt$QrLibreNotificationListener$private suspend fun handleNotification( sourcePackage: String, title: String, body: String, epochMs: Long, announce: Boolean = true, )</ID>
+    <ID>LongMethod:QrScreen.kt$@Composable internal fun QrScreen( onOpenSettings: () -&gt; Unit, onOpenReceipt: () -&gt; Unit = {}, share: BreBShare? = null, onShareConsumed: () -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:ReceiptScreen.kt$@Composable internal fun ReceiptResultDialog( outcome: ReceiptOutcome, onDismiss: () -&gt; Unit, )</ID>
+    <ID>LongMethod:SettingsScreen.kt$@Composable internal fun SettingsScreen( selectedApps: Int, onOpenApps: () -&gt; Unit, onOpenPairing: () -&gt; Unit, onOpenDisplay: () -&gt; Unit, onOpenValidation: () -&gt; Unit, onOpenReceipt: () -&gt; Unit, onOpenPrivacy: () -&gt; Unit, onOpenLegal: () -&gt; Unit, onOpenData: () -&gt; Unit, onBack: () -&gt; Unit, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:TopTabs.kt$@Composable internal fun InicioPortafolioTabRow( selected: RootTab, onSelect: (RootTab) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:ValidationScreen.kt$@Composable internal fun ValidationScreen(onBack: () -&gt; Unit)</ID>
+    <ID>LongMethod:ValidationScreen.kt$@Composable private fun CodeCard( email: String, code: String, busy: Boolean, resendRemaining: Int, onCodeChange: (String) -&gt; Unit, onVerify: () -&gt; Unit, onResend: () -&gt; Unit, onChangeEmail: () -&gt; Unit, sendLimitReached: Boolean, )</ID>
+    <ID>LongMethod:ValidationScreen.kt$@Composable private fun ConnectedSummaryCard( label: String, busy: Boolean, onSync: () -&gt; Unit, )</ID>
+    <ID>LongMethod:ValidationScreen.kt$@Composable private fun DangerActions( busy: Boolean, onDisconnect: () -&gt; Unit, onDeleteLocal: () -&gt; Unit, )</ID>
+    <ID>LongMethod:ValidationScreen.kt$@Composable private fun IngestAddressCard(address: String?)</ID>
+    <ID>LongMethod:ValidationScreen.kt$fun connect()</ID>
+    <ID>LongMethod:ValidationScreen.kt$fun verifyCode()</ID>
+    <ID>LongParameterList:AppsScreen.kt$( chrome: AppsChrome, apps: List&lt;AppEntry&gt;?, selected: Set&lt;String&gt;, query: String, onQueryChange: (String) -&gt; Unit, onCheckedChange: (String, Boolean) -&gt; Unit, )</ID>
+    <ID>LongParameterList:CaptureDedupe.kt$( existingPackage: String, existingTitle: String, existingBody: String, existingEpochMs: Long, packageName: String, title: String, body: String, epochMs: Long, windowMs: Long = 3_000, )</ID>
+    <ID>LongParameterList:CaptureDedupeTest.kt$CaptureDedupeTest$( existingEpochMs: Long = epochMs, newEpochMs: Long = epochMs, newPackage: String = packageName, newTitle: String = title, newBody: String = body, windowMs: Long = 3_000, )</ID>
+    <ID>LongParameterList:CaptureExportTest.kt$CaptureExportTest$( packageName: String = "co.banco.uno", app: String = "Banco Uno", title: String = "Aviso", body: String = "Cuerpo", epochMs: Long = 1_700_000_000_000L, verdict: Verdict? = null, verified: Boolean = false, )</ID>
+    <ID>LongParameterList:CapturesDb.kt$CapturesDb$( packageName: String, app: String, title: String, body: String, epochMs: Long, source: CaptureSource = CaptureSource.NOTIFICATION, verified: Boolean = false, observationSeq: Long? = null, )</ID>
+    <ID>LongParameterList:HistoryPresentation.kt$( emailOnly: Boolean, emailWatch: Boolean, announcingLocally: Boolean, peerPaired: Boolean, speakerConnected: Boolean, localFallbackEnabled: Boolean, displayBonded: Boolean = false, displayConnected: Boolean = false, )</ID>
+    <ID>LongParameterList:HistoryScreen.kt$( connection: SpeakerConnection, peerName: String?, todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
+    <ID>LongParameterList:HistoryScreen.kt$( status: ListenerUiState, emailOnly: Boolean, emailWatch: Boolean, todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, selectedApps: Int, announcingLocally: Boolean, peerName: String?, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, onOpenApps: () -&gt; Unit, onOpenNotificationSettings: () -&gt; Unit, connectingGraceExpired: Boolean = false, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, onOpenReceipt: (() -&gt; Unit)? = null, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
+    <ID>LongParameterList:HistoryScreen.kt$( status: ListenerUiState, tab: HistoryTab, role: DeviceRole, speakerState: SpeakerUiState, peerName: String?, announcingLocally: Boolean, speakerLinked: Boolean = false, displayBonded: Boolean = false, displayLinked: Boolean = false, connectingGraceExpired: Boolean = false, localFallbackEnabled: Boolean = false, selectedApps: Int, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, emailOnly: Boolean = false, onOpenNotificationSettings: () -&gt; Unit, onOpenApps: () -&gt; Unit, onOpenSettings: () -&gt; Unit, onOpenPairing: () -&gt; Unit, onOpenReceipt: (() -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, loadAllowed: () -&gt; Boolean = { true }, rise: Animatable&lt;Float, AnimationVector1D&gt; = remember { Animatable(0f) }, riseActive: Boolean = false, )</ID>
+    <ID>LongParameterList:HistoryScreen.kt$( todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, selectedApps: Int, announcingLocally: Boolean, peerName: String?, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, emailOnly: Boolean = false, emailWatch: Boolean = false, connecting: Boolean = false, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, onOpenReceipt: (() -&gt; Unit)? = null, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
+    <ID>LongParameterList:HomeDetailsScreen.kt$( role: DeviceRole, todayCount: Long?, weekTotal: Long?, weekCount: Long?, selectedApps: Int, announcingLocally: Boolean, peerName: String?, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, hideBalance: Boolean, emailOnly: Boolean, emailWatch: Boolean, dayRange: LocalDayRange?, weekRange: LocalDayRange?, latestEpochMs: Long?, )</ID>
+    <ID>LongParameterList:LegalScreen.kt$( acceptedVersion: Int, acceptedAt: Long, gate: Boolean, onAccept: () -&gt; Unit, onDecline: () -&gt; Unit, onBack: () -&gt; Unit, hasLinkedAccount: Boolean = false, revoking: Boolean = false, revokeError: String? = null, onWithdrawAuthorization: () -&gt; Unit = {}, withdrawCodeSent: Boolean = false, onConfirmWithdrawCode: (String) -&gt; Unit = {}, onCancelWithdrawCode: () -&gt; Unit = {}, )</ID>
+    <ID>LongParameterList:OnboardingChrome.kt$( stepLabel: String, @DrawableRes iconRes: Int, title: String, body: String, modifier: Modifier = Modifier, support: @Composable ColumnScope.() -&gt; Unit = {}, )</ID>
+    <ID>LongParameterList:OnboardingScreen.kt$( notificationAccess: Boolean, pairingAvailable: Boolean, displayAvailable: Boolean, onOpenNotificationSettings: () -&gt; Unit, onSkip: () -&gt; Unit, onFinish: (openPairing: Boolean) -&gt; Unit, )</ID>
+    <ID>LongParameterList:PairingScreen.kt$( payload: PairingPayload?, summary: PairingSummary, onUnpair: () -&gt; Unit, bluetoothNeedsPermission: Boolean, onRequestBluetooth: () -&gt; Unit, announcementToggle: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>LongParameterList:PairingScreen.kt$( showAnnounceToggle: Boolean, announceLocal: Boolean, onAnnounceLocalChange: (Boolean) -&gt; Unit, toggleTitle: String, toggleDetail: String, onConfigure: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:PairingScreen.kt$( summary: PairingSummary, receiverState: SpeakerUiState, scanError: Boolean, bluetoothNeedsPermission: Boolean, onRequestBluetooth: () -&gt; Unit, notificationNeedsPermission: Boolean, onRequestNotifications: () -&gt; Unit, onScan: () -&gt; Unit, onUnpair: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:PortafolioScreen.kt$( account: RadarAccount, usage: AccountUsage?, credits: TodayVerifiedTotals, debits: List&lt;RadarDebit&gt;, store: RadarStore, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, onBack: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:PortafolioScreen.kt$( account: RadarAccount, usage: AccountUsage?, credits: TodayVerifiedTotals, hideBalance: Boolean, isSelected: Boolean, onSelect: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:PortafolioScreen.kt$( role: DeviceRole, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, rise: Animatable&lt;Float, AnimationVector1D&gt; = remember { Animatable(0f) }, riseActive: Boolean = false, onSelectTab: (RootTab) -&gt; Unit, onOpenSettings: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:QrLibreApp.kt$( notificationAccess: Boolean, listenerConnected: Boolean, onOpenNotificationSettings: () -&gt; Unit, breBShare: BreBShare? = null, onShareConsumed: () -&gt; Unit = {}, crashReport: String? = null, onReportCrash: (String) -&gt; Unit = {}, onDismissCrash: () -&gt; Unit = {}, onboardingSeen: Boolean = true, onOnboardingSeen: () -&gt; Unit = {}, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
+    <ID>LongParameterList:RadarNoticeTest.kt$RadarNoticeTest$( provider: String = "Bancolombia", amountMinor: Long = 20_000, direction: String = "debit", status: ObservationStatus = ObservationStatus.VERIFIED, occurredAt: String? = "2026-12-13T16:02:00-05:00", counterparty: String? = null, )</ID>
+    <ID>LongParameterList:ReceiptLocalMatchTest.kt$ReceiptLocalMatchTest$( source: CaptureSource = CaptureSource.NOTIFICATION, epochMs: Long = occurredAtMs, packageName: String = NEQUI_PACKAGE, title: String = "Bre-B", body: String = "Te enviaron \$1.500.", verified: Boolean = true, )</ID>
+    <ID>LongParameterList:SettingsScreen.kt$( selectedApps: Int, onOpenApps: () -&gt; Unit, onOpenPairing: () -&gt; Unit, onOpenDisplay: () -&gt; Unit, onOpenValidation: () -&gt; Unit, onOpenReceipt: () -&gt; Unit, onOpenPrivacy: () -&gt; Unit, onOpenLegal: () -&gt; Unit, onOpenData: () -&gt; Unit, onBack: () -&gt; Unit, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
+    <ID>LongParameterList:SyncCreditsTest.kt$SyncCreditsTest$( id: Long, pkg: String, app: String, title: String, body: String, epochMs: Long, verified: Boolean = true, source: CaptureSource = CaptureSource.NOTIFICATION, observationSeq: Long? = null, )</ID>
+    <ID>LongParameterList:ValidationScreen.kt$( email: String, code: String, busy: Boolean, resendRemaining: Int, onCodeChange: (String) -&gt; Unit, onVerify: () -&gt; Unit, onResend: () -&gt; Unit, onChangeEmail: () -&gt; Unit, sendLimitReached: Boolean, )</ID>
+    <ID>LoopWithTooManyJumpStatements:AppsScreen.kt$for</ID>
+    <ID>LoopWithTooManyJumpStatements:BreBKey.kt$for</ID>
+    <ID>LoopWithTooManyJumpStatements:CaptureImport.kt$for</ID>
+    <ID>LoopWithTooManyJumpStatements:CreditSelection.kt$for</ID>
+    <ID>LoopWithTooManyJumpStatements:EmailWatchService.kt$EmailWatchService$while</ID>
+    <ID>MagicNumber:AppsScreen.kt$7</ID>
+    <ID>MagicNumber:BackendClient.kt$254</ID>
+    <ID>MagicNumber:BackendClient.kt$4096</ID>
+    <ID>MagicNumber:BackendClient.kt$BackendClient$10_000</ID>
+    <ID>MagicNumber:BackendClient.kt$BackendClient$200</ID>
+    <ID>MagicNumber:BackendClient.kt$BackendClient$201</ID>
+    <ID>MagicNumber:BackendClient.kt$BackendClient$202</ID>
+    <ID>MagicNumber:BackendClient.kt$BackendClient$204</ID>
+    <ID>MagicNumber:BackendClient.kt$BackendClient$299</ID>
+    <ID>MagicNumber:BackendClient.kt$BackendClient$400</ID>
+    <ID>MagicNumber:BackendClient.kt$BackendClient$401</ID>
+    <ID>MagicNumber:BackendClient.kt$BackendClient$403</ID>
+    <ID>MagicNumber:BackendClient.kt$BackendClient$404</ID>
+    <ID>MagicNumber:BackendClient.kt$BackendClient$409</ID>
+    <ID>MagicNumber:BackendClient.kt$BackendClient$422</ID>
+    <ID>MagicNumber:BackendClient.kt$BackendClient$426</ID>
+    <ID>MagicNumber:BackendClient.kt$BackendClient$500</ID>
+    <ID>MagicNumber:BackendClient.kt$BackendClient$503</ID>
+    <ID>MagicNumber:BackendClient.kt$BackendClient$80</ID>
+    <ID>MagicNumber:BreBKey.kt$26</ID>
+    <ID>MagicNumber:BreBKey.kt$51</ID>
+    <ID>MagicNumber:BreBPayload.kt$0x1021</ID>
+    <ID>MagicNumber:BreBPayload.kt$0x8000</ID>
+    <ID>MagicNumber:BreBPayload.kt$0xFF</ID>
+    <ID>MagicNumber:BreBPayload.kt$0xFFFF</ID>
+    <ID>MagicNumber:BreBPayload.kt$20</ID>
+    <ID>MagicNumber:CaptureConfig.kt$23</ID>
+    <ID>MagicNumber:CaptureImport.kt$64</ID>
+    <ID>MagicNumber:CaptureReceiver.kt$2_000L</ID>
+    <ID>MagicNumber:CaptureReceiver.kt$30_000L</ID>
+    <ID>MagicNumber:CapturesDb.kt$7</ID>
+    <ID>MagicNumber:CapturesDb.kt$9</ID>
+    <ID>MagicNumber:CapturesDb.kt$CapturesDb$7</ID>
+    <ID>MagicNumber:Components.kt$0.9f</ID>
+    <ID>MagicNumber:DayCutoffStore.kt$23</ID>
+    <ID>MagicNumber:EmailObservationsDb.kt$7</ID>
+    <ID>MagicNumber:EmailObservationsDb.kt$EmailObservationsDb$500</ID>
+    <ID>MagicNumber:GmfRule.kt$500</ID>
+    <ID>MagicNumber:GmfRule.kt$GmfRules$2025</ID>
+    <ID>MagicNumber:GmfRule.kt$GmfRules$2026</ID>
+    <ID>MagicNumber:HistoryFilter.kt$3_600_000</ID>
+    <ID>MagicNumber:HistoryFilter.kt$60_000</ID>
+    <ID>MagicNumber:HistoryFilter.kt$86_400_000</ID>
+    <ID>MagicNumber:HistoryScreen.kt$50</ID>
+    <ID>MagicNumber:HistoryScreen.kt$90f</ID>
+    <ID>MagicNumber:LegalScreen.kt$50</ID>
+    <ID>MagicNumber:LocalCue.kt$LocalCue$120</ID>
+    <ID>MagicNumber:LocalCue.kt$LocalCue$80</ID>
+    <ID>MagicNumber:Motion.kt$0.05f</ID>
+    <ID>MagicNumber:Motion.kt$0.1f</ID>
+    <ID>MagicNumber:Motion.kt$0.7f</ID>
+    <ID>MagicNumber:Motion.kt$20</ID>
+    <ID>MagicNumber:OnboardingChrome.kt$50</ID>
+    <ID>MagicNumber:PairingScreen.kt$0.92f</ID>
+    <ID>MagicNumber:PaymentNotice.kt$0x2FF</ID>
+    <ID>MagicNumber:PortafolioScreen.kt$90f</ID>
+    <ID>MagicNumber:ProviderVerifier.kt$ProviderVerifier$0xFF</ID>
+    <ID>MagicNumber:QrScreen.kt$0.92f</ID>
+    <ID>MagicNumber:ReceiptScreen.kt$500</ID>
+    <ID>MagicNumber:SettingsScreen.kt$0.38f</ID>
+    <ID>MagicNumber:SettingsScreen.kt$23</ID>
+    <ID>MagicNumber:Theme.kt$0xFFFCEEEE</ID>
+    <ID>MagicNumber:TopTabs.kt$180f</ID>
+    <ID>MagicNumber:TopTabs.kt$90f</ID>
+    <ID>MagicNumber:ValidationScreen.kt$254</ID>
+    <ID>MatchingDeclarationName:AppsChromePolicy.kt$AppsChrome</ID>
+    <ID>MatchingDeclarationName:BreBConfirm.kt$BreBAuthError</ID>
+    <ID>MatchingDeclarationName:DayWindow.kt$LocalDayRange</ID>
+    <ID>MatchingDeclarationName:GmfEngine.kt$MonthWindow</ID>
+    <ID>MatchingDeclarationName:LegalScreen.kt$LegalDocument</ID>
+    <ID>MatchingDeclarationName:ListenerStatus.kt$ListenerUiState</ID>
+    <ID>MatchingDeclarationName:LiteOnboardingScreen.kt$LiteOnboardingStep</ID>
+    <ID>MatchingDeclarationName:NotificationStrings.kt$SpeakerNotificationStrings</ID>
+    <ID>MatchingDeclarationName:ObservationStatusTag.kt$ObservationTag</ID>
+    <ID>MatchingDeclarationName:OnboardingScreen.kt$OnboardingStep</ID>
+    <ID>MatchingDeclarationName:PrivacyScreen.kt$PrivacySection</ID>
+    <ID>MatchingDeclarationName:ReceiptScreen.kt$ReceiptOutcome</ID>
+    <ID>MatchingDeclarationName:SpokenText.kt$LocalAnnouncement</ID>
+    <ID>MatchingDeclarationName:ValidationScreen.kt$ValidationStep</ID>
+    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""[{"seq":1,"provider":"Bancolombia","amount_minor":100,"currency":"COP","direction":"debit","account_last4":"2331"}]"""</ID>
+    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""[{"seq":3,"provider":"Nequi","amount_minor":300000000,"currency":"COP","occurred_at":"2026-11-25T11:15:00-05:00","status":"unverified"}]"""</ID>
+    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"device_id":"00000000-0000-0000-0000-000000000001","merchant_id":"merchant-1","token":"qrd_secret"}"""</ID>
+    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"","text":"Hola"}}"""</ID>
+    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"n1","text":" "}}"""</ID>
+    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"n1","text":"Estás usando una versión oficial de ASSSIE."}}"""</ID>
+    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"seq":7,"provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00","status":"verified","direction":"credit","source":"receipt_validation"}"""</ID>
+    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"seq":8,"provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00","status":"verified","source":"email"}"""</ID>
+    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"status":"duplicate","tran_id":"M123","provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00","duplicate_source":"email","duplicate_matched_by":"reference","duplicate_occurred_at":"2026-12-18T08:26:10-05:00"}"""</ID>
+    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"status":"valid","tran_id":"","provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00"}"""</ID>
+    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"status":"valid","tran_id":"M1","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00"}"""</ID>
+    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"status":"valid","tran_id":"M1","provider":"Nequi","amount_minor":0,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00"}"""</ID>
+    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"status":"valid","tran_id":"M1","provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":""}"""</ID>
+    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"status":"valid","tran_id":"M1","provider":"Nequi","amount_minor":15000,"currency":"USD","occurred_at":"2026-12-18T08:25:16-05:00"}"""</ID>
+    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"status":"valid","tran_id":"M123","provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00"}"""</ID>
+    <ID>MaxLineLength:CaptureImportTest.kt$CaptureImportTest$"""[{"package":"","app":"","title":"","body":"","epoch_ms":0},{"package":"p","app":"a","title":"t","body":"b","epoch_ms":10}]"""</ID>
+    <ID>MaxLineLength:EmailWatchQueueAndGateTest.kt$EmailWatchQueueAndGateTest$assertFalse(shouldPromptLegalAcceptanceOnLaunch(watchEnabled = false, hasToken = true, acceptedLegalVersion = old))</ID>
+    <ID>MaxLineLength:EmailWatchQueueAndGateTest.kt$EmailWatchQueueAndGateTest$assertFalse(shouldPromptLegalAcceptanceOnLaunch(watchEnabled = true, hasToken = false, acceptedLegalVersion = old))</ID>
+    <ID>MaxLineLength:EmailWatchQueueAndGateTest.kt$EmailWatchQueueAndGateTest$assertFalse(shouldPromptLegalAcceptanceOnLaunch(watchEnabled = true, hasToken = true, acceptedLegalVersion = current))</ID>
+    <ID>MaxLineLength:EmailWatchQueueAndGateTest.kt$EmailWatchQueueAndGateTest$assertTrue(shouldPromptLegalAcceptanceOnLaunch(watchEnabled = true, hasToken = true, acceptedLegalVersion = old))</ID>
+    <ID>MaxLineLength:PaymentModeTotalsTest.kt$PaymentModeTotalsTest$assertEquals(TodayVerifiedTotals(50_000, 2), historyWindowTotals(DeviceRole.CAPTURE, boundaries, emptyList(), day))</ID>
+    <ID>MaxLineLength:PaymentNoticeTest.kt$PaymentNoticeTest$assertNull(parse(packageName = daviplataPackage, title = "Daviplata", body = "Recibiste \$0 desde una cuenta Davivienda."))</ID>
+    <ID>MaxLineLength:PaymentNoticeTest.kt$PaymentNoticeTest$assertNull(parse(packageName = daviplataPackage, title = "Daviplata", body = "Recibiste \$1,000 desde una cuenta Davivienda."))</ID>
+    <ID>MaxLineLength:PaymentNoticeTest.kt$PaymentNoticeTest$assertNull(parse(packageName = daviplataPackage, title = "Daviplata", body = "Recibiste \$12.34 desde una cuenta Davivienda."))</ID>
+    <ID>MaxLineLength:PaymentNoticeTest.kt$PaymentNoticeTest$assertNull(parse(packageName = daviplataPackage, title = "Daviplata", body = "Recibiste \$172. Usalos para pagar."))</ID>
+    <ID>MaxLineLength:PaymentNoticeTest.kt$PaymentNoticeTest$assertNull(parse(packageName = daviplataPackage, title = "Daviplata", body = "Usalos para pagar, comprar y mucho más!"))</ID>
+    <ID>MaxLineLength:QrLibreApp.kt$BackendClient(signer = DeviceAttestation(context)).confirmMerchantRevoke(stored.token, code)</ID>
+    <ID>MaxLineLength:QrLibreApp.kt$BackendClient(signer = DeviceAttestation(context)).requestMerchantRevoke(stored.token)</ID>
+    <ID>MaxLineLength:SpeakerAnnouncementTest.kt$SpeakerAnnouncementTest$assertFalse("the speaker only speaks; the capture phone owns the cue", speakerAnnouncement(frame(), spanish).cue)</ID>
+    <ID>MaxLineLength:VersionCheckTest.kt$VersionCheckTest$updateUrl = "https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.2-android/QR-Libre-0.8.2-signed.apk"</ID>
+    <ID>NestedBlockDepth:AnnouncePolicyTest.kt$AnnouncePolicyTest$@Test fun localAnnouncingAndTheFallbackNeverBothHold()</ID>
+    <ID>NestedBlockDepth:BackendClient.kt$BackendClient$fun appVersion(): AppVersionInfo?</ID>
+    <ID>NestedBlockDepth:BackendClient.kt$BackendClient$fun attestChallenge(): AttestChallengeResult</ID>
+    <ID>NestedBlockDepth:BackendClient.kt$BackendClient$private fun request( method: String, path: String, token: String? = null, body: String? = null, signed: Boolean = true, ): Response</ID>
+    <ID>NestedBlockDepth:CaptureBroadcaster.kt$CaptureBroadcaster$private fun ensureServerLocked(serviceUuid: String)</ID>
+    <ID>NestedBlockDepth:CaptureConfig.kt$internal fun decodeCaptureConfig(raw: String): CaptureConfig?</ID>
+    <ID>NestedBlockDepth:CaptureExport.kt$internal fun jsonString(value: String): String</ID>
+    <ID>NestedBlockDepth:CapturesDb.kt$CapturesDb$fun importCaptures(captures: List&lt;Capture&gt;): ImportSummary</ID>
+    <ID>NestedBlockDepth:CapturesDb.kt$CapturesDb$internal fun demoteEmailRows(demotions: List&lt;EmailHistoryDemotion&gt;): Int</ID>
+    <ID>NestedBlockDepth:CapturesDb.kt$CapturesDb$override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int)</ID>
+    <ID>NestedBlockDepth:CreditSelection.kt$fun dedupeCrossChannelCredits( credits: List&lt;Capture&gt;, amountOf: (Capture) -&gt; Long?, windowMs: Long = AnnouncementGate.WINDOW_MS, ): List&lt;Capture&gt;</ID>
+    <ID>NestedBlockDepth:DomainBoundaryTest.kt$DomainBoundaryTest$@Test fun domainFilesDoNotImportAndroidOrDataOrUi()</ID>
+    <ID>NestedBlockDepth:EmailObservationsDb.kt$EmailObservationsDb$fun upsert(observations: List&lt;EmailObservation&gt;)</ID>
+    <ID>NestedBlockDepth:FeatureAvailabilityTest.kt$FeatureAvailabilityTest$@Test fun email_is_hidden_only_in_an_unlinked_full_build_without_the_flag()</ID>
+    <ID>NestedBlockDepth:FeatureAvailabilityTest.kt$FeatureAvailabilityTest$@Test fun pairing_is_hidden_only_for_an_unpaired_capture_phone_without_the_flag()</ID>
+    <ID>NestedBlockDepth:HeroStatusTest.kt$HeroStatusTest$@Test fun displayLinkAndFallbackAreReportedWithoutPretendingItIsASpeaker()</ID>
+    <ID>NestedBlockDepth:LocalAnnouncer.kt$LocalAnnouncer$private suspend fun consume(player: CueSink)</ID>
+    <ID>NestedBlockDepth:PairingScreen.kt$private fun pairingQrImage(encodedPayload: String)</ID>
+    <ID>NestedBlockDepth:QrLibreApp.kt$@Composable internal fun QrLibreApp( notificationAccess: Boolean, listenerConnected: Boolean, onOpenNotificationSettings: () -&gt; Unit, breBShare: BreBShare? = null, onShareConsumed: () -&gt; Unit = {}, crashReport: String? = null, onReportCrash: (String) -&gt; Unit = {}, onDismissCrash: () -&gt; Unit = {}, onboardingSeen: Boolean = true, onOnboardingSeen: () -&gt; Unit = {}, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
+    <ID>NestedBlockDepth:QrScreen.kt$private fun breBQrImage(payload: String)</ID>
+    <ID>NestedBlockDepth:RadarStore.kt$RadarStore$fun setAccountConfig(entityKey: String, product: AccountProduct, marked: Boolean)</ID>
+    <ID>NestedBlockDepth:RadarStore.kt$RadarStore$internal fun recordEmailObservations(observations: List&lt;EmailObservation&gt;): Int</ID>
+    <ID>NestedBlockDepth:RebindWatchdogTest.kt$RebindWatchdogTest$@Test fun everyOtherCombinationIsFalse()</ID>
+    <ID>NestedBlockDepth:ReceiptScreen.kt$internal suspend fun validateReceipt( context: Context, client: BackendClient, token: String, contents: String, ): ReceiptOutcome</ID>
+    <ID>NestedBlockDepth:ResourceStringsTest.kt$ResourceStringsTest$@Test fun everyTranslationIsNotEmpty()</ID>
+    <ID>NestedBlockDepth:ResourceStringsTest.kt$ResourceStringsTest$@Test fun formatPlaceholdersStayTheSameInEveryLanguage()</ID>
+    <ID>NestedBlockDepth:ResourceStringsTest.kt$ResourceStringsTest$private fun entries(folder: String): Map&lt;String, Entry&gt;</ID>
+    <ID>ReturnCount:BackendClient.kt$BackendClient$fun listDevices(token: String): DevicesResult</ID>
+    <ID>ReturnCount:BackendClient.kt$BackendClient$fun observations(token: String, since: Long, limit: Int = 100): ObservationsResult</ID>
+    <ID>ReturnCount:BackendClient.kt$BackendClient$private fun parseObservation( item: JSONObject, requireReceiptFields: Boolean = false, ): EmailObservation?</ID>
+    <ID>ReturnCount:BackendClient.kt$internal fun isValidEmail(value: String): Boolean</ID>
+    <ID>ReturnCount:BackendClient.kt$internal fun pushTokenBody(token: String): String?</ID>
+    <ID>ReturnCount:BackendClient.kt$internal fun receiptRequestBody(signature: String): String?</ID>
+    <ID>ReturnCount:BluetoothSendPolicy.kt$fun isAllowedSubscriber( remoteAddress: String?, displayAddress: String?, peerAddress: String?, ): Boolean</ID>
+    <ID>ReturnCount:BreBCode.kt$fun normalizeBreBCode(raw: String?): String?</ID>
+    <ID>ReturnCount:BreBConfirm.kt$internal fun breBDestinationAccountChanged( current: BreBMerchant, candidate: BreBMerchant, ): Boolean</ID>
+    <ID>ReturnCount:BreBKey.kt$fun breBKey(payload: String): String?</ID>
+    <ID>ReturnCount:BreBKey.kt$private fun readTlv(text: String): Map&lt;String, String&gt;?</ID>
+    <ID>ReturnCount:BreBPayload.kt$fun breBCrcValid(payload: String): Boolean</ID>
+    <ID>ReturnCount:BreBPayload.kt$fun isBreBPayload(text: String): Boolean</ID>
+    <ID>ReturnCount:BreBPayload.kt$private fun readBreBTlv(text: String): Map&lt;String, String&gt;?</ID>
+    <ID>ReturnCount:CaptureBroadcaster.kt$CaptureBroadcaster$fun notifyConfigChanged()</ID>
+    <ID>ReturnCount:CaptureBroadcaster.kt$CaptureBroadcaster$fun onCaptured(message: CaptureMessage): Boolean</ID>
+    <ID>ReturnCount:CaptureBroadcaster.kt$CaptureBroadcaster$private fun ensureServerLocked(serviceUuid: String)</ID>
+    <ID>ReturnCount:CaptureBroadcaster.kt$CaptureBroadcaster$private fun recordFirstPeerLocked(device: BluetoothDevice?)</ID>
+    <ID>ReturnCount:CaptureBroadcaster.kt$CaptureBroadcaster$private fun refreshPeerNameLocked(device: BluetoothDevice?)</ID>
+    <ID>ReturnCount:CaptureBroadcaster.kt$CaptureBroadcaster$private fun requestBackfillLocked(device: BluetoothDevice)</ID>
+    <ID>ReturnCount:CaptureBroadcaster.kt$CaptureBroadcaster$private fun startAdvertisingLocked(serviceUuid: String)</ID>
+    <ID>ReturnCount:CaptureBroadcaster.kt$CaptureBroadcaster$private fun startLocked()</ID>
+    <ID>ReturnCount:CaptureDedupe.kt$fun isDuplicateCapture( existingPackage: String, existingTitle: String, existingBody: String, existingEpochMs: Long, packageName: String, title: String, body: String, epochMs: Long, windowMs: Long = 3_000, ): Boolean</ID>
+    <ID>ReturnCount:CaptureImport.kt$fun parseImport(json: String): ParsedImport</ID>
+    <ID>ReturnCount:CapturePayloadParser.kt$fun decodeCaptureFrame(payload: String): CaptureFrame?</ID>
+    <ID>ReturnCount:CaptureReceiver.kt$CaptureReceiver$private fun handleFrame( source: BluetoothGatt, changed: BluetoothGattCharacteristic, value: ByteArray, )</ID>
+    <ID>ReturnCount:CaptureReceiver.kt$CaptureReceiver$private fun scheduleReconnectLocked()</ID>
+    <ID>ReturnCount:CaptureReceiver.kt$CaptureReceiver$private fun startLocked()</ID>
+    <ID>ReturnCount:DeviceAttestation.kt$internal fun ensureDeviceAttestation( context: Context, client: BackendClient, deviceId: String, token: String, ): Boolean</ID>
+    <ID>ReturnCount:DeviceTokenStore.kt$DeviceTokenStore$fun load(): StoredDevice?</ID>
+    <ID>ReturnCount:DisplayBond.kt$DisplayBondStore$fun bond(): DisplayBond?</ID>
+    <ID>ReturnCount:DisplayPairer.kt$DisplayPairer$fun startScan()</ID>
+    <ID>ReturnCount:DisplayPairer.kt$DisplayPairer.&lt;no name provided&gt;$override fun onReceive(context: Context?, intent: Intent?)</ID>
+    <ID>ReturnCount:EmailWatchBootReceiver.kt$EmailWatchBootReceiver$override fun onReceive(context: Context, intent: Intent)</ID>
+    <ID>ReturnCount:EmailWatchService.kt$EmailWatchService$override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int</ID>
+    <ID>ReturnCount:FrameCrypto.kt$private fun openText(raw: String, secret: ByteArray, prefix: String): String?</ID>
+    <ID>ReturnCount:HistoryFilter.kt$private fun matches(capture: Capture, query: String): Boolean</ID>
+    <ID>ReturnCount:HistoryPresentation.kt$private fun speakerMatches(credit: SpeakerCredit, query: String): Boolean</ID>
+    <ID>ReturnCount:MainActivity.kt$MainActivity$private fun handleShare(intent: Intent?)</ID>
+    <ID>ReturnCount:NotificationAccess.kt$NotificationAccess$fun isGranted(context: Context): Boolean</ID>
+    <ID>ReturnCount:OfficialInstall.kt$OfficialInstall$private fun signerDigests(context: Context): List&lt;String&gt;</ID>
+    <ID>ReturnCount:PairingPayload.kt$fun decodePairingPayload(raw: String): PairingPayload?</ID>
+    <ID>ReturnCount:PairingState.kt$fun refreshedPeerName(existing: PairedPeer?, remoteName: String?): PairedPeer?</ID>
+    <ID>ReturnCount:PairingStore.kt$PairingStore$fun localPayload(): PairingPayload?</ID>
+    <ID>ReturnCount:PairingStore.kt$PairingStore$fun peer(): PairedPeer?</ID>
+    <ID>ReturnCount:PairingStore.kt$PairingStore$private fun readSecret(key: String): String?</ID>
+    <ID>ReturnCount:PaymentNotice.kt$fun classifyNotice(packageName: String, title: String, body: String): NoticeKind</ID>
+    <ID>ReturnCount:PaymentNotice.kt$fun parsePaymentNotice(packageName: String, title: String, body: String): PaymentNotice?</ID>
+    <ID>ReturnCount:PaymentNotice.kt$internal fun parseDebitNotice(packageName: String, title: String, body: String): DebitNotice?</ID>
+    <ID>ReturnCount:PaymentNotice.kt$private fun parseDaviplataCredit(body: String): PaymentNotice?</ID>
+    <ID>ReturnCount:PaymentNotice.kt$private fun parseDaviplataDebit(body: String): DebitNotice?</ID>
+    <ID>ReturnCount:PaymentNotice.kt$private fun parseGroupedPesos(rawAmount: String): Long?</ID>
+    <ID>ReturnCount:ProviderVerifier.kt$ProviderVerifier$fun isTrusted(context: Context, packageName: String): Boolean</ID>
+    <ID>ReturnCount:ProviderVerifier.kt$ProviderVerifier$internal fun verifyCached( packageName: String, lastUpdateTime: Long, digests: () -&gt; List&lt;String&gt;, ): Boolean</ID>
+    <ID>ReturnCount:ProviderVerifier.kt$ProviderVerifier$private fun signingDigests(pm: PackageManager, packageName: String): List&lt;String&gt;</ID>
+    <ID>ReturnCount:QrImageDecoder.kt$fun decodeQrFromImage(context: Context, uri: Uri): String?</ID>
+    <ID>ReturnCount:QrLibreNotificationListener.kt$QrLibreNotificationListener$private fun payloadFrom(posted: StatusBarNotification?): NotificationPayload?</ID>
+    <ID>ReturnCount:QrScreen.kt$fun requestSave(candidate: String): Boolean</ID>
+    <ID>ReturnCount:RadarNotice.kt$internal fun radarAccountForObservation(observation: EmailObservation): RadarAccountRef?</ID>
+    <ID>ReturnCount:RadarNotice.kt$internal fun radarAccountForPaymentNotice( packageName: String, title: String, body: String, providerVerified: Boolean, ): RadarAccountRef?</ID>
+    <ID>ReturnCount:RadarNotice.kt$internal fun radarRecordForNotification( packageName: String, title: String, body: String, occurredAtMs: Long, providerVerified: Boolean, ): RadarRecord?</ID>
+    <ID>ReturnCount:RadarNotice.kt$internal fun radarRecordForObservation( observation: EmailObservation, occurredAtMs: Long, ): RadarRecord?</ID>
+    <ID>ReturnCount:ReceiptHistory.kt$internal fun recordReceiptInHistory( context: Context, observation: EmailObservation, ): Boolean</ID>
+    <ID>ReturnCount:ReceiptLocalMatch.kt$private fun observationMatchesWindow( observation: EmailObservation, occurredAtMs: Long, windowMs: Long, ): Boolean</ID>
+    <ID>ReturnCount:SpeakerCreditStore.kt$SpeakerCreditStore$fun record( credit: SpeakerCredit, nowMs: Long = System.currentTimeMillis(), ): CreditRecordOutcome</ID>
+    <ID>ReturnCount:SpeakerService.kt$AndroidCueSink$override fun plan(notice: LocalNotice): CuePlan?</ID>
+    <ID>ReturnCount:SpeakerService.kt$SpeakerService$override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int</ID>
+    <ID>ReturnCount:SpeakerTotalStore.kt$internal fun mergeSpeakerTotals( entries: List&lt;SpeakerTotalEntry&gt;, epochMs: Long, amountMinor: Long, ): List&lt;SpeakerTotalEntry&gt;</ID>
+    <ID>ReturnCount:SpokenText.kt$fun localAnnouncement( packageName: String, message: CaptureMessage, strings: SpeechStrings, ): LocalAnnouncement</ID>
+    <ID>ReturnCount:SpokenText.kt$fun speakerAnnouncement( frame: CaptureFrame, strings: SpeechStrings, ): LocalAnnouncement</ID>
+    <ID>ReturnCount:ValidationScreen.kt$fun sendCode()</ID>
+    <ID>ReturnCount:VersionCheck.kt$internal fun trustedReleaseUrl(raw: String): String?</ID>
+    <ID>SwallowedException:QrLibreNotificationListener.kt$QrLibreNotificationListener$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:CaptureBroadcaster.kt$CaptureBroadcaster$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:CaptureReceiver.kt$CaptureReceiver$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:DisplayPairer.kt$DisplayPairer$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:EmailWatchService.kt$EmailWatchService$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:QrLibreNotificationListener.kt$QrLibreNotificationListener$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:SpeakerService.kt$SpeakerService$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:SpeakerService.kt$SpeakerService.Companion$error: Exception</ID>
+    <ID>TooManyFunctions:BackendClient.kt$BackendClient</ID>
+    <ID>TooManyFunctions:CaptureBroadcaster.kt$CaptureBroadcaster</ID>
+    <ID>TooManyFunctions:CaptureReceiver.kt$CaptureReceiver</ID>
+    <ID>TooManyFunctions:DisplayPairer.kt$DisplayPairer</ID>
+    <ID>TooManyFunctions:HistoryScreen.kt$co.asssie.qrlibre.ui.HistoryScreen.kt</ID>
+    <ID>TooManyFunctions:PairingStore.kt$PairingStore</ID>
+    <ID>TooManyFunctions:SpeakerService.kt$SpeakerService : Service</ID>
+    <ID>UnusedParameter:BluetoothSendPolicy.kt$peer: PairedPeer?</ID>
+    <ID>UnusedParameter:HistoryScreen.kt$onOpenSettings: () -&gt; Unit = {}</ID>
+    <ID>UnusedParameter:HistoryScreen.kt$onSelectTab: ((RootTab) -&gt; Unit)? = null</ID>
+    <ID>UnusedParameter:HistoryScreen.kt$todayCount: Long?</ID>
+    <ID>UnusedParameter:HistoryScreen.kt$weekCount: Long?</ID>
+    <ID>UnusedParameter:HistoryScreen.kt$weekTotal: Long?</ID>
+    <ID>UnusedPrivateProperty:CapturePayloadParser.kt$JsonReader$val escaped = text[index++]</ID>
+    <ID>UnusedPrivateProperty:HistoryScreen.kt$val presentation = remember(status, todayCredits, hero, speakerCredits, speakerMode) { resolveHistoryPresentation( status = status, hasCaptures = if (speakerMode) { !speakerCredits.isNullOrEmpty() } else { !todayCredits.isNullOrEmpty() }, hero = hero, listenerRequired = !emailOnly, ) }</ID>
+    <ID>UnusedPrivateProperty:HistoryScreen.kt$val statusLine = if (emailOnly) { statusText } else { stringResource(R.string.hero_status_line, statusText, appsText) }</ID>
+  </CurrentIssues>
+</SmellBaseline>
