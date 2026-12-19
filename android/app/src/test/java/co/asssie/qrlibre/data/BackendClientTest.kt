@@ -8,14 +8,12 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import co.asssie.qrlibre.attest.RequestSigner
 import co.asssie.qrlibre.data.network.AppNotice
 import co.asssie.qrlibre.data.network.AttestChallengeResult
 import co.asssie.qrlibre.data.network.AttestRegisterResult
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.network.ConsentResult
 import co.asssie.qrlibre.data.network.DevicesResult
-import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.data.network.LinkedDevice
 import co.asssie.qrlibre.data.network.ObservationStatus
 import co.asssie.qrlibre.data.network.ObservationsResult
@@ -28,7 +26,6 @@ import co.asssie.qrlibre.data.network.normalizePairingCode
 import co.asssie.qrlibre.data.network.parseRetryAfterSeconds
 
 class BackendClientTest {
-
     private lateinit var server: MockWebServer
     private lateinit var client: BackendClient
 
@@ -487,15 +484,16 @@ class BackendClientTest {
 
     @Test
     fun requestMerchantRevokeMapsEveryAnswer() {
-        val cases = listOf(
-            202 to SelfRevokeStartResult.CodeSent,
-            204 to SelfRevokeStartResult.Revoked,
-            401 to SelfRevokeStartResult.Unauthorized,
-            409 to SelfRevokeStartResult.NoEmail,
-            426 to SelfRevokeStartResult.UpgradeRequired,
-            429 to SelfRevokeStartResult.Unavailable,
-            503 to SelfRevokeStartResult.Unavailable,
-        )
+        val cases =
+            listOf(
+                202 to SelfRevokeStartResult.CodeSent,
+                204 to SelfRevokeStartResult.Revoked,
+                401 to SelfRevokeStartResult.Unauthorized,
+                409 to SelfRevokeStartResult.NoEmail,
+                426 to SelfRevokeStartResult.UpgradeRequired,
+                429 to SelfRevokeStartResult.Unavailable,
+                503 to SelfRevokeStartResult.Unavailable,
+            )
         cases.forEach { (status, expected) ->
             server.enqueue(MockResponse().setResponseCode(status))
             assertEquals("HTTP $status", expected, client.requestMerchantRevoke("qrd_tok"))
@@ -520,12 +518,13 @@ class BackendClientTest {
 
     @Test
     fun aWrongCodeIsNeverTakenAsARevocation() {
-        val cases = listOf(
-            404 to SelfRevokeConfirmResult.Revoked,
-            401 to SelfRevokeConfirmResult.WrongCode,
-            426 to SelfRevokeConfirmResult.UpgradeRequired,
-            500 to SelfRevokeConfirmResult.Unavailable,
-        )
+        val cases =
+            listOf(
+                404 to SelfRevokeConfirmResult.Revoked,
+                401 to SelfRevokeConfirmResult.WrongCode,
+                426 to SelfRevokeConfirmResult.UpgradeRequired,
+                500 to SelfRevokeConfirmResult.Unavailable,
+            )
         cases.forEach { (status, expected) ->
             server.enqueue(MockResponse().setResponseCode(status))
             assertEquals("HTTP $status", expected, client.confirmMerchantRevoke("qrd_tok", "123456"))
@@ -615,11 +614,12 @@ class BackendClientTest {
 
     @Test
     fun anEmptyNoticeIsIgnored() {
-        val bodies = listOf(
-            """{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"n1","text":"  "}}""",
-            """{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"","text":"Hola"}}""",
-            """{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":null}""",
-        )
+        val bodies =
+            listOf(
+                """{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"n1","text":"  "}}""",
+                """{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"","text":"Hola"}}""",
+                """{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":null}""",
+            )
         for (body in bodies) {
             server.enqueue(MockResponse().setResponseCode(200).setBody(body))
             assertNull(client.appVersion()?.notice)
@@ -668,11 +668,12 @@ class BackendClientTest {
     fun registerAttestationSendsTheChainAndMapsEveryAnswer() {
         server.enqueue(MockResponse().setResponseCode(204))
 
-        val result = client.registerAttestation(
-            "qrd_tok",
-            "YJJg_Ml6lNgV5XgpuIrAiNPUg8xJ3SEH-K2M5gV88v4",
-            listOf("bGVhZg==", "aW50ZXI="),
-        )
+        val result =
+            client.registerAttestation(
+                "qrd_tok",
+                "YJJg_Ml6lNgV5XgpuIrAiNPUg8xJ3SEH-K2M5gV88v4",
+                listOf("bGVhZg==", "aW50ZXI="),
+            )
 
         assertEquals(AttestRegisterResult.Registered, result)
         val request = server.takeRequest()
