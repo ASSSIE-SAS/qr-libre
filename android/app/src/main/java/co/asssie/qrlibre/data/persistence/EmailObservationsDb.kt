@@ -4,8 +4,8 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
-import co.asssie.qrlibre.data.network.EmailObservation
-import co.asssie.qrlibre.data.network.ObservationStatus
+import co.asssie.qrlibre.domain.EmailObservation
+import co.asssie.qrlibre.domain.ObservationStatus
 
 /**
  * Local copy of the observations read from the backend. It is deliberately a

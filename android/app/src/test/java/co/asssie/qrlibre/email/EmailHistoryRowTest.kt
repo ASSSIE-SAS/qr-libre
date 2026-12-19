@@ -1,8 +1,8 @@
 package co.asssie.qrlibre.email
 
-import co.asssie.qrlibre.data.network.EmailObservation
-import co.asssie.qrlibre.data.network.ObservationStatus
+import co.asssie.qrlibre.domain.EmailObservation
 import co.asssie.qrlibre.domain.NoticeKind
+import co.asssie.qrlibre.domain.ObservationStatus
 import co.asssie.qrlibre.domain.classifyNotice
 import co.asssie.qrlibre.domain.parsePaymentNotice
 import org.junit.Assert.assertEquals

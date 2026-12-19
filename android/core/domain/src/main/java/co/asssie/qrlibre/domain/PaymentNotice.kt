@@ -21,14 +21,14 @@ enum class NoticeKind { CREDIT, DEBIT, UNKNOWN }
 // The pushes recognised today. A provider gets its own exact package, marker
 // and prefix rather than a looser text match, so a lookalike message from
 // another app can never be read as this payment.
-internal const val NEQUI_PACKAGE = "com.nequi.MobileApp"
+const val NEQUI_PACKAGE = "com.nequi.MobileApp"
 private const val NEQUI_PROVIDER = "Nequi"
 private const val DAVIPLATA_PROVIDER = "Daviplata"
 private const val DAVIPLATA_INCOMING_PREFIX = "Recibiste $"
 private const val DAVIPLATA_INCOMING_ORIGIN = " desde una cuenta Davivienda"
 
 /** Synthetic package for a bank payment mirrored from an email observation. */
-internal const val EMAIL_MIRROR_PACKAGE = "co.asssie.qrlibre.email"
+const val EMAIL_MIRROR_PACKAGE = "co.asssie.qrlibre.email"
 private const val BRE_B_MARKER = "Bre-B"
 private const val NEQUI_INCOMING_PREFIX = "Te enviaron $"
 
@@ -156,7 +156,7 @@ private fun parseDaviplataCredit(body: String): PaymentNotice? {
  *
  * [amountMinor] is in centavos, so 500 pesos is 50_000.
  */
-internal data class DebitNotice(val entityKey: String, val amountMinor: Long)
+data class DebitNotice(val entityKey: String, val amountMinor: Long)
 
 /**
  * Recognises the Nequi outgoing-transfer push and extracts its amount.
@@ -164,7 +164,7 @@ internal data class DebitNotice(val entityKey: String, val amountMinor: Long)
  * Returns null unless the package is Nequi's own, the title or body says the
  * transfer succeeded and the body carries the `envío de plata por $` amount.
  */
-internal fun parseDebitNotice(packageName: String, title: String, body: String): DebitNotice? {
+fun parseDebitNotice(packageName: String, title: String, body: String): DebitNotice? {
     if (packageName == DAVIPLATA_PACKAGE) return parseDaviplataDebit(body)
     if (packageName != NEQUI_PACKAGE) return null
 

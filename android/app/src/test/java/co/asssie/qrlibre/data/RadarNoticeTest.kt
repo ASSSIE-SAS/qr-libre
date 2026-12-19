@@ -1,10 +1,10 @@
 package co.asssie.qrlibre.data
 
-import co.asssie.qrlibre.data.network.EmailObservation
-import co.asssie.qrlibre.data.network.ObservationStatus
 import co.asssie.qrlibre.domain.DAVIPLATA_PACKAGE
 import co.asssie.qrlibre.domain.EMAIL_MIRROR_PACKAGE
+import co.asssie.qrlibre.domain.EmailObservation
 import co.asssie.qrlibre.domain.NEQUI_PACKAGE
+import co.asssie.qrlibre.domain.ObservationStatus
 import co.asssie.qrlibre.domain.RadarRecord
 import co.asssie.qrlibre.domain.radarAccountForObservation
 import co.asssie.qrlibre.domain.radarAccountForPaymentNotice

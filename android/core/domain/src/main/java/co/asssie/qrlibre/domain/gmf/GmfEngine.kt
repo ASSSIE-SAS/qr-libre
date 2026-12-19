@@ -4,12 +4,12 @@ import java.time.Instant
 import java.time.ZoneId
 
 /** Half-open local month window: [startMs, endExclusiveMs). */
-internal data class MonthWindow(
+data class MonthWindow(
     val startMs: Long,
     val endExclusiveMs: Long,
 )
 
-internal fun monthWindow(
+fun monthWindow(
     nowMs: Long,
     zone: ZoneId = ZoneId.of("America/Bogota"),
 ): MonthWindow {
@@ -29,7 +29,7 @@ internal fun monthWindow(
  * - BAJO_MONTO has its own 65 UVT cap per account.
  * - DESCONOCIDO shows spending without tax because its exemption is unknown.
  */
-internal fun summarize(
+fun summarize(
     accounts: List<RadarAccount>,
     debits: List<RadarDebit>,
     nowMs: Long,

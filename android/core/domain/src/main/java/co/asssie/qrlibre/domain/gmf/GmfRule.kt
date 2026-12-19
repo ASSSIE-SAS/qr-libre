@@ -5,7 +5,7 @@ package co.asssie.qrlibre.domain.gmf
  * financieros) for one calendar year. All money values are expressed the way
  * the rule declares them: UVT and rates in whole units, limits in pesos.
  */
-internal data class GmfRule(
+data class GmfRule(
     val year: Int,
     val uvtPesos: Long,
     val generalLimitUvt: Int,
@@ -14,7 +14,7 @@ internal data class GmfRule(
     val source: String,
 )
 
-internal object GmfRules {
+object GmfRules {
     val Y2025 = GmfRule(
         year = 2025,
         uvtPesos = 49_799L,
@@ -47,16 +47,16 @@ internal object GmfRules {
 internal fun limitPesos(uvt: Int, rule: GmfRule): Long =
     ((uvt.toLong() * rule.uvtPesos + 500) / 1000) * 1000
 
-internal enum class AccountProduct { AHORRO, CORRIENTE, BAJO_MONTO, DESCONOCIDO }
+enum class AccountProduct { AHORRO, CORRIENTE, BAJO_MONTO, DESCONOCIDO }
 
-internal data class RadarAccount(
+data class RadarAccount(
     val entityKey: String,
     val displayName: String,
     val product: AccountProduct,
     val marked: Boolean = false,
 )
 
-internal data class RadarDebit(
+data class RadarDebit(
     val entityKey: String,
     val amountMinor: Long,
     val occurredAtMs: Long,
@@ -64,7 +64,7 @@ internal data class RadarDebit(
     val counterparty: String? = null,
 )
 
-internal data class AccountUsage(
+data class AccountUsage(
     val entityKey: String,
     val spentMinor: Long,
     val limitMinor: Long?,
@@ -73,7 +73,7 @@ internal data class AccountUsage(
     val configured: Boolean,
 )
 
-internal data class RadarSummary(
+data class RadarSummary(
     val usages: List<AccountUsage>,
     val totalGmfMinor: Long,
 )

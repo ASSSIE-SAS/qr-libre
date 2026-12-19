@@ -1,6 +1,8 @@
 package co.asssie.qrlibre.data.network
 import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.attest.RequestSigner
+import co.asssie.qrlibre.domain.EmailObservation
+import co.asssie.qrlibre.domain.ObservationStatus
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -21,20 +23,6 @@ internal data class PairedDevice(
     val deviceId: String,
     val merchantId: String,
     val token: String,
-)
-
-/** One observation read from the backend. No notification text is ever sent. */
-internal data class EmailObservation(
-    val seq: Long,
-    val provider: String,
-    val amountMinor: Long,
-    val currency: String,
-    val occurredAt: String?,
-    val status: ObservationStatus,
-    val direction: String = "credit",
-    val accountLast4: String? = null,
-    val counterparty: String? = null,
-    val source: String? = null,
 )
 
 /** The payment fields returned when a Nequi receipt is verified. */
@@ -79,28 +67,6 @@ internal sealed interface AttestRegisterResult {
     object Rejected : AttestRegisterResult
     object UpgradeRequired : AttestRegisterResult
     object Unavailable : AttestRegisterResult
-}
-
-/**
- * What the backend says about one observation. Only [VERIFIED] may be spoken
- * or counted as money; anything else waits for the owner to check it by hand.
- * [STALE] is an email that reached the backend long after the payment: it is
- * shown as late and is never treated as verified.
- */
-internal enum class ObservationStatus(val wire: String) {
-    VERIFIED("verified"),
-    UNVERIFIED("unverified"),
-    STALE("stale"),
-    ;
-
-    companion object {
-        /** An unknown, blank or missing status is never trusted as verified. */
-        fun parse(raw: String?): ObservationStatus = when (raw) {
-            VERIFIED.wire -> VERIFIED
-            STALE.wire -> STALE
-            else -> UNVERIFIED
-        }
-    }
 }
 
 /** Optional message the version service asks every installed app to show. */
