@@ -7,6 +7,5 @@ app/src/main/java/co/asssie/qrlibre/data/persistence/CapturesDb.kt 409
 app/src/main/java/co/asssie/qrlibre/data/preferences/PairingStore.kt 416
 app/src/main/java/co/asssie/qrlibre/email/EmailWatchService.kt 460
 app/src/main/java/co/asssie/qrlibre/ui/AppsScreen.kt 448
-app/src/main/java/co/asssie/qrlibre/ui/QrScreen.kt 682
 app/src/main/java/co/asssie/qrlibre/ui/Theme.kt 445
 app/src/test/java/co/asssie/qrlibre/data/BackendClientTest.kt 952

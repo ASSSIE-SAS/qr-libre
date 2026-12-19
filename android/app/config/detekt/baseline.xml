@@ -148,15 +148,17 @@
     <ID>FunctionNaming:PrivacyScreen.kt$@Composable internal fun PrivacyScreen(displayAvailable: Boolean, onBack: () -&gt; Unit)</ID>
     <ID>FunctionNaming:PrivacyScreen.kt$@Composable private fun ClosingLine()</ID>
     <ID>FunctionNaming:PrivacyScreen.kt$@Composable private fun PrivacySectionCard(section: PrivacySection)</ID>
+    <ID>FunctionNaming:QrCards.kt$@Composable internal fun QrEmptyCard( pasteOpen: Boolean, pasteText: String, invalid: Boolean, importError: ImportError, onScan: () -&gt; Unit, onPasteToggle: () -&gt; Unit, onPasteTextChange: (String) -&gt; Unit, onSavePaste: () -&gt; Unit, onImport: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:QrCards.kt$@Composable internal fun QrStoredCard( storedCode: String, invalid: Boolean, importError: ImportError, onScan: () -&gt; Unit, onDelete: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:QrLibreApp.kt$@Composable internal fun QrLibreApp( notificationAccess: Boolean, listenerConnected: Boolean, onOpenNotificationSettings: () -&gt; Unit, breBShare: BreBShare? = null, onShareConsumed: () -&gt; Unit = {}, crashReport: String? = null, onReportCrash: (String) -&gt; Unit = {}, onDismissCrash: () -&gt; Unit = {}, onboardingSeen: Boolean = true, onOnboardingSeen: () -&gt; Unit = {}, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
     <ID>FunctionNaming:QrLibreAppDialogs.kt$@Composable internal fun QrLibreAppDialogs( state: QrLibreAppState, crashReport: String?, onReportCrash: (String) -&gt; Unit, onDismissCrash: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:QrLibreAppShell.kt$@Composable internal fun QrLibreAppShell( state: QrLibreAppState, listenerStatus: ListenerUiState, selectedApps: Int, role: DeviceRole, peerName: String?, announcingLocally: Boolean, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, speakerState: SpeakerUiState, motionEnabled: Boolean, imeVisible: Boolean, breBShare: BreBShare?, onShareConsumed: () -&gt; Unit, onOpenNotificationSettings: () -&gt; Unit, darkTheme: Boolean, onDarkThemeChange: (Boolean) -&gt; Unit, )</ID>
     <ID>FunctionNaming:QrLibreHomePager.kt$@Composable internal fun QrLibreHomePager( state: QrLibreAppState, listenerStatus: ListenerUiState, selectedApps: Int, role: DeviceRole, peerName: String?, announcingLocally: Boolean, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, speakerState: SpeakerUiState, motionEnabled: Boolean, breBShare: BreBShare?, onShareConsumed: () -&gt; Unit, onOpenNotificationSettings: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:QrLibreOnboardingGate.kt$@Composable internal fun QrLibreOnboardingGate( state: QrLibreAppState, notificationAccess: Boolean, onOpenNotificationSettings: () -&gt; Unit, onOnboardingSeen: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:QrScreen.kt$@Composable internal fun QrScreen( onOpenSettings: () -&gt; Unit, onOpenReceipt: () -&gt; Unit = {}, share: BreBShare? = null, onShareConsumed: () -&gt; Unit = {}, )</ID>
-    <ID>FunctionNaming:QrScreen.kt$@Composable private fun ImportErrorLine(error: ImportError)</ID>
-    <ID>FunctionNaming:QrScreen.kt$@Composable private fun InvalidLine()</ID>
-    <ID>FunctionNaming:QrScreen.kt$@Composable private fun QrHeader( onOpenSettings: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:QrScreenParts.kt$@Composable internal fun ImportErrorLine(error: ImportError)</ID>
+    <ID>FunctionNaming:QrScreenParts.kt$@Composable internal fun InvalidLine()</ID>
+    <ID>FunctionNaming:QrScreenParts.kt$@Composable internal fun QrHeader(onOpenSettings: () -&gt; Unit)</ID>
     <ID>FunctionNaming:ReceiptScreen.kt$@Composable internal fun ReceiptResultDialog( outcome: ReceiptOutcome, onDismiss: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:ReceiptScreen.kt$@Composable internal fun ReceiptUnpairedDialog( onOpenValidation: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:SettingsDialogs.kt$@Composable internal fun SettingsDayScheduleDialog( visible: Boolean, startHour: Int, endHour: Int, onStartHourChange: (Int) -&gt; Unit, onEndHourChange: (Int) -&gt; Unit, onDismiss: () -&gt; Unit, onConfirm: () -&gt; Unit, )</ID>
@@ -221,6 +223,8 @@
     <ID>LongMethod:PortafolioDetailCards.kt$@Composable internal fun DetailSummaryCard( credits: TodayVerifiedTotals, spent: Long, activeUsage: AccountUsage?, usage: AccountUsage?, hideBalance: Boolean, )</ID>
     <ID>LongMethod:PortafolioHero.kt$@Composable internal fun PortafolioHero( credits: TodayVerifiedTotals?, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, )</ID>
     <ID>LongMethod:PortafolioScreen.kt$@Composable internal fun PortafolioScreen( role: DeviceRole, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, rise: Animatable&lt;Float, AnimationVector1D&gt; = remember { Animatable(0f) }, riseActive: Boolean = false, onSelectTab: (RootTab) -&gt; Unit, onOpenSettings: () -&gt; Unit, )</ID>
+    <ID>LongMethod:QrCards.kt$@Composable internal fun QrEmptyCard( pasteOpen: Boolean, pasteText: String, invalid: Boolean, importError: ImportError, onScan: () -&gt; Unit, onPasteToggle: () -&gt; Unit, onPasteTextChange: (String) -&gt; Unit, onSavePaste: () -&gt; Unit, onImport: () -&gt; Unit, )</ID>
+    <ID>LongMethod:QrCards.kt$@Composable internal fun QrStoredCard( storedCode: String, invalid: Boolean, importError: ImportError, onScan: () -&gt; Unit, onDelete: () -&gt; Unit, )</ID>
     <ID>LongMethod:QrLibreApp.kt$@Composable internal fun QrLibreApp( notificationAccess: Boolean, listenerConnected: Boolean, onOpenNotificationSettings: () -&gt; Unit, breBShare: BreBShare? = null, onShareConsumed: () -&gt; Unit = {}, crashReport: String? = null, onReportCrash: (String) -&gt; Unit = {}, onDismissCrash: () -&gt; Unit = {}, onboardingSeen: Boolean = true, onOnboardingSeen: () -&gt; Unit = {}, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
     <ID>LongMethod:QrLibreAppDialogs.kt$@Composable internal fun QrLibreAppDialogs( state: QrLibreAppState, crashReport: String?, onReportCrash: (String) -&gt; Unit, onDismissCrash: () -&gt; Unit, )</ID>
     <ID>LongMethod:QrLibreAppShell.kt$@Composable internal fun QrLibreAppShell( state: QrLibreAppState, listenerStatus: ListenerUiState, selectedApps: Int, role: DeviceRole, peerName: String?, announcingLocally: Boolean, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, speakerState: SpeakerUiState, motionEnabled: Boolean, imeVisible: Boolean, breBShare: BreBShare?, onShareConsumed: () -&gt; Unit, onOpenNotificationSettings: () -&gt; Unit, darkTheme: Boolean, onDarkThemeChange: (Boolean) -&gt; Unit, )</ID>
@@ -257,6 +261,7 @@
     <ID>LongParameterList:PortafolioAccounts.kt$( account: RadarAccount, usage: AccountUsage?, credits: TodayVerifiedTotals, hideBalance: Boolean, isSelected: Boolean, onSelect: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:PortafolioDetail.kt$( account: RadarAccount, usage: AccountUsage?, credits: TodayVerifiedTotals, debits: List&lt;RadarDebit&gt;, store: RadarStore, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, onBack: () -&gt; Unit, )</ID>
     <ID>LongParameterList:PortafolioScreen.kt$( role: DeviceRole, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, rise: Animatable&lt;Float, AnimationVector1D&gt; = remember { Animatable(0f) }, riseActive: Boolean = false, onSelectTab: (RootTab) -&gt; Unit, onOpenSettings: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:QrCards.kt$( pasteOpen: Boolean, pasteText: String, invalid: Boolean, importError: ImportError, onScan: () -&gt; Unit, onPasteToggle: () -&gt; Unit, onPasteTextChange: (String) -&gt; Unit, onSavePaste: () -&gt; Unit, onImport: () -&gt; Unit, )</ID>
     <ID>LongParameterList:QrLibreApp.kt$( notificationAccess: Boolean, listenerConnected: Boolean, onOpenNotificationSettings: () -&gt; Unit, breBShare: BreBShare? = null, onShareConsumed: () -&gt; Unit = {}, crashReport: String? = null, onReportCrash: (String) -&gt; Unit = {}, onDismissCrash: () -&gt; Unit = {}, onboardingSeen: Boolean = true, onOnboardingSeen: () -&gt; Unit = {}, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:QrLibreAppShell.kt$( state: QrLibreAppState, listenerStatus: ListenerUiState, selectedApps: Int, role: DeviceRole, peerName: String?, announcingLocally: Boolean, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, speakerState: SpeakerUiState, motionEnabled: Boolean, imeVisible: Boolean, breBShare: BreBShare?, onShareConsumed: () -&gt; Unit, onOpenNotificationSettings: () -&gt; Unit, darkTheme: Boolean, onDarkThemeChange: (Boolean) -&gt; Unit, )</ID>
     <ID>LongParameterList:QrLibreHomePager.kt$( state: QrLibreAppState, listenerStatus: ListenerUiState, selectedApps: Int, role: DeviceRole, peerName: String?, announcingLocally: Boolean, speakerLinked: Boolean, displayBonded: Boolean, displayLinked: Boolean, localFallbackEnabled: Boolean, speakerState: SpeakerUiState, motionEnabled: Boolean, breBShare: BreBShare?, onShareConsumed: () -&gt; Unit, onOpenNotificationSettings: () -&gt; Unit, )</ID>
@@ -330,8 +335,8 @@
     <ID>MagicNumber:PaymentNotice.kt$0x2FF</ID>
     <ID>MagicNumber:PortafolioDetail.kt$90f</ID>
     <ID>MagicNumber:ProviderVerifier.kt$ProviderVerifier$0xFF</ID>
+    <ID>MagicNumber:QrCards.kt$0.92f</ID>
     <ID>MagicNumber:QrLibreAppState.kt$QrLibreAppState$7</ID>
-    <ID>MagicNumber:QrScreen.kt$0.92f</ID>
     <ID>MagicNumber:ReceiptScreen.kt$500</ID>
     <ID>MagicNumber:SettingsRows.kt$0.38f</ID>
     <ID>MagicNumber:SettingsRows.kt$23</ID>
@@ -403,7 +408,7 @@
     <ID>NestedBlockDepth:HeroStatusTest.kt$HeroStatusTest$@Test fun displayLinkAndFallbackAreReportedWithoutPretendingItIsASpeaker()</ID>
     <ID>NestedBlockDepth:LocalAnnouncer.kt$LocalAnnouncer$private suspend fun consume(player: CueSink)</ID>
     <ID>NestedBlockDepth:PairingQr.kt$internal fun pairingQrImage(encodedPayload: String)</ID>
-    <ID>NestedBlockDepth:QrScreen.kt$private fun breBQrImage(payload: String)</ID>
+    <ID>NestedBlockDepth:QrScreenParts.kt$internal fun breBQrImage(payload: String)</ID>
     <ID>NestedBlockDepth:RadarStore.kt$RadarStore$fun setAccountConfig(entityKey: String, product: AccountProduct, marked: Boolean)</ID>
     <ID>NestedBlockDepth:RadarStore.kt$RadarStore$internal fun recordEmailObservations(observations: List&lt;EmailObservation&gt;): Int</ID>
     <ID>NestedBlockDepth:RebindWatchdogTest.kt$RebindWatchdogTest$@Test fun everyOtherCombinationIsFalse()</ID>
