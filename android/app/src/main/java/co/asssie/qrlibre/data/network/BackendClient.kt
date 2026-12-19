@@ -576,6 +576,13 @@ internal class BackendClient(
         }
     }
 
+    /** Raw signed POST used by premium extensions through the public extension host. */
+    internal fun signedPostRaw(token: String, path: String, body: String): Pair<Int, String>? {
+        if (!path.startsWith("/v1/")) return null
+        val response = request("POST", path, token = token, body = body, signed = true)
+        return response.code to response.body
+    }
+
     private data class Response(val code: Int, val body: String, val retryAfter: String? = null)
 
     private fun Response.retryAfterSeconds(): Long? = parseRetryAfterSeconds(retryAfter)

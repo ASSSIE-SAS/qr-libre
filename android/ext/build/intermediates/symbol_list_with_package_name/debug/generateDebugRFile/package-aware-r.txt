@@ -1,0 +1,1 @@
+co.asssie.qrlibre.ext

@@ -188,6 +188,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.fragment:fragment:1.7.1")
+    implementation(project(":ext"))
     implementation("com.google.zxing:core:3.5.3")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     // FCM: the phone needs no extra app and Google wakes QR Libre while it is

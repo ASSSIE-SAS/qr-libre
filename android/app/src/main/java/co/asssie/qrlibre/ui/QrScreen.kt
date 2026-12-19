@@ -40,6 +40,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import co.asssie.qrlibre.R
+import co.asssie.qrlibre.ext.QrLibreExtension
+import co.asssie.qrlibre.ext.ReceiptHostImpl
 import co.asssie.qrlibre.data.image.decodeQrFromImage
 import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.domain.breBMerchant
@@ -49,6 +51,7 @@ import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.ServiceLoader
 
 /**
  * The owner's own Bre-B collection code.
@@ -265,6 +268,12 @@ internal fun QrScreen(
                     deleteOpen = true
                 },
             )
+        }
+        val extension = remember { ServiceLoader.load(QrLibreExtension::class.java).firstOrNull() }
+        if (extension != null) {
+            val host = remember(context) { ReceiptHostImpl(context) }
+            Spacer(Modifier.height(16.dp))
+            extension.ReceiptValidationEntry(host)
         }
         if (confirmOpen && pendingCandidate != null) {
             ConfirmBrebDialog(
