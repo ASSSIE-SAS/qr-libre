@@ -1695,42 +1695,14 @@
         <error line="19" column="17" source="standard:function-signature" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/AppsScreen.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="74" column="14" source="standard:function-naming" />
-        <error line="74" column="25" source="standard:function-signature" />
-        <error line="74" column="46" source="standard:function-signature" />
-        <error line="74" column="64" source="standard:function-signature" />
-        <error line="91" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="96" column="26" source="standard:multiline-expression-wrapping" />
-        <error line="116" column="13" source="standard:function-naming" />
-        <error line="131" column="31" source="standard:multiline-expression-wrapping" />
-        <error line="132" column="28" source="standard:multiline-expression-wrapping" />
-        <error line="141" column="36" source="standard:multiline-expression-wrapping" />
-        <error line="154" column="40" source="standard:multiline-expression-wrapping" />
-        <error line="162" column="33" source="standard:multiline-expression-wrapping" />
-        <error line="163" column="28" source="standard:multiline-expression-wrapping" />
-        <error line="173" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="189" column="36" source="standard:multiline-expression-wrapping" />
-        <error line="202" column="36" source="standard:multiline-expression-wrapping" />
-        <error line="205" column="42" source="standard:multiline-expression-wrapping" />
-        <error line="240" column="13" source="standard:function-naming" />
-        <error line="242" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="253" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="271" column="13" source="standard:function-naming" />
-        <error line="279" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="304" column="18" source="standard:multiline-expression-wrapping" />
-        <error line="321" column="13" source="standard:function-naming" />
-        <error line="329" column="24" source="standard:multiline-expression-wrapping" />
-        <error line="337" column="17" source="standard:chain-method-continuation" />
-        <error line="345" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="351" column="32" source="standard:multiline-expression-wrapping" />
-        <error line="378" column="26" source="standard:multiline-expression-wrapping" />
-        <error line="399" column="13" source="standard:function-naming" />
-        <error line="401" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="433" column="28" source="standard:chain-method-continuation" />
-        <error line="434" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="437" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="438" column="15" source="standard:chain-method-continuation" />
+        <error line="38" column="14" source="standard:function-naming" />
+        <error line="85" column="13" source="standard:function-naming" />
+    </file>
+    <file name="src/main/java/co/asssie/qrlibre/ui/AppsScreenParts.kt">
+        <error line="56" column="14" source="standard:function-naming" />
+        <error line="89" column="14" source="standard:function-naming" />
+        <error line="141" column="14" source="standard:function-naming" />
+        <error line="222" column="14" source="standard:function-naming" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/BottomBar.kt">
         <error line="3" column="1" source="standard:import-ordering" />

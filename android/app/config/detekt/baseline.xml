@@ -60,12 +60,12 @@
     <ID>CyclomaticComplexMethod:ValidationScreen.kt$@Composable internal fun ValidationScreen(onBack: () -&gt; Unit)</ID>
     <ID>CyclomaticComplexMethod:VersionCheck.kt$internal fun trustedReleaseUrl(raw: String): String?</ID>
     <ID>FunctionNaming:AppNoticeBanner.kt$@Composable internal fun AppNoticeBanner( notice: AppNotice, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:AppsScreen.kt$@Composable internal fun AppsScreen(imeVisible: Boolean, onBack: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:AppsScreen.kt$@Composable private fun AppRow( app: AppEntry, checked: Boolean, showDivider: Boolean, onCheckedChange: (Boolean) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:AppsScreen.kt$@Composable internal fun AppsScreen( imeVisible: Boolean, onBack: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:AppsScreen.kt$@Composable private fun AppsContent( chrome: AppsChrome, apps: List&lt;AppEntry&gt;?, selected: Set&lt;String&gt;, query: String, onQueryChange: (String) -&gt; Unit, onCheckedChange: (String, Boolean) -&gt; Unit, )</ID>
-    <ID>FunctionNaming:AppsScreen.kt$@Composable private fun AppsHeader(compact: Boolean)</ID>
-    <ID>FunctionNaming:AppsScreen.kt$@Composable private fun SearchField( query: String, onQueryChange: (String) -&gt; Unit, tight: Boolean, )</ID>
-    <ID>FunctionNaming:AppsScreen.kt$@Composable private fun SelectionSummary(count: Int)</ID>
+    <ID>FunctionNaming:AppsScreenParts.kt$@Composable internal fun AppRow( app: AppEntry, checked: Boolean, showDivider: Boolean, onCheckedChange: (Boolean) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:AppsScreenParts.kt$@Composable internal fun AppsHeader(compact: Boolean)</ID>
+    <ID>FunctionNaming:AppsScreenParts.kt$@Composable internal fun SearchField( query: String, onQueryChange: (String) -&gt; Unit, tight: Boolean, )</ID>
+    <ID>FunctionNaming:AppsScreenParts.kt$@Composable internal fun SelectionSummary(count: Int)</ID>
     <ID>FunctionNaming:BottomBar.kt$@Composable internal fun FloatingBarOverflow(modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:BottomBar.kt$@Composable internal fun QrLibreBottomBar( selected: () -&gt; RootTab, onSelect: (RootTab) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:BottomBar.kt$@Composable private fun BottomBarItem( tab: RootTab, selected: Boolean, onClick: () -&gt; Unit, )</ID>
@@ -195,8 +195,8 @@
     <ID>LargeClass:CaptureBroadcaster.kt$CaptureBroadcaster</ID>
     <ID>LargeClass:CaptureReceiver.kt$CaptureReceiver</ID>
     <ID>LargeClass:DisplayPairer.kt$DisplayPairer</ID>
-    <ID>LongMethod:AppsScreen.kt$@Composable private fun AppRow( app: AppEntry, checked: Boolean, showDivider: Boolean, onCheckedChange: (Boolean) -&gt; Unit, )</ID>
     <ID>LongMethod:AppsScreen.kt$@Composable private fun AppsContent( chrome: AppsChrome, apps: List&lt;AppEntry&gt;?, selected: Set&lt;String&gt;, query: String, onQueryChange: (String) -&gt; Unit, onCheckedChange: (String, Boolean) -&gt; Unit, )</ID>
+    <ID>LongMethod:AppsScreenParts.kt$@Composable internal fun AppRow( app: AppEntry, checked: Boolean, showDivider: Boolean, onCheckedChange: (Boolean) -&gt; Unit, )</ID>
     <ID>LongMethod:CaptureDetail.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun CaptureDetailScreen( capture: Capture, onBack: () -&gt; Unit, onSetVerdict: (Verdict?) -&gt; Unit, )</ID>
     <ID>LongMethod:CapturePayloadParser.kt$fun decodeCaptureFrame(payload: String): CaptureFrame?</ID>
     <ID>LongMethod:DataScreen.kt$@Composable internal fun DataScreen(onBack: () -&gt; Unit)</ID>
@@ -271,7 +271,7 @@
     <ID>LongParameterList:SettingsScreen.kt$( selectedApps: Int, onOpenApps: () -&gt; Unit, onOpenPairing: () -&gt; Unit, onOpenDisplay: () -&gt; Unit, onOpenValidation: () -&gt; Unit, onOpenReceipt: () -&gt; Unit, onOpenPrivacy: () -&gt; Unit, onOpenLegal: () -&gt; Unit, onOpenData: () -&gt; Unit, onBack: () -&gt; Unit, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:SyncCreditsTest.kt$SyncCreditsTest$( id: Long, pkg: String, app: String, title: String, body: String, epochMs: Long, verified: Boolean = true, source: CaptureSource = CaptureSource.NOTIFICATION, observationSeq: Long? = null, )</ID>
     <ID>LongParameterList:ValidationEmailCards.kt$( email: String, code: String, busy: Boolean, resendRemaining: Int, onCodeChange: (String) -&gt; Unit, onVerify: () -&gt; Unit, onResend: () -&gt; Unit, onChangeEmail: () -&gt; Unit, sendLimitReached: Boolean, )</ID>
-    <ID>LoopWithTooManyJumpStatements:AppsScreen.kt$for</ID>
+    <ID>LoopWithTooManyJumpStatements:AppsScreenParts.kt$for</ID>
     <ID>LoopWithTooManyJumpStatements:BreBKey.kt$for</ID>
     <ID>LoopWithTooManyJumpStatements:CaptureImport.kt$for</ID>
     <ID>LoopWithTooManyJumpStatements:CreditSelection.kt$for</ID>
@@ -345,6 +345,7 @@
     <ID>MagicNumber:TopTabs.kt$90f</ID>
     <ID>MagicNumber:ValidationPairingActions.kt$254</ID>
     <ID>MatchingDeclarationName:AppsChromePolicy.kt$AppsChrome</ID>
+    <ID>MatchingDeclarationName:AppsScreenParts.kt$AppEntry</ID>
     <ID>MatchingDeclarationName:BreBConfirm.kt$BreBAuthError</ID>
     <ID>MatchingDeclarationName:DayWindow.kt$LocalDayRange</ID>
     <ID>MatchingDeclarationName:GmfEngine.kt$MonthWindow</ID>
