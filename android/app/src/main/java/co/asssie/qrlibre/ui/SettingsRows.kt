@@ -148,15 +148,6 @@ internal fun ValidationSettingsRow(
 }
 
 @Composable
-internal fun ReceiptSettingsRow(onOpenReceipt: () -> Unit) {
-    SettingsRow(
-        title = stringResource(R.string.receipt_validation_title),
-        detail = stringResource(R.string.receipt_validation_settings_detail),
-        onClick = onOpenReceipt,
-    )
-}
-
-@Composable
 internal fun PairingSettingsRow(
     pairingAvailable: Boolean,
     pairing: PairingSummary,

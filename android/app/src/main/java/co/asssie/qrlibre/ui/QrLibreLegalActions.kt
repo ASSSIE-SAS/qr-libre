@@ -37,12 +37,7 @@ internal fun QrLibreAppState.acceptLegal() {
             }
         }
     }
-    if (pendingReceipt) {
-        pendingReceipt = false
-        pendingValidation = false
-        dest = receiptParent
-        launchReceiptScan()
-    } else if (pendingValidation) {
+    if (pendingValidation) {
         pendingValidation = false
         dest = Dest.VALIDATION
     } else {
@@ -52,26 +47,17 @@ internal fun QrLibreAppState.acceptLegal() {
 
 /** Declines the legal gate and returns to whoever asked for the feature. */
 internal fun QrLibreAppState.declineLegal() {
-    val wasReceipt = pendingReceipt
-    pendingReceipt = false
     pendingValidation = false
-    dest = if (wasReceipt) receiptParent else validationParent
+    dest = validationParent
 }
 
 /** Leaves Legal without accepting, clearing any pending gate. */
 internal fun QrLibreAppState.backFromLegal() {
-    val wasReceipt = pendingReceipt
     val wasValidation = pendingValidation
-    pendingReceipt = false
     pendingValidation = false
     revokeLegalError = null
     withdrawCodeSent = false
-    dest =
-        when {
-            wasReceipt -> receiptParent
-            wasValidation -> validationParent
-            else -> Dest.SETTINGS
-        }
+    dest = if (wasValidation) validationParent else Dest.SETTINGS
 }
 
 /** Requests the withdrawal code from the backend for the linked merchant. */

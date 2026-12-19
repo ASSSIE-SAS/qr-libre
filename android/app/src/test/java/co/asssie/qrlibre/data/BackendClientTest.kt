@@ -8,31 +8,24 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import co.asssie.qrlibre.attest.RequestSigner
 import co.asssie.qrlibre.data.network.AppNotice
 import co.asssie.qrlibre.data.network.AttestChallengeResult
 import co.asssie.qrlibre.data.network.AttestRegisterResult
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.network.ConsentResult
 import co.asssie.qrlibre.data.network.DevicesResult
-import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.data.network.LinkedDevice
 import co.asssie.qrlibre.data.network.ObservationStatus
 import co.asssie.qrlibre.data.network.ObservationsResult
 import co.asssie.qrlibre.data.network.PairResult
-import co.asssie.qrlibre.data.network.ReceiptPayment
-import co.asssie.qrlibre.data.network.ReceiptRegisterResult
-import co.asssie.qrlibre.data.network.ReceiptVerifyResult
 import co.asssie.qrlibre.data.network.RequestCodeResult
 import co.asssie.qrlibre.data.network.RevokeResult
 import co.asssie.qrlibre.data.network.SelfRevokeConfirmResult
 import co.asssie.qrlibre.data.network.SelfRevokeStartResult
 import co.asssie.qrlibre.data.network.normalizePairingCode
 import co.asssie.qrlibre.data.network.parseRetryAfterSeconds
-import co.asssie.qrlibre.data.network.receiptRequestBody
 
 class BackendClientTest {
-
     private lateinit var server: MockWebServer
     private lateinit var client: BackendClient
 
@@ -491,15 +484,16 @@ class BackendClientTest {
 
     @Test
     fun requestMerchantRevokeMapsEveryAnswer() {
-        val cases = listOf(
-            202 to SelfRevokeStartResult.CodeSent,
-            204 to SelfRevokeStartResult.Revoked,
-            401 to SelfRevokeStartResult.Unauthorized,
-            409 to SelfRevokeStartResult.NoEmail,
-            426 to SelfRevokeStartResult.UpgradeRequired,
-            429 to SelfRevokeStartResult.Unavailable,
-            503 to SelfRevokeStartResult.Unavailable,
-        )
+        val cases =
+            listOf(
+                202 to SelfRevokeStartResult.CodeSent,
+                204 to SelfRevokeStartResult.Revoked,
+                401 to SelfRevokeStartResult.Unauthorized,
+                409 to SelfRevokeStartResult.NoEmail,
+                426 to SelfRevokeStartResult.UpgradeRequired,
+                429 to SelfRevokeStartResult.Unavailable,
+                503 to SelfRevokeStartResult.Unavailable,
+            )
         cases.forEach { (status, expected) ->
             server.enqueue(MockResponse().setResponseCode(status))
             assertEquals("HTTP $status", expected, client.requestMerchantRevoke("qrd_tok"))
@@ -524,12 +518,13 @@ class BackendClientTest {
 
     @Test
     fun aWrongCodeIsNeverTakenAsARevocation() {
-        val cases = listOf(
-            404 to SelfRevokeConfirmResult.Revoked,
-            401 to SelfRevokeConfirmResult.WrongCode,
-            426 to SelfRevokeConfirmResult.UpgradeRequired,
-            500 to SelfRevokeConfirmResult.Unavailable,
-        )
+        val cases =
+            listOf(
+                404 to SelfRevokeConfirmResult.Revoked,
+                401 to SelfRevokeConfirmResult.WrongCode,
+                426 to SelfRevokeConfirmResult.UpgradeRequired,
+                500 to SelfRevokeConfirmResult.Unavailable,
+            )
         cases.forEach { (status, expected) ->
             server.enqueue(MockResponse().setResponseCode(status))
             assertEquals("HTTP $status", expected, client.confirmMerchantRevoke("qrd_tok", "123456"))
@@ -570,197 +565,6 @@ class BackendClientTest {
 
         server.enqueue(MockResponse().setResponseCode(401))
         assertEquals(DevicesResult.Unauthorized, client.listDevices("qrd_tok"))
-    }
-
-    @Test
-    fun verifyReceiptSendsTheQrAndParsesAValidPayment() {
-        server.enqueue(
-            MockResponse().setResponseCode(200).setBody(
-                """{"status":"valid","tran_id":"M123","provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00"}""",
-            ),
-        )
-
-        val result = client.verifyReceipt("qrd_tok", "  nequi-qr  ")
-
-        assertEquals(
-            ReceiptVerifyResult.Valid(
-                ReceiptPayment(
-                    tranId = "M123",
-                    amountMinor = 15000L,
-                    currency = "COP",
-                    occurredAt = "2026-12-18T08:25:16-05:00",
-                ),
-            ),
-            result,
-        )
-        val request = server.takeRequest()
-        assertEquals("POST", request.method)
-        assertEquals("/v1/observations/verify-receipt", request.path)
-        assertEquals("Bearer qrd_tok", request.getHeader("Authorization"))
-        assertEquals("""{"detail_signature":"nequi-qr"}""", request.body.readUtf8())
-    }
-
-    @Test
-    fun verifyReceiptParsesADuplicateWithItsSource() {
-        server.enqueue(
-            MockResponse().setResponseCode(200).setBody(
-                """{"status":"duplicate","tran_id":"M123","provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00","duplicate_source":"email","duplicate_matched_by":"reference","duplicate_occurred_at":"2026-12-18T08:26:10-05:00"}""",
-            ),
-        )
-
-        val result = client.verifyReceipt("qrd_tok", "nequi-qr")
-
-        assertEquals(
-            ReceiptVerifyResult.Duplicate(
-                ReceiptPayment(
-                    tranId = "M123",
-                    amountMinor = 15000L,
-                    currency = "COP",
-                    occurredAt = "2026-12-18T08:25:16-05:00",
-                    duplicateSource = "email",
-                ),
-            ),
-            result,
-        )
-    }
-
-    @Test
-    fun verifyReceiptMapsInvalidMalformedAndErrorAnswers() {
-        server.enqueue(MockResponse().setResponseCode(200).setBody("""{"status":"invalid"}"""))
-        assertEquals(ReceiptVerifyResult.Invalid, client.verifyReceipt("qrd_tok", "qr"))
-
-        val malformed = listOf(
-            "not json",
-            """{"status":"other"}""",
-            """{"status":"valid","tran_id":"","provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00"}""",
-            """{"status":"valid","tran_id":"M1","provider":"Nequi","amount_minor":0,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00"}""",
-            """{"status":"valid","tran_id":"M1","provider":"Nequi","amount_minor":15000,"currency":"USD","occurred_at":"2026-12-18T08:25:16-05:00"}""",
-            """{"status":"valid","tran_id":"M1","provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":""}""",
-        )
-        malformed.forEach { body ->
-            server.enqueue(MockResponse().setResponseCode(200).setBody(body))
-            assertEquals("body $body", ReceiptVerifyResult.Unavailable, client.verifyReceipt("qrd_tok", "qr"))
-            server.takeRequest()
-        }
-
-        val cases = listOf(
-            401 to ReceiptVerifyResult.Unauthorized,
-            426 to ReceiptVerifyResult.UpgradeRequired,
-            400 to ReceiptVerifyResult.Invalid,
-            422 to ReceiptVerifyResult.Invalid,
-            503 to ReceiptVerifyResult.Unavailable,
-            500 to ReceiptVerifyResult.Unavailable,
-        )
-        cases.forEach { (status, expected) ->
-            server.enqueue(MockResponse().setResponseCode(status))
-            assertEquals("HTTP $status", expected, client.verifyReceipt("qrd_tok", "qr"))
-            server.takeRequest()
-        }
-    }
-
-    @Test
-    fun verifyReceiptRejectsABlankOrInvalidQrWithoutTouchingTheNetwork() {
-        assertEquals(ReceiptVerifyResult.Invalid, client.verifyReceipt("qrd_tok", "   "))
-        assertEquals(ReceiptVerifyResult.Invalid, client.verifyReceipt("qrd_tok", "a\nb"))
-        assertEquals(0, server.requestCount)
-    }
-
-    @Test
-    fun receiptRequestBodyAcceptsSafeQrTextAndRejectsBadInput() {
-        assertEquals("""{"detail_signature":"nequi-qr"}""", receiptRequestBody("  nequi-qr  "))
-        assertNull(receiptRequestBody(""))
-        assertNull(receiptRequestBody("   "))
-        assertNull(receiptRequestBody("line\nbreak"))
-        assertNull(receiptRequestBody("bell\u0007"))
-        assertNull(receiptRequestBody("a".repeat(1025)))
-        assertNull(receiptRequestBody("é".repeat(513)))
-        val utf8Body = receiptRequestBody("é".repeat(512))!!
-        assertEquals(1024, utf8Body.removePrefix("{\"detail_signature\":\"").removeSuffix("\"}").toByteArray().size)
-    }
-
-    @Test
-    fun registerReceiptParsesACreatedObservationAndSendsTheContract() {
-        val observationBody =
-            """{"seq":7,"provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00","status":"verified","direction":"credit","source":"receipt_validation"}"""
-        server.enqueue(MockResponse().setResponseCode(201).setBody(observationBody))
-
-        val result = client.registerReceipt("qrd_tok", "nequi-qr")
-
-        assertEquals(
-            ReceiptRegisterResult.Created(
-                EmailObservation(
-                    seq = 7L,
-                    provider = "Nequi",
-                    amountMinor = 15000L,
-                    currency = "COP",
-                    occurredAt = "2026-12-18T08:25:16-05:00",
-                    status = ObservationStatus.VERIFIED,
-                    direction = "credit",
-                    source = "receipt_validation",
-                ),
-            ),
-            result,
-        )
-        val request = server.takeRequest()
-        assertEquals("POST", request.method)
-        assertEquals("/v1/observations/from-receipt", request.path)
-        assertEquals("Bearer qrd_tok", request.getHeader("Authorization"))
-        assertEquals("""{"detail_signature":"nequi-qr"}""", request.body.readUtf8())
-    }
-
-    @Test
-    fun registerReceiptMapsDuplicateInvalidAndErrors() {
-        val observationBody =
-            """{"seq":8,"provider":"Nequi","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00","status":"verified","source":"email"}"""
-        server.enqueue(MockResponse().setResponseCode(200).setBody(observationBody))
-        val duplicate = client.registerReceipt("qrd_tok", "nequi-qr")
-        assertEquals(
-            ReceiptRegisterResult.Duplicate(
-                EmailObservation(
-                    seq = 8L,
-                    provider = "Nequi",
-                    amountMinor = 15000L,
-                    currency = "COP",
-                    occurredAt = "2026-12-18T08:25:16-05:00",
-                    status = ObservationStatus.VERIFIED,
-                    source = "email",
-                ),
-            ),
-            duplicate,
-        )
-        server.takeRequest()
-
-        val cases = listOf(
-            422 to ReceiptRegisterResult.Invalid,
-            400 to ReceiptRegisterResult.Invalid,
-            401 to ReceiptRegisterResult.Unauthorized,
-            426 to ReceiptRegisterResult.UpgradeRequired,
-            503 to ReceiptRegisterResult.Unavailable,
-        )
-        cases.forEach { (status, expected) ->
-            server.enqueue(MockResponse().setResponseCode(status))
-            assertEquals("HTTP $status", expected, client.registerReceipt("qrd_tok", "qr"))
-            server.takeRequest()
-        }
-
-        val malformed = listOf(
-            "not json",
-            """{"seq":0,"provider":"Nequi","amount_minor":15000,"currency":"COP"}""",
-            """{"seq":1,"provider":"","amount_minor":15000,"currency":"COP"}""",
-            """{"seq":1,"provider":"Nequi","amount_minor":0,"currency":"COP"}""",
-            """{"seq":1,"provider":"Nequi","amount_minor":15000,"currency":"USD"}""",
-        )
-        malformed.forEach { body ->
-            server.enqueue(MockResponse().setResponseCode(201).setBody(body))
-            assertEquals("body $body", ReceiptRegisterResult.Unavailable, client.registerReceipt("qrd_tok", "qr"))
-            server.takeRequest()
-        }
-    }
-
-    @Test
-    fun registerReceiptRejectsABlankQrWithoutTouchingTheNetwork() {
-        assertEquals(ReceiptRegisterResult.Invalid, client.registerReceipt("qrd_tok", " "))
-        assertEquals(0, server.requestCount)
     }
 
     @Test
@@ -810,11 +614,12 @@ class BackendClientTest {
 
     @Test
     fun anEmptyNoticeIsIgnored() {
-        val bodies = listOf(
-            """{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"n1","text":"  "}}""",
-            """{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"","text":"Hola"}}""",
-            """{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":null}""",
-        )
+        val bodies =
+            listOf(
+                """{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"n1","text":"  "}}""",
+                """{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"","text":"Hola"}}""",
+                """{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":null}""",
+            )
         for (body in bodies) {
             server.enqueue(MockResponse().setResponseCode(200).setBody(body))
             assertNull(client.appVersion()?.notice)
@@ -863,11 +668,12 @@ class BackendClientTest {
     fun registerAttestationSendsTheChainAndMapsEveryAnswer() {
         server.enqueue(MockResponse().setResponseCode(204))
 
-        val result = client.registerAttestation(
-            "qrd_tok",
-            "YJJg_Ml6lNgV5XgpuIrAiNPUg8xJ3SEH-K2M5gV88v4",
-            listOf("bGVhZg==", "aW50ZXI="),
-        )
+        val result =
+            client.registerAttestation(
+                "qrd_tok",
+                "YJJg_Ml6lNgV5XgpuIrAiNPUg8xJ3SEH-K2M5gV88v4",
+                listOf("bGVhZg==", "aW50ZXI="),
+            )
 
         assertEquals(AttestRegisterResult.Registered, result)
         val request = server.takeRequest()
@@ -903,46 +709,6 @@ class BackendClientTest {
             client.registerAttestation("qrd_tok", "challenge", emptyList()),
         )
         assertEquals(0, server.requestCount)
-    }
-
-    @Test
-    fun signedReceiptRequestsCarryAttestationHeadersOnlyWhenSignerExists() {
-        val signingClient = BackendClient(
-            server.url("/").toString().trimEnd('/'),
-            signer = RequestSigner { method, path, body ->
-                mapOf(
-                    "X-Attest-Timestamp" to "1234567890",
-                    "X-Attest-Signature" to "sig:$method:$path:${body.length}",
-                )
-            },
-        )
-        server.enqueue(
-            MockResponse().setResponseCode(200).setBody(
-                """{"status":"valid","tran_id":"M1","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00"}""",
-            ),
-        )
-        val result = signingClient.verifyReceipt("qrd_tok", "qr-data")
-        assertTrue(result is ReceiptVerifyResult.Valid)
-        val request = server.takeRequest()
-        assertEquals("1234567890", request.getHeader("X-Attest-Timestamp"))
-        assertTrue(request.getHeader("X-Attest-Signature")!!.startsWith("sig:POST:/v1/observations/verify-receipt:"))
-
-        // Non-sensitive calls never get the attestation headers.
-        server.enqueue(MockResponse().setResponseCode(200).setBody("""{"challenge":"abc"}"""))
-        signingClient.attestChallenge()
-        val other = server.takeRequest()
-        assertNull(other.getHeader("X-Attest-Timestamp"))
-        assertNull(other.getHeader("X-Attest-Signature"))
-
-        // Unsigned client still works while the backend is off/observe.
-        server.enqueue(
-            MockResponse().setResponseCode(200).setBody(
-                """{"status":"valid","tran_id":"M1","amount_minor":15000,"currency":"COP","occurred_at":"2026-12-18T08:25:16-05:00"}""",
-            ),
-        )
-        client.verifyReceipt("qrd_tok", "qr-data")
-        val plain = server.takeRequest()
-        assertNull(plain.getHeader("X-Attest-Timestamp"))
     }
 
     private companion object {

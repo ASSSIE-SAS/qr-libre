@@ -209,7 +209,6 @@ internal fun QrLibreHomePager(
                         onOpenApps = state.openApps,
                         onOpenSettings = state.openSettings,
                         onOpenPairing = state.openPairing,
-                        onOpenReceipt = { state.requestReceipt(Dest.HISTORY) },
                         onSelectTab = state.selectRootTab,
                         rise = state.rise,
                         riseActive = state.riseTab == RootTab.INICIO,
@@ -244,11 +243,6 @@ internal fun QrLibreHomePager(
             RootTab.QR ->
                 QrScreen(
                     onOpenSettings = { state.dest = gearDestination(Dest.HISTORY) },
-                    onOpenReceipt = {
-                        state.rootTab = RootTab.QR
-                        state.barTab.value = RootTab.QR
-                        state.requestReceipt(Dest.HISTORY)
-                    },
                     share = breBShare,
                     onShareConsumed = onShareConsumed,
                 )
