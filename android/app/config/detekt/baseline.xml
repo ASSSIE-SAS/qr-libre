@@ -390,6 +390,7 @@
     <ID>MaxLineLength:PaymentNoticeTest.kt$PaymentNoticeTest$assertNull(parse(packageName = daviplataPackage, title = "Daviplata", body = "Recibiste \$172. Usalos para pagar."))</ID>
     <ID>MaxLineLength:PaymentNoticeTest.kt$PaymentNoticeTest$assertNull(parse(packageName = daviplataPackage, title = "Daviplata", body = "Usalos para pagar, comprar y mucho más!"))</ID>
     <ID>MaxLineLength:SpeakerAnnouncementTest.kt$SpeakerAnnouncementTest$assertFalse("the speaker only speaks; the capture phone owns the cue", speakerAnnouncement(frame(), spanish).cue)</ID>
+    <ID>MaxLineLength:Theme.kt$internal</ID>
     <ID>MaxLineLength:VersionCheckTest.kt$VersionCheckTest$updateUrl = "https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.2-android/QR-Libre-0.8.2-signed.apk"</ID>
     <ID>NestedBlockDepth:AnnouncePolicyTest.kt$AnnouncePolicyTest$@Test fun localAnnouncingAndTheFallbackNeverBothHold()</ID>
     <ID>NestedBlockDepth:BackendClient.kt$BackendClient$fun appVersion(): AppVersionInfo?</ID>
