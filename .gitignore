@@ -9,8 +9,13 @@ keystore.properties
 android/.gradle/
 android/build/
 android/app/build/
+android/core/*/build/
+android/feature/*/build/
 local.properties
 odd/tasks/*-report.md
 
 # Kotlin compiler scratch
 .kotlin/
+
+# Python bytecode from scripts/quality
+__pycache__/

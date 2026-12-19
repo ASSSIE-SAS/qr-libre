@@ -1,0 +1,69 @@
+# QR Libre quality gate (#290). Builds on Detekt's default configuration;
+# only the values below differ. The thresholds come from docs/architecture.md.
+#
+# Detekt reports a finding when the measured value reaches `threshold`, so
+# `threshold: 61` means "at most 60". Existing findings are frozen in each
+# module's detekt-baseline.xml: they do not fail the build, new ones do.
+
+config:
+  validation: true
+
+complexity:
+  # Functions: aim for 25-30 lines, review above 40, split above 60.
+  # Composables are measured by scripts/quality/kotlin_size.py instead
+  # (aim for 80, hard cap 120), so they are excluded here.
+  LongMethod:
+    active: true
+    threshold: 61
+    ignoreAnnotated: ['Composable']
+  # Classes and ViewModels: aim for 200 lines, review above 300.
+  LargeClass:
+    active: true
+    threshold: 301
+  CyclomaticComplexMethod:
+    active: true
+    threshold: 11
+    ignoreSimpleWhenEntries: true
+  NestedBlockDepth:
+    active: true
+    threshold: 4
+  LongParameterList:
+    active: true
+    functionThreshold: 7
+    constructorThreshold: 8
+    ignoreDefaultParameters: true
+    ignoreDataClasses: true
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    active: true
+    thresholdInFiles: 15
+    thresholdInClasses: 15
+    thresholdInInterfaces: 11
+    thresholdInObjects: 11
+    thresholdInEnums: 11
+    ignorePrivate: true
+
+style:
+  MagicNumber:
+    active: true
+    ignoreAnnotated: ['Composable', 'Preview']
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreNamedArgument: true
+    ignoreEnums: true
+    excludes: ['**/test/**']
+  WildcardImport:
+    active: true
+
+naming:
+  FunctionNaming:
+    active: true
+    ignoreAnnotated: ['Composable']
+    excludes: ['**/test/**']
+
+# ktlint rules, run through detekt-formatting with the Android Studio style
+# declared in the repository's .editorconfig.
+formatting:
+  active: true
+  android: true
+  autoCorrect: true
