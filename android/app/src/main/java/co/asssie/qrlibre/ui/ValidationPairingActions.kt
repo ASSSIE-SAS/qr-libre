@@ -1,0 +1,266 @@
+package co.asssie.qrlibre.ui
+
+import android.os.Build
+import co.asssie.qrlibre.R
+import co.asssie.qrlibre.attest.ensureDeviceAttestation
+import co.asssie.qrlibre.data.network.ConsentResult
+import co.asssie.qrlibre.data.network.ObservationsResult
+import co.asssie.qrlibre.data.network.PAIRING_CODE_LENGTH
+import co.asssie.qrlibre.data.network.PairResult
+import co.asssie.qrlibre.data.network.RequestCodeResult
+import co.asssie.qrlibre.data.network.normalizePairingCode
+import co.asssie.qrlibre.data.preferences.LegalStore
+import co.asssie.qrlibre.data.preferences.StoredDevice
+import co.asssie.qrlibre.domain.LegalGate
+import co.asssie.qrlibre.email.EmailWatchSetting
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+internal fun ValidationScreenState.sendCode(
+    codeRequests: Int,
+    onCodeRequest: () -> Unit,
+) {
+    if (busy) return
+    if (codeRequests >= OTP_SEND_LIMIT) {
+        error = context.getString(R.string.validation_otp_limit)
+        return
+    }
+    val normalized = email.trim().lowercase()
+    if (!normalized.contains('@') || normalized.length > 254) {
+        error = context.getString(R.string.validation_email_invalid)
+        return
+    }
+    busy = true
+    error = null
+    feedback = null
+    scope.launch {
+        val result = withContext(Dispatchers.IO) { client.requestPairingCode(normalized) }
+        busy = false
+        when (result) {
+            RequestCodeResult.Sent -> {
+                codeSent = true
+                otp = ""
+                resendRemaining = 60
+                onCodeRequest()
+            }
+
+            RequestCodeResult.InvalidEmail ->
+                error = context.getString(R.string.validation_email_invalid)
+
+            RequestCodeResult.Disabled ->
+                error = context.getString(R.string.validation_email_disabled)
+
+            RequestCodeResult.UpgradeRequired ->
+                error = context.getString(R.string.validation_upgrade_required)
+
+            is RequestCodeResult.RateLimited ->
+                error = rateLimitedMessage(context, result.retryAfterSeconds)
+
+            RequestCodeResult.Unavailable ->
+                error = context.getString(R.string.validation_email_unavailable)
+        }
+    }
+}
+
+internal fun ValidationScreenState.verifyCode() {
+    if (busy) return
+    val normalizedEmail = email.trim().lowercase()
+    if (!normalizedEmail.contains('@') || otp.length != 6) {
+        error = context.getString(R.string.validation_code_invalid)
+        return
+    }
+    busy = true
+    error = null
+    feedback = null
+    scope.launch {
+        val result =
+            withContext(Dispatchers.IO) {
+                client.verifyPairingCode(normalizedEmail, otp, Build.MODEL)
+            }
+        when (result) {
+            is PairResult.Success -> {
+                val stored =
+                    StoredDevice(
+                        token = result.device.token,
+                        deviceId = result.device.deviceId,
+                        merchantId = result.device.merchantId,
+                        label = Build.MODEL,
+                    )
+                val saved =
+                    withContext(Dispatchers.IO) {
+                        // A new token never inherits the previous pairing's
+                        // watch cursor: the backend numbers each merchant's
+                        // payments from 1, so it must start (and prime) again.
+                        EmailWatchSetting.resetCursor(context)
+                        tokenStore.save(stored, 0)
+                    }
+                if (!saved) {
+                    busy = false
+                    error = context.getString(R.string.validation_save_failed)
+                    return@launch
+                }
+                device = stored
+                codeSent = false
+                otp = ""
+                val synced =
+                    withContext(Dispatchers.IO) {
+                        runCatching {
+                            ensureDeviceAttestation(
+                                context,
+                                client,
+                                stored.deviceId,
+                                stored.token,
+                            )
+                        }
+                        val legalStore = LegalStore(context)
+                        if (legalStore.acceptedVersion() >= LegalGate.LEGAL_VERSION &&
+                            legalStore.syncedVersion() < LegalGate.LEGAL_VERSION
+                        ) {
+                            if (
+                                client.recordConsent(
+                                    stored.token,
+                                    LegalGate.LEGAL_VERSION,
+                                ) == ConsentResult.Recorded
+                            ) {
+                                legalStore.markSynced(LegalGate.LEGAL_VERSION)
+                            }
+                        }
+                        syncObservations(context, stored, client, tokenStore, observationsDb)
+                    }
+                // A watch left enabled re-reads its cursor for the new
+                // pairing instead of polling on with the old one.
+                if (EmailWatchSetting.isEnabled(context)) {
+                    runCatching { EmailWatchSetting.start(context) }
+                }
+                busy = false
+                if (synced is ObservationsResult.Success) {
+                    feedback = context.getString(R.string.validation_synced)
+                } else {
+                    error = context.getString(R.string.validation_network)
+                }
+            }
+
+            PairResult.InvalidCode -> {
+                busy = false
+                error = context.getString(R.string.validation_code_invalid)
+            }
+
+            PairResult.UpgradeRequired -> {
+                busy = false
+                error = context.getString(R.string.validation_upgrade_required)
+            }
+
+            is PairResult.RateLimited -> {
+                busy = false
+                error = rateLimitedMessage(context, result.retryAfterSeconds)
+            }
+
+            PairResult.Unavailable -> {
+                busy = false
+                error = context.getString(R.string.validation_network)
+            }
+        }
+    }
+}
+
+internal fun ValidationScreenState.connect() {
+    if (busy) return
+    val normalized = normalizePairingCode(code)
+    if (normalized.length != PAIRING_CODE_LENGTH) {
+        error = context.getString(R.string.validation_code_invalid)
+        return
+    }
+    busy = true
+    error = null
+    feedback = null
+    scope.launch {
+        val result =
+            withContext(Dispatchers.IO) {
+                client.pair(normalized, Build.MODEL)
+            }
+        when (result) {
+            is PairResult.Success -> {
+                val stored =
+                    StoredDevice(
+                        token = result.device.token,
+                        deviceId = result.device.deviceId,
+                        merchantId = result.device.merchantId,
+                        label = Build.MODEL,
+                    )
+                val saved =
+                    withContext(Dispatchers.IO) {
+                        // A new token never inherits the previous pairing's
+                        // watch cursor: the backend numbers each merchant's
+                        // payments from 1, so it must start (and prime) again.
+                        EmailWatchSetting.resetCursor(context)
+                        tokenStore.save(stored, 0)
+                    }
+                if (!saved) {
+                    busy = false
+                    error = context.getString(R.string.validation_save_failed)
+                    return@launch
+                }
+                device = stored
+                code = ""
+                operatorMode = false
+                val synced =
+                    withContext(Dispatchers.IO) {
+                        runCatching {
+                            ensureDeviceAttestation(
+                                context,
+                                client,
+                                stored.deviceId,
+                                stored.token,
+                            )
+                        }
+                        val legalStore = LegalStore(context)
+                        if (legalStore.acceptedVersion() >= LegalGate.LEGAL_VERSION &&
+                            legalStore.syncedVersion() < LegalGate.LEGAL_VERSION
+                        ) {
+                            if (
+                                client.recordConsent(
+                                    stored.token,
+                                    LegalGate.LEGAL_VERSION,
+                                ) == ConsentResult.Recorded
+                            ) {
+                                legalStore.markSynced(LegalGate.LEGAL_VERSION)
+                            }
+                        }
+                        syncObservations(context, stored, client, tokenStore, observationsDb)
+                    }
+                // A watch left enabled re-reads its cursor for the new
+                // pairing instead of polling on with the old one.
+                if (EmailWatchSetting.isEnabled(context)) {
+                    runCatching { EmailWatchSetting.start(context) }
+                }
+                busy = false
+                if (synced is ObservationsResult.Success) {
+                    feedback = context.getString(R.string.validation_synced)
+                } else {
+                    error = context.getString(R.string.validation_network)
+                }
+            }
+
+            PairResult.InvalidCode -> {
+                busy = false
+                error = context.getString(R.string.validation_code_invalid)
+            }
+
+            PairResult.UpgradeRequired -> {
+                busy = false
+                error = context.getString(R.string.validation_upgrade_required)
+            }
+
+            is PairResult.RateLimited -> {
+                busy = false
+                error = rateLimitedMessage(context, result.retryAfterSeconds)
+            }
+
+            PairResult.Unavailable -> {
+                busy = false
+                error = context.getString(R.string.validation_network)
+            }
+        }
+    }
+}
