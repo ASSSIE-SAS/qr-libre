@@ -140,8 +140,10 @@
     <ID>FunctionNaming:PortafolioHero.kt$@Composable internal fun PortafolioHero( credits: TodayVerifiedTotals?, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:PortafolioHero.kt$@Composable internal fun SpeakerPortfolioNote()</ID>
     <ID>FunctionNaming:PortafolioScreen.kt$@Composable internal fun PortafolioScreen( role: DeviceRole, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, rise: Animatable&lt;Float, AnimationVector1D&gt; = remember { Animatable(0f) }, riseActive: Boolean = false, onSelectTab: (RootTab) -&gt; Unit, onOpenSettings: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:PrivacyScreen.kt$@Composable internal fun PrivacyScreen(displayAvailable: Boolean, onBack: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:PrivacyScreen.kt$@Composable internal fun PrivacyScreen( displayAvailable: Boolean, onBack: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:PrivacyScreen.kt$@Composable private fun ClosingLine()</ID>
+    <ID>FunctionNaming:PrivacyScreen.kt$@Composable private fun ExtensionDisclosureCard(disclosure: ExtensionDisclosure)</ID>
+    <ID>FunctionNaming:PrivacyScreen.kt$@Composable private fun PrivacyCard( @DrawableRes icon: Int, title: String, body: String, )</ID>
     <ID>FunctionNaming:PrivacyScreen.kt$@Composable private fun PrivacySectionCard(section: PrivacySection)</ID>
     <ID>FunctionNaming:QrCards.kt$@Composable internal fun QrEmptyCard( pasteOpen: Boolean, pasteText: String, invalid: Boolean, importError: ImportError, onScan: () -&gt; Unit, onPasteToggle: () -&gt; Unit, onPasteTextChange: (String) -&gt; Unit, onSavePaste: () -&gt; Unit, onImport: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:QrCards.kt$@Composable internal fun QrStoredCard( storedCode: String, invalid: Boolean, importError: ImportError, onScan: () -&gt; Unit, onDelete: () -&gt; Unit, )</ID>
