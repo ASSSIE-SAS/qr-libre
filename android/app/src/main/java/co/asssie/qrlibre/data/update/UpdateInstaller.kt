@@ -1,7 +1,6 @@
 package co.asssie.qrlibre.data.update
 
 import android.app.PendingIntent
-import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -41,6 +40,7 @@ internal class UpdateInstaller(
     private val appContext = context.applicationContext ?: context
     private var receiver: BroadcastReceiver? = null
     private var pendingOutcome: ((InstallOutcome) -> Unit)? = null
+    private var activeSessionId: Int? = null
 
     fun canRequestInstall(): Boolean = appContext.packageManager.canRequestPackageInstalls()
 
@@ -52,7 +52,7 @@ internal class UpdateInstaller(
             ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         try {
             appContext.startActivity(intent)
-        } catch (_: ActivityNotFoundException) {
+        } catch (_: Exception) {
         }
     }
 
@@ -71,14 +71,19 @@ internal class UpdateInstaller(
             failBeforeCommit(null, FAILED_SESSION)
             return
         }
+        activeSessionId = sessionId
         if (!copyAndCommit(sessionId, apk)) {
             failBeforeCommit(sessionId, FAILED_WRITE)
         }
     }
 
+    /** Clears callbacks and abandons any session whose result never arrived. */
     fun dispose() {
         pendingOutcome = null
         unregisterReceiver()
+        val sessionId = activeSessionId
+        activeSessionId = null
+        if (sessionId != null) abandonSessionQuietly(sessionId)
     }
 
     private fun createSession(apk: File): Int? =
@@ -194,7 +199,12 @@ internal class UpdateInstaller(
     }
 
     private fun launchConfirmation(intent: Intent?) {
-        val confirm = confirmationIntent(intent)
+        val confirm =
+            try {
+                confirmationIntent(intent)
+            } catch (_: Exception) {
+                null
+            }
         if (confirm == null) {
             deliver(InstallOutcome.Failed(FAILED_CONFIRM))
             return
@@ -204,7 +214,7 @@ internal class UpdateInstaller(
         }
         try {
             appContext.startActivity(confirm)
-        } catch (_: ActivityNotFoundException) {
+        } catch (_: Exception) {
             deliver(InstallOutcome.Failed(FAILED_CONFIRM))
         }
     }
@@ -220,6 +230,7 @@ internal class UpdateInstaller(
     }
 
     private fun deliver(outcome: InstallOutcome) {
+        activeSessionId = null
         val callback = pendingOutcome
         dispose()
         callback?.invoke(outcome)
@@ -229,6 +240,7 @@ internal class UpdateInstaller(
         sessionId: Int?,
         reason: String,
     ) {
+        activeSessionId = null
         if (sessionId != null) abandonSessionQuietly(sessionId)
         deliver(InstallOutcome.Failed(reason))
     }

@@ -16,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,9 +42,7 @@ import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.network.AppVersionInfo
 import co.asssie.qrlibre.data.update.AndroidApkInspector
-import co.asssie.qrlibre.data.update.UpdateFailure
 import co.asssie.qrlibre.data.update.UpdateInstaller
-import kotlinx.coroutines.launch
 
 private class UpdateActions(
     val onDismiss: () -> Unit,
@@ -66,19 +63,17 @@ internal fun UpdateDialog(
     val scope = rememberCoroutineScope()
     val installer = remember(context) { UpdateInstaller(context) }
     val inspector = remember(context) { AndroidApkInspector(context) }
+    val starter =
+        remember(context, installer, inspector) {
+            UpdateFlowStarter(context, installer, inspector)
+        }
     var state by remember(info) { mutableStateOf<UpdateUiState>(UpdateUiState.Ready) }
     DisposableEffect(installer) {
         onDispose { installer.dispose() }
     }
     val startUpdate: () -> Unit = {
-        if (!installer.canRequestInstall()) {
-            state = UpdateUiState.NeedsPermission
-            installer.openPermissionSettings()
-        } else {
-            state = UpdateUiState.Downloading(0)
-            val callbacks = UpdateFlowCallbacks({ state = it }, onVersionChanged)
-            scope.launch { runUpdateFlow(context, info, installer, inspector, callbacks) }
-        }
+        val callbacks = UpdateFlowCallbacks({ state = it }, onVersionChanged, onDismiss)
+        starter.start(scope, info, state, callbacks)
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         if (state == UpdateUiState.NeedsPermission && installer.canRequestInstall()) {
@@ -186,57 +181,6 @@ private fun UpdateNotes(notes: List<String>) {
         }
     }
 }
-
-@Composable
-private fun UpdateStatus(state: UpdateUiState) {
-    val text = statusText(state)
-    if (text.isEmpty()) return
-    val color =
-        if (state is UpdateUiState.Failed) {
-            MaterialTheme.colorScheme.error
-        } else {
-            MaterialTheme.colorScheme.onSurface
-        }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(text = text, style = MaterialTheme.typography.bodyMedium, color = color)
-        if (state is UpdateUiState.Downloading) {
-            val progress = state.percent.coerceIn(0, 100) / 100f
-            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
-        } else if (state == UpdateUiState.Verifying) {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-        }
-    }
-}
-
-@Composable
-private fun statusText(state: UpdateUiState): String =
-    when (state) {
-        UpdateUiState.Ready -> ""
-        is UpdateUiState.Downloading ->
-            if (state.percent > 0) {
-                stringResource(R.string.update_downloading_percent, state.percent)
-            } else {
-                stringResource(R.string.update_downloading)
-            }
-        UpdateUiState.Verifying -> stringResource(R.string.update_verifying)
-        UpdateUiState.AwaitingUser -> stringResource(R.string.update_installing)
-        UpdateUiState.NeedsPermission -> stringResource(R.string.update_permission_needed)
-        is UpdateUiState.Failed -> stringResource(failureMessage(state.failure))
-    }
-
-private fun failureMessage(failure: UpdateFailure): Int =
-    when (failure) {
-        UpdateFailure.Network,
-        UpdateFailure.Http,
-        UpdateFailure.VersionChanged,
-        -> R.string.update_error_network
-        UpdateFailure.Size,
-        UpdateFailure.Hash,
-        UpdateFailure.Verify,
-        -> R.string.update_error_verify
-        UpdateFailure.Storage -> R.string.update_error_file
-        UpdateFailure.Install -> R.string.update_error_install
-    }
 
 @Composable
 private fun UpdateActionsRow(
