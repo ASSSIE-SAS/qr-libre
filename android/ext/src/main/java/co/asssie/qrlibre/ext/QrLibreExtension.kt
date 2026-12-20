@@ -29,4 +29,14 @@ interface QrLibreExtension {
 
     @Composable
     fun ReceiptValidationEntry(host: ReceiptExtensionHost)
+
+    /** Optional localized disclosure appended to the privacy page. */
+    @Composable
+    fun PrivacyDisclosure(): ExtensionDisclosure? = null
 }
+
+/** A localized privacy disclosure contributed by an extension. */
+data class ExtensionDisclosure(
+    val title: String,
+    val body: String,
+)
