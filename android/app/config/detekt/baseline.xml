@@ -185,7 +185,6 @@
     <ID>FunctionNaming:ValidationScreen.kt$@Composable internal fun ValidationScreen(onBack: () -&gt; Unit)</ID>
     <ID>FunctionOnlyReturningConstant:PaymentModeTotals.kt$internal fun skeletonRowCount(@Suppress("UNUSED_PARAMETER") tab: HistoryTab): Int</ID>
     <ID>LargeClass:BackendClient.kt$BackendClient</ID>
-    <ID>LargeClass:BackendClientTest.kt$BackendClientTest</ID>
     <ID>LargeClass:CaptureBroadcaster.kt$CaptureBroadcaster</ID>
     <ID>LargeClass:CaptureReceiver.kt$CaptureReceiver</ID>
     <ID>LargeClass:DisplayPairer.kt$DisplayPairer</ID>
@@ -347,12 +346,12 @@
     <ID>MatchingDeclarationName:SettingsRows.kt$UpdateCheckState</ID>
     <ID>MatchingDeclarationName:SpokenText.kt$LocalAnnouncement</ID>
     <ID>MatchingDeclarationName:ValidationModels.kt$ValidationStep</ID>
-    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""[{"seq":1,"provider":"Bancolombia","amount_minor":100,"currency":"COP","direction":"debit","account_last4":"2331"}]"""</ID>
-    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""[{"seq":3,"provider":"Nequi","amount_minor":300000000,"currency":"COP","occurred_at":"2026-11-25T11:15:00-05:00","status":"unverified"}]"""</ID>
-    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"device_id":"00000000-0000-0000-0000-000000000001","merchant_id":"merchant-1","token":"qrd_secret"}"""</ID>
-    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"","text":"Hola"}}"""</ID>
-    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"n1","text":" "}}"""</ID>
-    <ID>MaxLineLength:BackendClientTest.kt$BackendClientTest$"""{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"n1","text":"Estás usando una versión oficial de ASSSIE."}}"""</ID>
+    <ID>MaxLineLength:BackendClientAccountTest.kt$BackendClientAccountTest$"""{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"","text":"Hola"}}"""</ID>
+    <ID>MaxLineLength:BackendClientAccountTest.kt$BackendClientAccountTest$"""{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"n1","text":" "}}"""</ID>
+    <ID>MaxLineLength:BackendClientAccountTest.kt$BackendClientAccountTest$"""{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"n1","text":"Estás usando una versión oficial de ASSSIE."}}"""</ID>
+    <ID>MaxLineLength:BackendClientObservationsTest.kt$BackendClientObservationsTest$"""[{"seq":1,"provider":"Bancolombia","amount_minor":100,"currency":"COP","direction":"debit","account_last4":"2331"}]"""</ID>
+    <ID>MaxLineLength:BackendClientObservationsTest.kt$BackendClientObservationsTest$"""[{"seq":3,"provider":"Nequi","amount_minor":300000000,"currency":"COP","occurred_at":"2026-11-25T11:15:00-05:00","status":"unverified"}]"""</ID>
+    <ID>MaxLineLength:BackendClientPairingTest.kt$BackendClientPairingTest$"""{"device_id":"00000000-0000-0000-0000-000000000001","merchant_id":"merchant-1","token":"qrd_secret"}"""</ID>
     <ID>MaxLineLength:CaptureImportTest.kt$CaptureImportTest$"""[{"package":"","app":"","title":"","body":"","epoch_ms":0},{"package":"p","app":"a","title":"t","body":"b","epoch_ms":10}]"""</ID>
     <ID>MaxLineLength:CapturesDb.kt$CapturesDb$existingSource = CaptureSource.fromWire(if (cursor.isNull(0)) null else cursor.getString(0))</ID>
     <ID>MaxLineLength:EmailWatchQueueAndGateTest.kt$EmailWatchQueueAndGateTest$assertFalse(shouldPromptLegalAcceptanceOnLaunch(watchEnabled = false, hasToken = true, acceptedLegalVersion = old))</ID>
