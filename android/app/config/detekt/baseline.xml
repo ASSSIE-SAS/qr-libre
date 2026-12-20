@@ -268,8 +268,6 @@
     <ID>LoopWithTooManyJumpStatements:CreditSelection.kt$for</ID>
     <ID>LoopWithTooManyJumpStatements:EmailWatchService.kt$EmailWatchService$while</ID>
     <ID>MagicNumber:AppsScreen.kt$7</ID>
-    <ID>MagicNumber:BackendClient.kt$254</ID>
-    <ID>MagicNumber:BackendClient.kt$4096</ID>
     <ID>MagicNumber:BackendClient.kt$BackendClient$10_000</ID>
     <ID>MagicNumber:BackendClient.kt$BackendClient$200</ID>
     <ID>MagicNumber:BackendClient.kt$BackendClient$201</ID>
@@ -398,9 +396,7 @@
     <ID>NestedBlockDepth:ResourceStringsTest.kt$ResourceStringsTest$@Test fun formatPlaceholdersStayTheSameInEveryLanguage()</ID>
     <ID>NestedBlockDepth:ResourceStringsTest.kt$ResourceStringsTest$private fun entries(folder: String): Map&lt;String, Entry&gt;</ID>
     <ID>ReturnCount:BackendClient.kt$BackendClient$fun listDevices(token: String): DevicesResult</ID>
-    <ID>ReturnCount:BackendClient.kt$BackendClient$fun observations(token: String, since: Long, limit: Int = 100): ObservationsResult</ID>
-    <ID>ReturnCount:BackendClient.kt$internal fun isValidEmail(value: String): Boolean</ID>
-    <ID>ReturnCount:BackendClient.kt$internal fun pushTokenBody(token: String): String?</ID>
+    <ID>ReturnCount:BackendClient.kt$BackendClient$fun observations( token: String, since: Long, limit: Int = 100, ): ObservationsResult</ID>
     <ID>ReturnCount:BluetoothSendPolicy.kt$fun isAllowedSubscriber( remoteAddress: String?, displayAddress: String?, peerAddress: String?, ): Boolean</ID>
     <ID>ReturnCount:BreBCode.kt$fun normalizeBreBCode(raw: String?): String?</ID>
     <ID>ReturnCount:BreBConfirm.kt$internal fun breBDestinationAccountChanged( current: BreBMerchant, candidate: BreBMerchant, ): Boolean</ID>
@@ -471,7 +467,6 @@
     <ID>TooGenericExceptionCaught:EmailWatchService.kt$EmailWatchService$error: Exception</ID>
     <ID>TooGenericExceptionCaught:QrLibreNotificationListener.kt$QrLibreNotificationListener$error: Exception</ID>
     <ID>TooGenericExceptionCaught:SpeakerService.kt$SpeakerService$error: Exception</ID>
-    <ID>TooManyFunctions:BackendClient.kt$BackendClient</ID>
     <ID>TooManyFunctions:CaptureBroadcaster.kt$CaptureBroadcaster</ID>
     <ID>TooManyFunctions:CaptureReceiver.kt$CaptureReceiver</ID>
     <ID>TooManyFunctions:DisplayPairer.kt$DisplayPairer</ID>
