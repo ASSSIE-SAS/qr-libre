@@ -95,6 +95,8 @@ internal data class AppVersionInfo(
     val updateUrl: String,
     val message: String,
     val notice: AppNotice? = null,
+    val notes: List<String> = emptyList(),
+    val apk: UpdateApk? = null,
 )
 
 /*

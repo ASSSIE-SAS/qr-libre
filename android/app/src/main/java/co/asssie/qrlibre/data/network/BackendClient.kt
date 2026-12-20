@@ -174,28 +174,10 @@ internal class BackendClient(
 
     // / The public release policy: minimum, latest, update URL and message.
     // / A failed request returns null so an offline app simply keeps working.
-    fun appVersion(): AppVersionInfo? {
-        val response = request("GET", "/v1/app/version")
+    fun appVersion(edition: UpdateEdition = currentUpdateEdition()): AppVersionInfo? {
+        val response = request("GET", "/v1/app/version?edition=${edition.wire}")
         if (response.code != 200) return null
-        return try {
-            val item = JSONObject(response.body)
-            val noticeJson = item.optJSONObject("notice")
-            val notice =
-                noticeJson?.let { raw ->
-                    val id = raw.optString("id").trim()
-                    val text = raw.optString("text").trim()
-                    if (id.isNotEmpty() && text.isNotEmpty()) AppNotice(id, text) else null
-                }
-            AppVersionInfo(
-                minimum = item.string("minimum_version"),
-                latest = item.string("latest_version"),
-                updateUrl = item.string("update_url"),
-                message = item.string("message"),
-                notice = notice,
-            )
-        } catch (_: JSONException) {
-            null
-        }
+        return parseAppVersion(response.body, edition)
     }
 
     // / The merchant's own forwarding address, shown in the app. It is a
