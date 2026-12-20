@@ -6,7 +6,7 @@
         <error line="34" column="34" source="standard:multiline-expression-wrapping" />
         <error line="64" column="29" source="standard:multiline-expression-wrapping" />
         <error line="101" column="30" source="standard:multiline-expression-wrapping" />
-        <error line="170" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="171" column="24" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/MainActivity.kt">
         <error line="3" column="1" source="standard:import-ordering" />
