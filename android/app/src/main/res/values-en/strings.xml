@@ -422,9 +422,25 @@
     <string name="validation_step_of">Step %1$d of %2$d</string>
     <string name="lite_onboarding_link_hint">After linking, the app shows the address you forward the bank emails to.</string>
     <string name="update_title">A new version is available</string>
-    <string name="update_body">QR Libre %1$s is available. Update to keep hearing your payments.</string>
+    <string name="update_dialog_title">Update available</string>
+    <string name="update_body">A new version of QR Libre (%1$s) is available. Update directly from the app without losing your settings.</string>
+    <string name="update_notes_title">What\'s new in this version</string>
+    <string name="update_now">Update now</string>
     <string name="update_download">Download</string>
-    <string name="update_later">Later</string>
+    <string name="update_later">Not now</string>
+    <string name="update_current_version">Current version: %1$s</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_downloading_percent">Downloading… %1$d%%</string>
+    <string name="update_verifying">Verifying the update…</string>
+    <string name="update_installing">Waiting for Android confirmation…</string>
+    <string name="update_retry">Retry</string>
+    <string name="update_open_settings">Open settings</string>
+    <string name="update_permission_needed">Allow QR Libre to install unknown apps in Settings, then return to the app.</string>
+    <string name="update_error_network">Could not connect to download the update. Check your connection and try again.</string>
+    <string name="update_error_file">Could not save the update on the phone. Check available space and try again.</string>
+    <string name="update_error_verify">The downloaded file is not a valid QR Libre update. Nothing was installed.</string>
+    <string name="update_error_install">Android could not install the update. Try again or download it from the browser.</string>
+    <string name="update_download_browser">Download from browser</string>
     <string name="dev_build_banner">Development version: it may fail.</string>
 
     <string name="legal_title">Legal</string>

@@ -413,9 +413,25 @@
     <string name="validation_step_of">第 %1$d 步，共 %2$d 步</string>
     <string name="lite_onboarding_link_hint">绑定后，应用会显示用于转发银行邮件的地址。</string>
     <string name="update_title">有新版本可用</string>
-    <string name="update_body">QR Libre %1$s 已发布。请更新以继续接收播报。</string>
+    <string name="update_dialog_title">有可用更新</string>
+    <string name="update_body">QR Libre 有新版本（%1$s）。可直接在应用内更新，不会丢失你的设置。</string>
+    <string name="update_notes_title">本次更新内容</string>
+    <string name="update_now">立即更新</string>
     <string name="update_download">下载</string>
-    <string name="update_later">以后再说</string>
+    <string name="update_later">暂不更新</string>
+    <string name="update_current_version">当前版本：%1$s</string>
+    <string name="update_downloading">正在下载…</string>
+    <string name="update_downloading_percent">正在下载… %1$d%%</string>
+    <string name="update_verifying">正在验证更新…</string>
+    <string name="update_installing">等待 Android 确认…</string>
+    <string name="update_retry">重试</string>
+    <string name="update_open_settings">打开设置</string>
+    <string name="update_permission_needed">请在设置中允许 QR Libre 安装未知应用，然后返回应用。</string>
+    <string name="update_error_network">无法连接以下载更新。请检查网络并重试。</string>
+    <string name="update_error_file">无法将更新保存到手机。请检查可用空间并重试。</string>
+    <string name="update_error_verify">下载的文件不是有效的 QR Libre 更新。未安装任何内容。</string>
+    <string name="update_error_install">Android 无法安装更新。请重试或从浏览器下载。</string>
+    <string name="update_download_browser">从浏览器下载</string>
     <string name="dev_build_banner">开发版本：可能会出现故障。</string>
 
     <string name="legal_title">法律信息</string>

@@ -16,7 +16,6 @@ internal fun QrLibreAppDialogs(
     onReportCrash: (String) -> Unit,
     onDismissCrash: () -> Unit,
 ) {
-    val context = state.context
     if (crashReport != null) {
         AlertDialog(
             onDismissRequest = onDismissCrash,
@@ -38,38 +37,11 @@ internal fun QrLibreAppDialogs(
     val pendingUpdate = state.updateInfo
     if (state.showUpdate && pendingUpdate != null) {
         val forced = isNewerVersion(pendingUpdate.minimum, BuildConfig.VERSION_NAME)
-        val dismiss = { state.dismissUpdate(pendingUpdate) }
-        val laterButton: (@Composable () -> Unit)? =
-            if (forced) {
-                null
-            } else {
-                {
-                    TextButton(onClick = dismiss) {
-                        Text(stringResource(R.string.update_later))
-                    }
-                }
-            }
-        AlertDialog(
-            onDismissRequest = { if (!forced) dismiss() },
-            title = { Text(stringResource(R.string.update_title)) },
-            text = {
-                Text(
-                    pendingUpdate.message.ifBlank {
-                        stringResource(R.string.update_body, pendingUpdate.latest)
-                    },
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        openUpdate(context, updateUrl(pendingUpdate, BuildConfig.LITE))
-                        if (!forced) dismiss()
-                    },
-                ) {
-                    Text(stringResource(R.string.update_download))
-                }
-            },
-            dismissButton = laterButton,
+        UpdateDialog(
+            info = pendingUpdate,
+            forced = forced,
+            onDismiss = { state.dismissUpdate(pendingUpdate) },
+            onVersionChanged = { state.updateInfo = it },
         )
     }
 }

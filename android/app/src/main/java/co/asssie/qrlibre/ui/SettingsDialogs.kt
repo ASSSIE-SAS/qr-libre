@@ -9,54 +9,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
-import co.asssie.qrlibre.data.network.AppVersionInfo
 
-@Composable
-internal fun SettingsUpdateDialog(
-    info: AppVersionInfo?,
-    onDismiss: () -> Unit,
-) {
-    if (info == null) return
-    val context = LocalContext.current
-    val forced = isNewerVersion(info.minimum, BuildConfig.VERSION_NAME)
-    AlertDialog(
-        onDismissRequest = { if (!forced) onDismiss() },
-        title = { Text(stringResource(R.string.update_title)) },
-        text = {
-            Text(
-                info.message.ifBlank {
-                    stringResource(R.string.update_body, info.latest)
-                },
-            )
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    openUpdate(context, updateUrl(info, BuildConfig.LITE))
-                    if (!forced) onDismiss()
-                },
-            ) {
-                Text(stringResource(R.string.update_download))
-            }
-        },
-        dismissButton =
-            if (forced) {
-                null
-            } else {
-                {
-                    TextButton(onClick = onDismiss) {
-                        Text(stringResource(R.string.update_later))
-                    }
-                }
-            },
-    )
-}
-
+@Suppress("FunctionNaming", "ktlint:standard:function-naming")
 @Composable
 internal fun SettingsDayScheduleDialog(
     visible: Boolean,

@@ -24,7 +24,7 @@ internal sealed interface UpdateDownloadResult {
     ) : UpdateDownloadResult
 }
 
-internal enum class UpdateFailure { Network, Http, VersionChanged, Size, Hash, Storage }
+internal enum class UpdateFailure { Network, Http, VersionChanged, Size, Hash, Storage, Verify, Install }
 
 private const val APK_PATH_PREFIX = "/v1/app/apk?edition="
 private const val HTTP_OK = 200
