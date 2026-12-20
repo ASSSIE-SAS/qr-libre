@@ -151,6 +151,19 @@ class UpdateDownloaderTest {
     }
 
     @Test
+    fun downloadRejectsOversizedContentLengthBeforeOpeningTarget() {
+        val bytes = byteArrayOf(1, 2, 3, 4, 5)
+        server.enqueue(MockResponse().setResponseCode(200).setBody(Buffer().write(bytes)))
+        val parent = File(tempDir.root, "updates")
+        val target = File(parent, "oversized.apk")
+        val apk = UpdateApk(path, sha256(bytes), 3)
+        val result = downloader.download(apk, target)
+        assertEquals(UpdateDownloadResult.Failure(UpdateFailure.Size), result)
+        assertFalse(parent.exists())
+        assertFalse(target.exists())
+    }
+
+    @Test
     fun downloadReturnsStorageFailureWhenTargetCannotBeOpened() {
         val bytes = byteArrayOf(1, 2, 3, 4)
         server.enqueue(MockResponse().setResponseCode(200).setBody(Buffer().write(bytes)))

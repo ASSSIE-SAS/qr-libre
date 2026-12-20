@@ -115,14 +115,13 @@ internal class UpdateDownloader(
         target: File,
         onProgress: (Int) -> Unit,
     ): UpdateFailure? {
-        val output = openTarget(target)
-        val failure =
-            when {
-                connection.contentLengthLong > apk.size -> UpdateFailure.Size
-                output == null -> UpdateFailure.Storage
-                else -> writeChecked(connection, output, apk, onProgress)
-            }
-        return failure
+        val tooLarge = connection.contentLengthLong > apk.size
+        val output = if (tooLarge) null else openTarget(target)
+        return when {
+            tooLarge -> UpdateFailure.Size
+            output == null -> UpdateFailure.Storage
+            else -> writeChecked(connection, output, apk, onProgress)
+        }
     }
 
     private fun writeChecked(
