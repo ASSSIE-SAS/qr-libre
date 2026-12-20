@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   The only host the app talks to is the QR Libre API. Cleartext is disabled for
-  everything, and the system trust anchors are enough (the server uses Let's
-  Encrypt). Certificate pinning is intentionally not hardcoded yet: it would
-  block legitimate rotations and the app talks to a single HTTPS host.
+  everything and the chain must still validate against the system trust anchors.
+
+  Pin set for api.asssie.co: the current Google Trust Services WE1 intermediate
+  and the current leaf SPKI. Renewals that reuse WE1 keep working; switching to
+  another intermediate requires updating these pins and shipping a release.
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">
@@ -13,5 +15,9 @@
     </base-config>
     <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="false">api.asssie.co</domain>
+        <pin-set>
+            <pin digest="SHA-256">kIdp6NNEd8wsugYyyIYFsi1ylMCED3hZbSR8ZFsa/A4=</pin>
+            <pin digest="SHA-256">qP94WXHvEEpXZdiG8KBej2O5LwRfK30xVjzlUmxIv1o=</pin>
+        </pin-set>
     </domain-config>
 </network-security-config>
