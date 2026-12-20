@@ -37,7 +37,7 @@ ASSSIE SAS aplica los principios de legalidad, finalidad, libertad, veracidad, t
 | Ingesta de avisos reenviados | Remitente, asunto, cuerpo del aviso y datos del pagador (nombre, monto, referencia) | Extraer el monto y la referencia del pago | Sí, al backend de ASSSIE SAS |
 | Diagnóstico de fallos | Dominio del remitente, hash del asunto y motivo | Detectar correos que no se pueden leer, sin guardar el contenido | Sí, al backend de ASSSIE SAS |
 
-El texto completo de las notificaciones **no** se envía a ningún servidor. La validación por correo, con su aviso push, la validación de comprobantes y el aviso de versión nueva son lo único que usa internet, y todos son opcionales. El aviso push llega vacío: no lleva el monto, el banco ni el nombre del comercio. Mientras el teléfono no esté vinculado, la app no pide ningún identificador a Google. Al validar un comprobante, el contenido del QR crudo y el nombre del pagador no se almacenan.
+El texto completo de las notificaciones **no** se envía a ningún servidor. La validación por correo, con su aviso push, la validación de comprobantes, y el aviso y la descarga de versiones nuevas son lo único que usa internet, y todos son opcionales. La descarga de una versión nueva solo se hace cuando el titular lo solicita, desde `https://api.asssie.co`, y Android pide confirmación antes de instalar. El aviso push llega vacío: no lleva el monto, el banco ni el nombre del comercio. Mientras el teléfono no esté vinculado, la app no pide ningún identificador a Google. Al validar un comprobante, el contenido del QR crudo y el nombre del pagador no se almacenan.
 
 ## 5. Autorización
 

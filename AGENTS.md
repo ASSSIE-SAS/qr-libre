@@ -30,7 +30,7 @@ Si una regla técnica cambia, cámbiala aquí. Si cambia el flujo, cámbialo en 
 ### Frontera `full` vs `lite` y permisos
 - La edición `lite` **nunca** declara `QrLibreNotificationListener` ni su intent-filter en el manifiesto compilado; el job `android` de CI lo valida en cada PR.
 - No agregues permisos nuevos ni dependencias que los inyecten sin justificarlo en la issue y actualizar `.github/release-permissions.txt` y `README.md` en el mismo PR.
-- La app habla únicamente con `https://api.asssie.co` (`network_security_config.xml` prohíbe cleartext y `BackendClient` desactiva redirecciones).
+- La app habla únicamente con `https://api.asssie.co` (`network_security_config.xml` prohíbe cleartext y `BackendClient` desactiva redirecciones). La actualización también baja de `/v1/app/apk` en `api.asssie.co`; la app nunca descarga el APK desde GitHub (el navegador solo se abre como alternativa si el dueño la elige).
 - Un aviso es siempre una **observación del celular o del correo, nunca un pago confirmado por el banco**.
 
 ### Secretos, firma y privacidad

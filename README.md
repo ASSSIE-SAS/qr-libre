@@ -140,7 +140,7 @@ Lo que sigue es lo que la versión 0.8.15 hace de verdad, y lo que deliberadamen
 
 - **No confirma pagos.** Un aviso del banco es una observación, no un pago verificado. El comprobante y el saldo siguen siendo los del banco.
 - **No se conecta a tu cuenta bancaria** ni consulta saldos ni movimientos.
-- **No usa internet salvo la validación por correo opcional y una consulta de versión.** Con la validación activa, Google (Firebase) despierta la app cuando llega un pago; si no vinculas el teléfono, la app no se registra en Firebase. La consulta de versión es una sola petición sin datos personales; si falla, la app sigue igual. La app nunca sube el texto de tus notificaciones.
+- **No usa internet salvo la validación por correo opcional, la consulta de versión y la descarga de la actualización.** Con la validación activa, Google (Firebase) despierta la app cuando llega un pago; si no vinculas el teléfono, la app no se registra en Firebase. La consulta de versión es una sola petición sin datos personales; si falla, la app sigue igual. La descarga de una versión nueva solo ocurre si tocas **Actualizar ahora**, baja el APK verificado desde `api.asssie.co` y Android pide tu confirmación antes de instalar. La app nunca sube el texto de tus notificaciones.
 - **No manda el contenido de tus avisos a ningún servidor.** Los avisos se leen, se guardan y se dicen dentro del teléfono.
 - **No pide cuenta, no muestra anuncios, no rastrea.**
 - **No reemplaza el comprobante del banco.**
@@ -149,7 +149,7 @@ Lo que sigue es lo que la versión 0.8.15 hace de verdad, y lo que deliberadamen
 
 - **Sin cuenta.** Abres la app y ya.
 - **Sin anuncios, nunca.**
-- **Sin internet salvo la validación por correo opcional y la consulta de versión.** La validación se activa a mano y se puede desconectar y revocar cuando quieras.
+- **Sin internet salvo la validación por correo opcional, la consulta de versión y la descarga de la actualización.** La validación se activa a mano y se puede desconectar y revocar cuando quieras; la actualización solo se descarga cuando tú la pides.
 - **Tu historial es tuyo.** Se guarda en el teléfono y no se envía a ningún servidor. La validación por correo lee observaciones del servicio, no tu historial local.
 - **Honestidad con el dato.** Un aviso es una observación, no un pago confirmado.
 - **Para todas las personas.** Voz, texto grande, alto contraste y etiquetas para TalkBack.
@@ -168,10 +168,11 @@ Lo que sigue es lo que la versión 0.8.15 hace de verdad, y lo que deliberadamen
 | `USE_BIOMETRIC`, `USE_FINGERPRINT` | Pedir tu huella antes de mostrar el QR de cobro. No se usa para nada más y no desbloquea ningún dato. |
 | `VIBRATE` | La vibración que precede al aviso. |
 | `CAMERA` | Escanear un código QR: la llave Bre-B y el QR que empareja los dos teléfonos. Solo se abre cuando tú pulsas escanear; también puedes cargar el código como imagen compartida, sin usar la cámara. |
-| `INTERNET` | Para la validación por correo opcional (emparejar el teléfono y leer las observaciones por HTTPS) y para recibir el aviso de pago con la app cerrada. Nunca sube el texto de las notificaciones ni el monto. |
+| `INTERNET` | Para la validación por correo opcional (emparejar el teléfono y leer las observaciones por HTTPS), para recibir el aviso de pago con la app cerrada, para consultar la versión y para descargar la actualización desde `api.asssie.co` cuando la pides. Nunca sube el texto de las notificaciones ni el monto. |
+| `REQUEST_INSTALL_PACKAGES` | Instalar la actualización que descarga la propia app. Android pide tu confirmación en cada instalación y, la primera vez, permiso para instalar apps desconocidas. Solo se usa cuando tocas **Actualizar ahora**. |
 | `ACCESS_NETWORK_STATE`, `WAKE_LOCK` | Los usa Firebase Cloud Messaging, de Google, para entregar ese aviso con la app cerrada. Solo se registra después de vincular el teléfono y se borra al desvincularlo. |
 
-La app no usa internet para nada más: el aviso de pago llega vacío (solo dice que hay algo nuevo), la consulta de versión no lleva identificadores y el contenido siempre se lee del servidor con el token del teléfono. El tráfico va por HTTPS, sin cleartext, y el token se guarda en el Keystore de Android.
+La app no usa internet para nada más: el aviso de pago llega vacío (solo dice que hay algo nuevo), la consulta de versión no lleva identificadores, la descarga de la actualización solo baja de `api.asssie.co` cuando la pides y el contenido siempre se lee del servidor con el token del teléfono. El tráfico va por HTTPS, sin cleartext, y el token se guarda en el Keystore de Android.
 
 La ubicación no está declarada: el escaneo Bluetooth se declara `neverForLocation` para que no pueda implicar acceso a la ubicación.
 
@@ -245,7 +246,7 @@ Un correo no es una confirmación bancaria: es una observación con procedencia.
 
 La política completa está en [asssie.co/qr-libre/privacidad](https://www.asssie.co/qr-libre/privacidad).
 
-En corto: los avisos se leen y se guardan en el teléfono y no se envían a ningún servidor. La app usa internet para la validación por correo (si la activas) y para consultar si hay una versión nueva, sin datos personales. En la validación lee las observaciones que ya llegaron por correo con un token de dispositivo revocable, guardado en el Keystore; nunca sube el texto de tus notificaciones. Con el teléfono vinculado, Google (Firebase) recibe un identificador de la app para poder despertarla con un aviso vacío. Si emparejas un segundo teléfono o una pantalla, solo el monto del pago, la app, la hora y un identificador del crédito salen por Bluetooth, cifrados con AES-128-GCM; el texto del aviso nunca cruza. El código está aquí para que puedas comprobarlo.
+En corto: los avisos se leen y se guardan en el teléfono y no se envían a ningún servidor. La app usa internet para la validación por correo (si la activas), para consultar si hay una versión nueva y para descargar la actualización cuando la pides, sin datos personales. En la validación lee las observaciones que ya llegaron por correo con un token de dispositivo revocable, guardado en el Keystore; nunca sube el texto de tus notificaciones. Con el teléfono vinculado, Google (Firebase) recibe un identificador de la app para poder despertarla con un aviso vacío. Si emparejas un segundo teléfono o una pantalla, solo el monto del pago, la app, la hora y un identificador del crédito salen por Bluetooth, cifrados con AES-128-GCM; el texto del aviso nunca cruza. El código está aquí para que puedas comprobarlo.
 
 ![Privacidad](.github/assets/privacy.png)
 
@@ -276,7 +277,7 @@ En corto: los avisos se leen y se guardan en el teléfono y no se envían a ning
    Debe terminar con código 0 y `Signing certificate continuity passed`. Si la firma cambia, no publiques: las instalaciones existentes no podrían actualizarse normalmente.
 4. Conserva el mapa de R8 de cada edición para desofuscar trazas de producción: quedan en `android/app/build/outputs/mapping/fullRelease/mapping.txt` y `android/app/build/outputs/mapping/liteRelease/mapping.txt`.
 5. Publica **dos releases**, una APK cada una: `v<versión>-android` (full) y `v<versión>-lite-android` (lite), y adjunta el `mapping.txt` correspondiente con el nombre `mapping-<versión>-<full|lite>.txt` (`gh release upload <tag> ...`). La auditoría solo cuenta `*.apk`, así que un `.txt` adjunto no la rompe.
-6. Avisa al servicio de versiones que hay una versión nueva (paso fuera de este repositorio). Las apps instaladas muestran el aviso de versión nueva; si la versión vieja deja de ser segura, ese mismo servicio puede marcar la actualización como obligatoria.
+6. Avisa al servicio de versiones que hay una versión nueva (paso fuera de este repositorio). Las apps instaladas muestran el aviso de versión nueva y descargan el APK desde `/v1/app/apk` en `api.asssie.co`; si la versión vieja deja de ser segura, ese mismo servicio puede marcar la actualización como obligatoria.
 7. Actualiza los enlaces de Descarga de este README.
 
 El aviso de versión existe desde la 0.8.1: una 0.8.0 no puede avisar que hay una 0.8.1.
@@ -293,4 +294,4 @@ Lo más útil que puedes aportar, si conoces de cerca cómo llegan estos avisos 
 
 ---
 
-**In English.** QR Libre is a free, open-source Android app that speaks payment notifications out loud for small merchants. It reads only the apps you choose, announces incoming amounts (never the full notification text), keeps a local history, and can send only the payment amount, source app and time over encrypted Bluetooth to a second phone or a 2.8" ESP32 display; a paired speaker also syncs the recent received payments from the main phone. It also includes a monthly 4×1000 estimate per account in the Cuentas tab. No account, no ads, no data sent to servers. The app uses the internet for the optional email validation and for a version check without personal data. With validation, the merchant forwards bank emails to their ingest address, and the app only reads those observations with a revocable device token kept in the Android Keystore. Only on a linked phone, Firebase (Google) wakes the app with an empty push; notification text never leaves the phone. A project by ASSSIE SAS. MIT licensed.
+**In English.** QR Libre is a free, open-source Android app that speaks payment notifications out loud for small merchants. It reads only the apps you choose, announces incoming amounts (never the full notification text), keeps a local history, and can send only the payment amount, source app and time over encrypted Bluetooth to a second phone or a 2.8" ESP32 display; a paired speaker also syncs the recent received payments from the main phone. It also includes a monthly 4×1000 estimate per account in the Cuentas tab. No account, no ads, no data sent to servers. The app uses the internet for the optional email validation, for a version check without personal data, and to download an update only when you ask for it. With validation, the merchant forwards bank emails to their ingest address, and the app only reads those observations with a revocable device token kept in the Android Keystore. Only on a linked phone, Firebase (Google) wakes the app with an empty push; notification text never leaves the phone. A project by ASSSIE SAS. MIT licensed.
