@@ -126,6 +126,7 @@ android {
             val speakerEnabled = (project.findProperty("qrlibre.speaker") as String?)?.toBoolean() == true
             buildConfigField("boolean", "SPEAKER_ENABLED", if (speakerEnabled) "true" else "false")
             isMinifyEnabled = true
+            isShrinkResources = true
             // A release build must be signed. The upload key is read from the
             // properties file; when it is missing, the task graph fails below
             // instead of silently shipping a debug-signed or unsigned APK.

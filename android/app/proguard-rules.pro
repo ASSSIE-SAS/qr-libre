@@ -10,3 +10,8 @@
 # mapping.txt files can deobfuscate production stack traces.
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# Obfuscate with the app's non-dictionary identifier set instead of the
+# default incremental names, so released symbols are harder to correlate.
+-obfuscationdictionary obfuscation-dictionary.txt
+-classobfuscationdictionary obfuscation-dictionary.txt
