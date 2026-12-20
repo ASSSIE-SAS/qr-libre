@@ -19,6 +19,7 @@
     <ID>CyclomaticComplexMethod:CapturesDb.kt$CapturesDb$override fun onUpgrade( db: SQLiteDatabase, oldVersion: Int, newVersion: Int, )</ID>
     <ID>CyclomaticComplexMethod:CreditSelection.kt$fun dedupeCrossChannelCredits( credits: List&lt;Capture&gt;, amountOf: (Capture) -&gt; Long?, windowMs: Long = AnnouncementGate.WINDOW_MS, ): List&lt;Capture&gt;</ID>
     <ID>CyclomaticComplexMethod:DataScreen.kt$@Composable internal fun DataScreen(onBack: () -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:DisplayPairerScan.kt$DisplayBondReceiver$override fun onReceive( context: Context?, intent: Intent?, )</ID>
     <ID>CyclomaticComplexMethod:DisplayScreen.kt$@Composable internal fun DisplayScreen(onBack: () -&gt; Unit)</ID>
     <ID>CyclomaticComplexMethod:EmailWatchService.kt$EmailWatchService$override fun onStartCommand( intent: Intent?, flags: Int, startId: Int, ): Int</ID>
     <ID>CyclomaticComplexMethod:GmfEngine.kt$internal fun summarize( accounts: List&lt;RadarAccount&gt;, debits: List&lt;RadarDebit&gt;, nowMs: Long, rule: GmfRule, ): RadarSummary</ID>
@@ -187,7 +188,6 @@
     <ID>LargeClass:BackendClient.kt$BackendClient</ID>
     <ID>LargeClass:CaptureBroadcaster.kt$CaptureBroadcaster</ID>
     <ID>LargeClass:CaptureReceiver.kt$CaptureReceiver</ID>
-    <ID>LargeClass:DisplayPairer.kt$DisplayPairer</ID>
     <ID>LongMethod:AppsScreen.kt$@Composable private fun AppsContent( chrome: AppsChrome, apps: List&lt;AppEntry&gt;?, selected: Set&lt;String&gt;, query: String, onQueryChange: (String) -&gt; Unit, onCheckedChange: (String, Boolean) -&gt; Unit, )</ID>
     <ID>LongMethod:AppsScreenParts.kt$@Composable internal fun AppRow( app: AppEntry, checked: Boolean, showDivider: Boolean, onCheckedChange: (Boolean) -&gt; Unit, )</ID>
     <ID>LongMethod:CaptureDetail.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun CaptureDetailScreen( capture: Capture, onBack: () -&gt; Unit, onSetVerdict: (Verdict?) -&gt; Unit, )</ID>
@@ -422,7 +422,7 @@
     <ID>ReturnCount:DeviceTokenStore.kt$DeviceTokenStore$fun load(): StoredDevice?</ID>
     <ID>ReturnCount:DisplayBond.kt$DisplayBondStore$fun bond(): DisplayBond?</ID>
     <ID>ReturnCount:DisplayPairer.kt$DisplayPairer$fun startScan()</ID>
-    <ID>ReturnCount:DisplayPairer.kt$DisplayPairer.&lt;no name provided&gt;$override fun onReceive(context: Context?, intent: Intent?)</ID>
+    <ID>ReturnCount:DisplayPairerScan.kt$DisplayBondReceiver$override fun onReceive( context: Context?, intent: Intent?, )</ID>
     <ID>ReturnCount:EmailWatchBootReceiver.kt$EmailWatchBootReceiver$override fun onReceive(context: Context, intent: Intent)</ID>
     <ID>ReturnCount:EmailWatchService.kt$EmailWatchService$override fun onStartCommand( intent: Intent?, flags: Int, startId: Int, ): Int</ID>
     <ID>ReturnCount:FrameCrypto.kt$private fun openText(raw: String, secret: ByteArray, prefix: String): String?</ID>
@@ -462,13 +462,13 @@
     <ID>SwallowedException:QrLibreNotificationListener.kt$QrLibreNotificationListener$error: Exception</ID>
     <ID>TooGenericExceptionCaught:CaptureBroadcaster.kt$CaptureBroadcaster$error: Exception</ID>
     <ID>TooGenericExceptionCaught:CaptureReceiver.kt$CaptureReceiver$error: Exception</ID>
-    <ID>TooGenericExceptionCaught:DisplayPairer.kt$DisplayPairer$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:DisplayPairerBle.kt$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:DisplayPairerScan.kt$error: Exception</ID>
     <ID>TooGenericExceptionCaught:EmailWatchService.kt$EmailWatchService$error: Exception</ID>
     <ID>TooGenericExceptionCaught:QrLibreNotificationListener.kt$QrLibreNotificationListener$error: Exception</ID>
     <ID>TooGenericExceptionCaught:SpeakerService.kt$SpeakerService$error: Exception</ID>
     <ID>TooManyFunctions:CaptureBroadcaster.kt$CaptureBroadcaster</ID>
     <ID>TooManyFunctions:CaptureReceiver.kt$CaptureReceiver</ID>
-    <ID>TooManyFunctions:DisplayPairer.kt$DisplayPairer</ID>
     <ID>TooManyFunctions:PairingStore.kt$PairingStore</ID>
     <ID>UnusedParameter:BluetoothSendPolicy.kt$peer: PairedPeer?</ID>
     <ID>UnusedParameter:HistoryActiveSummary.kt$onOpenSettings: () -&gt; Unit = {}</ID>
@@ -483,5 +483,6 @@
     <ID>UnusedPrivateProperty:CapturePayloadParser.kt$JsonReader$val escaped = text[index++]</ID>
     <ID>UnusedPrivateProperty:CapturesSchema.kt$CapturesSchema$private const val DEFAULT_LIMIT = 500</ID>
     <ID>UnusedPrivateProperty:HistoryActiveSummary.kt$val statusLine = if (emailOnly) { statusText } else { stringResource(R.string.hero_status_line, statusText, appsText) }</ID>
+    <ID>VariableNaming:DisplayPairer.kt$DisplayPairer$internal val _state = MutableStateFlow(DisplayPairingUiState())</ID>
   </CurrentIssues>
 </SmellBaseline>

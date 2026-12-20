@@ -1,4 +1,3 @@
 # Congelado por #290: estos archivos no pueden crecer; al tocarlos, reducir.
 app/src/main/java/co/asssie/qrlibre/bluetooth/CaptureBroadcaster.kt 871
 app/src/main/java/co/asssie/qrlibre/bluetooth/CaptureReceiver.kt 723
-app/src/main/java/co/asssie/qrlibre/bluetooth/DisplayPairer.kt 738
