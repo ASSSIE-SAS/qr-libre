@@ -10,6 +10,7 @@ import co.asssie.qrlibre.data.network.PairResult
 import co.asssie.qrlibre.data.network.RequestCodeResult
 import co.asssie.qrlibre.data.network.normalizePairingCode
 import co.asssie.qrlibre.data.preferences.LegalStore
+import co.asssie.qrlibre.data.preferences.ProfileStore
 import co.asssie.qrlibre.data.preferences.StoredDevice
 import co.asssie.qrlibre.domain.LegalGate
 import co.asssie.qrlibre.email.EmailWatchSetting
@@ -101,6 +102,7 @@ internal fun ValidationScreenState.verifyCode() {
                     return@launch
                 }
                 device = stored
+                ProfileStore(context).rememberEmail(normalizedEmail)
                 codeSent = false
                 otp = ""
                 val synced =
@@ -202,6 +204,7 @@ internal fun ValidationScreenState.connect() {
                     return@launch
                 }
                 device = stored
+                ProfileStore(context).clear()
                 code = ""
                 operatorMode = false
                 val synced =

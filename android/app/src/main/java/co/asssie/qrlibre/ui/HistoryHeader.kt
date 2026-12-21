@@ -4,7 +4,9 @@ package co.asssie.qrlibre.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,8 +15,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -29,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -38,6 +43,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import co.asssie.qrlibre.R
+import co.asssie.qrlibre.data.preferences.DeviceTokenStore
+import co.asssie.qrlibre.data.preferences.ProfileStore
 
 /**
  * The title block of the screen: big "Historial" headline (only on the ALL
@@ -139,23 +146,63 @@ internal fun HistoryTitleRow(
                 )
             }
             Spacer(Modifier.width(12.dp))
-            IconButton(
+            val context = LocalContext.current
+            val fallbackName = stringResource(R.string.profile_default_name)
+            val profileName =
+                if (DeviceTokenStore(context).hasToken()) {
+                    ProfileStore(context).name() ?: fallbackName
+                } else {
+                    fallbackName
+                }
+            ProfileChip(
+                name = profileName,
+                settingsLabel = settingsLabel,
                 onClick = onOpenSettings,
-                modifier =
-                    Modifier
-                        .size(48.dp)
-                        .semantics {
-                            contentDescription = settingsLabel
-                        },
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_settings),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
+            )
         }
+    }
+}
+
+@Composable
+private fun ProfileChip(
+    name: String,
+    settingsLabel: String,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .clip(RoundedCornerShape(50))
+                .clickable(onClickLabel = settingsLabel, onClick = onClick)
+                .semantics { contentDescription = settingsLabel }
+                .padding(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(QrLibreColors.Lime),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = name.take(1).uppercase().ifEmpty { "Q" },
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = QrLibreColors.OnLime,
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = name,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 112.dp),
+        )
     }
 }
 

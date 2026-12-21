@@ -14,6 +14,7 @@
     <string name="history_headline">Your notices</string>
     <string name="history_headline_history">History</string>
     <string name="history_note">Saved notices, not payment confirmations</string>
+    <string name="profile_default_name">My business</string>
     <string name="hero_listening">Listening</string>
     <string name="hero_connecting">Connecting to the system…</string>
     <string name="hero_connecting_body">The permission is on, but the system has not connected the service. Turn it off and on again on the screen that opens.</string>
