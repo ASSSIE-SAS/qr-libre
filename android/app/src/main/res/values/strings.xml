@@ -281,8 +281,8 @@
         <item quantity="other">%1$d avisos capturados</item>
     </plurals>
     <string name="crash_report_title">La app se cerró</string>
-    <string name="crash_report_body">La última vez la app se cerró por un error. Puedes reportarlo para que lo revisemos.</string>
-    <string name="crash_report_send">Reportar</string>
+    <string name="crash_report_body">La última vez la app se cerró por un error. Puedes reportarlo en la comunidad de QR Libre: el detalle se copia al portapapeles para que lo pegues en el grupo.</string>
+    <string name="crash_report_send">Reportar en la comunidad</string>
     <string name="crash_report_dismiss">Descartar</string>
     <string name="onboarding_skip">Saltar</string>
     <string name="onboarding_continue">Continuar</string>

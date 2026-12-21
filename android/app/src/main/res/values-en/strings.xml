@@ -275,8 +275,8 @@
         <item quantity="other">%1$d notices captured</item>
     </plurals>
     <string name="crash_report_title">The app closed</string>
-    <string name="crash_report_body">The app closed unexpectedly last time. You can report it so we can look into it.</string>
-    <string name="crash_report_send">Report</string>
+    <string name="crash_report_body">The app closed unexpectedly last time. You can report it in the QR Libre community: the details are copied to your clipboard so you can paste them in the group.</string>
+    <string name="crash_report_send">Report in community</string>
     <string name="crash_report_dismiss">Dismiss</string>
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_continue">Continue</string>

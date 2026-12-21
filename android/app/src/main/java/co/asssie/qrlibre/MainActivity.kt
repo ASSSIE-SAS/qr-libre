@@ -1,6 +1,8 @@
 package co.asssie.qrlibre
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -122,7 +124,10 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
     }
 
     private fun openCrashReport(report: String) {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(CrashReport.issueUrl(report)))
+        getSystemService(ClipboardManager::class.java)?.setPrimaryClip(
+            ClipData.newPlainText(getString(R.string.crash_report_title), report),
+        )
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(CrashReport.COMMUNITY_URL))
         try {
             startActivity(intent)
         } catch (_: ActivityNotFoundException) {
