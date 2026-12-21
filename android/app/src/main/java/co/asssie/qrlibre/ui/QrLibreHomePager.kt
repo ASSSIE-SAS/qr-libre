@@ -1,3 +1,5 @@
+@file:Suppress("FunctionNaming", "ktlint:standard:function-naming") // Compose naming: composables use PascalCase.
+
 package co.asssie.qrlibre.ui
 
 import androidx.compose.animation.core.tween
@@ -7,6 +9,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -150,48 +153,82 @@ internal fun QrLibreHomePager(
             }
         }
     }
-    HorizontalPager(
-        state = pagerState,
-        modifier = Modifier.fillMaxSize(),
-        // Inicio and Portafolio stay composed next to each
-        // other so switching tabs never reloads from the DB
-        // (that reload painted a blank frame first).
-        beyondViewportPageCount = 1,
-        // The default snap spring crawls on this device's
-        // vendor scale; a short emphasized tween makes the
-        // release settle crisp instead of drifting.
-        flingBehavior =
-            PagerDefaults.flingBehavior(
-                pagerState,
-                snapAnimationSpec =
-                    tween(
-                        durationMillis = 260,
-                        easing = EmphasizedDecelerate,
-                    ),
-            ),
-    ) { page ->
-        val tab = RootTab.entries[page]
-        when (tab) {
-            // "Inicio" is the day's answer: the hero alone,
-            // with the capture states and the quiet empty line.
-            // The development banner belongs to Inicio only.
-            RootTab.INICIO ->
-                Column(modifier = Modifier.fillMaxSize()) {
-                    if (devBannerVisible(BuildConfig.DEV_BUILD)) {
-                        DevBanner()
-                    }
-                    state.appNotice?.let { notice ->
-                        AppNoticeBanner(
-                            notice = notice,
-                            onDismiss = {
-                                state.appNoticeStore.dismiss(notice.id)
-                                state.appNotice = null
-                            },
+    CompositionLocalProvider(
+        LocalPermissionMissing provides
+            (listenerStatus == ListenerUiState.PERMISSION_MISSING || listenerStatus == ListenerUiState.NO_APPS),
+    ) {
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize(),
+            // Inicio and Portafolio stay composed next to each
+            // other so switching tabs never reloads from the DB
+            // (that reload painted a blank frame first).
+            beyondViewportPageCount = 1,
+            // The default snap spring crawls on this device's
+            // vendor scale; a short emphasized tween makes the
+            // release settle crisp instead of drifting.
+            flingBehavior =
+                PagerDefaults.flingBehavior(
+                    pagerState,
+                    snapAnimationSpec =
+                        tween(
+                            durationMillis = 260,
+                            easing = EmphasizedDecelerate,
+                        ),
+                ),
+        ) { page ->
+            val tab = RootTab.entries[page]
+            when (tab) {
+                // "Inicio" is the day's answer: the hero alone,
+                // with the capture states and the quiet empty line.
+                // The development banner belongs to Inicio only.
+                RootTab.INICIO ->
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        if (devBannerVisible(BuildConfig.DEV_BUILD)) {
+                            DevBanner()
+                        }
+                        state.appNotice?.let { notice ->
+                            AppNoticeBanner(
+                                notice = notice,
+                                onDismiss = {
+                                    state.appNoticeStore.dismiss(notice.id)
+                                    state.appNotice = null
+                                },
+                            )
+                        }
+                        HistoryScreen(
+                            status = listenerStatus,
+                            tab = HistoryTab.TODAY,
+                            role = role,
+                            speakerState = speakerState,
+                            peerName = peerName,
+                            announcingLocally = announcingLocally,
+                            speakerLinked = speakerLinked,
+                            displayBonded = displayBonded,
+                            displayLinked = displayLinked,
+                            connectingGraceExpired = state.accessSettingsOpened,
+                            localFallbackEnabled = localFallbackEnabled,
+                            selectedApps = selectedApps,
+                            hideBalance = state.hideBalance,
+                            onToggleHideBalance = state.toggleHideBalance,
+                            emailOnly = BuildConfig.LITE,
+                            onOpenNotificationSettings = onOpenNotificationSettings,
+                            onOpenApps = state.openApps,
+                            onOpenSettings = state.openSettings,
+                            onOpenPairing = state.openPairing,
+                            onSelectTab = state.selectRootTab,
+                            rise = state.rise,
+                            riseActive = state.riseTab == RootTab.INICIO,
                         )
                     }
+
+                // "Historial" lists incoming payments, newest
+                // first, with detail on tap.
+                RootTab.HISTORIAL ->
                     HistoryScreen(
                         status = listenerStatus,
-                        tab = HistoryTab.TODAY,
+                        tab = HistoryTab.ALL,
+                        loadAllowed = state.historyListAllowed,
                         role = role,
                         speakerState = speakerState,
                         peerName = peerName,
@@ -204,64 +241,35 @@ internal fun QrLibreHomePager(
                         selectedApps = selectedApps,
                         hideBalance = state.hideBalance,
                         onToggleHideBalance = state.toggleHideBalance,
-                        emailOnly = BuildConfig.LITE,
                         onOpenNotificationSettings = onOpenNotificationSettings,
                         onOpenApps = state.openApps,
                         onOpenSettings = state.openSettings,
                         onOpenPairing = state.openPairing,
-                        onSelectTab = state.selectRootTab,
-                        rise = state.rise,
-                        riseActive = state.riseTab == RootTab.INICIO,
                     )
-                }
 
-            // "Historial" lists incoming payments, newest
-            // first, with detail on tap.
-            RootTab.HISTORIAL ->
-                HistoryScreen(
-                    status = listenerStatus,
-                    tab = HistoryTab.ALL,
-                    loadAllowed = state.historyListAllowed,
-                    role = role,
-                    speakerState = speakerState,
-                    peerName = peerName,
-                    announcingLocally = announcingLocally,
-                    speakerLinked = speakerLinked,
-                    displayBonded = displayBonded,
-                    displayLinked = displayLinked,
-                    connectingGraceExpired = state.accessSettingsOpened,
-                    localFallbackEnabled = localFallbackEnabled,
-                    selectedApps = selectedApps,
-                    hideBalance = state.hideBalance,
-                    onToggleHideBalance = state.toggleHideBalance,
-                    onOpenNotificationSettings = onOpenNotificationSettings,
-                    onOpenApps = state.openApps,
-                    onOpenSettings = state.openSettings,
-                    onOpenPairing = state.openPairing,
-                )
+                RootTab.QR ->
+                    QrScreen(
+                        onOpenSettings = { state.dest = gearDestination(Dest.HISTORY) },
+                        share = breBShare,
+                        onShareConsumed = onShareConsumed,
+                    )
 
-            RootTab.QR ->
-                QrScreen(
-                    onOpenSettings = { state.dest = gearDestination(Dest.HISTORY) },
-                    share = breBShare,
-                    onShareConsumed = onShareConsumed,
-                )
-
-            RootTab.PORTAFOLIO ->
-                Column(modifier = Modifier.fillMaxSize()) {
-                    if (devBannerVisible(BuildConfig.DEV_BUILD)) {
-                        DevBanner()
+                RootTab.PORTAFOLIO ->
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        if (devBannerVisible(BuildConfig.DEV_BUILD)) {
+                            DevBanner()
+                        }
+                        PortafolioScreen(
+                            role = role,
+                            hideBalance = state.hideBalance,
+                            onToggleHideBalance = state.toggleHideBalance,
+                            rise = state.rise,
+                            riseActive = state.riseTab == RootTab.PORTAFOLIO,
+                            onSelectTab = state.selectRootTab,
+                            onOpenSettings = state.openSettings,
+                        )
                     }
-                    PortafolioScreen(
-                        role = role,
-                        hideBalance = state.hideBalance,
-                        onToggleHideBalance = state.toggleHideBalance,
-                        rise = state.rise,
-                        riseActive = state.riseTab == RootTab.PORTAFOLIO,
-                        onSelectTab = state.selectRootTab,
-                        onOpenSettings = state.openSettings,
-                    )
-                }
+            }
         }
     }
 }

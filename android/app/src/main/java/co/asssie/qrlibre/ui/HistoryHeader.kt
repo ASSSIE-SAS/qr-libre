@@ -1,8 +1,10 @@
+@file:Suppress("FunctionNaming", "ktlint:standard:function-naming") // Compose naming: composables use PascalCase.
+
 package co.asssie.qrlibre.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -36,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import co.asssie.qrlibre.R
+import co.asssie.qrlibre.data.preferences.ProfileStore
 
 /**
  * The title block of the screen: big "Historial" headline (only on the ALL
@@ -112,34 +117,92 @@ internal fun HistoryTitleRow(
             HistoryNoteChip()
         }
     } else {
-        Row(
+        HomeTitleRow(
+            onOpenSettings = onOpenSettings,
+            onOpenNotifications = {},
+            modifier = modifier,
+        )
+    }
+}
+
+/**
+ * The Inicio/Cuentas header: brand and profile chip together on the left and
+ * the notifications bell on the right, which opens the Historial tab.
+ */
+@Composable
+internal fun HomeTitleRow(
+    onOpenSettings: () -> Unit,
+    onOpenNotifications: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val settingsLabel = stringResource(R.string.settings_open)
+    val notificationsLabel = stringResource(R.string.notifications_open)
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val context = LocalContext.current
+        val fallbackName = stringResource(R.string.profile_default_name)
+        val profileName = accountHeaderName(ProfileStore(context).name()) ?: fallbackName
+        ProfileChip(
+            name = profileName,
+            settingsLabel = settingsLabel,
+            onClick = onOpenSettings,
+        )
+        Spacer(Modifier.weight(1f))
+        IconButton(
+            onClick = onOpenNotifications,
             modifier =
-                modifier
-                    .fillMaxWidth()
-                    .padding(top = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                Modifier
+                    .size(48.dp)
+                    .semantics {
+                        contentDescription = notificationsLabel
+                    },
         ) {
-            Box(modifier = Modifier.weight(1f)) {
-                HistoryNoteChip()
-            }
-            Spacer(Modifier.width(12.dp))
-            IconButton(
-                onClick = onOpenSettings,
-                modifier =
-                    Modifier
-                        .size(48.dp)
-                        .semantics {
-                            contentDescription = settingsLabel
-                        },
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_settings),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
+            Icon(
+                painter = painterResource(R.drawable.ic_bell),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(24.dp),
+            )
         }
+    }
+}
+
+@Composable
+private fun ProfileChip(
+    name: String,
+    settingsLabel: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier =
+            modifier
+                .clip(RoundedCornerShape(50))
+                .background(QrLibreColors.Card)
+                .clickable(onClickLabel = settingsLabel, onClick = onClick)
+                .semantics { contentDescription = settingsLabel }
+                .padding(start = 4.dp, top = 4.dp, end = 12.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ProfileAvatar(
+            name = name,
+            size = 36.dp,
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = name,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 150.dp),
+        )
     }
 }
 

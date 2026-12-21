@@ -1,6 +1,8 @@
 package co.asssie.qrlibre
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -46,7 +48,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : androidx.fragment.app.FragmentActivity() {
-
     private var notificationAccess by mutableStateOf(false)
     private var crashReport by mutableStateOf<String?>(null)
 
@@ -57,11 +58,12 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
 
     private fun applySystemBars(darkTheme: Boolean) {
         val scrim = qrLibreScrim(darkTheme)
-        val style = if (darkTheme) {
-            SystemBarStyle.dark(scrim)
-        } else {
-            SystemBarStyle.light(scrim, scrim)
-        }
+        val style =
+            if (darkTheme) {
+                SystemBarStyle.dark(scrim)
+            } else {
+                SystemBarStyle.light(scrim, scrim)
+            }
         enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 
@@ -122,7 +124,10 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
     }
 
     private fun openCrashReport(report: String) {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(CrashReport.issueUrl(report)))
+        getSystemService(ClipboardManager::class.java)?.setPrimaryClip(
+            ClipData.newPlainText(getString(R.string.crash_report_title), report),
+        )
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(CrashReport.COMMUNITY_URL))
         try {
             startActivity(intent)
         } catch (_: ActivityNotFoundException) {
@@ -206,11 +211,12 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
     private fun handleShare(intent: Intent?) {
         if (intent?.action != Intent.ACTION_SEND) return
         val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
-        val stream = IntentCompat.getParcelableExtra(
-            intent,
-            Intent.EXTRA_STREAM,
-            Uri::class.java,
-        )
+        val stream =
+            IntentCompat.getParcelableExtra(
+                intent,
+                Intent.EXTRA_STREAM,
+                Uri::class.java,
+            )
         if (stream == null && sharedText.isNullOrBlank()) return
 
         if (stream == null) {
@@ -218,22 +224,27 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             return
         }
         lifecycleScope.launch {
-            val decoded = withContext(Dispatchers.IO) {
-                decodeQrFromImage(this@MainActivity, stream)
-            }
+            val decoded =
+                withContext(Dispatchers.IO) {
+                    decodeQrFromImage(this@MainActivity, stream)
+                }
             publishShare(decoded, hadImage = true)
         }
     }
 
-    private fun publishShare(decoded: String?, hadImage: Boolean) {
+    private fun publishShare(
+        decoded: String?,
+        hadImage: Boolean,
+    ) {
         // The payload is never stored here: the QR tab shows the confirmation
         // (old code vs new code, then biometrics) before anything is saved.
         val outcome = breBShareOutcome(decoded, hadImage)
-        breBShare = BreBShare(
-            id = ++shareSequence,
-            outcome = outcome,
-            payload = decoded.takeIf { outcome == BreBShareOutcome.IMPORTED },
-        )
+        breBShare =
+            BreBShare(
+                id = ++shareSequence,
+                outcome = outcome,
+                payload = decoded.takeIf { outcome == BreBShareOutcome.IMPORTED },
+            )
     }
 
     private fun openNotificationSettings() {

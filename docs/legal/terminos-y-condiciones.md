@@ -7,11 +7,11 @@ La versión en español prevalece sobre cualquier traducción.
 
 ## 1. Aceptación
 
-Al marcar «Acepto» aceptas estos Términos y el Aviso de Privacidad, y autorizas el tratamiento de datos descrito en la Política de Tratamiento. La app guarda en el dispositivo la fecha y la versión del texto aceptado. Si cambia una finalidad del tratamiento, se te pedirá una nueva autorización. Puedes usar la app sin aceptar, pero entonces no se habilitan las funciones que envían datos (validación por correo).
+Al marcar «Acepto» aceptas estos Términos y el Aviso de Privacidad, y autorizas el tratamiento de datos descrito en la Política de Tratamiento. La app guarda en el dispositivo la fecha y la versión del texto aceptado. Si cambia una finalidad del tratamiento, se te pedirá una nueva autorización. Puedes usar la app sin aceptar, pero entonces no se habilitan las funciones que envían datos (cuenta personal y validación por correo).
 
 ## 2. Qué es QR Libre y qué no es
 
-QR Libre es una herramienta que lee las notificaciones de pago de las apps que tú eliges, muestra el monto, lo dice en voz alta y guarda un historial en tu teléfono. También puede leer las observaciones de pago de tu comercio cuando activas la validación por correo.
+QR Libre es una herramienta que lee las notificaciones de pago de las apps que tú eliges, muestra el monto, lo dice en voz alta y guarda un historial en tu teléfono. También puede crear una cuenta personal opcional con tu correo y nombre, y leer las observaciones de pago de tu comercio cuando activas la validación por correo con un correo de validación que puede ser distinto del de tu cuenta.
 
 **QR Libre no es un banco ni una pasarela de pago.** No mueve dinero, no confirma pagos ni consulta tu cuenta bancaria. Un aviso del banco no es un pago verificado: el dinero lo mueve el banco y la confirmación válida es la del banco.
 
@@ -28,10 +28,11 @@ Respecto del backend en `https://api.asssie.co`: solo está autorizado el uso po
 ## 5. Datos personales
 
 - El texto de tus notificaciones se queda en tu teléfono y no se envía a servidores.
-- Si activas la validación por correo, autorizas el tratamiento de tu correo y de tus observaciones según la Política de Tratamiento.
+- Si creas una cuenta personal, autorizas el tratamiento de tu correo personal, tu nombre y tu sesión revocable según la Política de Tratamiento; el avatar se guarda solo en tu teléfono y no se sube.
+- Si activas la validación por correo, autorizas el tratamiento de tu correo de validación y de tus observaciones según la Política de Tratamiento. Ese correo es un dato separado y se verifica con su propio código.
 - Si reenvías un aviso del banco, declaras que tienes base legal para hacerlo. Ese aviso puede contener datos de un tercero (el pagador). ASSSIE SAS trata esos datos **solo** para extraer el monto y la referencia, como **encargado** tuyo, y los suprime conforme a la política.
 - **Encargado del tratamiento.** Respecto de los datos de terceros que aparecen en los avisos reenviados, ASSSIE SAS actúa por cuenta e instrucción del comercio y se obliga a: (i) tratar los datos conforme a los principios legales; (ii) salvaguardar la seguridad de la base; y (iii) guardar confidencialidad (Decreto 1377 de 2013, artículo 25). Los subencargados (Cloudflare y Resend) se listan en la Política de Tratamiento.
-- **Retención.** El correo completo no se almacena. Las observaciones de pago se conservan 90 días. El correo y el token, mientras la validación esté activa y hasta 30 días después de revocarla.
+- **Retención.** El correo completo no se almacena. Las observaciones de pago se conservan 90 días. La cuenta personal (correo, nombre y sesión), mientras esté activa y hasta 30 días después de revocarla o cerrarla. El correo de validación y el token de dispositivo, mientras la validación esté activa y hasta 30 días después de revocarla.
 - **Tus derechos.** Conocer, actualizar, rectificar, suprimir, revocar la autorización y presentar quejas ante la SIC. Canal: hola@asssie.co, 300 520 4177.
 
 ## 6. Propiedad intelectual y servicio alojado

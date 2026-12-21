@@ -1,3 +1,5 @@
+@file:Suppress("FunctionNaming", "ktlint:standard:function-naming") // Compose naming.
+
 package co.asssie.qrlibre.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -6,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -21,7 +24,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.data.network.PAIRING_CODE_LENGTH
 import co.asssie.qrlibre.data.network.isValidEmail
@@ -53,11 +58,6 @@ internal fun EmailCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(
-                text = stringResource(R.string.validation_email_returning),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             OutlinedTextField(
                 value = email,
                 onValueChange = onEmailChange,
@@ -77,7 +77,7 @@ internal fun EmailCard(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 48.dp),
+                        .heightIn(min = 52.dp),
             ) {
                 Text(
                     stringResource(
@@ -120,16 +120,6 @@ internal fun CodeCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(
-                text = stringResource(R.string.validation_code_returning),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = stringResource(R.string.validation_code_spam_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             OutlinedTextField(
                 value = code,
                 onValueChange = onCodeChange,
@@ -137,14 +127,18 @@ internal fun CodeCard(
                 singleLine = true,
                 enabled = !busy,
                 textStyle =
-                    MaterialTheme.typography.bodyLarge.copy(
+                    MaterialTheme.typography.headlineSmall.copy(
                         fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 8.sp,
+                        textAlign = TextAlign.Center,
                     ),
                 keyboardOptions =
                     KeyboardOptions(
                         keyboardType = KeyboardType.Number,
                         imeAction = ImeAction.Done,
                     ),
+                keyboardActions = KeyboardActions(onDone = { onVerify() }),
                 modifier = Modifier.fillMaxWidth(),
             )
             Button(
@@ -153,7 +147,7 @@ internal fun CodeCard(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 48.dp),
+                        .heightIn(min = 52.dp),
             ) {
                 Text(
                     stringResource(
@@ -181,22 +175,23 @@ internal fun CodeCard(
                     Text(stringResource(R.string.validation_change_email))
                 }
             }
-            // The server answers the same whether or not it sent the email, so
-            // once the countdown ends, say what to try if nothing arrived.
-            if (resendRemaining == 0 && !sendLimitReached) {
-                Text(
-                    text = stringResource(R.string.validation_code_not_arrived),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (sendLimitReached) {
-                Text(
-                    text = stringResource(R.string.validation_otp_limit),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = QrLibreColors.DangerText,
-                )
-            }
+            Text(
+                text =
+                    stringResource(
+                        if (sendLimitReached) {
+                            R.string.validation_otp_limit
+                        } else {
+                            R.string.validation_code_spam_hint
+                        },
+                    ),
+                style = MaterialTheme.typography.bodySmall,
+                color =
+                    if (sendLimitReached) {
+                        QrLibreColors.DangerText
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+            )
         }
     }
 }
@@ -234,8 +229,11 @@ internal fun PairingCard(
                 singleLine = true,
                 enabled = !busy,
                 textStyle =
-                    MaterialTheme.typography.bodyLarge.copy(
+                    MaterialTheme.typography.headlineSmall.copy(
                         fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 4.sp,
+                        textAlign = TextAlign.Center,
                     ),
                 keyboardOptions =
                     KeyboardOptions(
@@ -251,7 +249,7 @@ internal fun PairingCard(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 48.dp),
+                        .heightIn(min = 52.dp),
             ) {
                 Text(
                     stringResource(

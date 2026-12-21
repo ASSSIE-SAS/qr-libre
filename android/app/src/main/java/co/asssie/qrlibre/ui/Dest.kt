@@ -10,6 +10,8 @@ package co.asssie.qrlibre.ui
 internal enum class Dest {
     HISTORY,
     SETTINGS,
+    ACCOUNT,
+    ACCOUNT_REGISTER,
     PAIRING,
     DISPLAY,
     APPS,
@@ -23,17 +25,21 @@ internal enum class Dest {
  * Destination reached by system back. A null result means the shell has
  * nothing older to show, so the activity is allowed to finish.
  */
-internal fun backDestination(current: Dest): Dest? = when (current) {
-    Dest.HISTORY -> null
-    Dest.PAIRING, Dest.DISPLAY, Dest.VALIDATION, Dest.LEGAL, Dest.DATA -> Dest.SETTINGS
-    Dest.SETTINGS, Dest.APPS, Dest.PRIVACY -> Dest.HISTORY
-}
+internal fun backDestination(current: Dest): Dest? =
+    when (current) {
+        Dest.HISTORY -> null
+        Dest.ACCOUNT_REGISTER -> Dest.ACCOUNT
+        Dest.PAIRING, Dest.DISPLAY, Dest.VALIDATION, Dest.LEGAL, Dest.DATA, Dest.ACCOUNT -> Dest.SETTINGS
+        Dest.SETTINGS, Dest.APPS, Dest.PRIVACY -> Dest.HISTORY
+    }
 
 /**
  * The gear is the single visible entry to Settings, so it always resolves to
  * that screen. Tapping it again cannot stack a second copy.
  */
-internal fun gearDestination(current: Dest): Dest = when (current) {
-    Dest.HISTORY, Dest.SETTINGS, Dest.PAIRING, Dest.DISPLAY, Dest.APPS, Dest.PRIVACY,
-    Dest.VALIDATION, Dest.LEGAL, Dest.DATA -> Dest.SETTINGS
-}
+internal fun gearDestination(current: Dest): Dest =
+    when (current) {
+        Dest.HISTORY, Dest.SETTINGS, Dest.ACCOUNT, Dest.ACCOUNT_REGISTER, Dest.PAIRING, Dest.DISPLAY,
+        Dest.APPS, Dest.PRIVACY, Dest.VALIDATION, Dest.LEGAL, Dest.DATA,
+        -> Dest.SETTINGS
+    }

@@ -10,6 +10,7 @@ import co.asssie.qrlibre.data.network.ObservationsResult
 import co.asssie.qrlibre.data.network.RevokeResult
 import co.asssie.qrlibre.data.network.SelfRevokeConfirmResult
 import co.asssie.qrlibre.data.network.SelfRevokeStartResult
+import co.asssie.qrlibre.data.network.UpdateEdition
 import okhttp3.mockwebserver.MockResponse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -150,12 +151,12 @@ class BackendClientAccountTest : BackendClientTestBase() {
             """{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":"","notice":{"id":"n1","text":"Estás usando una versión oficial de ASSSIE."}}"""
         server.enqueue(MockResponse().setResponseCode(200).setBody(body))
 
-        val info = client.appVersion()
+        val info = client.appVersion(UpdateEdition.FULL)
 
         assertEquals(AppNotice("n1", "Estás usando una versión oficial de ASSSIE."), info?.notice)
         val request = server.takeRequest()
         assertEquals("GET", request.method)
-        assertEquals("/v1/app/version", request.path)
+        assertEquals("/v1/app/version?edition=full", request.path)
     }
 
     @Test
@@ -165,7 +166,7 @@ class BackendClientAccountTest : BackendClientTestBase() {
                 """{"minimum_version":"0.8.0","latest_version":"0.8.15","update_url":"","message":""}""",
             ),
         )
-        assertNull(client.appVersion()?.notice)
+        assertNull(client.appVersion(UpdateEdition.FULL)?.notice)
     }
 
     @Test
@@ -178,7 +179,7 @@ class BackendClientAccountTest : BackendClientTestBase() {
             )
         for (body in bodies) {
             server.enqueue(MockResponse().setResponseCode(200).setBody(body))
-            assertNull(client.appVersion()?.notice)
+            assertNull(client.appVersion(UpdateEdition.FULL)?.notice)
         }
     }
 

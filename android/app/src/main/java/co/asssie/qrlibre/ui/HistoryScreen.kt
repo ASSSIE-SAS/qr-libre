@@ -184,11 +184,9 @@ internal fun HistoryScreen(
             }
         } else {
             item {
-                HistoryTitleRow(
-                    tab = tab,
-                    hasList = hasItems,
+                HomeTitleRow(
                     onOpenSettings = onOpenSettings,
-                    onClearRequested = { confirmClear = true },
+                    onOpenNotifications = { onSelectTab?.invoke(RootTab.HISTORIAL) },
                 )
             }
         }
@@ -202,8 +200,12 @@ internal fun HistoryScreen(
                 // Tabs fused on top of the hero card, Lemon style: the pills
                 // are tall and the card, drawn on top, rounds its corner over
                 // the inactive half while merging with the active one.
+                val showTabs =
+                    onSelectTab != null &&
+                        status != ListenerUiState.PERMISSION_MISSING &&
+                        status != ListenerUiState.NO_APPS
                 Box(modifier = Modifier.fillMaxWidth()) {
-                    if (onSelectTab != null) {
+                    if (showTabs) {
                         InicioPortafolioTabRow(
                             selected = RootTab.INICIO,
                             onSelect = onSelectTab,
@@ -214,7 +216,7 @@ internal fun HistoryScreen(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .padding(top = if (onSelectTab != null) TabsCardOverlap else 0.dp),
+                                .padding(top = if (showTabs) TabsCardOverlap else 0.dp),
                     ) {
                         when (historyHeroFor(role)) {
                             HistoryHero.SPEAKER ->
