@@ -1,3 +1,5 @@
+@file:Suppress("FunctionNaming", "ktlint:standard:function-naming") // Compose naming: composables use PascalCase.
+
 package co.asssie.qrlibre.ui
 
 import android.content.Context
@@ -44,6 +46,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import co.asssie.qrlibre.R
+import co.asssie.qrlibre.domain.DAVIPLATA_PACKAGE
+import co.asssie.qrlibre.domain.NEQUI_PACKAGE
 import java.util.Locale
 
 internal data class AppEntry(
@@ -242,6 +246,8 @@ internal fun SelectionSummary(count: Int) {
     }
 }
 
+private val hiddenAppPackages = setOf(NEQUI_PACKAGE, DAVIPLATA_PACKAGE)
+
 internal fun loadLaunchableApps(context: Context): List<AppEntry> {
     val pm = context.packageManager
     val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
@@ -255,6 +261,7 @@ internal fun loadLaunchableApps(context: Context): List<AppEntry> {
     }
 
     return byPackage.values
+        .filterNot { it.packageName in hiddenAppPackages }
         .map { applicationInfo ->
             val label =
                 runCatching {
