@@ -511,6 +511,8 @@
     <string name="settings_section_account">Mi cuenta</string>
     <string name="settings_account_detail">Foto, nombre y correo</string>
     <string name="account_change_photo">Cambiar imagen</string>
+    <string name="account_edit_name">Editar nombre</string>
+    <string name="account_edit_email">Editar correo</string>
     <string name="account_name_label">Nombre del negocio</string>
     <string name="account_email_linked">Correo vinculado</string>
     <string name="account_save">Guardar</string>

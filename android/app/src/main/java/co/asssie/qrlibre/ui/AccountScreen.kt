@@ -7,16 +7,22 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -29,8 +35,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import co.asssie.qrlibre.R
@@ -97,14 +108,38 @@ private fun AccountAvatarPicker(
     avatarKey: Int,
     onPick: () -> Unit,
 ) {
-    ProfileAvatar(
-        name = name.trim().ifEmpty { fallbackName },
-        size = AVATAR_SIZE_DP.dp,
-        avatarKey = avatarKey,
-        textStyle = MaterialTheme.typography.headlineLarge,
-    )
+    val changeLabel = stringResource(R.string.account_change_photo)
+    Box(
+        modifier =
+            Modifier
+                .clickable(onClickLabel = changeLabel, role = Role.Button, onClick = onPick)
+                .semantics { contentDescription = changeLabel },
+    ) {
+        ProfileAvatar(
+            name = name.trim().ifEmpty { fallbackName },
+            size = AVATAR_SIZE_DP.dp,
+            avatarKey = avatarKey,
+            textStyle = MaterialTheme.typography.headlineLarge,
+        )
+        Box(
+            modifier =
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(QrLibreColors.Card),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_edit),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
     TextButton(onClick = onPick) {
-        Text(stringResource(R.string.account_change_photo))
+        Text(changeLabel)
     }
 }
 
@@ -120,6 +155,14 @@ private fun AccountNameField(
         onValueChange = onNameChange,
         label = { Text(stringResource(R.string.account_name_label)) },
         placeholder = { Text(fallbackName) },
+        trailingIcon = {
+            Icon(
+                painter = painterResource(R.drawable.ic_edit),
+                contentDescription = stringResource(R.string.account_edit_name),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+        },
         singleLine = true,
         modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
     )
@@ -146,6 +189,14 @@ private fun AccountEmailField(
         value = email,
         onValueChange = onEmailChange,
         label = { Text(stringResource(R.string.settings_account_email)) },
+        trailingIcon = {
+            Icon(
+                painter = painterResource(R.drawable.ic_edit),
+                contentDescription = stringResource(R.string.account_edit_email),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+        },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
         modifier = Modifier.fillMaxWidth(),

@@ -494,6 +494,8 @@
     <string name="settings_section_account">我的账户</string>
     <string name="settings_account_detail">头像、名称和邮箱</string>
     <string name="account_change_photo">更换头像</string>
+    <string name="account_edit_name">编辑名称</string>
+    <string name="account_edit_email">编辑邮箱</string>
     <string name="account_name_label">店铺名称</string>
     <string name="account_email_linked">邮箱已绑定</string>
     <string name="account_save">保存</string>

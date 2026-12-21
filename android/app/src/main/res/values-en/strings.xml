@@ -503,6 +503,8 @@
     <string name="settings_section_account">My account</string>
     <string name="settings_account_detail">Photo, name and email</string>
     <string name="account_change_photo">Change photo</string>
+    <string name="account_edit_name">Edit name</string>
+    <string name="account_edit_email">Edit email</string>
     <string name="account_name_label">Business name</string>
     <string name="account_email_linked">Email linked</string>
     <string name="account_save">Save</string>
