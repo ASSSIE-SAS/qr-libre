@@ -12,14 +12,14 @@ Un proyecto de [ASSSIE SAS](https://www.asssie.co) · [asssie.co/qr-libre](https
 
 ## Descarga
 
-**Versión 0.8.16** · Android 8.0 o superior · no está en Play Store.
+**Versión 0.8.17** · Android 8.0 o superior · no está en Play Store.
 
 Hay dos ediciones y se instalan al lado, porque tienen paquetes distintos.
 
 - **Full** (`co.asssie.qrlibre`): la caja que escucha las notificaciones del teléfono y, si la activas, también anuncia los pagos que llegan por correo.
-  **[Descargar QR Libre 0.8.16](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.16-android/QR-Libre-0.8.16-signed.apk)**
+  **[Descargar QR Libre 0.8.17](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.17-android/QR-Libre-0.8.17-signed.apk)**
 - **Lite** (`co.asssie.qrlibre.lite`): solo pagos por correo. **No lee notificaciones** ni declara ese acceso, así que no muestra el aviso de acceso a datos sensibles.
-  **[Descargar QR Libre Lite 0.8.16](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.16-lite-android/QR-Libre-Lite-0.8.16-signed.apk)**
+  **[Descargar QR Libre Lite 0.8.17](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.17-lite-android/QR-Libre-Lite-0.8.17-signed.apk)**
 
 [Todas las versiones](https://github.com/ASSSIE-SAS/qr-libre/releases)
 
@@ -40,7 +40,9 @@ oficiales no están autorizadas a conectarse al API. Ver
 
 Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 
-> **0.8.16:** **Actualización dentro de la app:** avisa cuando hay una versión nueva, descarga el APK verificado desde `api.asssie.co` y lo instala con la confirmación de Android. **Cuenta personal opcional:** entra con tu correo y un código de 6 dígitos, edita tu nombre y avatar (el avatar queda en el teléfono). **Registro del comercio:** el correo de validación puede ser distinto del correo personal, con pantalla y textos más claros. Mejora la UX/UI de Mi cuenta y de Registro del comercio; corrige el arranque de `SpeakerService`.
+> **0.8.17:** **Actualización dentro de la app:** avisa cuando hay una versión nueva, descarga el APK verificado desde `api.asssie.co` y lo instala con la confirmación de Android. **Cuenta personal opcional:** entra con tu correo y un código de 6 dígitos, edita tu nombre y avatar (el avatar queda en el teléfono). **Registro del comercio:** el correo de validación puede ser distinto del correo personal, con pantalla y textos más claros. Mejora la UX/UI de Mi cuenta y de Registro del comercio; corrige el arranque de `SpeakerService`.
+>
+> **0.8.16:** validación de comprobantes QR/foto en la edición premium, OCR local con ML Kit, R8 full mode, resource shrinking y ofuscación.
 >
 > **0.8.15:** **Cuentas y Radar 4×1000.** Detecta tus cuentas de Bancolombia y Nequi a partir de avisos y correos, muestra lo recibido y las salidas del mes, estima el 4×1000 por cuenta y deja marcar una sola cuenta como exenta. **El parlante sincroniza al conectar:** recibe los totales de hoy, la semana y el mes y los pagos ya registrados en el celular principal (monto, hora y app; nunca el texto del aviso) y los muestra en Inicio, Cuentas e Historial; en Cuentas indica que las cuentas y el 4×1000 se ven en el celular principal. **Rediseño completo de la UX/UI** en Inicio, Cuentas, QR, Historial, Ajustes, Emparejamiento, Validación reforzada, Privacidad, Legal y onboarding (full en 4 pasos con Radar 4×1000; lite en 3). Las salidas de Bancolombia detectadas por correo se registran como débito con destinatario. Hereda las correcciones de 0.8.14.
 >
@@ -86,7 +88,7 @@ Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 > la notificación. Actualiza los dos teléfonos y vuelve a emparejar; una 0.5.1 no
 > puede hablar con una 0.6.0.
 
-Lo que sigue es lo que la versión 0.8.16 hace de verdad, y lo que deliberadamente no hace.
+Lo que sigue es lo que la versión 0.8.17 hace de verdad, y lo que deliberadamente no hace.
 
 ## Lo que resuelve
 
