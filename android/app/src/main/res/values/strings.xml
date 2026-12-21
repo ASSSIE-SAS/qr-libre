@@ -508,6 +508,15 @@
     <string name="settings_day_end_label">Final</string>
     <string name="settings_day_schedule_confirm">Listo</string>
     <string name="hero_week_summary">Esta semana: %1$s · %2$s</string>
+    <string name="settings_section_account">Mi cuenta</string>
+    <string name="settings_account_name_detail">Toca para cambiar el nombre del negocio</string>
+    <string name="settings_account_email">Correo</string>
+    <string name="settings_account_email_connected">Vinculado</string>
+    <string name="settings_account_email_unlinked">Sin vincular</string>
+    <string name="settings_account_name_dialog_title">Nombre del negocio</string>
+    <string name="settings_account_name_label">Nombre</string>
+    <string name="settings_account_name_hint">Ej. Tienda de Ana</string>
+    <string name="settings_account_name_save">Guardar</string>
     <string name="settings_section_daily">Uso diario</string>
     <string name="settings_section_devices">Dispositivos y validación</string>
     <string name="settings_section_legal">Legal y versión</string>

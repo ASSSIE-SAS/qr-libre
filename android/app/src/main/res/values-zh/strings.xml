@@ -491,6 +491,15 @@
     <string name="settings_day_end_label">结束</string>
     <string name="settings_day_schedule_confirm">完成</string>
     <string name="hero_week_summary">本周：%1$s · %2$s</string>
+    <string name="settings_section_account">我的账户</string>
+    <string name="settings_account_name_detail">点击更改店铺名称</string>
+    <string name="settings_account_email">邮箱</string>
+    <string name="settings_account_email_connected">已绑定</string>
+    <string name="settings_account_email_unlinked">未绑定</string>
+    <string name="settings_account_name_dialog_title">店铺名称</string>
+    <string name="settings_account_name_label">名称</string>
+    <string name="settings_account_name_hint">例如：安娜的店</string>
+    <string name="settings_account_name_save">保存</string>
     <string name="settings_section_daily">日常使用</string>
     <string name="settings_section_devices">设备与验证</string>
     <string name="settings_section_legal">法律与版本</string>

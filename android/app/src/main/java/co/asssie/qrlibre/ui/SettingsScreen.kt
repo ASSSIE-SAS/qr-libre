@@ -151,6 +151,13 @@ internal fun SettingsScreen(
                     bonded = displayId != null,
                 )
 
+            SettingsAccountSection(
+                showEmail = !isLite,
+                validationConnected = validationConnected,
+                validationAvailable = validationAvailable,
+                onOpenValidation = onOpenValidation,
+            )
+
             val dailyRows =
                 buildList<@Composable () -> Unit> {
                     if (isLite) {

@@ -14,7 +14,20 @@ internal class ProfileStore(
         context.applicationContext
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    fun name(): String? = prefs.getString(KEY_NAME, null)?.trim()?.takeIf { it.isNotEmpty() }
+    fun name(): String? =
+        prefs.getString(KEY_DISPLAY_NAME, null)?.trim()?.takeIf { it.isNotEmpty() }
+            ?: prefs.getString(KEY_NAME, null)?.trim()?.takeIf { it.isNotEmpty() }
+
+    fun setDisplayName(value: String) {
+        val clean = value.trim().take(MAX_NAME_CHARS)
+        val editor = prefs.edit()
+        if (clean.isBlank()) {
+            editor.remove(KEY_DISPLAY_NAME)
+        } else {
+            editor.putString(KEY_DISPLAY_NAME, clean)
+        }
+        editor.apply()
+    }
 
     fun rememberEmail(email: String) {
         val local =
@@ -35,6 +48,7 @@ internal class ProfileStore(
     private companion object {
         const val PREFS = "profile"
         const val KEY_NAME = "user_name"
+        const val KEY_DISPLAY_NAME = "display_name"
         const val MAX_NAME_CHARS = 40
     }
 }
