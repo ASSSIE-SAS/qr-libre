@@ -155,13 +155,6 @@ internal fun HomeTitleRow(
                 contentDescription = null,
                 modifier = Modifier.size(30.dp),
             )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
         }
         Spacer(Modifier.width(10.dp))
         val context = LocalContext.current
