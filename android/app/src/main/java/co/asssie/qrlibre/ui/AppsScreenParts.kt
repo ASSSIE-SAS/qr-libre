@@ -246,7 +246,7 @@ internal fun SelectionSummary(count: Int) {
     }
 }
 
-private val hiddenAppPackages = setOf(NEQUI_PACKAGE, DAVIPLATA_PACKAGE)
+private val selectableAppPackages = setOf(NEQUI_PACKAGE, DAVIPLATA_PACKAGE)
 
 internal fun loadLaunchableApps(context: Context): List<AppEntry> {
     val pm = context.packageManager
@@ -261,7 +261,7 @@ internal fun loadLaunchableApps(context: Context): List<AppEntry> {
     }
 
     return byPackage.values
-        .filterNot { it.packageName in hiddenAppPackages }
+        .filter { it.packageName in selectableAppPackages }
         .map { applicationInfo ->
             val label =
                 runCatching {
