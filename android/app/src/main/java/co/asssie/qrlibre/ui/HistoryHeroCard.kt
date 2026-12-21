@@ -67,17 +67,12 @@ internal fun HeroCard(
             PermissionCard(onOpenNotificationSettings = onOpenNotificationSettings)
 
         ListenerUiState.NO_APPS ->
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                topTabs?.invoke()
-                SetupCard(
-                    title = stringResource(R.string.apps_headline),
-                    body = stringResource(R.string.apps_explanation),
-                    actionLabel = stringResource(R.string.hero_no_apps_action),
-                    onAction = onOpenApps,
-                )
-            }
+            SetupCard(
+                title = stringResource(R.string.apps_headline),
+                body = stringResource(R.string.apps_explanation),
+                actionLabel = stringResource(R.string.hero_no_apps_action),
+                onAction = onOpenApps,
+            )
 
         ListenerUiState.CONNECTING ->
             if (showsHeroWhileConnecting(connectingGraceExpired)) {

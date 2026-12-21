@@ -202,7 +202,10 @@ internal fun HistoryScreen(
                 // Tabs fused on top of the hero card, Lemon style: the pills
                 // are tall and the card, drawn on top, rounds its corner over
                 // the inactive half while merging with the active one.
-                val showTabs = onSelectTab != null && status != ListenerUiState.PERMISSION_MISSING
+                val showTabs =
+                    onSelectTab != null &&
+                        status != ListenerUiState.PERMISSION_MISSING &&
+                        status != ListenerUiState.NO_APPS
                 Box(modifier = Modifier.fillMaxWidth()) {
                     if (showTabs) {
                         InicioPortafolioTabRow(

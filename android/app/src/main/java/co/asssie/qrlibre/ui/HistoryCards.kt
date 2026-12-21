@@ -70,7 +70,17 @@ internal fun SetupCard(
     actionLabel: String,
     onAction: () -> Unit,
 ) {
-    FlatCard {
+    Card(
+        modifier = Modifier,
+        shape = MaterialTheme.shapes.large,
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = null,
+    ) {
         Column(
             modifier =
                 Modifier
