@@ -139,7 +139,7 @@ private fun UpdateBrand() {
             painter = painterResource(R.drawable.by_asssie_mono),
             contentDescription = stringResource(R.string.brand_by_asssie),
             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant),
-            modifier = Modifier.height(14.dp),
+            modifier = Modifier.height(22.dp),
         )
     }
 }

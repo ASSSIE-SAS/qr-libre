@@ -429,7 +429,7 @@
     <string name="lite_onboarding_link_hint">Después de vincular, la app te muestra la dirección a la que reenvías los correos del banco.</string>
     <string name="update_title">Hay una nueva versión</string>
     <string name="update_dialog_title">Actualización disponible</string>
-    <string name="update_body">Hay una nueva versión de QR Libre (%1$s). Actualiza directamente desde la aplicación sin perder tus configuraciones.</string>
+    <string name="update_body">QR Libre %1$s ya está disponible. Actualiza desde la app sin perder tus datos.</string>
     <string name="update_notes_title">Novedades de esta versión</string>
     <string name="update_now">Actualizar ahora</string>
     <string name="update_download">Descargar</string>

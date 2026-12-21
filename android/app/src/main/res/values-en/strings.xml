@@ -423,7 +423,7 @@
     <string name="lite_onboarding_link_hint">After linking, the app shows the address you forward the bank emails to.</string>
     <string name="update_title">A new version is available</string>
     <string name="update_dialog_title">Update available</string>
-    <string name="update_body">A new version of QR Libre (%1$s) is available. Update directly from the app without losing your settings.</string>
+    <string name="update_body">QR Libre %1$s is available. Update from the app without losing your data.</string>
     <string name="update_notes_title">What\'s new in this version</string>
     <string name="update_now">Update now</string>
     <string name="update_download">Download</string>
