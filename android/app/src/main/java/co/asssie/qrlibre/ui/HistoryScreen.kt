@@ -184,11 +184,9 @@ internal fun HistoryScreen(
             }
         } else {
             item {
-                HistoryTitleRow(
-                    tab = tab,
-                    hasList = hasItems,
+                HomeTitleRow(
                     onOpenSettings = onOpenSettings,
-                    onClearRequested = { confirmClear = true },
+                    onOpenNotifications = { onSelectTab?.invoke(RootTab.HISTORIAL) },
                 )
             }
         }

@@ -208,11 +208,9 @@ internal fun PortafolioScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "header") {
-            HistoryTitleRow(
-                tab = HistoryTab.TODAY,
-                hasList = false,
+            HomeTitleRow(
                 onOpenSettings = onOpenSettings,
-                onClearRequested = {},
+                onOpenNotifications = { onSelectTab(RootTab.HISTORIAL) },
             )
         }
         item(key = "hero") {

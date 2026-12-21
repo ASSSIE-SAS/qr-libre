@@ -15,6 +15,7 @@
     <string name="history_headline_history">历史</string>
     <string name="history_note">已保存的通知，并非付款确认</string>
     <string name="profile_default_name">我的店铺</string>
+    <string name="notifications_open">通知</string>
     <string name="hero_listening">正在监听</string>
     <string name="hero_connecting">正在连接系统…</string>
     <string name="hero_connecting_body">权限已开启，但系统还没有连接服务。请在打开的页面里关闭后再重新开启。</string>

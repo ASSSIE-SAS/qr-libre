@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -121,43 +120,78 @@ internal fun HistoryTitleRow(
             HistoryNoteChip()
         }
     } else {
+        HomeTitleRow(
+            onOpenSettings = onOpenSettings,
+            onOpenNotifications = {},
+            modifier = modifier,
+        )
+    }
+}
+
+/**
+ * The Inicio/Cuentas header: brand and profile chip together on the left and
+ * the notifications bell on the right, which opens the Historial tab.
+ */
+@Composable
+internal fun HomeTitleRow(
+    onOpenSettings: () -> Unit,
+    onOpenNotifications: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val settingsLabel = stringResource(R.string.settings_open)
+    val notificationsLabel = stringResource(R.string.notifications_open)
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Row(
-            modifier =
-                modifier
-                    .fillMaxWidth()
-                    .padding(top = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_splash_logo),
-                    contentDescription = null,
-                    modifier = Modifier.size(30.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+            Image(
+                painter = painterResource(R.drawable.ic_splash_logo),
+                contentDescription = null,
+                modifier = Modifier.size(30.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.app_name),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        Spacer(Modifier.width(10.dp))
+        val context = LocalContext.current
+        val fallbackName = stringResource(R.string.profile_default_name)
+        val profileName =
+            if (DeviceTokenStore(context).hasToken()) {
+                ProfileStore(context).name() ?: fallbackName
+            } else {
+                fallbackName
             }
-            Spacer(Modifier.width(12.dp))
-            val context = LocalContext.current
-            val fallbackName = stringResource(R.string.profile_default_name)
-            val profileName =
-                if (DeviceTokenStore(context).hasToken()) {
-                    ProfileStore(context).name() ?: fallbackName
-                } else {
-                    fallbackName
-                }
-            ProfileChip(
-                name = profileName,
-                settingsLabel = settingsLabel,
-                onClick = onOpenSettings,
+        ProfileChip(
+            name = profileName,
+            settingsLabel = settingsLabel,
+            onClick = onOpenSettings,
+            modifier = Modifier.weight(1f),
+        )
+        IconButton(
+            onClick = onOpenNotifications,
+            modifier =
+                Modifier
+                    .size(48.dp)
+                    .semantics {
+                        contentDescription = notificationsLabel
+                    },
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_bell),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(24.dp),
             )
         }
     }
@@ -168,10 +202,11 @@ private fun ProfileChip(
     name: String,
     settingsLabel: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier =
-            Modifier
+            modifier
                 .clip(RoundedCornerShape(50))
                 .clickable(onClickLabel = settingsLabel, onClick = onClick)
                 .semantics { contentDescription = settingsLabel }
@@ -201,7 +236,7 @@ private fun ProfileChip(
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.widthIn(max = 112.dp),
+            modifier = Modifier.weight(1f),
         )
     }
 }
