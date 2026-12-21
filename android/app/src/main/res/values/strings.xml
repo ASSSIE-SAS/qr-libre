@@ -345,7 +345,7 @@
     <string name="validation_resend">Reenviar código</string>
     <string name="validation_resend_in">Reenviar en %1$d s</string>
     <string name="validation_change_email">Cambiar correo</string>
-    <string name="validation_operator_toggle">Usar un código de operador</string>
+    <string name="validation_operator_toggle">Usar código de operador</string>
     <string name="validation_email_toggle">Volver al correo</string>
     <string name="validation_email_invalid">Escribe un correo válido.</string>
     <string name="validation_email_unavailable">No se pudo enviar el código. Revisa internet e intenta de nuevo.</string>

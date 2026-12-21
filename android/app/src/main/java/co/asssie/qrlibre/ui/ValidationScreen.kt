@@ -1,15 +1,15 @@
+@file:Suppress("FunctionNaming", "ktlint:standard:function-naming") // Compose naming.
+
 package co.asssie.qrlibre.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -108,9 +108,12 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                         onCodeChange = state::updateCode,
                         onConnect = state::connect,
                     )
-                    TextButton(onClick = { state.changeOperatorMode(false) }) {
-                        Text(stringResource(R.string.validation_email_toggle))
-                    }
+                    Spacer(Modifier.height(10.dp))
+                    ValidationSecondaryButton(
+                        text = stringResource(R.string.validation_email_toggle),
+                        iconRes = R.drawable.ic_arrow_back,
+                        onClick = { state.changeOperatorMode(false) },
+                    )
                 } else if (state.codeSent) {
                     CodeCard(
                         email = state.email,
@@ -130,9 +133,12 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                         onEmailChange = state::updateEmail,
                         onSend = { state.sendCode(codeRequests) { codeRequests += 1 } },
                     )
-                    TextButton(onClick = { state.changeOperatorMode(true) }) {
-                        Text(stringResource(R.string.validation_operator_toggle))
-                    }
+                    Spacer(Modifier.height(10.dp))
+                    ValidationSecondaryButton(
+                        text = stringResource(R.string.validation_operator_toggle),
+                        iconRes = R.drawable.ic_key,
+                        onClick = { state.changeOperatorMode(true) },
+                    )
                 }
             } else {
                 ConnectedSummaryCard(
@@ -161,27 +167,19 @@ internal fun ValidationScreen(onBack: () -> Unit) {
                 )
             }
 
-            Spacer(Modifier.height(8.dp))
-            TextButton(
-                onClick = state::toggleHelp,
-                modifier = Modifier.fillMaxWidth(),
-                colors =
-                    ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            Spacer(Modifier.height(10.dp))
+            ValidationSecondaryButton(
+                text =
+                    stringResource(
+                        if (state.showHelp) {
+                            R.string.validation_help_hide
+                        } else {
+                            R.string.validation_help_show
+                        },
                     ),
-            ) {
-                Text(
-                    text =
-                        stringResource(
-                            if (state.showHelp) {
-                                R.string.validation_help_hide
-                            } else {
-                                R.string.validation_help_show
-                            },
-                        ),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
+                iconRes = R.drawable.ic_info,
+                onClick = state::toggleHelp,
+            )
             if (state.showHelp) {
                 Spacer(Modifier.height(12.dp))
                 HelpSection()
