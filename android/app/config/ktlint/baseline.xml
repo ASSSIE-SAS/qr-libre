@@ -1539,7 +1539,7 @@
         <error line="37" column="1" source="standard:no-unused-imports" />
         <error line="38" column="1" source="standard:no-unused-imports" />
         <error line="39" column="1" source="standard:no-unused-imports" />
-        <error line="67" column="14" source="standard:function-naming" />
+        <error line="64" column="14" source="standard:function-naming" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/QrScreenParts.kt">
         <error line="28" column="1" source="standard:no-consecutive-comments" />

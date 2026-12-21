@@ -66,6 +66,7 @@ internal class QrLibreAppState(
 
     var showOnboarding by mutableStateOf(initialShowOnboarding)
     var showUpdate by mutableStateOf(false)
+    var showReceiptChooser by mutableStateOf(false)
     var appNotice by mutableStateOf<AppNotice?>(null)
     var updateInfo by mutableStateOf<AppVersionInfo?>(null)
 
@@ -85,6 +86,7 @@ internal class QrLibreAppState(
     val openSettings: () -> Unit = { dest = gearDestination(Dest.HISTORY) }
     val openApps: () -> Unit = { dest = Dest.APPS }
     val openPairing: () -> Unit = { dest = Dest.PAIRING }
+    val openReceiptChooser: () -> Unit = { showReceiptChooser = true }
     val historyListAllowed: () -> Boolean = { settledTab == RootTab.HISTORIAL }
     val toggleHideBalance: () -> Unit = {
         val hidden = !hideBalance

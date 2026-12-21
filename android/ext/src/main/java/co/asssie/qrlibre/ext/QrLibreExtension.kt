@@ -20,6 +20,14 @@ interface ReceiptExtensionHost {
     suspend fun recentAlerts(): List<ReceiptAlert>
 }
 
+/** Localized copy for the receipt-validation entry points hosted by the core. */
+data class ReceiptEntryLabels(
+    val homeAction: String? = null,
+    val qrTitle: String? = null,
+    val qrDetail: String? = null,
+    val qrAction: String? = null,
+)
+
 /**
  * Loaded through ServiceLoader from the premium module. The public build has no
  * implementation, so the core never references premium code.
@@ -27,8 +35,20 @@ interface ReceiptExtensionHost {
 interface QrLibreExtension {
     val id: String
 
+    /** Localized labels for the optional receipt-validation entry points. */
     @Composable
-    fun ReceiptValidationEntry(host: ReceiptExtensionHost)
+    fun ReceiptEntryLabels(): ReceiptEntryLabels = ReceiptEntryLabels()
+
+    /**
+     * Floating receipt chooser and result dialog, hosted at the shell level so
+     * the chooser can overlay the whole app.
+     */
+    @Composable
+    fun ReceiptValidationOverlay(
+        host: ReceiptExtensionHost,
+        open: Boolean,
+        onDismiss: () -> Unit,
+    )
 
     /** Optional localized disclosure appended to the privacy page. */
     @Composable
