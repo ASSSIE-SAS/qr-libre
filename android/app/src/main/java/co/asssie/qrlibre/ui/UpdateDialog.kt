@@ -190,15 +190,20 @@ private fun UpdateActionsRow(
     actions: UpdateActions,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        UpdatePrimaryButton(info, state, forced, actions)
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            UpdatePrimaryButton(info, state, forced, actions)
+            if (!forced && canDismissUpdate(state, forced)) {
+                TextButton(onClick = actions.onDismiss) {
+                    Text(stringResource(R.string.update_later))
+                }
+            }
+        }
         if (state is UpdateUiState.Failed) {
             TextButton(onClick = actions.openBrowser) {
                 Text(stringResource(R.string.update_download_browser))
-            }
-        }
-        if (!forced && canDismissUpdate(state, forced)) {
-            TextButton(onClick = actions.onDismiss) {
-                Text(stringResource(R.string.update_later))
             }
         }
     }
