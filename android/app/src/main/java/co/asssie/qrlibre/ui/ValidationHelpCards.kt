@@ -1,3 +1,5 @@
+@file:Suppress("FunctionNaming", "ktlint:standard:function-naming") // Compose naming.
+
 package co.asssie.qrlibre.ui
 
 import androidx.compose.foundation.BorderStroke
@@ -8,12 +10,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -22,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -131,75 +137,108 @@ internal fun ValidationNotice(
 
 @Composable
 internal fun HelpSection() {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        validationSteps.forEachIndexed { index, step ->
-            ValidationStepCard(number = index + 1, step = step)
+    FlatCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
+        ) {
+            validationSteps.forEachIndexed { index, step ->
+                if (index > 0) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 14.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
+                }
+                ValidationStepRow(number = index + 1, step = step)
+            }
         }
-        Text(
-            text = stringResource(R.string.validation_token_title),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(top = 8.dp),
-        )
-        validationTokenPoints.forEach { point ->
-            Row(verticalAlignment = Alignment.Top) {
-                Box(
-                    modifier =
-                        Modifier
-                            .padding(top = 7.dp)
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(QrLibreColors.Lime),
+    }
+    Spacer(Modifier.height(10.dp))
+    ValidationTokenCard()
+}
+
+@Composable
+private fun ValidationTokenCard() {
+    FlatCard(
+        modifier = Modifier.fillMaxWidth(),
+        containerColor = QrLibreColors.LimeSoft,
+        contentColor = QrLibreColors.OnLimeSoft,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_key),
+                    contentDescription = null,
+                    tint = QrLibreColors.OnLimeSoft,
+                    modifier = Modifier.size(18.dp),
                 )
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(
-                    text = stringResource(point),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = stringResource(R.string.validation_token_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = QrLibreColors.OnLimeSoft,
                 )
+            }
+            validationTokenPoints.forEach { point ->
+                Row(verticalAlignment = Alignment.Top) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .padding(top = 6.dp)
+                                .size(5.dp)
+                                .clip(CircleShape)
+                                .background(QrLibreColors.OnLimeSoft),
+                    )
+                    Spacer(Modifier.width(9.dp))
+                    Text(
+                        text = stringResource(point),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = QrLibreColors.OnLimeSoft,
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-internal fun ValidationStepCard(
+private fun ValidationStepRow(
     number: Int,
     step: ValidationStep,
 ) {
-    FlatCard {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+    Row(verticalAlignment = Alignment.Top) {
+        Box(
+            modifier =
+                Modifier
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .background(QrLibreColors.LimeSoft),
+            contentAlignment = Alignment.Center,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(28.dp)
-                            .clip(CircleShape)
-                            .background(QrLibreColors.LimeSoft),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = number.toString(),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = QrLibreColors.OnLimeSoft,
-                    )
-                }
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    text = stringResource(step.title),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            Text(
+                text = number.toString(),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = QrLibreColors.OnLimeSoft,
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Text(
+                text = stringResource(step.title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
             Text(
                 text = stringResource(step.body),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
