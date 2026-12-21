@@ -202,8 +202,9 @@ internal fun HistoryScreen(
                 // Tabs fused on top of the hero card, Lemon style: the pills
                 // are tall and the card, drawn on top, rounds its corner over
                 // the inactive half while merging with the active one.
+                val showTabs = onSelectTab != null && status != ListenerUiState.PERMISSION_MISSING
                 Box(modifier = Modifier.fillMaxWidth()) {
-                    if (onSelectTab != null) {
+                    if (showTabs) {
                         InicioPortafolioTabRow(
                             selected = RootTab.INICIO,
                             onSelect = onSelectTab,
@@ -214,7 +215,7 @@ internal fun HistoryScreen(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .padding(top = if (onSelectTab != null) TabsCardOverlap else 0.dp),
+                                .padding(top = if (showTabs) TabsCardOverlap else 0.dp),
                     ) {
                         when (historyHeroFor(role)) {
                             HistoryHero.SPEAKER ->

@@ -64,12 +64,7 @@ internal fun HeroCard(
     }
     when (status) {
         ListenerUiState.PERMISSION_MISSING ->
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                topTabs?.invoke()
-                PermissionCard(onOpenNotificationSettings = onOpenNotificationSettings)
-            }
+            PermissionCard(onOpenNotificationSettings = onOpenNotificationSettings)
 
         ListenerUiState.NO_APPS ->
             Column(
@@ -107,7 +102,7 @@ internal fun HeroCard(
                     topTabs = topTabs,
                     onSelectTab = onSelectTab,
                     onOpenSettings = onOpenSettings,
-                            detailsExpanded = detailsExpanded,
+                    detailsExpanded = detailsExpanded,
                     onOpenDetails = onOpenDetails,
                 )
             } else {
@@ -140,7 +135,7 @@ internal fun HeroCard(
                 topTabs = topTabs,
                 onSelectTab = onSelectTab,
                 onOpenSettings = onOpenSettings,
-                    detailsExpanded = detailsExpanded,
+                detailsExpanded = detailsExpanded,
                 onOpenDetails = onOpenDetails,
             )
     }

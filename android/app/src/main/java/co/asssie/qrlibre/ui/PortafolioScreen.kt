@@ -86,6 +86,7 @@ internal fun PortafolioScreen(
     onOpenSettings: () -> Unit,
 ) {
     val context = LocalContext.current
+    val permissionMissing = LocalPermissionMissing.current
     val store = remember(context) { RadarStore(context) }
     val captureVersion by CaptureEvents.version.collectAsStateWithLifecycle()
     val configVersion by ConfigEvents.version.collectAsStateWithLifecycle()
@@ -219,16 +220,18 @@ internal fun PortafolioScreen(
             // and the card, drawn on top, rounds its corner over the inactive
             // half while merging with the active one.
             Box(modifier = Modifier.fillMaxWidth()) {
-                InicioPortafolioTabRow(
-                    selected = RootTab.PORTAFOLIO,
-                    onSelect = onSelectTab,
-                    modifier = Modifier.align(Alignment.TopCenter),
-                )
+                if (!permissionMissing) {
+                    InicioPortafolioTabRow(
+                        selected = RootTab.PORTAFOLIO,
+                        onSelect = onSelectTab,
+                        modifier = Modifier.align(Alignment.TopCenter),
+                    )
+                }
                 Column(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(top = TabsCardOverlap),
+                            .padding(top = if (permissionMissing) 0.dp else TabsCardOverlap),
                 ) {
                     PortafolioHero(
                         credits = loaded.monthCredits,
