@@ -509,7 +509,7 @@
     <string name="account_edit_email">Edit email</string>
     <string name="account_name_label">Name</string>
     <string name="account_email_linked">Email linked</string>
-    <string name="account_save">Save</string>
+    <string name="account_save">Save changes</string>
     <string name="account_saved">Saved</string>
     <string name="account_email_link">Link this email</string>
     <string name="settings_account_name_detail">Tap to change the business name</string>
@@ -521,6 +521,14 @@
     <string name="settings_account_name_hint">e.g. My shop</string>
     <string name="settings_account_name_save">Save</string>
     <string name="account_locked_notice">Sign in with your email to edit your account.</string>
+    <string name="account_locked_support">You can keep using Home, History and QR without an account.</string>
+    <string name="account_profile_section">Profile</string>
+    <string name="account_email_verified">Verified</string>
+    <string name="account_validation_helper">Receives bank notices. It can differ from your personal email.</string>
+    <string name="account_validation_linked">Linked</string>
+    <string name="account_logout_title">Sign out?</string>
+    <string name="account_logout_body">To sign in again you will need a new code sent to your personal email.</string>
+    <string name="account_logout_confirm">Sign out</string>
     <string name="account_email_account">Account email</string>
     <string name="account_email_validation">Validation email</string>
     <string name="account_email_validation_none">Not linked</string>

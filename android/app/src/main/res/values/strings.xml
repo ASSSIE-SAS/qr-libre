@@ -517,7 +517,7 @@
     <string name="account_edit_email">Editar correo</string>
     <string name="account_name_label">Nombre</string>
     <string name="account_email_linked">Correo vinculado</string>
-    <string name="account_save">Guardar</string>
+    <string name="account_save">Guardar cambios</string>
     <string name="account_saved">Guardado</string>
     <string name="account_email_link">Vincular este correo</string>
     <string name="settings_account_name_detail">Toca para cambiar el nombre del negocio</string>
@@ -529,6 +529,14 @@
     <string name="settings_account_name_hint">Ej. Tienda de Ana</string>
     <string name="settings_account_name_save">Guardar</string>
     <string name="account_locked_notice">Inicia sesión con tu correo para editar tu cuenta.</string>
+    <string name="account_locked_support">Puedes seguir usando Inicio, Historial y QR sin cuenta.</string>
+    <string name="account_profile_section">Perfil</string>
+    <string name="account_email_verified">Verificado</string>
+    <string name="account_validation_helper">Recibe los avisos del banco. Puede ser distinto de tu correo personal.</string>
+    <string name="account_validation_linked">Vinculado</string>
+    <string name="account_logout_title">¿Cerrar sesión?</string>
+    <string name="account_logout_body">Para volver a entrar necesitarás un código nuevo a tu correo personal.</string>
+    <string name="account_logout_confirm">Cerrar sesión</string>
     <string name="account_email_account">Correo de la cuenta</string>
     <string name="account_email_validation">Correo de validación</string>
     <string name="account_email_validation_none">Sin vincular</string>

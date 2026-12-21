@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -36,7 +37,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.attest.DeviceAttestation
 import co.asssie.qrlibre.data.network.BackendClient
@@ -181,12 +184,19 @@ private fun RegistrationCodeField(
         label = { Text(stringResource(R.string.account_register_code_label)) },
         singleLine = true,
         enabled = !state.busy,
-        textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
+        textStyle =
+            MaterialTheme.typography.headlineSmall.copy(
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 8.sp,
+                textAlign = TextAlign.Center,
+            ),
         keyboardOptions =
             KeyboardOptions(
                 keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Done,
             ),
+        keyboardActions = KeyboardActions(onDone = { onVerify() }),
         modifier = Modifier.fillMaxWidth(),
     )
     Button(
@@ -289,6 +299,10 @@ private fun AccountRegistrationForm(
             Spacer(Modifier.height(12.dp))
         }
         if (state.codeSent) {
+            LimeChip(
+                text = stringResource(R.string.validation_step_of, 2, 2),
+                modifier = Modifier.padding(bottom = 10.dp),
+            )
             RegistrationCodeCard(
                 state = state,
                 sendLimitReached = codeRequests >= OTP_SEND_LIMIT,

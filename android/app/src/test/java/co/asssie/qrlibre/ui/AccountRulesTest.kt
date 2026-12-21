@@ -75,6 +75,14 @@ class AccountRulesTest {
     }
 
     @Test
+    fun saveIsOnlyDirtyWhenTheNameChanges() {
+        assertFalse(accountNameDirty("Ana", "Ana"))
+        assertFalse(accountNameDirty(" Ana ", "Ana"))
+        assertFalse(accountNameDirty("   ", "Ana"))
+        assertTrue(accountNameDirty("Ana María", "Ana"))
+    }
+
+    @Test
     fun unauthorizedProfileLocksAccount() {
         assertTrue(accountLockedAfter(AccountProfileResult.Unauthorized))
         assertFalse(

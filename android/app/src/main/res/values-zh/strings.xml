@@ -500,7 +500,7 @@
     <string name="account_edit_email">编辑邮箱</string>
     <string name="account_name_label">名称</string>
     <string name="account_email_linked">邮箱已绑定</string>
-    <string name="account_save">保存</string>
+    <string name="account_save">保存更改</string>
     <string name="account_saved">已保存</string>
     <string name="account_email_link">绑定此邮箱</string>
     <string name="settings_account_name_detail">点击更改店铺名称</string>
@@ -512,6 +512,14 @@
     <string name="settings_account_name_hint">例如：安娜的店</string>
     <string name="settings_account_name_save">保存</string>
     <string name="account_locked_notice">请先用邮箱登录后再编辑账户。</string>
+    <string name="account_locked_support">没有账户也可以继续使用首页、历史记录和二维码。</string>
+    <string name="account_profile_section">个人资料</string>
+    <string name="account_email_verified">已验证</string>
+    <string name="account_validation_helper">接收银行通知，可以与个人邮箱不同。</string>
+    <string name="account_validation_linked">已绑定</string>
+    <string name="account_logout_title">退出登录？</string>
+    <string name="account_logout_body">再次登录需要向你的个人邮箱发送新的验证码。</string>
+    <string name="account_logout_confirm">退出登录</string>
     <string name="account_email_account">账户邮箱</string>
     <string name="account_email_validation">验证邮箱</string>
     <string name="account_email_validation_none">未绑定</string>

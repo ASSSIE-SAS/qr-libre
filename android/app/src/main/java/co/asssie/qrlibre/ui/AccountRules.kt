@@ -38,6 +38,12 @@ internal fun accountValidationEmail(profile: AccountProfile?): String? =
         ?.trim()
         ?.takeIf { it.isNotEmpty() }
 
+/** True when the typed name differs from the last saved name and is not blank. */
+internal fun accountNameDirty(
+    current: String,
+    saved: String,
+): Boolean = current.isNotBlank() && current.trim() != saved.trim()
+
 /** Whether the profile has a linked merchant email that can be unlinked. */
 internal fun accountHasLinkedMerchant(profile: AccountProfile?): Boolean = accountValidationEmail(profile) != null
 
@@ -66,7 +72,11 @@ internal class AccountScreenState(
     var profile by mutableStateOf<AccountProfile?>(null)
     var error by mutableStateOf<AccountProfileResult?>(null)
     var unlinkError by mutableStateOf(false)
-    var name by mutableStateOf(session?.displayName ?: profileStore.name().orEmpty())
+    private val initialName =
+        session?.displayName?.trim()?.takeIf { it.isNotEmpty() }
+            ?: profileStore.name().orEmpty()
+    var name by mutableStateOf(initialName)
+    private var savedName by mutableStateOf(initialName)
     var accountEmail by mutableStateOf(session?.email.orEmpty())
     var avatarKey by mutableStateOf(0)
     var busy by mutableStateOf(false)
@@ -77,6 +87,8 @@ internal class AccountScreenState(
         saved = false
         error = null
     }
+
+    fun canSaveName(): Boolean = session != null && !busy && accountNameDirty(name, savedName)
 
     fun onAvatarPicked() {
         avatarKey += 1
@@ -99,7 +111,7 @@ internal class AccountScreenState(
 
     fun saveName() {
         val current = session ?: return
-        if (busy || name.isBlank()) return
+        if (busy || !canSaveName()) return
         val clean = name.trim()
         busy = true
         saved = false
@@ -163,6 +175,7 @@ internal class AccountScreenState(
         val cleanName = loaded.displayName?.trim()?.takeIf { it.isNotEmpty() }
         if (cleanName != null) {
             name = cleanName
+            savedName = cleanName
             accountStore.updateDisplayName(cleanName)
             profileStore.setDisplayName(cleanName)
         }
