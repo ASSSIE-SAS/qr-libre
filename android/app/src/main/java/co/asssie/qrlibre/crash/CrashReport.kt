@@ -12,17 +12,23 @@ internal object CrashReport {
     const val MAX_BODY = 4_000
     const val COMMUNITY_URL = "https://chat.whatsapp.com/GMOSLnJEDTs5Z8kftsyPSX"
 
-    fun from(throwable: Throwable, appVersion: String, device: String, os: String): String {
+    fun from(
+        throwable: Throwable,
+        appVersion: String,
+        device: String,
+        os: String,
+    ): String {
         val frames = throwable.stackTrace.joinToString("\n") { "  at $it" }
-        val report = buildString {
-            appendLine("QR Libre crash report")
-            appendLine("App: $appVersion")
-            appendLine("Device: $device")
-            appendLine("OS: Android $os")
-            appendLine("Error: ${throwable::class.java.name}")
-            appendLine("Stack:")
-            append(frames)
-        }
+        val report =
+            buildString {
+                appendLine("QR Libre crash report")
+                appendLine("App: $appVersion")
+                appendLine("Device: $device")
+                appendLine("OS: Android $os")
+                appendLine("Error: ${throwable::class.java.name}")
+                appendLine("Stack:")
+                append(frames)
+            }
         return report.take(MAX_BODY)
     }
 }
