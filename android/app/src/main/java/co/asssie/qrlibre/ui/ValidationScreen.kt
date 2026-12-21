@@ -40,13 +40,19 @@ internal fun ValidationScreen(onBack: () -> Unit) {
     val state =
         remember(context) {
             ValidationScreenState(context, scope).apply {
-                if (device == null && email.isBlank()) email = accountEmail(context)
+                if (device == null &&
+                    email.isBlank() &&
+                    validationMode(accountSession != null) == ValidationMode.LEGACY
+                ) {
+                    email = accountEmail(context)
+                }
             }
         }
     // The backend refuses a fourth code inside its window; this keeps the
     // owner from tapping into a silent no-op and explains why.
     var codeRequests by rememberSaveable { mutableStateOf(0) }
 
+    LaunchedEffect(Unit) { state.refreshAccountSession() }
     LaunchedEffect(state.device) { state.refreshIngestAddress() }
     LaunchedEffect(state.resendRemaining) { state.tickResend() }
 

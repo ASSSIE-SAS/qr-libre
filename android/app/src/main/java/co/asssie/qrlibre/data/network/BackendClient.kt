@@ -12,7 +12,8 @@ import java.net.URL
  * Minimal read-only HTTPS client. It never logs the token or the code, follows
  * no redirects, and sends the code in the body instead of the URL.
  */
-internal class BackendClient(
+@Suppress("TooManyFunctions")
+internal open class BackendClient(
     private val baseUrl: String = BACKEND_BASE_URL,
     private val signer: RequestSigner? = null,
 ) {
@@ -70,10 +71,203 @@ internal class BackendClient(
         return pairResponse(response)
     }
 
+    /** Starts passwordless account registration or login with a personal email. */
+    open fun requestAccountCode(email: String): RequestCodeResult {
+        val normalized = email.trim().lowercase()
+        if (!isValidEmail(normalized)) return RequestCodeResult.InvalidEmail
+        val body = JSONObject().put("email", normalized).toString()
+        val response = request("POST", "/v1/account/start", body = body)
+        return requestCodeResult(response)
+    }
+
+    /** Exchanges the six-digit account code for a `qru_` session token. */
+    open fun verifyAccountCode(
+        email: String,
+        code: String,
+    ): AccountVerifyResult {
+        val normalizedEmail = email.trim().lowercase()
+        val normalizedCode = code.trim()
+        if (!isValidEmail(normalizedEmail) || !isSixDigitCode(normalizedCode)) {
+            return AccountVerifyResult.InvalidCode
+        }
+        val body =
+            JSONObject()
+                .put("email", normalizedEmail)
+                .put("code", normalizedCode)
+                .toString()
+        val response = request("POST", "/v1/account/verify", body = body)
+        return when (response.code) {
+            201 -> parseAccountSession(response.body)
+            400, 401, 422 -> AccountVerifyResult.InvalidCode
+            HTTP_UPGRADE_REQUIRED -> AccountVerifyResult.UpgradeRequired
+            HTTP_TOO_MANY_REQUESTS -> AccountVerifyResult.RateLimited(response.retryAfterSeconds())
+            else -> AccountVerifyResult.Unavailable
+        }
+    }
+
+    /** Reads the account profile and its linked validation merchant, if any. */
+    fun accountMe(token: String): AccountProfileResult {
+        val response = request("GET", "/v1/account/me", token = token)
+        return accountProfileResponse(response)
+    }
+
+    /** Updates the account display name on the server. */
+    fun updateAccountName(
+        token: String,
+        displayName: String,
+    ): AccountProfileResult {
+        val body = JSONObject().put("display_name", displayName.trim().take(80)).toString()
+        val response = request("PUT", "/v1/account/me", token = token, body = body)
+        return accountProfileResponse(response)
+    }
+
+    /** Revokes the current account session token on the server. */
+    fun logoutAccount(token: String): Boolean {
+        if (token.isBlank()) return false
+        val response = request("POST", "/v1/account/logout", token = token)
+        return response.code == 204 || response.code == 401
+    }
+
+    /** Unlinks the business merchant from the account. */
+    fun unlinkMerchant(accountToken: String): AccountActionResult {
+        if (accountToken.isBlank()) return AccountActionResult.Unavailable
+        val response = request("DELETE", "/v1/account/merchant", token = accountToken)
+        return when (response.code) {
+            204 -> AccountActionResult.Done
+            401 -> AccountActionResult.Unauthorized
+            else -> AccountActionResult.Unavailable
+        }
+    }
+
+    /** Sends a validation code to the business email of an authenticated account. */
+    fun requestMerchantCode(
+        accountToken: String,
+        email: String,
+    ): RequestCodeResult {
+        val normalized = email.trim().lowercase()
+        if (accountToken.isBlank() || !isValidEmail(normalized)) {
+            return if (accountToken.isBlank()) {
+                RequestCodeResult.Unavailable
+            } else {
+                RequestCodeResult.InvalidEmail
+            }
+        }
+        val body = JSONObject().put("email", normalized).toString()
+        val response =
+            request(
+                "POST",
+                "/v1/account/merchants/start",
+                token = accountToken,
+                body = body,
+            )
+        return requestCodeResult(response)
+    }
+
+    /** Verifies the business email code and links the merchant to the account. */
+    fun verifyMerchantCode(
+        accountToken: String,
+        email: String,
+        code: String,
+        deviceLabel: String,
+    ): PairResult {
+        val normalizedEmail = email.trim().lowercase()
+        val normalizedCode = code.trim()
+        if (accountToken.isBlank() ||
+            !isValidEmail(normalizedEmail) ||
+            !isSixDigitCode(normalizedCode)
+        ) {
+            return PairResult.InvalidCode
+        }
+        val body =
+            JSONObject()
+                .put("email", normalizedEmail)
+                .put("code", normalizedCode)
+                .put("device_label", deviceLabel.take(80))
+                .toString()
+        val response =
+            request(
+                "POST",
+                "/v1/account/merchants/verify",
+                token = accountToken,
+                body = body,
+            )
+        return pairResponse(response)
+    }
+
+    private fun requestCodeResult(response: Response): RequestCodeResult =
+        when (response.code) {
+            202 -> RequestCodeResult.Sent
+            409 -> RequestCodeResult.Conflict
+            503 -> RequestCodeResult.Disabled
+            HTTP_UPGRADE_REQUIRED -> RequestCodeResult.UpgradeRequired
+            HTTP_TOO_MANY_REQUESTS -> RequestCodeResult.RateLimited(response.retryAfterSeconds())
+            else -> RequestCodeResult.Unavailable
+        }
+
+    private fun accountProfileResponse(response: Response): AccountProfileResult =
+        when (response.code) {
+            200 -> parseAccountProfile(response.body)
+            401 -> AccountProfileResult.Unauthorized
+            409 -> AccountProfileResult.Conflict
+            HTTP_UPGRADE_REQUIRED -> AccountProfileResult.UpgradeRequired
+            else -> AccountProfileResult.Unavailable
+        }
+
+    private fun parseAccountSession(body: String): AccountVerifyResult =
+        try {
+            val json = JSONObject(body)
+            val accountId = json.string("account_id")
+            val email = json.string("email")
+            val token = json.string("token")
+            val displayName = json.string("display_name").trim().takeIf { it.isNotEmpty() }
+            if (accountId.isBlank() || email.isBlank() || token.isBlank()) {
+                AccountVerifyResult.Unavailable
+            } else {
+                AccountVerifyResult.Success(
+                    AccountSession(accountId, email, token, displayName),
+                )
+            }
+        } catch (_: JSONException) {
+            AccountVerifyResult.Unavailable
+        }
+
+    private fun parseAccountProfile(body: String): AccountProfileResult =
+        try {
+            val json = JSONObject(body)
+            val accountId = json.string("account_id")
+            val email = json.string("email")
+            if (accountId.isBlank() || email.isBlank()) {
+                AccountProfileResult.Unavailable
+            } else {
+                AccountProfileResult.Success(
+                    AccountProfile(
+                        accountId = accountId,
+                        email = email,
+                        displayName =
+                            json.string("display_name").trim().takeIf { it.isNotEmpty() },
+                        merchant = parseAccountMerchant(json),
+                    ),
+                )
+            }
+        } catch (_: JSONException) {
+            AccountProfileResult.Unavailable
+        }
+
+    private fun parseAccountMerchant(json: JSONObject): AccountMerchant? {
+        if (json.isNull("merchant")) return null
+        val item = json.optJSONObject("merchant")
+        val id = item?.string("id").orEmpty()
+        val email = item?.string("email").orEmpty()
+        return if (id.isBlank() || email.isBlank()) null else AccountMerchant(id, email)
+    }
+
+    private fun isSixDigitCode(value: String): Boolean = value.length == 6 && value.all { it in '0'..'9' }
+
     private fun pairResponse(response: Response): PairResult =
         when (response.code) {
             201 -> parseDevice(response.body)
             400, 401, 422 -> PairResult.InvalidCode
+            409 -> PairResult.Conflict
             HTTP_UPGRADE_REQUIRED -> PairResult.UpgradeRequired
             HTTP_TOO_MANY_REQUESTS -> PairResult.RateLimited(response.retryAfterSeconds())
             else -> PairResult.Unavailable

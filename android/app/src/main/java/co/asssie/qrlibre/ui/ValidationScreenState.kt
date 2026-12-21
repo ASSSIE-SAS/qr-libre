@@ -7,13 +7,33 @@ import androidx.compose.runtime.setValue
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.attest.DeviceAttestation
 import co.asssie.qrlibre.data.network.BackendClient
+import co.asssie.qrlibre.data.network.PairResult
 import co.asssie.qrlibre.data.persistence.EmailObservationsDb
+import co.asssie.qrlibre.data.preferences.AccountTokenStore
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.email.EmailWatchSetting
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+
+internal enum class ValidationMode {
+    ACCOUNT,
+    LEGACY,
+}
+
+internal fun validationMode(hasAccount: Boolean) = if (hasAccount) ValidationMode.ACCOUNT else ValidationMode.LEGACY
+
+/** Resource of the user-facing error for a pairing/merchant verify result. */
+internal fun validationPairErrorRes(result: PairResult): Int? =
+    when (result) {
+        is PairResult.Success -> null
+        PairResult.InvalidCode -> R.string.validation_code_invalid
+        PairResult.Conflict -> R.string.validation_merchant_conflict
+        PairResult.UpgradeRequired -> R.string.validation_upgrade_required
+        is PairResult.RateLimited -> null
+        PairResult.Unavailable -> R.string.validation_network
+    }
 
 /**
  * State and actions of [ValidationScreen]: the pairing/email flow, the manual
@@ -25,10 +45,12 @@ internal class ValidationScreenState(
     val scope: CoroutineScope,
 ) {
     val tokenStore = DeviceTokenStore(context)
+    val accountStore = AccountTokenStore(context)
     val observationsDb = EmailObservationsDb.get(context)
     val client = BackendClient(signer = DeviceAttestation(context))
 
     var device by mutableStateOf(tokenStore.load())
+    var accountSession by mutableStateOf(accountStore.load())
     var code by mutableStateOf("")
     var email by mutableStateOf("")
     var otp by mutableStateOf("")
@@ -42,6 +64,11 @@ internal class ValidationScreenState(
     var feedback by mutableStateOf<String?>(null)
     var showHelp by mutableStateOf(false)
     var confirmLocalDelete by mutableStateOf(false)
+
+    /** Refreshes the account session when the screen enters. */
+    fun refreshAccountSession() {
+        accountSession = accountStore.load()
+    }
 
     /** Reads the forwarding address for the stored token, if any. */
     suspend fun refreshIngestAddress() {

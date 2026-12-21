@@ -54,6 +54,16 @@ internal class ProfileStore(
 
     fun avatarFile(): File = File(appContext.filesDir, AVATAR_FILE)
 
+    /** Drops cached account name and email but keeps the local avatar. */
+    fun clearAccountCache() {
+        prefs
+            .edit()
+            .remove(KEY_DISPLAY_NAME)
+            .remove(KEY_NAME)
+            .remove(KEY_EMAIL)
+            .apply()
+    }
+
     fun clear() {
         prefs.edit().clear().apply()
         avatarFile().delete()

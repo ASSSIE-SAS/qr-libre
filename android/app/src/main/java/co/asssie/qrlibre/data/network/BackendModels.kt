@@ -115,6 +115,9 @@ internal sealed interface PairResult {
 
     object InvalidCode : PairResult
 
+    /** HTTP 409: the merchant belongs to another account or the account already has one. */
+    object Conflict : PairResult
+
     object UpgradeRequired : PairResult
 
     data class RateLimited(
@@ -128,6 +131,9 @@ internal sealed interface RequestCodeResult {
     object Sent : RequestCodeResult
 
     object InvalidEmail : RequestCodeResult
+
+    /** HTTP 409: the account already has a different linked merchant. */
+    object Conflict : RequestCodeResult
 
     object Disabled : RequestCodeResult
 
@@ -222,4 +228,64 @@ internal sealed interface ConsentResult {
     object Unauthorized : ConsentResult
 
     object Unavailable : ConsentResult
+}
+
+/** Personal account session returned by `POST /v1/account/verify`. */
+internal data class AccountSession(
+    val accountId: String,
+    val email: String,
+    val token: String,
+    val displayName: String?,
+)
+
+/** Business (validation) email linked to a personal account. */
+internal data class AccountMerchant(
+    val id: String,
+    val email: String,
+)
+
+/** Account profile returned by `GET/PUT /v1/account/me`. */
+internal data class AccountProfile(
+    val accountId: String,
+    val email: String,
+    val displayName: String?,
+    val merchant: AccountMerchant?,
+)
+
+internal sealed interface AccountVerifyResult {
+    data class Success(
+        val session: AccountSession,
+    ) : AccountVerifyResult
+
+    object InvalidCode : AccountVerifyResult
+
+    data class RateLimited(
+        val retryAfterSeconds: Long?,
+    ) : AccountVerifyResult
+
+    object UpgradeRequired : AccountVerifyResult
+
+    object Unavailable : AccountVerifyResult
+}
+
+internal sealed interface AccountProfileResult {
+    data class Success(
+        val profile: AccountProfile,
+    ) : AccountProfileResult
+
+    object Unauthorized : AccountProfileResult
+
+    object UpgradeRequired : AccountProfileResult
+
+    object Unavailable : AccountProfileResult
+
+    object Conflict : AccountProfileResult
+}
+
+internal sealed interface AccountActionResult {
+    object Done : AccountActionResult
+
+    object Unauthorized : AccountActionResult
+
+    object Unavailable : AccountActionResult
 }

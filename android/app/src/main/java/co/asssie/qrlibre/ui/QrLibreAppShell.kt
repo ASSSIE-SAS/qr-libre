@@ -141,6 +141,13 @@ internal fun QrLibreAppShell(
                                 state.validationParent = Dest.ACCOUNT
                                 state.requestValidation()
                             },
+                            onOpenRegister = { state.dest = Dest.ACCOUNT_REGISTER },
+                        )
+
+                    Dest.ACCOUNT_REGISTER ->
+                        AccountRegistrationScreen(
+                            onBack = { backDestination(Dest.ACCOUNT_REGISTER)?.let { state.dest = it } },
+                            onRegistered = { state.dest = Dest.ACCOUNT },
                         )
 
                     Dest.DATA ->

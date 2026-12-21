@@ -78,7 +78,7 @@ internal fun SettingsAccountProfileRow(
 internal fun SettingsAccountSection(onOpenAccount: () -> Unit) {
     val context = LocalContext.current
     val fallbackName = stringResource(R.string.profile_default_name)
-    val name = remember(context) { ProfileStore(context).name() } ?: fallbackName
+    val name = accountHeaderName(remember(context) { ProfileStore(context).name() }) ?: fallbackName
     SettingsSectionCard(
         title = stringResource(R.string.settings_section_account),
         rows =

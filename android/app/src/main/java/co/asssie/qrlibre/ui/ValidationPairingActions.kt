@@ -35,8 +35,17 @@ internal fun ValidationScreenState.sendCode(
     busy = true
     error = null
     feedback = null
+    val session = accountSession
+    val mode = validationMode(session != null)
     scope.launch {
-        val result = withContext(Dispatchers.IO) { client.requestPairingCode(normalized) }
+        val result =
+            withContext(Dispatchers.IO) {
+                when (mode) {
+                    ValidationMode.ACCOUNT ->
+                        client.requestMerchantCode(session?.token.orEmpty(), normalized)
+                    ValidationMode.LEGACY -> client.requestPairingCode(normalized)
+                }
+            }
         busy = false
         when (result) {
             RequestCodeResult.Sent -> {
@@ -48,6 +57,9 @@ internal fun ValidationScreenState.sendCode(
 
             RequestCodeResult.InvalidEmail ->
                 error = context.getString(R.string.validation_email_invalid)
+
+            RequestCodeResult.Conflict ->
+                error = context.getString(R.string.validation_account_has_merchant)
 
             RequestCodeResult.Disabled ->
                 error = context.getString(R.string.validation_email_disabled)
@@ -74,10 +86,16 @@ internal fun ValidationScreenState.verifyCode() {
     busy = true
     error = null
     feedback = null
+    val session = accountSession
+    val mode = validationMode(session != null)
     scope.launch {
         val result =
             withContext(Dispatchers.IO) {
-                client.verifyPairingCode(normalizedEmail, otp, Build.MODEL)
+                when (mode) {
+                    ValidationMode.ACCOUNT ->
+                        client.verifyMerchantCode(session?.token.orEmpty(), normalizedEmail, otp, Build.MODEL)
+                    ValidationMode.LEGACY -> client.verifyPairingCode(normalizedEmail, otp, Build.MODEL)
+                }
             }
         when (result) {
             is PairResult.Success -> {
@@ -102,7 +120,9 @@ internal fun ValidationScreenState.verifyCode() {
                     return@launch
                 }
                 device = stored
-                ProfileStore(context).rememberEmail(normalizedEmail)
+                if (shouldRememberLegacyValidationEmail(hasAccount = session != null)) {
+                    ProfileStore(context).rememberEmail(normalizedEmail)
+                }
                 codeSent = false
                 otp = ""
                 val synced =
@@ -143,24 +163,17 @@ internal fun ValidationScreenState.verifyCode() {
                 }
             }
 
-            PairResult.InvalidCode -> {
-                busy = false
-                error = context.getString(R.string.validation_code_invalid)
-            }
-
-            PairResult.UpgradeRequired -> {
-                busy = false
-                error = context.getString(R.string.validation_upgrade_required)
-            }
-
             is PairResult.RateLimited -> {
                 busy = false
                 error = rateLimitedMessage(context, result.retryAfterSeconds)
             }
 
-            PairResult.Unavailable -> {
+            else -> {
                 busy = false
-                error = context.getString(R.string.validation_network)
+                error =
+                    context.getString(
+                        validationPairErrorRes(result) ?: R.string.validation_network,
+                    )
             }
         }
     }
@@ -204,7 +217,9 @@ internal fun ValidationScreenState.connect() {
                     return@launch
                 }
                 device = stored
-                ProfileStore(context).clear()
+                if (validationMode(accountSession != null) == ValidationMode.LEGACY) {
+                    ProfileStore(context).clear()
+                }
                 code = ""
                 operatorMode = false
                 val synced =
@@ -245,24 +260,17 @@ internal fun ValidationScreenState.connect() {
                 }
             }
 
-            PairResult.InvalidCode -> {
-                busy = false
-                error = context.getString(R.string.validation_code_invalid)
-            }
-
-            PairResult.UpgradeRequired -> {
-                busy = false
-                error = context.getString(R.string.validation_upgrade_required)
-            }
-
             is PairResult.RateLimited -> {
                 busy = false
                 error = rateLimitedMessage(context, result.retryAfterSeconds)
             }
 
-            PairResult.Unavailable -> {
+            else -> {
                 busy = false
-                error = context.getString(R.string.validation_network)
+                error =
+                    context.getString(
+                        validationPairErrorRes(result) ?: R.string.validation_network,
+                    )
             }
         }
     }

@@ -11,6 +11,7 @@ internal enum class Dest {
     HISTORY,
     SETTINGS,
     ACCOUNT,
+    ACCOUNT_REGISTER,
     PAIRING,
     DISPLAY,
     APPS,
@@ -27,6 +28,7 @@ internal enum class Dest {
 internal fun backDestination(current: Dest): Dest? =
     when (current) {
         Dest.HISTORY -> null
+        Dest.ACCOUNT_REGISTER -> Dest.ACCOUNT
         Dest.PAIRING, Dest.DISPLAY, Dest.VALIDATION, Dest.LEGAL, Dest.DATA, Dest.ACCOUNT -> Dest.SETTINGS
         Dest.SETTINGS, Dest.APPS, Dest.PRIVACY -> Dest.HISTORY
     }
@@ -37,7 +39,7 @@ internal fun backDestination(current: Dest): Dest? =
  */
 internal fun gearDestination(current: Dest): Dest =
     when (current) {
-        Dest.HISTORY, Dest.SETTINGS, Dest.ACCOUNT, Dest.PAIRING, Dest.DISPLAY, Dest.APPS,
-        Dest.PRIVACY, Dest.VALIDATION, Dest.LEGAL, Dest.DATA,
+        Dest.HISTORY, Dest.SETTINGS, Dest.ACCOUNT, Dest.ACCOUNT_REGISTER, Dest.PAIRING, Dest.DISPLAY,
+        Dest.APPS, Dest.PRIVACY, Dest.VALIDATION, Dest.LEGAL, Dest.DATA,
         -> Dest.SETTINGS
     }

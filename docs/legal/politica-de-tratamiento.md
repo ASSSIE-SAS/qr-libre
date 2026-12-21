@@ -31,19 +31,20 @@ ASSSIE SAS aplica los principios de legalidad, finalidad, libertad, veracidad, t
 | Contexto | Datos | Finalidad | ¿Sale del teléfono? |
 |---|---|---|---|
 | Uso local de la app | Título y texto de las notificaciones de las apps que el comercio elige; historial de pagos | Mostrar el monto, avisar y guardar el historial en el teléfono | No |
-| Validación por correo (opcional) | Correo del comercio, token revocable, observaciones de pago | Enviar un código, vincular el dispositivo y leer las observaciones del comercio | Sí, al backend de ASSSIE SAS |
+| Cuenta personal (opcional) | Correo personal, nombre y token de sesión revocable (cifrado en el teléfono) | Crear la cuenta, iniciar sesión sin contraseña con un código de 6 dígitos, editar el nombre y vincular el correo de validación | El correo personal y el nombre sí, al backend de ASSSIE SAS; el avatar se guarda solo en el teléfono |
+| Validación por correo (opcional) | Correo de validación del comercio (puede ser distinto del correo personal de la cuenta), token de dispositivo revocable, observaciones de pago | Enviar un código, vincular el dispositivo y leer las observaciones del comercio | Sí, al backend de ASSSIE SAS |
 | Validación de comprobantes (opcional) | Contenido del QR del comprobante Nequi; si el pago es nuevo, monto, fecha y referencia | Consultar la API de Nequi para validar el pago y registrar observaciones nuevas | Sí, al backend de ASSSIE SAS, que consulta la API de Nequi |
 | Aviso push (solo con el teléfono vinculado) | Identificador que Google (Firebase) le asigna a la app en ese teléfono y datos técnicos de la conexión | Despertar la app cuando llega un pago, aunque esté cerrada | Sí, a Google y al backend de ASSSIE SAS |
 | Ingesta de avisos reenviados | Remitente, asunto, cuerpo del aviso y datos del pagador (nombre, monto, referencia) | Extraer el monto y la referencia del pago | Sí, al backend de ASSSIE SAS |
 | Diagnóstico de fallos | Dominio del remitente, hash del asunto y motivo | Detectar correos que no se pueden leer, sin guardar el contenido | Sí, al backend de ASSSIE SAS |
 
-El texto completo de las notificaciones **no** se envía a ningún servidor. La validación por correo, con su aviso push, la validación de comprobantes, y el aviso y la descarga de versiones nuevas son lo único que usa internet, y todos son opcionales. La descarga de una versión nueva solo se hace cuando el titular lo solicita, desde `https://api.asssie.co`, y Android pide confirmación antes de instalar. El aviso push llega vacío: no lleva el monto, el banco ni el nombre del comercio. Mientras el teléfono no esté vinculado, la app no pide ningún identificador a Google. Al validar un comprobante, el contenido del QR crudo y el nombre del pagador no se almacenan.
+El texto completo de las notificaciones **no** se envía a ningún servidor. La cuenta personal opcional, la validación por correo con su aviso push, la validación de comprobantes, y el aviso y la descarga de versiones nuevas son lo único que usa internet, y todos son opcionales. La descarga de una versión nueva solo se hace cuando el titular lo solicita, desde `https://api.asssie.co`, y Android pide confirmación antes de instalar. El aviso push llega vacío: no lleva el monto, el banco ni el nombre del comercio. Mientras el teléfono no esté vinculado, la app no pide ningún identificador a Google. Al validar un comprobante, el contenido del QR crudo y el nombre del pagador no se almacenan. El avatar se guarda solo en el teléfono y no se envía al servidor.
 
 ## 5. Autorización
 
 El tratamiento requiere autorización previa, expresa e informada del titular, salvo las excepciones legales (artículos 9 y 10 de la Ley 1581 de 2012). ASSSIE SAS solicita la autorización al momento de la recolección, informa la finalidad y conserva prueba de ella (Decreto 1377 de 2013, artículos 5, 7 y 8). La app registra la fecha y la versión del texto aceptado. El silencio no se entiende como autorización.
 
-Cuando la validación por correo y la validación de comprobantes están desactivadas, la app funciona sin enviar datos a ASSSIE SAS.
+Cuando no hay cuenta personal y la validación por correo y la validación de comprobantes están desactivadas, la app funciona sin enviar datos a ASSSIE SAS.
 
 ## 6. Derechos del titular
 
@@ -66,7 +67,7 @@ El titular puede (artículo 8 de la Ley 1581 de 2012):
 
 ## 8. Seguridad y confidencialidad
 
-ASSSIE SAS adopta medidas técnicas y administrativas para evitar el acceso, uso o divulgación no autorizados (artículo 4, literales g y h, y artículo 17 de la Ley 1581 de 2012). Entre otras: los tokens de administración se guardan solo como hash, los tokens de dispositivo son revocables y el correo completo no se almacena.
+ASSSIE SAS adopta medidas técnicas y administrativas para evitar el acceso, uso o divulgación no autorizados (artículo 4, literales g y h, y artículo 17 de la Ley 1581 de 2012). Entre otras: los tokens de administración se guardan solo como hash; los tokens de cuenta y de dispositivo son revocables y se guardan hasheados en el servidor; en el teléfono, el token de sesión de cuenta y el token de dispositivo se cifran con el Keystore de Android; el avatar se guarda solo en el teléfono y no se sube al servidor; el correo personal de la cuenta y el correo de validación del comercio sí se almacenan como datos de la cuenta y del comercio; el texto completo de los correos reenviados solo se procesa para extraer el monto y la referencia y se descarta al terminar la petición.
 
 ## 9. Subencargados y transmisión internacional
 
@@ -90,7 +91,9 @@ El aviso que el comercio reenvía puede contener datos del pagador. El comercio 
 - **Correo completo:** no se almacena; se procesa y se descarta al terminar la petición.
 - **Observaciones de pago** (monto, banco, referencia, fecha, estado): **90 días** desde su registro.
 - **Comprobante de Nequi:** el QR crudo y el nombre del pagador no se almacenan; si el pago es nuevo, se guarda como observación (monto, fecha y referencia) durante **90 días**.
-- **Correo del comercio y token:** mientras la validación esté activa; al revocar, se eliminan en un máximo de **30 días**.
+- **Cuenta personal** (correo personal, nombre y sesión): mientras la cuenta esté activa. Cerrar sesión revoca la sesión en el servidor; la eliminación de la cuenta se solicita por los canales de derechos (sección 7), ya que todavía no hay una opción para borrar la cuenta desde la app; una vez solicitada, se elimina en un máximo de **30 días**.
+- **Correo de validación del comercio y token de dispositivo:** mientras la validación esté activa; al revocar, se eliminan en un máximo de **30 días**.
+- **Avatar:** se guarda solo en el teléfono y no se almacena en el servidor.
 - **Identificador del aviso push:** mientras el teléfono esté vinculado; al desvincularlo, la app pide eliminarlo.
 - **Registros de fallo** (dominio, hash del asunto, motivo): **90 días**, sin contenido.
 - **Historial local:** permanece en el teléfono hasta que el comercio use «Vaciar historial» o desinstale la app.

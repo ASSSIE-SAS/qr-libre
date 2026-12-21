@@ -249,18 +249,18 @@
     <string name="apps_empty">没有找到带启动图标的应用。</string>
     <string name="apps_no_matches">没有应用与搜索条件匹配。</string>
 
-    <string name="privacy_intro">你的通知留在这部手机上。邮件验证是可选的：开启后，应用只会读取通过邮件观察到的收款；不开启时，不会有任何网络访问。只有付款金额会通过蓝牙发送到你配对的设备。以下是应用会做和不会做的事。</string>
+    <string name="privacy_intro">你的通知留在这部手机上。账户是可选的：如果创建账户，我们会保存你的个人邮箱和姓名，头像只留在手机上。邮件验证也是可选的：开启后，应用只会读取通过邮件观察到的收款；不开启时，不会有任何网络访问。只有付款金额会通过蓝牙发送到你配对的设备。以下是应用会做和不会做的事。</string>
     <string name="privacy_reads_title">读取什么</string>
     <string name="privacy_reads_body">只读取你选择的应用的通知标题和正文，忽略其他应用。</string>
     <string name="privacy_stays_title">保存在哪里</string>
-    <string name="privacy_stays_body">保存在你的手机上。通知会保存在那里，不会发送到任何服务器。如果开启邮件验证，应用只会用可撤销的令牌读取你的收款；通知内容不会离开手机。如果配对第二部手机或显示屏，只有付款金额和来源应用会通过加密蓝牙发送。</string>
-    <string name="privacy_stays_body_phones">保存在你的手机上。通知会保存在那里，不会发送到任何服务器。如果开启邮件验证，应用只会用可撤销的令牌读取你的收款；通知内容不会离开手机。如果配对第二部手机，只有付款金额和来源应用会通过加密蓝牙发送。</string>
-    <string name="privacy_email_title">邮件验证（可选）</string>
-    <string name="privacy_email_body">验证是可选的。绑定手机时，应用会把商户邮箱发送到后端；后端发送 6 位验证码，应用验证后只使用可撤销的令牌读取你的收款。不会上传通知内容。不开启时，应用和以前一样。</string>
+    <string name="privacy_stays_body">保存在你的手机上。通知会保存在那里，不会发送到任何服务器。你的头像只保存在本机，不会上传。如果开启邮件验证，应用只会用可撤销的令牌读取你的收款；通知内容不会离开手机。如果配对第二部手机或显示屏，只有付款金额和来源应用会通过加密蓝牙发送。</string>
+    <string name="privacy_stays_body_phones">保存在你的手机上。通知会保存在那里，不会发送到任何服务器。你的头像只保存在本机，不会上传。如果开启邮件验证，应用只会用可撤销的令牌读取你的收款；通知内容不会离开手机。如果配对第二部手机，只有付款金额和来源应用会通过加密蓝牙发送。</string>
+    <string name="privacy_email_title">账户与邮件验证（可选）</string>
+    <string name="privacy_email_body">创建账户是可选的。如果创建账户，应用会把你的个人邮箱发送到后端，发送 6 位验证码，并在手机上加密保存你的姓名和可撤销会话。商户验证邮箱是单独的数据：用单独的验证码验证，可以与账户邮箱不同。之后应用只使用可撤销的设备令牌读取你的收款。头像不会离开手机，也不会在通知内容上传。</string>
     <string name="privacy_delete_title">你可以删除</string>
     <string name="privacy_delete_body">“清空历史”按钮会删除所有已保存的通知，且无法恢复。</string>
-    <string name="privacy_identity_title">无需账号，没有广告</string>
-    <string name="privacy_identity_body">无需创建账号。没有广告，也没有跟踪。</string>
+    <string name="privacy_identity_title">账户可选，没有广告</string>
+    <string name="privacy_identity_body">无需创建账户即可使用 QR Libre。账户只用于编辑个人资料和绑定邮件通知。没有广告，也没有跟踪。</string>
     <string name="privacy_limit_title">不会做什么</string>
     <string name="privacy_limit_body">它不会确认付款，也不会查询你的银行账户。银行的通知并不等于已验证的付款。</string>
     <string name="privacy_source">开源项目，由 ASSSIE SAS 开发。</string>
@@ -309,11 +309,11 @@
         <item quantity="other">最后一条通知在 %1$d 天前</item>
     </plurals>
 
-    <!-- 强化验证：仅说明，应用尚未联网。 -->
-    <string name="validation_title">强化验证</string>
-    <string name="validation_detail">绑定这台手机</string>
+    <!-- 商户注册：验证邮箱与账户分离。 -->
+    <string name="validation_title">商户注册</string>
+    <string name="validation_detail">绑定商户邮箱</string>
     <string name="validation_detail_connected">已连接</string>
-    <string name="validation_headline">强化验证</string>
+    <string name="validation_headline">商户注册</string>
     <string name="validation_intro">只有开启这项验证时，应用才会使用互联网。输入接收银行通知的商户邮箱，我们会发送 6 位验证码来绑定这台手机。不会上传通知内容；你可以随时断开并撤销令牌。</string>
     <string name="validation_pair_title">运营方代码</string>
     <string name="validation_pair_body">粘贴 ASSSIE SAS 给你的一次性代码。10 分钟后失效，只能使用一次。</string>
@@ -404,6 +404,8 @@
     <string name="validation_code_returning">如果该邮箱之前已绑定，此验证码可恢复你的收款。</string>
     <string name="validation_code_spam_hint">没看到？请检查垃圾邮件或推广邮件。</string>
     <string name="validation_otp_limit">你已申请 3 个验证码。请等待一小时后再申请，或使用运营代码绑定。</string>
+    <string name="validation_merchant_conflict">此商户邮箱已绑定到另一个账户。</string>
+    <string name="validation_account_has_merchant">你的账户已绑定一个商户邮箱。请先断开后再绑定其他邮箱。</string>
     <string name="validation_ingest_title">你的收件地址</string>
     <string name="validation_ingest_body">将银行邮件转发到此地址。这不是你的令牌。</string>
     <string name="validation_ingest_copy">复制地址</string>
@@ -496,7 +498,7 @@
     <string name="account_change_photo">更换头像</string>
     <string name="account_edit_name">编辑名称</string>
     <string name="account_edit_email">编辑邮箱</string>
-    <string name="account_name_label">店铺名称</string>
+    <string name="account_name_label">名称</string>
     <string name="account_email_linked">邮箱已绑定</string>
     <string name="account_save">保存</string>
     <string name="account_saved">已保存</string>
@@ -509,8 +511,38 @@
     <string name="settings_account_name_label">名称</string>
     <string name="settings_account_name_hint">例如：安娜的店</string>
     <string name="settings_account_name_save">保存</string>
+    <string name="account_locked_notice">请先用邮箱注册后再编辑账户。</string>
+    <string name="account_email_account">账户邮箱</string>
+    <string name="account_email_validation">验证邮箱</string>
+    <string name="account_email_validation_none">未绑定</string>
+    <string name="account_link_merchant">绑定商户邮箱</string>
+    <string name="account_unlink">解绑</string>
+    <string name="account_unlink_title">解绑商户邮箱</string>
+    <string name="account_unlink_body">此手机将与商户断开连接，该商户的本地历史记录将被删除。你的账户、姓名和头像会保留。</string>
+    <string name="account_unlink_confirm">解绑</string>
+    <string name="account_unlink_error">无法解绑商户。请检查网络后重试。</string>
+    <string name="account_session_ended">会话已过期，请重新注册。</string>
+    <string name="account_name_saved">已保存</string>
+    <string name="account_logout">退出登录</string>
+    <string name="account_register_title">注册</string>
+    <string name="account_register_headline">创建你的账户</string>
+    <string name="account_register_intro">输入你的个人邮箱。我们会发送 6 位验证码；这个邮箱就是你的账户，可以与商户邮箱不同。</string>
+    <string name="account_register_email_label">个人邮箱</string>
+    <string name="account_register_code_title">查看邮箱</string>
+    <string name="account_register_code_sent">如果邮箱有效，我们已向 %1$s 发送验证码。</string>
+    <string name="account_register_code_label">6 位验证码</string>
+    <string name="account_register_send">发送验证码</string>
+    <string name="account_register_sending">正在发送…</string>
+    <string name="account_register_verify">创建账户</string>
+    <string name="account_register_creating">正在创建账户…</string>
+    <string name="account_register_email_invalid">请输入有效的邮箱。</string>
+    <string name="account_register_invalid_code">验证码无效或已过期。</string>
+    <string name="account_register_unavailable">无法连接。请检查网络后重试。</string>
+    <string name="account_register_limit">尝试次数过多。请稍后再试。</string>
+    <string name="account_register_send_limit">你已请求 3 次验证码。请等待一小时后再请求。</string>
+    <string name="account_register_disabled">账户注册暂不可用。</string>
     <string name="settings_section_daily">日常使用</string>
-    <string name="settings_section_devices">设备与验证</string>
+    <string name="settings_section_devices">设备与商户</string>
     <string name="settings_section_legal">法律与版本</string>
     <string name="settings_section_data">数据</string>
     <string name="settings_follows_parent">由 %1$s 控制</string>

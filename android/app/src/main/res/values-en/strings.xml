@@ -257,18 +257,18 @@
     <string name="apps_empty">No apps with a launcher screen were found.</string>
     <string name="apps_no_matches">No app matches the search.</string>
 
-    <string name="privacy_intro">Your notices stay on this phone. Email validation is optional: if you enable it, the app only reads the payments observed by email; without it, nothing goes to the network. Only a payment amount can leave over Bluetooth to the device you pair. This is what the app does and does not do.</string>
+    <string name="privacy_intro">Your notices stay on this phone. The account is optional: if you create one, we keep your personal email and name, and the avatar stays only on the phone. Email validation is also optional: if you enable it, the app only reads the payments observed by email; without them, nothing goes to the network. Only a payment amount can leave over Bluetooth to the device you pair. This is what the app does and does not do.</string>
     <string name="privacy_reads_title">What it reads</string>
     <string name="privacy_reads_body">Only the title and text of notifications from the apps you choose. It ignores the rest.</string>
     <string name="privacy_stays_title">Where it stays</string>
-    <string name="privacy_stays_body">On your phone. Notices are stored there and are not sent to any server. If you enable email validation, the app only reads your observations with a revocable token; notification text never leaves the phone. If you pair a second phone or a display, only the payment amount and the source app leave over Bluetooth, encrypted.</string>
-    <string name="privacy_stays_body_phones">On your phone. Notices are stored there and are not sent to any server. If you enable email validation, the app only reads your observations with a revocable token; notification text never leaves the phone. If you pair a second phone, only the payment amount and the source app leave over Bluetooth, encrypted.</string>
-    <string name="privacy_email_title">Email validation (optional)</string>
-    <string name="privacy_email_body">Validation is optional. To link the phone, the app sends the merchant email to the backend; the backend sends a 6-digit code and the app validates it. After that it only reads your observations with a revocable token. It never uploads notification text. If you do not enable it, the app works as before.</string>
+    <string name="privacy_stays_body">On your phone. Notices are stored there and are not sent to any server. Your avatar is stored only on this phone and is not uploaded. If you enable email validation, the app only reads your observations with a revocable token; notification text never leaves the phone. If you pair a second phone or a display, only the payment amount and the source app leave over Bluetooth, encrypted.</string>
+    <string name="privacy_stays_body_phones">On your phone. Notices are stored there and are not sent to any server. Your avatar is stored only on this phone and is not uploaded. If you enable email validation, the app only reads your observations with a revocable token; notification text never leaves the phone. If you pair a second phone, only the payment amount and the source app leave over Bluetooth, encrypted.</string>
+    <string name="privacy_email_title">Account and email validation (optional)</string>
+    <string name="privacy_email_body">Creating an account is optional. If you create one, the app sends your personal email to the backend, sends you a 6-digit code, and keeps your name and a revocable session encrypted on the phone. The business validation email is a separate piece of data: it is verified with its own code and can be different from the account email. After that the app only reads your observations with a revocable device token. The avatar never leaves the phone and notification text is never uploaded.</string>
     <string name="privacy_delete_title">You can delete it</string>
     <string name="privacy_delete_body">The “Clear history” button deletes all saved notices. They cannot be recovered.</string>
-    <string name="privacy_identity_title">No account and no ads</string>
-    <string name="privacy_identity_body">You do not need to create an account. There are no ads or tracking.</string>
+    <string name="privacy_identity_title">Optional account and no ads</string>
+    <string name="privacy_identity_body">You can use QR Libre without creating an account. The account is only needed to edit your profile and link email notices. There are no ads or tracking.</string>
     <string name="privacy_limit_title">What it does not do</string>
     <string name="privacy_limit_body">It does not confirm payments or check your bank account. A bank notice is not a verified payment.</string>
     <string name="privacy_source">Open source. A project by ASSSIE SAS.</string>
@@ -318,11 +318,11 @@
         <item quantity="other">Last notice %1$d d ago</item>
     </plurals>
 
-    <!-- Stronger validation: educational, no connection from the app yet. -->
-    <string name="validation_title">Stronger validation</string>
-    <string name="validation_detail">Link this phone</string>
+    <!-- Business registration: validation email separate from the account. -->
+    <string name="validation_title">Business registration</string>
+    <string name="validation_detail">Link the business email</string>
     <string name="validation_detail_connected">Connected</string>
-    <string name="validation_headline">Stronger validation</string>
+    <string name="validation_headline">Business registration</string>
     <string name="validation_intro">The app uses the internet only if you turn on this validation. Enter the merchant email that receives the bank notices and we send a 6-digit code to link this phone. It never uploads notification text; you can disconnect and revoke the token at any time.</string>
     <string name="validation_pair_title">Operator code</string>
     <string name="validation_pair_body">Paste the one-use code ASSSIE SAS gave you. It expires in 10 minutes and works once.</string>
@@ -413,6 +413,8 @@
     <string name="validation_code_returning">If this email was already linked, this code brings your payments back.</string>
     <string name="validation_code_spam_hint">Not seeing it? Check Spam or Promotions.</string>
     <string name="validation_otp_limit">You asked for 3 codes. Wait an hour before requesting another, or link with an operator code.</string>
+    <string name="validation_merchant_conflict">This business email is already linked to another account.</string>
+    <string name="validation_account_has_merchant">Your account already has a linked business email. Disconnect it before linking another one.</string>
     <string name="validation_ingest_title">Your ingest address</string>
     <string name="validation_ingest_body">Forward the bank emails to this address. It is not your token.</string>
     <string name="validation_ingest_copy">Copy address</string>
@@ -505,7 +507,7 @@
     <string name="account_change_photo">Change photo</string>
     <string name="account_edit_name">Edit name</string>
     <string name="account_edit_email">Edit email</string>
-    <string name="account_name_label">Business name</string>
+    <string name="account_name_label">Name</string>
     <string name="account_email_linked">Email linked</string>
     <string name="account_save">Save</string>
     <string name="account_saved">Saved</string>
@@ -518,8 +520,38 @@
     <string name="settings_account_name_label">Name</string>
     <string name="settings_account_name_hint">e.g. My shop</string>
     <string name="settings_account_name_save">Save</string>
+    <string name="account_locked_notice">First sign up with your email to edit your account.</string>
+    <string name="account_email_account">Account email</string>
+    <string name="account_email_validation">Validation email</string>
+    <string name="account_email_validation_none">Not linked</string>
+    <string name="account_link_merchant">Link the business email</string>
+    <string name="account_unlink">Unlink</string>
+    <string name="account_unlink_title">Unlink business email</string>
+    <string name="account_unlink_body">This phone will be disconnected from the business and the local history for that business will be deleted. Your account, name and avatar are kept.</string>
+    <string name="account_unlink_confirm">Unlink</string>
+    <string name="account_unlink_error">Could not unlink the business. Check your internet and try again.</string>
+    <string name="account_session_ended">Your session expired. Sign up again.</string>
+    <string name="account_name_saved">Saved</string>
+    <string name="account_logout">Sign out</string>
+    <string name="account_register_title">Sign up</string>
+    <string name="account_register_headline">Create your account</string>
+    <string name="account_register_intro">Enter your personal email. We send you a 6-digit code; this email is your account and can be different from the business email.</string>
+    <string name="account_register_email_label">Personal email</string>
+    <string name="account_register_code_title">Check your email</string>
+    <string name="account_register_code_sent">If the email is valid, we sent a code to %1$s.</string>
+    <string name="account_register_code_label">6-digit code</string>
+    <string name="account_register_send">Send code</string>
+    <string name="account_register_sending">Sending…</string>
+    <string name="account_register_verify">Create account</string>
+    <string name="account_register_creating">Creating account…</string>
+    <string name="account_register_email_invalid">Enter a valid email.</string>
+    <string name="account_register_invalid_code">Invalid or expired code.</string>
+    <string name="account_register_unavailable">Could not connect. Check your internet and try again.</string>
+    <string name="account_register_limit">Too many attempts. Wait a moment and try again.</string>
+    <string name="account_register_send_limit">You requested 3 codes. Wait an hour before requesting another.</string>
+    <string name="account_register_disabled">Account registration is not available.</string>
     <string name="settings_section_daily">Daily use</string>
-    <string name="settings_section_devices">Devices and validation</string>
+    <string name="settings_section_devices">Devices and business</string>
     <string name="settings_section_legal">Legal and version</string>
     <string name="settings_section_data">Data</string>
     <string name="settings_follows_parent">Controlled by %1$s</string>

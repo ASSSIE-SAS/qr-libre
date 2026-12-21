@@ -146,7 +146,7 @@ internal fun HomeTitleRow(
     ) {
         val context = LocalContext.current
         val fallbackName = stringResource(R.string.profile_default_name)
-        val profileName = ProfileStore(context).name() ?: fallbackName
+        val profileName = accountHeaderName(ProfileStore(context).name()) ?: fallbackName
         ProfileChip(
             name = profileName,
             settingsLabel = settingsLabel,

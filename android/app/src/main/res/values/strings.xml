@@ -263,18 +263,18 @@
     <string name="apps_empty">No se encontraron apps con pantalla de inicio.</string>
     <string name="apps_no_matches">Ninguna app coincide con la búsqueda.</string>
 
-    <string name="privacy_intro">Tus avisos se quedan en este teléfono. La validación por correo es opcional: si la activas, la app solo lee tus pagos observados por correo; sin ella, nada sale a la red. Solo el monto de un pago puede salir por Bluetooth al dispositivo que emparejes. Esto es lo que la app hace y lo que no.</string>
+    <string name="privacy_intro">Tus avisos se quedan en este teléfono. La cuenta es opcional: si la creas, guardamos tu correo personal y tu nombre, y el avatar queda solo en el teléfono. La validación por correo también es opcional: si la activas, la app solo lee tus pagos observados por correo; sin ellas, nada sale a la red. Solo el monto de un pago puede salir por Bluetooth al dispositivo que emparejes. Esto es lo que la app hace y lo que no.</string>
     <string name="privacy_reads_title">Qué lee</string>
     <string name="privacy_reads_body">Solo el título y el texto de las notificaciones de las apps que tú elijas. Ignora las demás.</string>
     <string name="privacy_stays_title">Dónde queda</string>
-    <string name="privacy_stays_body">En tu teléfono. Los avisos se guardan ahí y no se envían a ningún servidor. Si activas la validación por correo, la app solo lee tus observaciones con un token revocable; el texto de las notificaciones nunca sale del teléfono. Si emparejas un segundo teléfono o una pantalla, solo el monto del pago y la app de origen salen por Bluetooth, cifrados.</string>
-    <string name="privacy_stays_body_phones">En tu teléfono. Los avisos se guardan ahí y no se envían a ningún servidor. Si activas la validación por correo, la app solo lee tus observaciones con un token revocable; el texto de las notificaciones nunca sale del teléfono. Si emparejas un segundo teléfono, solo el monto del pago y la app de origen salen por Bluetooth, cifrados.</string>
-    <string name="privacy_email_title">Validación por correo (opcional)</string>
-    <string name="privacy_email_body">La validación es opcional. Para vincular el teléfono, la app envía el correo del comercio al backend; el backend te manda un código de 6 dígitos y la app lo valida. Después solo lee tus observaciones con un token revocable. No sube el texto de tus notificaciones. Si no la activas, la app funciona igual.</string>
+    <string name="privacy_stays_body">En tu teléfono. Los avisos se guardan ahí y no se envían a ningún servidor. Tu avatar se guarda solo en este teléfono y no se sube. Si activas la validación por correo, la app solo lee tus observaciones con un token revocable; el texto de las notificaciones nunca sale del teléfono. Si emparejas un segundo teléfono o una pantalla, solo el monto del pago y la app de origen salen por Bluetooth, cifrados.</string>
+    <string name="privacy_stays_body_phones">En tu teléfono. Los avisos se guardan ahí y no se envían a ningún servidor. Tu avatar se guarda solo en este teléfono y no se sube. Si activas la validación por correo, la app solo lee tus observaciones con un token revocable; el texto de las notificaciones nunca sale del teléfono. Si emparejas un segundo teléfono, solo el monto del pago y la app de origen salen por Bluetooth, cifrados.</string>
+    <string name="privacy_email_title">Cuenta y validación por correo (opcional)</string>
+    <string name="privacy_email_body">Crear una cuenta es opcional. Si la creas, la app envía tu correo personal al backend, te manda un código de 6 dígitos y guarda tu nombre y una sesión revocable cifrada en el teléfono. El correo de validación es un dato aparte: se verifica con su propio código y puede ser distinto del correo de la cuenta. Después la app solo lee tus observaciones con un token de dispositivo revocable. El avatar no sale del teléfono y nunca se sube el texto de tus notificaciones.</string>
     <string name="privacy_delete_title">Puedes borrarlo</string>
     <string name="privacy_delete_body">El botón «Vaciar historial» borra todos los avisos guardados. No se puede recuperar.</string>
-    <string name="privacy_identity_title">Sin cuenta y sin anuncios</string>
-    <string name="privacy_identity_body">No necesitas crear una cuenta. No hay anuncios ni rastreo.</string>
+    <string name="privacy_identity_title">Cuenta opcional y sin anuncios</string>
+    <string name="privacy_identity_body">Puedes usar QR Libre sin crear una cuenta. La cuenta solo hace falta para editar tu perfil y vincular avisos por correo. No hay anuncios ni rastreo.</string>
     <string name="privacy_limit_title">Qué no hace</string>
     <string name="privacy_limit_body">No confirma pagos ni consulta tu cuenta del banco. Un aviso del banco no es un pago verificado.</string>
     <string name="privacy_source">Código abierto. Un proyecto de ASSSIE SAS.</string>
@@ -324,11 +324,11 @@
         <item quantity="other">Último aviso hace %1$d d</item>
     </plurals>
 
-    <!-- Validación reforzada: informativa, todavía sin conexión desde la app. -->
-    <string name="validation_title">Validación reforzada</string>
-    <string name="validation_detail">Vincular este teléfono</string>
+    <!-- Registro del comercio: correo de validación separado de la cuenta. -->
+    <string name="validation_title">Registro del comercio</string>
+    <string name="validation_detail">Vincular correo del comercio</string>
     <string name="validation_detail_connected">Conectado</string>
-    <string name="validation_headline">Validación reforzada</string>
+    <string name="validation_headline">Registro del comercio</string>
     <string name="validation_intro">La app usa internet para esta validación y para avisarte si hay una versión nueva. Escribe el correo del comercio que recibe los avisos del banco y te enviamos un código de 6 dígitos para vincular el teléfono. Nunca sube el texto de tus notificaciones; puedes desconectar y revocar el token cuando quieras.</string>
     <string name="validation_pair_title">Código de operador</string>
     <string name="validation_pair_body">Pega el código de un solo uso que te entregó ASSSIE SAS. Vence en 10 minutos. Se usa una sola vez.</string>
@@ -419,6 +419,8 @@
     <string name="validation_code_returning">Si este correo ya estaba vinculado, este código te devuelve tus pagos.</string>
     <string name="validation_code_spam_hint">¿No lo ves? Revisa Spam o Promociones.</string>
     <string name="validation_otp_limit">Pediste 3 códigos. Espera una hora antes de pedir otro, o vincula con un código de operador.</string>
+    <string name="validation_merchant_conflict">Este correo de validación ya está vinculado a otra cuenta.</string>
+    <string name="validation_account_has_merchant">Tu cuenta ya tiene un correo de validación vinculado. Desconéctalo antes de vincular otro.</string>
     <string name="validation_ingest_title">Tu dirección de ingesta</string>
     <string name="validation_ingest_body">Reenvía los correos del banco a esta dirección. No es tu token.</string>
     <string name="validation_ingest_copy">Copiar dirección</string>
@@ -513,7 +515,7 @@
     <string name="account_change_photo">Cambiar imagen</string>
     <string name="account_edit_name">Editar nombre</string>
     <string name="account_edit_email">Editar correo</string>
-    <string name="account_name_label">Nombre del negocio</string>
+    <string name="account_name_label">Nombre</string>
     <string name="account_email_linked">Correo vinculado</string>
     <string name="account_save">Guardar</string>
     <string name="account_saved">Guardado</string>
@@ -526,8 +528,38 @@
     <string name="settings_account_name_label">Nombre</string>
     <string name="settings_account_name_hint">Ej. Tienda de Ana</string>
     <string name="settings_account_name_save">Guardar</string>
+    <string name="account_locked_notice">Primero regístrate con tu correo para editar tu cuenta.</string>
+    <string name="account_email_account">Correo de la cuenta</string>
+    <string name="account_email_validation">Correo de validación</string>
+    <string name="account_email_validation_none">Sin vincular</string>
+    <string name="account_link_merchant">Vincular correo del comercio</string>
+    <string name="account_unlink">Desvincular</string>
+    <string name="account_unlink_title">Desvincular correo del comercio</string>
+    <string name="account_unlink_body">Se desconectará este teléfono del comercio y se borrará el historial local de ese negocio. Tu cuenta, nombre y avatar se mantienen.</string>
+    <string name="account_unlink_confirm">Desvincular</string>
+    <string name="account_unlink_error">No se pudo desvincular el comercio. Revisa internet e intenta de nuevo.</string>
+    <string name="account_session_ended">Tu sesión venció. Regístrate de nuevo.</string>
+    <string name="account_name_saved">Guardado</string>
+    <string name="account_logout">Cerrar sesión</string>
+    <string name="account_register_title">Registrarme</string>
+    <string name="account_register_headline">Crea tu cuenta</string>
+    <string name="account_register_intro">Escribe tu correo personal. Te enviamos un código de 6 dígitos; este correo es tu cuenta y puede ser distinto del correo del comercio.</string>
+    <string name="account_register_email_label">Correo personal</string>
+    <string name="account_register_code_title">Revisa tu correo</string>
+    <string name="account_register_code_sent">Si el correo es válido, enviamos un código a %1$s.</string>
+    <string name="account_register_code_label">Código de 6 dígitos</string>
+    <string name="account_register_send">Enviar código</string>
+    <string name="account_register_sending">Enviando…</string>
+    <string name="account_register_verify">Crear cuenta</string>
+    <string name="account_register_creating">Creando cuenta…</string>
+    <string name="account_register_email_invalid">Escribe un correo válido.</string>
+    <string name="account_register_invalid_code">Código inválido o vencido.</string>
+    <string name="account_register_unavailable">No se pudo conectar. Revisa internet e intenta de nuevo.</string>
+    <string name="account_register_limit">Demasiados intentos. Espera un momento e intenta de nuevo.</string>
+    <string name="account_register_send_limit">Pediste 3 códigos. Espera una hora antes de pedir otro.</string>
+    <string name="account_register_disabled">El registro de cuentas no está disponible.</string>
     <string name="settings_section_daily">Uso diario</string>
-    <string name="settings_section_devices">Dispositivos y validación</string>
+    <string name="settings_section_devices">Dispositivos y comercio</string>
     <string name="settings_section_legal">Legal y versión</string>
     <string name="settings_section_data">Datos</string>
     <string name="settings_follows_parent">Lo controla %1$s</string>

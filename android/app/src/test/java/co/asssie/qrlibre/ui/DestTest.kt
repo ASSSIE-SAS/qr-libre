@@ -61,6 +61,15 @@ class DestTest {
     }
 
     @Test
+    fun backFromAccountRegisterReturnsToAccount() {
+        assertEquals(
+            "account registration is reached from Mi cuenta, so back returns there",
+            Dest.ACCOUNT,
+            backDestination(Dest.ACCOUNT_REGISTER),
+        )
+    }
+
+    @Test
     fun gearFromHistoryOpensSettings() {
         assertEquals(
             "the gear in the history header opens Settings",
