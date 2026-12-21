@@ -2,7 +2,6 @@
 
 package co.asssie.qrlibre.ui
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -147,16 +147,6 @@ internal fun HomeTitleRow(
                 .padding(top = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Image(
-                painter = painterResource(R.drawable.ic_splash_logo),
-                contentDescription = null,
-                modifier = Modifier.size(30.dp),
-            )
-        }
-        Spacer(Modifier.width(10.dp))
         val context = LocalContext.current
         val fallbackName = stringResource(R.string.profile_default_name)
         val profileName =
@@ -169,8 +159,8 @@ internal fun HomeTitleRow(
             name = profileName,
             settingsLabel = settingsLabel,
             onClick = onOpenSettings,
-            modifier = Modifier.weight(1f),
         )
+        Spacer(Modifier.weight(1f))
         IconButton(
             onClick = onOpenNotifications,
             modifier =
@@ -201,9 +191,10 @@ private fun ProfileChip(
         modifier =
             modifier
                 .clip(RoundedCornerShape(50))
+                .background(QrLibreColors.Card)
                 .clickable(onClickLabel = settingsLabel, onClick = onClick)
                 .semantics { contentDescription = settingsLabel }
-                .padding(4.dp),
+                .padding(start = 4.dp, top = 4.dp, end = 12.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -229,7 +220,7 @@ private fun ProfileChip(
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.widthIn(max = 150.dp),
         )
     }
 }
