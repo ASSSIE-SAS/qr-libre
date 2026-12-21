@@ -110,26 +110,37 @@ internal fun QrLibreAppShell(
                     }
 
                     Dest.SETTINGS ->
-                        SettingsScreen(
-                            selectedApps = selectedApps,
-                            onOpenApps = { state.dest = Dest.APPS },
-                            onOpenPairing = { state.dest = Dest.PAIRING },
-                            onOpenDisplay = { state.dest = Dest.DISPLAY },
+                        ProvideOpenAccount(onOpenAccount = { state.dest = Dest.ACCOUNT }) {
+                            SettingsScreen(
+                                selectedApps = selectedApps,
+                                onOpenApps = { state.dest = Dest.APPS },
+                                onOpenPairing = { state.dest = Dest.PAIRING },
+                                onOpenDisplay = { state.dest = Dest.DISPLAY },
+                                onOpenValidation = {
+                                    state.validationParent = Dest.SETTINGS
+                                    state.requestValidation()
+                                },
+                                onOpenPrivacy = { state.dest = Dest.PRIVACY },
+                                onOpenLegal = {
+                                    // Reached from Settings, so this is never a gate:
+                                    // accept here just returns to Settings.
+                                    state.pendingValidation = false
+                                    state.dest = Dest.LEGAL
+                                },
+                                onOpenData = { state.dest = Dest.DATA },
+                                onBack = { backDestination(Dest.SETTINGS)?.let { state.dest = it } },
+                                darkTheme = darkTheme,
+                                onDarkThemeChange = onDarkThemeChange,
+                            )
+                        }
+
+                    Dest.ACCOUNT ->
+                        AccountScreen(
+                            onBack = { backDestination(Dest.ACCOUNT)?.let { state.dest = it } },
                             onOpenValidation = {
-                                state.validationParent = Dest.SETTINGS
+                                state.validationParent = Dest.ACCOUNT
                                 state.requestValidation()
                             },
-                            onOpenPrivacy = { state.dest = Dest.PRIVACY },
-                            onOpenLegal = {
-                                // Reached from Settings, so this is never a gate:
-                                // accept here just returns to Settings.
-                                state.pendingValidation = false
-                                state.dest = Dest.LEGAL
-                            },
-                            onOpenData = { state.dest = Dest.DATA },
-                            onBack = { backDestination(Dest.SETTINGS)?.let { state.dest = it } },
-                            darkTheme = darkTheme,
-                            onDarkThemeChange = onDarkThemeChange,
                         )
 
                     Dest.DATA ->

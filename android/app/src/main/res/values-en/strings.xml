@@ -501,6 +501,13 @@
     <string name="settings_day_schedule_confirm">Done</string>
     <string name="hero_week_summary">This week: %1$s · %2$s</string>
     <string name="settings_section_account">My account</string>
+    <string name="settings_account_detail">Photo, name and email</string>
+    <string name="account_change_photo">Change photo</string>
+    <string name="account_name_label">Business name</string>
+    <string name="account_email_linked">Email linked</string>
+    <string name="account_save">Save</string>
+    <string name="account_saved">Saved</string>
+    <string name="account_email_link">Link this email</string>
     <string name="settings_account_name_detail">Tap to change the business name</string>
     <string name="settings_account_email">Email</string>
     <string name="settings_account_email_connected">Linked</string>

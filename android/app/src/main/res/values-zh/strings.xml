@@ -492,6 +492,13 @@
     <string name="settings_day_schedule_confirm">完成</string>
     <string name="hero_week_summary">本周：%1$s · %2$s</string>
     <string name="settings_section_account">我的账户</string>
+    <string name="settings_account_detail">头像、名称和邮箱</string>
+    <string name="account_change_photo">更换头像</string>
+    <string name="account_name_label">店铺名称</string>
+    <string name="account_email_linked">邮箱已绑定</string>
+    <string name="account_save">保存</string>
+    <string name="account_saved">已保存</string>
+    <string name="account_email_link">绑定此邮箱</string>
     <string name="settings_account_name_detail">点击更改店铺名称</string>
     <string name="settings_account_email">邮箱</string>
     <string name="settings_account_email_connected">已绑定</string>

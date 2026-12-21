@@ -5,7 +5,6 @@ package co.asssie.qrlibre.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -42,7 +40,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import co.asssie.qrlibre.R
-import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.preferences.ProfileStore
 
 /**
@@ -149,12 +146,7 @@ internal fun HomeTitleRow(
     ) {
         val context = LocalContext.current
         val fallbackName = stringResource(R.string.profile_default_name)
-        val profileName =
-            if (DeviceTokenStore(context).hasToken()) {
-                ProfileStore(context).name() ?: fallbackName
-            } else {
-                fallbackName
-            }
+        val profileName = ProfileStore(context).name() ?: fallbackName
         ProfileChip(
             name = profileName,
             settingsLabel = settingsLabel,
@@ -197,21 +189,10 @@ private fun ProfileChip(
                 .padding(start = 4.dp, top = 4.dp, end = 12.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(QrLibreColors.Lime),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = name.take(1).uppercase().ifEmpty { "Q" },
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = QrLibreColors.OnLime,
-            )
-        }
+        ProfileAvatar(
+            name = name,
+            size = 36.dp,
+        )
         Spacer(Modifier.width(8.dp))
         Text(
             text = name,
