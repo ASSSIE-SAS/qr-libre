@@ -220,6 +220,7 @@ internal fun QrLibreAppShell(
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
             }
+            ReceiptValidationOverlayHost(state)
         }
     }
 }

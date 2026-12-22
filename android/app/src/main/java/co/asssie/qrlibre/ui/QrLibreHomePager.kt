@@ -156,6 +156,7 @@ internal fun QrLibreHomePager(
     CompositionLocalProvider(
         LocalPermissionMissing provides
             (listenerStatus == ListenerUiState.PERMISSION_MISSING || listenerStatus == ListenerUiState.NO_APPS),
+        LocalReceiptEntryAction provides state.openReceiptChooser,
     ) {
         HorizontalPager(
             state = pagerState,
