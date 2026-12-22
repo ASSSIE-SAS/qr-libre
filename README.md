@@ -12,14 +12,14 @@ Un proyecto de [ASSSIE SAS](https://www.asssie.co) · [asssie.co/qr-libre](https
 
 ## Descarga
 
-**Versión 0.8.17** · Android 8.0 o superior · no está en Play Store.
+**Versión 0.8.18** · Android 8.0 o superior · no está en Play Store.
 
 Hay dos ediciones y se instalan al lado, porque tienen paquetes distintos.
 
 - **Full** (`co.asssie.qrlibre`): la caja que escucha las notificaciones del teléfono y, si la activas, también anuncia los pagos que llegan por correo.
-  **[Descargar QR Libre 0.8.17](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.17-android/QR-Libre-0.8.17-signed.apk)**
+  **[Descargar QR Libre 0.8.18](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.18-android/QR-Libre-0.8.18-signed.apk)**
 - **Lite** (`co.asssie.qrlibre.lite`): solo pagos por correo. **No lee notificaciones** ni declara ese acceso, así que no muestra el aviso de acceso a datos sensibles.
-  **[Descargar QR Libre Lite 0.8.17](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.17-lite-android/QR-Libre-Lite-0.8.17-signed.apk)**
+  **[Descargar QR Libre Lite 0.8.18](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.18-lite-android/QR-Libre-Lite-0.8.18-signed.apk)**
 
 [Todas las versiones](https://github.com/ASSSIE-SAS/qr-libre/releases)
 
@@ -40,6 +40,8 @@ oficiales no están autorizadas a conectarse al API. Ver
 
 Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 
+> **0.8.18:** restaura el botón **Validar comprobante** en la card HOY para abrir los botones flotantes **Validar QR con cámara** y **Validar foto del comprobante**, y mantiene la tarjeta de validación en la pestaña QR; los APK oficiales incluyen de nuevo la validación premium de comprobantes.
+>
 > **0.8.17:** **Actualización dentro de la app:** avisa cuando hay una versión nueva, descarga el APK verificado desde `api.asssie.co` y lo instala con la confirmación de Android. **Cuenta personal opcional:** entra con tu correo y un código de 6 dígitos, edita tu nombre y avatar (el avatar queda en el teléfono). **Registro del comercio:** el correo de validación puede ser distinto del correo personal, con pantalla y textos más claros. Mejora la UX/UI de Mi cuenta y de Registro del comercio; corrige el arranque de `SpeakerService`.
 >
 > **0.8.16:** validación de comprobantes QR/foto en la edición premium, OCR local con ML Kit, R8 full mode, resource shrinking y ofuscación.
