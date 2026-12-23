@@ -511,6 +511,18 @@ internal open class BackendClient(
         return request("PUT", "/v1/me/push", token = token, body = body).code == 204
     }
 
+    /** Sends a crash report (#16); the HTTP status, or -1 without network. */
+    fun reportCrash(
+        token: String,
+        body: String,
+    ): Int = request("POST", "/v1/crashes", token = token, body = body).code
+
+    /** Reports the phone settings that can stop announcing (#16). */
+    fun reportAppState(
+        token: String,
+        body: String,
+    ): Boolean = request("PUT", "/v1/me/app-state", token = token, body = body).code == 204
+
     private fun request(
         method: String,
         path: String,
