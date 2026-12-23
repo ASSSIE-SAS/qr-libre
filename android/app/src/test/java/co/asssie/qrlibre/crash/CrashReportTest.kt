@@ -19,10 +19,10 @@ class CrashReportTest {
     }
 
     @Test
-    fun issue_url_points_to_the_public_repo_and_encodes_the_body() {
-        val url = CrashReport.issueUrl("line one\nline two")
-        assertTrue(url.startsWith("https://github.com/ASSSIE-SAS/qr-libre/issues/new?"))
-        assertTrue(url.contains("title=Crash+report"))
-        assertFalse(url.contains("\n"))
+    fun community_url_points_to_the_whatsapp_community() {
+        org.junit.Assert.assertEquals(
+            "https://chat.whatsapp.com/GMOSLnJEDTs5Z8kftsyPSX",
+            CrashReport.COMMUNITY_URL,
+        )
     }
 }

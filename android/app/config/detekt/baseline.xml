@@ -56,10 +56,6 @@
     <ID>FunctionNaming:AppNoticeBanner.kt$@Composable internal fun AppNoticeBanner( notice: AppNotice, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:AppsScreen.kt$@Composable internal fun AppsScreen( imeVisible: Boolean, onBack: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:AppsScreen.kt$@Composable private fun AppsContent( chrome: AppsChrome, apps: List&lt;AppEntry&gt;?, selected: Set&lt;String&gt;, query: String, onQueryChange: (String) -&gt; Unit, onCheckedChange: (String, Boolean) -&gt; Unit, )</ID>
-    <ID>FunctionNaming:AppsScreenParts.kt$@Composable internal fun AppRow( app: AppEntry, checked: Boolean, showDivider: Boolean, onCheckedChange: (Boolean) -&gt; Unit, )</ID>
-    <ID>FunctionNaming:AppsScreenParts.kt$@Composable internal fun AppsHeader(compact: Boolean)</ID>
-    <ID>FunctionNaming:AppsScreenParts.kt$@Composable internal fun SearchField( query: String, onQueryChange: (String) -&gt; Unit, tight: Boolean, )</ID>
-    <ID>FunctionNaming:AppsScreenParts.kt$@Composable internal fun SelectionSummary(count: Int)</ID>
     <ID>FunctionNaming:BottomBar.kt$@Composable internal fun FloatingBarOverflow(modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:BottomBar.kt$@Composable internal fun QrLibreBottomBar( selected: () -&gt; RootTab, onSelect: (RootTab) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:BottomBar.kt$@Composable private fun BottomBarItem( tab: RootTab, selected: Boolean, onClick: () -&gt; Unit, )</ID>
@@ -80,16 +76,6 @@
     <ID>FunctionNaming:DataScreen.kt$@Composable private fun DataFeedback(text: String, success: Boolean)</ID>
     <ID>FunctionNaming:DevBanner.kt$@Composable internal fun DevBanner()</ID>
     <ID>FunctionNaming:HistoryActiveSummary.kt$@Composable internal fun ActiveSummary( todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, selectedApps: Int, announcingLocally: Boolean, peerName: String?, speakerLinked: Boolean, localFallbackEnabled: Boolean, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, emailOnly: Boolean = false, emailWatch: Boolean = false, connecting: Boolean = false, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
-    <ID>FunctionNaming:HistoryCards.kt$@Composable internal fun HistoryClearDialog( onDismiss: () -&gt; Unit, onConfirm: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:HistoryCards.kt$@Composable internal fun NequiLookalikeWarning()</ID>
-    <ID>FunctionNaming:HistoryCards.kt$@Composable internal fun PermissionCard(onOpenNotificationSettings: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:HistoryCards.kt$@Composable internal fun SetupCard( title: String, body: String, actionLabel: String, onAction: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:HistoryCards.kt$@Composable internal fun StatusCard( title: String, body: String, actionLabel: String, onAction: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:HistoryCards.kt$@Composable internal fun TabEmpty(message: String)</ID>
-    <ID>FunctionNaming:HistoryHeader.kt$@Composable internal fun HistoryPinnedHeader( state: HistoryHeaderState, onOpenSettings: () -&gt; Unit, onClearRequested: () -&gt; Unit, onQueryChange: (String) -&gt; Unit, onAppFilterChange: (String) -&gt; Unit, )</ID>
-    <ID>FunctionNaming:HistoryHeader.kt$@Composable internal fun HistoryTitleRow( tab: HistoryTab, hasList: Boolean, onOpenSettings: () -&gt; Unit, onClearRequested: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:HistoryHeader.kt$@Composable private fun HistoryNoteChip()</ID>
-    <ID>FunctionNaming:HistoryHeader.kt$@Composable private fun HistorySearchFilters( state: HistoryHeaderState, onQueryChange: (String) -&gt; Unit, onAppFilterChange: (String) -&gt; Unit, )</ID>
     <ID>FunctionNaming:HistoryHero.kt$@Composable internal fun DetailsLink( onClick: () -&gt; Unit, expanded: Boolean = false, )</ID>
     <ID>FunctionNaming:HistoryHero.kt$@Composable internal fun SpeakerHero( connection: SpeakerConnection, peerName: String?, todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
     <ID>FunctionNaming:HistoryHero.kt$@Composable internal fun SpeakerStatusChip( connected: Boolean, text: String, )</ID>
@@ -146,14 +132,11 @@
     <ID>FunctionNaming:QrLibreApp.kt$@Composable internal fun QrLibreApp( notificationAccess: Boolean, listenerConnected: Boolean, onOpenNotificationSettings: () -&gt; Unit, breBShare: BreBShare? = null, onShareConsumed: () -&gt; Unit = {}, crashReport: String? = null, onReportCrash: (String) -&gt; Unit = {}, onDismissCrash: () -&gt; Unit = {}, onboardingSeen: Boolean = true, onOnboardingSeen: () -&gt; Unit = {}, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
     <ID>FunctionNaming:QrLibreAppDialogs.kt$@Composable internal fun QrLibreAppDialogs( state: QrLibreAppState, crashReport: String?, onReportCrash: (String) -&gt; Unit, onDismissCrash: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:QrLibreAppShell.kt$@Composable internal fun QrLibreAppShell( state: QrLibreAppState, listenerStatus: ListenerUiState, selectedApps: Int, role: DeviceRole, peerName: String?, announcingLocally: Boolean, speakerLinked: Boolean, localFallbackEnabled: Boolean, speakerState: SpeakerUiState, motionEnabled: Boolean, imeVisible: Boolean, breBShare: BreBShare?, onShareConsumed: () -&gt; Unit, onOpenNotificationSettings: () -&gt; Unit, darkTheme: Boolean, onDarkThemeChange: (Boolean) -&gt; Unit, )</ID>
-    <ID>FunctionNaming:QrLibreHomePager.kt$@Composable internal fun QrLibreHomePager( state: QrLibreAppState, listenerStatus: ListenerUiState, selectedApps: Int, role: DeviceRole, peerName: String?, announcingLocally: Boolean, speakerLinked: Boolean, localFallbackEnabled: Boolean, speakerState: SpeakerUiState, motionEnabled: Boolean, breBShare: BreBShare?, onShareConsumed: () -&gt; Unit, onOpenNotificationSettings: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:QrLibreOnboardingGate.kt$@Composable internal fun QrLibreOnboardingGate( state: QrLibreAppState, notificationAccess: Boolean, onOpenNotificationSettings: () -&gt; Unit, onOnboardingSeen: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:QrScreen.kt$@Composable internal fun QrScreen( onOpenSettings: () -&gt; Unit, share: BreBShare? = null, onShareConsumed: () -&gt; Unit = {}, )</ID>
     <ID>FunctionNaming:QrScreenParts.kt$@Composable internal fun ImportErrorLine(error: ImportError)</ID>
     <ID>FunctionNaming:QrScreenParts.kt$@Composable internal fun InvalidLine()</ID>
     <ID>FunctionNaming:QrScreenParts.kt$@Composable internal fun QrHeader(onOpenSettings: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:SettingsDialogs.kt$@Composable internal fun SettingsDayScheduleDialog( visible: Boolean, startHour: Int, endHour: Int, onStartHourChange: (Int) -&gt; Unit, onEndHourChange: (Int) -&gt; Unit, onDismiss: () -&gt; Unit, onConfirm: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:SettingsDialogs.kt$@Composable internal fun SettingsUpdateDialog( info: AppVersionInfo?, onDismiss: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun HourChipRow( selected: Int, onSelect: (Int) -&gt; Unit, )</ID>
     <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun PairingSettingsRow( pairingAvailable: Boolean, pairing: PairingSummary, onOpenPairing: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun SettingsDivider()</ID>
@@ -170,14 +153,6 @@
     <ID>FunctionNaming:ValidationConnectedCards.kt$@Composable internal fun ConnectedSummaryCard( label: String, busy: Boolean, onSync: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:ValidationConnectedCards.kt$@Composable internal fun IngestAddressCard(address: String?)</ID>
     <ID>FunctionNaming:ValidationConnectedCards.kt$@Composable internal fun WatchCard( enabled: Boolean, onToggle: (Boolean) -&gt; Unit, )</ID>
-    <ID>FunctionNaming:ValidationEmailCards.kt$@Composable internal fun CodeCard( email: String, code: String, busy: Boolean, resendRemaining: Int, onCodeChange: (String) -&gt; Unit, onVerify: () -&gt; Unit, onResend: () -&gt; Unit, onChangeEmail: () -&gt; Unit, sendLimitReached: Boolean, )</ID>
-    <ID>FunctionNaming:ValidationEmailCards.kt$@Composable internal fun EmailCard( email: String, busy: Boolean, onEmailChange: (String) -&gt; Unit, onSend: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:ValidationEmailCards.kt$@Composable internal fun PairingCard( code: String, busy: Boolean, onCodeChange: (String) -&gt; Unit, onConnect: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:ValidationHelpCards.kt$@Composable internal fun DangerActions( busy: Boolean, onDisconnect: () -&gt; Unit, onDeleteLocal: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:ValidationHelpCards.kt$@Composable internal fun HelpSection()</ID>
-    <ID>FunctionNaming:ValidationHelpCards.kt$@Composable internal fun ValidationNotice( message: String, isError: Boolean, )</ID>
-    <ID>FunctionNaming:ValidationHelpCards.kt$@Composable internal fun ValidationStepCard( number: Int, step: ValidationStep, )</ID>
-    <ID>FunctionNaming:ValidationScreen.kt$@Composable internal fun ValidationScreen(onBack: () -&gt; Unit)</ID>
     <ID>FunctionOnlyReturningConstant:PaymentModeTotals.kt$internal fun skeletonRowCount(@Suppress("UNUSED_PARAMETER") tab: HistoryTab): Int</ID>
     <ID>LargeClass:BackendClient.kt$BackendClient</ID>
     <ID>LargeClass:CaptureBroadcaster.kt$CaptureBroadcaster</ID>
@@ -361,7 +336,6 @@
     <ID>MaxLineLength:SpeakerAnnouncementTest.kt$SpeakerAnnouncementTest$assertFalse("the speaker only speaks; the capture phone owns the cue", speakerAnnouncement(frame(), spanish).cue)</ID>
     <ID>MaxLineLength:Theme.kt$internal</ID>
     <ID>MaxLineLength:VersionCheckTest.kt$VersionCheckTest$updateUrl = "https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.2-android/QR-Libre-0.8.2-signed.apk"</ID>
-    <ID>NestedBlockDepth:BackendClient.kt$BackendClient$fun appVersion(): AppVersionInfo?</ID>
     <ID>NestedBlockDepth:BackendClient.kt$BackendClient$fun attestChallenge(): AttestChallengeResult</ID>
     <ID>NestedBlockDepth:BackendClient.kt$BackendClient$private fun request( method: String, path: String, token: String? = null, body: String? = null, signed: Boolean = true, ): Response</ID>
     <ID>NestedBlockDepth:CaptureBroadcaster.kt$CaptureBroadcaster$private fun ensureServerLocked(serviceUuid: String)</ID>

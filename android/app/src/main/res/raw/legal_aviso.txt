@@ -4,9 +4,9 @@ Responsable: ASSSIE SAS — NIT 901.007.152-1 — KR 90C # 6A 67, Casa 199, Bogo
 
 Este aviso se muestra al momento de recolectar tus datos. Existe una Política de Tratamiento que puedes consultar en la app (Ajustes → Legal) o pedir a hola@asssie.co.
 
-• Qué datos y para qué. Si activas la validación por correo, guardamos tu correo electrónico para enviarte un código, vincular el dispositivo y leer tus observaciones de pago con un token revocable. Si reenvías un aviso del banco, procesamos el aviso para extraer el monto y la referencia; el correo completo no se almacena. Con el teléfono vinculado, Google (Firebase) le asigna un identificador a la app para despertarla cuando llega un pago; ese aviso llega vacío.
+• Qué datos y para qué. Si creas una cuenta personal, guardamos tu correo personal, tu nombre y una sesión revocable; el token de sesión se guarda cifrado con el Keystore del teléfono. El correo de validación del comercio es un dato separado: se verifica con su propio código y puede ser distinto del correo de la cuenta. Si activas la validación por correo, guardamos ese correo para enviarte un código, vincular el dispositivo y leer tus observaciones de pago con un token revocable. El avatar se guarda solo en el teléfono y no se sube al servidor. Si reenvías un aviso del banco, procesamos el aviso para extraer el monto y la referencia; el correo completo no se almacena. Con el teléfono vinculado, Google (Firebase) le asigna un identificador a la app para despertarla cuando llega un pago; ese aviso llega vacío.
 
-• Qué no sale del teléfono. El texto de las notificaciones que lee la app no se envía a ningún servidor. La app funciona sin la validación por correo y sin validar comprobantes.
+• Qué no sale del teléfono. El texto de las notificaciones que lee la app no se envía a ningún servidor. Tu avatar tampoco sale del teléfono. La app funciona sin crear una cuenta, sin la validación por correo y sin validar comprobantes.
 
 • Validación de comprobantes (opcional). Si escaneas el QR de un comprobante de Nequi, el contenido del QR se envía al backend de ASSSIE SAS, que consulta la API de Nequi para validar el pago. No se guarda el QR crudo ni el nombre del pagador; si el pago es nuevo, se guarda como observación con el monto, la fecha y la referencia durante 90 días.
 
@@ -14,6 +14,6 @@ Este aviso se muestra al momento de recolectar tus datos. Existe una Política d
 
 • Autorización. Al aceptar, autorizas el tratamiento descrito. Guardamos la fecha y la versión de este aviso como prueba. El silencio no se entiende como autorización.
 
-• Retención. Observaciones de pago: 90 días. QR crudo del comprobante y nombre del pagador: no se almacenan. Correo y token: mientras la validación esté activa, y hasta 30 días después de revocarla. Correo completo: no se almacena.
+• Retención. Observaciones de pago: 90 días. QR crudo del comprobante y nombre del pagador: no se almacenan. Cuenta personal (correo, nombre y sesión): mientras la cuenta esté activa; al revocar la sesión o cerrar la cuenta se eliminan en un máximo de 30 días. Correo de validación y token de dispositivo: mientras la validación esté activa, y hasta 30 días después de revocarla. Correo completo: no se almacena.
 
 La versión en español de este aviso y de la política prevalece sobre cualquier traducción.

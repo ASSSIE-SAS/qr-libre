@@ -217,6 +217,7 @@ internal fun ActiveSummary(
                 )
             }
             DetailsLink(onClick = onOpenDetails, expanded = detailsExpanded)
+            LocalReceiptEntryAction.current?.let { ReceiptHomeAction(onOpen = it) }
         }
     }
 }

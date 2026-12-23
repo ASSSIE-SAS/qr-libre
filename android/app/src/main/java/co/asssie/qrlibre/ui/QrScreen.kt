@@ -44,14 +44,11 @@ import co.asssie.qrlibre.data.image.decodeQrFromImage
 import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.domain.breBMerchant
 import co.asssie.qrlibre.domain.isBreBPayload
-import co.asssie.qrlibre.ext.QrLibreExtension
-import co.asssie.qrlibre.ext.ReceiptHostImpl
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.ServiceLoader
 
 /**
  * The owner's own Bre-B collection code.
@@ -269,12 +266,7 @@ internal fun QrScreen(
                 },
             )
         }
-        val extension = remember { ServiceLoader.load(QrLibreExtension::class.java).firstOrNull() }
-        if (extension != null) {
-            val host = remember(context) { ReceiptHostImpl(context) }
-            Spacer(Modifier.height(16.dp))
-            extension.ReceiptValidationEntry(host)
-        }
+        LocalReceiptEntryAction.current?.let { ReceiptQrEntryCard(onOpen = it) }
         if (confirmOpen && pendingCandidate != null) {
             ConfirmBrebDialog(
                 current = breBMerchant(store.breBCode() ?: ""),

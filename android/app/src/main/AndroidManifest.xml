@@ -3,10 +3,12 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-      INTERNET exists only for the optional email validation (issue #21): the
-      app pairs a device and reads the merchant's email observations over
-      HTTPS. It never uploads notification text, and without pairing the app
-      works fully offline. Cleartext is disabled by the network security config.
+      INTERNET serves the optional email validation (issue #21), the version
+      check, and the update APK download. With validation active the app pairs
+      a device and reads the merchant's email observations over HTTPS; the
+      update is downloaded from api.asssie.co only when the owner asks for it.
+      It never uploads notification text, and cleartext is disabled by the
+      network security config.
     -->
     <uses-permission android:name="android.permission.INTERNET" />
 
@@ -61,6 +63,15 @@
 
     <!-- Restores the email watch after a reboot when the owner had it on. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!--
+      The in-app updater downloads a verified APK and hands it to
+      PackageInstaller. Android 8+ requires this permission so the owner can
+      allow QR Libre to install unknown apps; the system still confirms every
+      install. It is used only after the owner taps "Actualizar ahora" and
+      grants no network access.
+    -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Needed on Android 11+ to list apps that have a launcher screen. -->
     <queries>

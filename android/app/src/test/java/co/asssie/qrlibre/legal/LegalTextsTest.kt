@@ -125,4 +125,18 @@ class LegalTextsTest {
             assertTrue("${file.name} still uses voseo: $found", found.isEmpty())
         }
     }
+
+    /**
+     * The in-app updater downloads the new APK from the ASSSIE backend. Both
+     * copies of the data policy must disclose that download.
+     */
+    @Test
+    fun thePolicyDisclosesTheUpdateDownload() {
+        (docs + raw).filter { "politica" in it.name }.forEach { file ->
+            assertTrue(
+                "${file.name} does not disclose the update download",
+                file.readText().contains("descarga de versiones nuevas"),
+            )
+        }
+    }
 }

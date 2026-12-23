@@ -141,6 +141,8 @@ internal fun SettingsScreen(
                     linked = validationConnected,
                 )
 
+            SettingsAccountSection(onOpenAccount = LocalOpenAccount.current)
+
             val dailyRows =
                 buildList<@Composable () -> Unit> {
                     if (isLite) {
@@ -334,10 +336,14 @@ internal fun SettingsScreen(
         }
     }
 
-    SettingsUpdateDialog(
-        info = availableUpdate,
-        onDismiss = { availableUpdate = null },
-    )
+    availableUpdate?.let { update ->
+        UpdateDialog(
+            info = update,
+            forced = isNewerVersion(update.minimum, BuildConfig.VERSION_NAME),
+            onDismiss = { availableUpdate = null },
+            onVersionChanged = { availableUpdate = it },
+        )
+    }
     SettingsDayScheduleDialog(
         visible = showDayStartDialog,
         startHour = pickStart,

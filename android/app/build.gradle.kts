@@ -52,8 +52,8 @@ android {
         applicationId = "co.asssie.qrlibre"
         minSdk = 26
         targetSdk = 35
-        versionCode = 26
-        versionName = "0.8.16"
+        versionCode = 28
+        versionName = "0.8.18"
     }
 
     signingConfigs {

@@ -53,7 +53,7 @@ class SpeakerService : Service() {
     private val store by lazy { PairingStore(this) }
     private val receiver by lazy { CaptureReceiver.get(this) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val voice = SpeakerVoice(this)
+    private val voice by lazy { SpeakerVoice(this) }
     private var inForeground = false
 
     private val runtime by lazy {

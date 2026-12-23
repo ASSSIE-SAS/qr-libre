@@ -13,14 +13,14 @@ Si una regla técnica cambia, cámbiala aquí. Si cambia el flujo, cámbialo en 
 
 | Ruta | Qué hay |
 |---|---|
-| `android/app/src/main/java/co/asssie/qrlibre/data/` | Almacenamiento (`CapturesDb`, `EmailObservationsDb`, `RadarStore`, `PairingStore`, `SpeakerCreditStore`, `DeviceTokenStore`, `KeystoreSecrets`), parser (`PaymentNotice`, `BreBPayload`), cliente HTTPS (`BackendClient`) |
+| `android/app/src/main/java/co/asssie/qrlibre/data/` | Almacenamiento (`CapturesDb`, `EmailObservationsDb`, `RadarStore`, `PairingStore`, `SpeakerCreditStore`, `DeviceTokenStore`, `AccountTokenStore`, `KeystoreSecrets`), parser (`PaymentNotice`, `BreBPayload`), cliente HTTPS (`BackendClient`) |
 | `android/app/src/main/java/co/asssie/qrlibre/notifications/` | `QrLibreNotificationListener` (solo `full`), `ProviderVerifier` (pinning SHA-256) |
 | `android/app/src/main/java/co/asssie/qrlibre/bluetooth/` | `CaptureBroadcaster`, `CaptureReceiver` |
 | `android/app/src/main/java/co/asssie/qrlibre/pairing/` | Formato de tramas `v2:` (`FrameCrypto`, `CapturePayloadParser`) |
 | `android/app/src/main/java/co/asssie/qrlibre/email/` | `EmailWatchService`, `EmailWatchBootReceiver`, cursor y polling |
 | `android/app/src/main/java/co/asssie/qrlibre/speaker/` | `SpeakerService`, `LocalAnnouncer`, `AnnouncementGate` |
 | `android/app/src/main/java/co/asssie/qrlibre/domain/` | Reglas puras: parser (`PaymentNotice`), selección de créditos, Radar/GMF 4×1000, ventanas de día y semana |
-| `android/app/src/main/java/co/asssie/qrlibre/ui/` | Pantallas Compose (`HistoryScreen` para Inicio/Historial, `PortafolioScreen`, `QrScreen`, `SettingsScreen`, `PairingScreen`, `ValidationScreen`, `PrivacyScreen`, `LegalScreen`, `OnboardingScreen`, `LiteOnboardingScreen`) |
+| `android/app/src/main/java/co/asssie/qrlibre/ui/` | Pantallas Compose (`HistoryScreen` para Inicio/Historial, `PortafolioScreen`, `QrScreen`, `SettingsScreen`, `AccountScreen`, `AccountRegistrationScreen`, `PairingScreen`, `ValidationScreen`, `PrivacyScreen`, `LegalScreen`, `OnboardingScreen`, `LiteOnboardingScreen`) |
 | `android/app/src/lite/` | Overrides de la edición `lite` (sin `NotificationListenerService`) |
 | `.github/release-permissions.txt` | Lista exacta de permisos auditada en cada release (`release-audit.yml`) |
 | `odd/tasks/` | Especificaciones de tareas |
@@ -30,8 +30,9 @@ Si una regla técnica cambia, cámbiala aquí. Si cambia el flujo, cámbialo en 
 ### Frontera `full` vs `lite` y permisos
 - La edición `lite` **nunca** declara `QrLibreNotificationListener` ni su intent-filter en el manifiesto compilado; el job `android` de CI lo valida en cada PR.
 - No agregues permisos nuevos ni dependencias que los inyecten sin justificarlo en la issue y actualizar `.github/release-permissions.txt` y `README.md` en el mismo PR.
-- La app habla únicamente con `https://api.asssie.co` (`network_security_config.xml` prohíbe cleartext y `BackendClient` desactiva redirecciones).
+- La app habla únicamente con `https://api.asssie.co` (`network_security_config.xml` prohíbe cleartext y `BackendClient` desactiva redirecciones). La actualización también baja de `/v1/app/apk` en `api.asssie.co`; la app nunca descarga el APK desde GitHub (el navegador solo se abre como alternativa si el dueño la elige).
 - Un aviso es siempre una **observación del celular o del correo, nunca un pago confirmado por el banco**.
+- La cuenta personal es opcional y separada del comercio: el correo personal, el nombre y la sesión de cuenta (`qru_`) no reemplazan al correo de validación ni al token de dispositivo (`qrd_`). El avatar se guarda solo en el teléfono y nunca se sube al servidor.
 
 ### Secretos, firma y privacidad
 - **Nunca leas, imprimas ni subas:** `keystore.properties`, `*.jks`, `*.apk`, `*.aab`, secretos de emparejamiento reales ni llaves Bre-B reales.
