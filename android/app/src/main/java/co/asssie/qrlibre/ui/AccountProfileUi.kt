@@ -79,14 +79,17 @@ private fun avatarSampleSize(bounds: BitmapFactory.Options): Int {
 private fun decodeAvatar(
     context: Context,
     uri: Uri,
-): Bitmap? {
-    val resolver = context.contentResolver
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    val boundsBitmap = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-    if (boundsBitmap == null) return null
-    val options = BitmapFactory.Options().apply { inSampleSize = avatarSampleSize(bounds) }
-    return resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
-}
+): Bitmap? =
+    runCatching {
+        val resolver = context.contentResolver
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        // `decodeStream` returns null when only measuring, so the size in `bounds`
+        // is the proof that the image could be read.
+        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
+        val options = BitmapFactory.Options().apply { inSampleSize = avatarSampleSize(bounds) }
+        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+    }.getOrNull()
 
 private fun saveProfileAvatar(
     context: Context,
