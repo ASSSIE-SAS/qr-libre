@@ -100,7 +100,7 @@ internal object EmailWatchNotifications {
             ServiceCompat.startForeground(
                 service,
                 NOTIFICATION_ID,
-                buildNotification(service, EmailWatchStatus.offlineSince.value),
+                buildNotification(service, EmailWatchSetting(service).offlineSince),
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
                 } else {
@@ -117,8 +117,7 @@ internal object EmailWatchNotifications {
         context: Context,
         offlineSince: Long?,
     ) {
-        if (EmailWatchStatus.offlineSince.value == offlineSince) return
-        EmailWatchStatus.publish(offlineSince)
+        EmailWatchSetting(context).offlineSince = offlineSince
         if (!hasNotificationPermission(context)) return
         val manager = context.getSystemService(NotificationManager::class.java)
         manager?.notify(NOTIFICATION_ID, buildNotification(context, offlineSince))

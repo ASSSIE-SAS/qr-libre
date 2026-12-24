@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.email
 
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.os.BatteryManager
 import android.os.IBinder
@@ -79,6 +80,8 @@ class EmailWatchService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        // A killed process can leave an outage behind; this run starts clean.
+        EmailWatchSetting(this).offlineSince = null
         EmailWatchNotifications.createChannel(this)
         // The engine may call the listener back before the assignment below
         // finishes. Keeping the status and retrying from both places makes the
@@ -312,7 +315,7 @@ class EmailWatchService : Service() {
         tts?.stop()
         tts?.shutdown()
         tts = null
-        EmailWatchStatus.publish(null)
+        EmailWatchSetting(this).offlineSince = null
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
@@ -348,15 +351,7 @@ class EmailWatchService : Service() {
         id: String,
         text: String,
     ) {
-        val pairing = PairingStore(this)
-        val speaksHere =
-            shouldSpeakCreditHere(
-                role = pairing.role(),
-                peer = pairing.peer(),
-                enabled = pairing.announceLocal(),
-                delivered = false,
-            )
-        if (speaksHere) say(PendingUtterance(id, text))
+        if (speaksCreditsHere(this)) say(PendingUtterance(id, text))
     }
 
     /**
@@ -469,4 +464,15 @@ class EmailWatchService : Service() {
     private companion object {
         const val TAG = "QrLibreEmailWatch"
     }
+}
+
+/** Whether this phone is the one that would speak a payment aloud. */
+private fun speaksCreditsHere(context: Context): Boolean {
+    val pairing = PairingStore(context)
+    return shouldSpeakCreditHere(
+        role = pairing.role(),
+        peer = pairing.peer(),
+        enabled = pairing.announceLocal(),
+        delivered = false,
+    )
 }

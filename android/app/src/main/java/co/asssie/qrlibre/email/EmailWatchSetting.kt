@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -13,6 +14,9 @@ import co.asssie.qrlibre.MainActivity
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.domain.LegalGate
 import co.asssie.qrlibre.speaker.hasNotificationPermission
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 
 /**
  * Preference for the email watch service and the last sequence it announced.
@@ -52,6 +56,28 @@ internal class EmailWatchSetting(context: Context) {
         }
 
     /**
+     * When the running watch lost the server, or null with no known outage.
+     * The service writes it and clears it when it starts and stops.
+     */
+    var offlineSince: Long?
+        get() = prefs.getLong(KEY_OFFLINE_SINCE, 0).takeIf { it > 0 }
+        set(value) {
+            prefs.edit().putLong(KEY_OFFLINE_SINCE, value ?: 0).apply()
+        }
+
+    /** [offlineSince] now and on every change, for the screens. */
+    fun offlineSinceUpdates(): Flow<Long?> =
+        callbackFlow {
+            val listener =
+                SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                    if (key == KEY_OFFLINE_SINCE) trySend(offlineSince)
+                }
+            prefs.registerOnSharedPreferenceChangeListener(listener)
+            send(offlineSince)
+            awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+        }
+
+    /**
      * Binds the cursor to [owner] and returns it. A cursor written for another
      * pairing is discarded, so the watch starts from zero (and primes) instead
      * of reusing a sequence that belongs to a different device token.
@@ -88,6 +114,7 @@ internal class EmailWatchSetting(context: Context) {
         private const val KEY_LAST_SEQ = "last_seq"
         private const val KEY_CURSOR_OWNER = "cursor_owner"
         private const val KEY_PRIMED = "primed"
+        private const val KEY_OFFLINE_SINCE = "offline_since"
 
         /** Owner after a reset; [cursorOwner] never produces it. */
         private const val NO_OWNER = ""

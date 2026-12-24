@@ -2,11 +2,12 @@ package co.asssie.qrlibre.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.asssie.qrlibre.R
-import co.asssie.qrlibre.email.EmailWatchStatus
+import co.asssie.qrlibre.email.EmailWatchSetting
 import co.asssie.qrlibre.email.clockTime
 
 /**
@@ -16,7 +17,9 @@ import co.asssie.qrlibre.email.clockTime
 @Composable
 internal fun emailWatchOfflineText(): String? {
     val context = LocalContext.current
-    val offlineSince by EmailWatchStatus.offlineSince.collectAsStateWithLifecycle()
+    val setting = remember(context) { EmailWatchSetting(context) }
+    val updates = remember(setting) { setting.offlineSinceUpdates() }
+    val offlineSince by updates.collectAsStateWithLifecycle(initialValue = setting.offlineSince)
     return offlineSince?.let {
         stringResource(R.string.email_watch_offline_since, clockTime(context, it))
     }

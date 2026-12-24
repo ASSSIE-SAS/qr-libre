@@ -1,9 +1,5 @@
 package co.asssie.qrlibre.email
 
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-
 /** How long without a good answer before the owner is told. */
 internal const val OFFLINE_AFTER_MS = 120_000L
 
@@ -53,18 +49,5 @@ internal class EmailWatchHealth(
         if (offlineSince != null || !outage) return LinkChange.NONE
         offlineSince = lastSuccess
         return LinkChange.LOST
-    }
-}
-
-/**
- * The state the running watch shares with the screens of the same process.
- * Null means no known outage, including when the watch is not running.
- */
-internal object EmailWatchStatus {
-    private val _offlineSince = MutableStateFlow<Long?>(null)
-    val offlineSince: StateFlow<Long?> = _offlineSince.asStateFlow()
-
-    fun publish(offlineSinceMillis: Long?) {
-        _offlineSince.value = offlineSinceMillis
     }
 }
