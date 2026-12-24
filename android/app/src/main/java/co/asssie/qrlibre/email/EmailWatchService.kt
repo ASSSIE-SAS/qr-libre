@@ -1,6 +1,7 @@
 package co.asssie.qrlibre.email
 
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.os.BatteryManager
 import android.os.IBinder
@@ -34,6 +35,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -68,6 +70,9 @@ class EmailWatchService : Service() {
     /** True until the first page after a fresh pairing is drained without speaking. */
     private var priming = false
 
+    /** The pairing [lastSpoken] and [priming] belong to. */
+    private var watchOwner: String? = null
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     /** The engine reports its status from its own thread, possibly before [tts] is set. */
@@ -75,6 +80,8 @@ class EmailWatchService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        // A killed process can leave an outage behind; this run starts clean.
+        EmailWatchSetting(this).offlineSince = null
         EmailWatchNotifications.createChannel(this)
         // The engine may call the listener back before the assignment below
         // finishes. Keeping the status and retrying from both places makes the
@@ -119,6 +126,14 @@ class EmailWatchService : Service() {
         val store = DeviceTokenStore(this)
         val device = store.load()
         if (!setting.enabled || device == null) {
+            // Still linked, but the Keystore did not answer (it happens right
+            // after a reboot): say so instead of stopping unseen.
+            if (setting.enabled && store.hasToken()) {
+                notifyProblem(
+                    R.string.email_watch_boot_paused_title,
+                    R.string.email_watch_boot_paused_text,
+                )
+            }
             stopSelf()
             return START_NOT_STICKY
         }
@@ -139,13 +154,20 @@ class EmailWatchService : Service() {
         // new device token starts from zero. A fresh pairing has no cursor at
         // all: the first page is backend history, not something that just
         // arrived, so it is neither spoken nor written as today's credit.
-        val resume =
-            watchResume(
-                watchSeq = setting.bindCursor(cursorOwner(device.deviceId, device.merchantId)),
-                syncSeq = store.lastSeq(),
-            )
-        lastSpoken = resume.cursor
-        priming = resume.priming
+        // A push or the app coming to the front starts the service again: the
+        // running watch keeps its place, and only another pairing moves it.
+        val owner = cursorOwner(device.deviceId, device.merchantId)
+        if (owner != watchOwner) {
+            val resume =
+                watchResume(
+                    watchSeq = setting.bindCursor(owner),
+                    syncSeq = store.lastSeq(),
+                    primed = setting.primed,
+                )
+            lastSpoken = resume.cursor
+            priming = resume.priming
+            watchOwner = owner
+        }
         if (job == null) {
             job =
                 scope.launch {
@@ -155,8 +177,16 @@ class EmailWatchService : Service() {
                         )
                     val db = EmailObservationsDb.get(this@EmailWatchService)
                     val radar = RadarStore(this@EmailWatchService)
+                    val health = EmailWatchHealth(System.currentTimeMillis())
                     while (isActive) {
                         val current = store.load()
+                        if (current == null && setting.enabled && store.hasToken()) {
+                            // The Keystore can fail for a moment; the pairing
+                            // is still there, so try again instead of stopping.
+                            reportFailure(health)
+                            delay(retryIntervalMillis(POLL_BATTERY_MS, health.failures))
+                            continue
+                        }
                         if (current == null || !EmailWatchSetting(this@EmailWatchService).enabled) {
                             stopSelf()
                             break
@@ -190,8 +220,10 @@ class EmailWatchService : Service() {
                                 legalStore.markSynced(LegalGate.LEGAL_VERSION)
                             }
                         }
+                        var rateLimitWait: Long? = null
                         when (val result = client.observations(current.token, lastSpoken)) {
                             is ObservationsResult.Success -> {
+                                reportSuccess(health)
                                 val observations = result.observations.sortedBy { it.seq }
                                 if (priming) {
                                     // Drain every old page before announcing: an
@@ -203,8 +235,12 @@ class EmailWatchService : Service() {
                                         EmailWatchSetting(this@EmailWatchService).lastSeq = newest
                                     } else {
                                         priming = false
+                                        // Remembered, or the next start would take
+                                        // the first real payment for old history.
+                                        setting.primed = true
                                     }
                                 } else {
+                                    var late = 0
                                     observations.forEach { observation ->
                                         if (observation.seq <= lastSpoken) return@forEach
                                         db.upsert(listOf(observation))
@@ -212,8 +248,14 @@ class EmailWatchService : Service() {
                                         lastSpoken = observation.seq
                                         EmailWatchSetting(this@EmailWatchService).lastSeq = lastSpoken
                                         if (isCreditObservation(observation)) recordInHistory(observation)
-                                        if (shouldAnnounceEmailObservation(observation)) announce(observation)
+                                        if (!shouldAnnounceEmailObservation(observation)) return@forEach
+                                        if (isLateObservation(observation.occurredAt, System.currentTimeMillis())) {
+                                            late++
+                                        } else {
+                                            announce(observation)
+                                        }
                                     }
+                                    announceLate(late)
                                 }
                             }
 
@@ -236,7 +278,19 @@ class EmailWatchService : Service() {
                                 break
                             }
 
-                            ObservationsResult.Unavailable -> Unit
+                            is ObservationsResult.RateLimited -> {
+                                reportFailure(health)
+                                rateLimitWait = rateLimitWaitMillis(result.retryAfterSeconds)
+                            }
+
+                            ObservationsResult.Unavailable -> reportFailure(health)
+                        }
+                        if (rateLimitWait != null) {
+                            // A push does not shorten this wait: asking earlier is
+                            // what keeps the limit full for every phone behind
+                            // the same address.
+                            delay(rateLimitWait)
+                            continue
                         }
                         // A plugged counter phone polls fast; on battery it backs
                         // off so the watch does not drain the phone.
@@ -245,7 +299,8 @@ class EmailWatchService : Service() {
                                 ?.isCharging == true
                         // A push only says "there is something new": wake early
                         // instead of waiting for the next interval (#65).
-                        withTimeoutOrNull(pollIntervalMillis(charging)) { wake.receive() }
+                        val wait = retryIntervalMillis(pollIntervalMillis(charging), health.failures)
+                        withTimeoutOrNull(wait) { wake.receive() }
                     }
                 }
         }
@@ -260,8 +315,43 @@ class EmailWatchService : Service() {
         tts?.stop()
         tts?.shutdown()
         tts = null
+        EmailWatchSetting(this).offlineSince = null
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         super.onDestroy()
+    }
+
+    /** The server answered: clears a reported outage and says it is over. */
+    private fun reportSuccess(health: EmailWatchHealth) {
+        if (health.onSuccess(System.currentTimeMillis()) != LinkChange.RECOVERED) return
+        EmailWatchNotifications.showLink(this, null)
+        speakStatus("email-link-on", getString(R.string.email_watch_recovered_speech))
+    }
+
+    /** One more look without an answer: tells the owner once it is an outage. */
+    private fun reportFailure(health: EmailWatchHealth) {
+        if (health.onFailure(System.currentTimeMillis()) != LinkChange.LOST) return
+        EmailWatchNotifications.showLink(this, health.offlineSince)
+        speakStatus("email-link-off", getString(R.string.email_watch_offline_speech))
+    }
+
+    /**
+     * Payments from while the phone was cut off: saying each one would sound
+     * like money arriving right now, so they are counted in one sentence.
+     */
+    private fun announceLate(count: Int) {
+        if (count == 0) return
+        speakStatus(
+            "email-late-$lastSpoken",
+            resources.getQuantityString(R.plurals.email_watch_late_speech, count, count),
+        )
+    }
+
+    /** Speaks about the watch itself, only where a payment would be spoken. */
+    private fun speakStatus(
+        id: String,
+        text: String,
+    ) {
+        if (speaksCreditsHere(this)) say(PendingUtterance(id, text))
     }
 
     /**
@@ -344,7 +434,11 @@ class EmailWatchService : Service() {
         // The sentence is built here from the amount alone: no text the
         // server sends, not even the bank name, is ever read aloud.
         val text = getString(R.string.email_watch_speech, pesos)
-        speechQueue.enqueueOrRun(PendingUtterance("email-${observation.seq}", text)) { item ->
+        say(PendingUtterance("email-${observation.seq}", text))
+    }
+
+    private fun say(utterance: PendingUtterance) {
+        speechQueue.enqueueOrRun(utterance) { item ->
             tts?.speak(item.text, TextToSpeech.QUEUE_ADD, null, item.id)
         }
     }
@@ -370,4 +464,15 @@ class EmailWatchService : Service() {
     private companion object {
         const val TAG = "QrLibreEmailWatch"
     }
+}
+
+/** Whether this phone is the one that would speak a payment aloud. */
+private fun speaksCreditsHere(context: Context): Boolean {
+    val pairing = PairingStore(context)
+    return shouldSpeakCreditHere(
+        role = pairing.role(),
+        peer = pairing.peer(),
+        enabled = pairing.announceLocal(),
+        delivered = false,
+    )
 }

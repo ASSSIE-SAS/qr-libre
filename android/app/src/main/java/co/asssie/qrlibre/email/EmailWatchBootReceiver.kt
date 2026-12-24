@@ -21,7 +21,7 @@ class EmailWatchBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
         if (!EmailWatchSetting.isEnabled(context)) return
-        if (DeviceTokenStore(context).load() == null) return
+        if (!DeviceTokenStore(context).hasToken()) return
         if (!canStartEmailWatch(LegalStore(context).acceptedVersion())) {
             notifyEmailWatchAlert(
                 context,

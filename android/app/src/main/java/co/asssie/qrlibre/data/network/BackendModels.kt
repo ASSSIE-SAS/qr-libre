@@ -117,6 +117,10 @@ internal sealed interface ObservationsResult {
 
     object UpgradeRequired : ObservationsResult
 
+    data class RateLimited(
+        val retryAfterSeconds: Long?,
+    ) : ObservationsResult
+
     object Unavailable : ObservationsResult
 }
 

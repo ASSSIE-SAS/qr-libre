@@ -37,7 +37,7 @@ class QrLibreMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         if (!shouldWakeWatchOnPush(
                 watchEnabled = EmailWatchSetting.isEnabled(this),
-                hasDevice = DeviceTokenStore(this).load() != null,
+                hasDevice = DeviceTokenStore(this).hasToken(),
             )
         ) {
             return

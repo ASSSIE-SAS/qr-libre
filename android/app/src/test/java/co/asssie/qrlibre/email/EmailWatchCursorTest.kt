@@ -63,21 +63,30 @@ class EmailWatchCursorTest {
         // (seq 1..250) must be read, not skipped.
         val owner = cursorOwner(deviceId = "device-b", merchantId = "merchant-b")
         val watchSeq = ownedCursor(cursorOwner("device-a", "merchant-a"), 250L, owner)
-        val resume = watchResume(watchSeq = watchSeq, syncSeq = 0L)
+        val resume = watchResume(watchSeq = watchSeq, syncSeq = 0L, primed = false)
         assertEquals(0L, resume.cursor)
         assertTrue(resume.priming)
     }
 
     @Test
+    fun aShopWithNoPaymentsYetHearsItsFirstOneAfterARestart() {
+        // Both cursors are still at zero when the push for the very first
+        // payment restarts the watch. Priming again would swallow it.
+        val resume = watchResume(watchSeq = 0L, syncSeq = 0L, primed = true)
+        assertEquals(0L, resume.cursor)
+        assertFalse(resume.priming)
+    }
+
+    @Test
     fun aPairingAlreadySyncedResumesAfterTheSyncWithoutPriming() {
-        val resume = watchResume(watchSeq = 0L, syncSeq = 12L)
+        val resume = watchResume(watchSeq = 0L, syncSeq = 12L, primed = false)
         assertEquals(12L, resume.cursor)
         assertFalse(resume.priming)
     }
 
     @Test
     fun theWatchCursorWinsWhenItIsSet() {
-        val resume = watchResume(watchSeq = 30L, syncSeq = 12L)
+        val resume = watchResume(watchSeq = 30L, syncSeq = 12L, primed = false)
         assertEquals(30L, resume.cursor)
         assertFalse(resume.priming)
     }

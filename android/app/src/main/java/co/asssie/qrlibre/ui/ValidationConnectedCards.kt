@@ -44,6 +44,7 @@ internal fun ConnectedSummaryCard(
     busy: Boolean,
     onSync: () -> Unit,
 ) {
+    val offline = emailWatchOfflineText()
     FlatCard(containerColor = QrLibreColors.LimeSoft) {
         Column(
             modifier =
@@ -58,7 +59,7 @@ internal fun ConnectedSummaryCard(
                         Modifier
                             .size(10.dp)
                             .clip(CircleShape)
-                            .background(QrLibreColors.Green),
+                            .background(if (offline == null) QrLibreColors.Green else QrLibreColors.DangerText),
                 )
                 Spacer(Modifier.width(10.dp))
                 Column(
@@ -66,7 +67,7 @@ internal fun ConnectedSummaryCard(
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(
-                        text = stringResource(R.string.validation_connected),
+                        text = offline ?: stringResource(R.string.validation_connected),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = QrLibreColors.OnLimeSoft,
@@ -81,7 +82,10 @@ internal fun ConnectedSummaryCard(
                 }
             }
             Text(
-                text = stringResource(R.string.validation_connected_hint),
+                text =
+                    stringResource(
+                        if (offline == null) R.string.validation_connected_hint else R.string.email_watch_offline_hint,
+                    ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = QrLibreColors.OnLimeSoft,
             )

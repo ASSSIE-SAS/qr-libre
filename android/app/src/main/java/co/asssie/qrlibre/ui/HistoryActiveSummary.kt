@@ -92,7 +92,7 @@ internal fun ActiveSummary(
                         localFallbackEnabled = localFallbackEnabled,
                     )
                 ) {
-                    HeroStatus.EMAIL_WATCH_ON -> stringResource(R.string.hero_email_watch_on)
+                    HeroStatus.EMAIL_WATCH_ON -> emailWatchOnText()
                     HeroStatus.EMAIL_WATCH_OFF -> stringResource(R.string.hero_email_watch_off)
                     HeroStatus.ANNOUNCING_LOCAL -> stringResource(R.string.hero_announcing_local)
                     HeroStatus.SENDING_TO_SPEAKER -> stringResource(R.string.hero_sending_to_speaker)
