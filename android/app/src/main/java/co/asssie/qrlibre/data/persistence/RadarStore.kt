@@ -6,13 +6,13 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.data.events.ConfigEvents
-import co.asssie.qrlibre.data.network.EmailObservation
+import co.asssie.qrlibre.domain.Capture
+import co.asssie.qrlibre.domain.EmailObservation
 import co.asssie.qrlibre.domain.gmf.AccountProduct
 import co.asssie.qrlibre.domain.gmf.DEBIT_DEDUPE_WINDOW_MS
 import co.asssie.qrlibre.domain.gmf.RadarAccount
 import co.asssie.qrlibre.domain.gmf.RadarDebit
 import co.asssie.qrlibre.domain.gmf.isDuplicateDebit
-import co.asssie.qrlibre.domain.Capture
 import co.asssie.qrlibre.domain.radarAccountForObservation
 import co.asssie.qrlibre.domain.radarAccountForPaymentNotice
 import co.asssie.qrlibre.domain.radarRecordForNotification

@@ -1,6 +1,8 @@
 package co.asssie.qrlibre.data.network
 
 import co.asssie.qrlibre.data.transfer.readImportText
+import co.asssie.qrlibre.domain.EmailObservation
+import co.asssie.qrlibre.domain.ObservationStatus
 import org.json.JSONObject
 import java.io.IOException
 import java.io.InputStream

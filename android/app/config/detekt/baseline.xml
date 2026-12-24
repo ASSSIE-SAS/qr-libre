@@ -7,7 +7,6 @@
     <ID>CyclomaticComplexMethod:AppsScreen.kt$@Composable private fun AppsContent( chrome: AppsChrome, apps: List&lt;AppEntry&gt;?, selected: Set&lt;String&gt;, query: String, onQueryChange: (String) -&gt; Unit, onCheckedChange: (String, Boolean) -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:BackendClient.kt$BackendClient$fun registerAttestation( token: String, challenge: String, certificates: List&lt;String&gt;, ): AttestRegisterResult</ID>
     <ID>CyclomaticComplexMethod:BackendClient.kt$BackendClient$private fun request( method: String, path: String, token: String? = null, body: String? = null, signed: Boolean = true, ): Response</ID>
-    <ID>CyclomaticComplexMethod:BreBKey.kt$fun breBKey(payload: String): String?</ID>
     <ID>CyclomaticComplexMethod:CaptureBroadcaster.kt$CaptureBroadcaster$fun onCaptured(message: CaptureMessage): Boolean</ID>
     <ID>CyclomaticComplexMethod:CaptureBroadcaster.kt$CaptureBroadcaster$private fun drainOneLocked()</ID>
     <ID>CyclomaticComplexMethod:CaptureExport.kt$internal fun jsonString(value: String): String</ID>
@@ -17,10 +16,8 @@
     <ID>CyclomaticComplexMethod:CaptureReceiver.kt$CaptureReceiver$private fun handleFrame( source: BluetoothGatt, changed: BluetoothGattCharacteristic, value: ByteArray, )</ID>
     <ID>CyclomaticComplexMethod:CaptureReceiver.kt$CaptureReceiver$private fun startLocked()</ID>
     <ID>CyclomaticComplexMethod:CapturesDb.kt$CapturesDb$override fun onUpgrade( db: SQLiteDatabase, oldVersion: Int, newVersion: Int, )</ID>
-    <ID>CyclomaticComplexMethod:CreditSelection.kt$fun dedupeCrossChannelCredits( credits: List&lt;Capture&gt;, amountOf: (Capture) -&gt; Long?, windowMs: Long = AnnouncementGate.WINDOW_MS, ): List&lt;Capture&gt;</ID>
     <ID>CyclomaticComplexMethod:DataScreen.kt$@Composable internal fun DataScreen(onBack: () -&gt; Unit)</ID>
     <ID>CyclomaticComplexMethod:EmailWatchService.kt$EmailWatchService$override fun onStartCommand( intent: Intent?, flags: Int, startId: Int, ): Int</ID>
-    <ID>CyclomaticComplexMethod:GmfEngine.kt$internal fun summarize( accounts: List&lt;RadarAccount&gt;, debits: List&lt;RadarDebit&gt;, nowMs: Long, rule: GmfRule, ): RadarSummary</ID>
     <ID>CyclomaticComplexMethod:HistoryActiveSummary.kt$@Composable internal fun ActiveSummary( todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, selectedApps: Int, announcingLocally: Boolean, peerName: String?, speakerLinked: Boolean, localFallbackEnabled: Boolean, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, emailOnly: Boolean = false, emailWatch: Boolean = false, connecting: Boolean = false, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
     <ID>CyclomaticComplexMethod:HistoryHero.kt$@Composable internal fun SpeakerHero( connection: SpeakerConnection, peerName: String?, todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
     <ID>CyclomaticComplexMethod:HistoryPresentation.kt$fun heroStatus( emailOnly: Boolean, emailWatch: Boolean, announcingLocally: Boolean, peerPaired: Boolean, speakerConnected: Boolean, localFallbackEnabled: Boolean, ): HeroStatus</ID>
@@ -32,9 +29,6 @@
     <ID>CyclomaticComplexMethod:OnboardingScreen.kt$@Composable internal fun OnboardingScreen( notificationAccess: Boolean, pairingAvailable: Boolean, onOpenNotificationSettings: () -&gt; Unit, onSkip: () -&gt; Unit, onFinish: (openPairing: Boolean) -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:PairingPayload.kt$fun decodePairingPayload(raw: String): PairingPayload?</ID>
     <ID>CyclomaticComplexMethod:PairingScreen.kt$@Composable internal fun PairingScreen(onBack: () -&gt; Unit)</ID>
-    <ID>CyclomaticComplexMethod:PaymentNotice.kt$fun classifyNotice(packageName: String, title: String, body: String): NoticeKind</ID>
-    <ID>CyclomaticComplexMethod:PaymentNotice.kt$fun parsePaymentNotice(packageName: String, title: String, body: String): PaymentNotice?</ID>
-    <ID>CyclomaticComplexMethod:PaymentNotice.kt$internal fun parseDebitNotice(packageName: String, title: String, body: String): DebitNotice?</ID>
     <ID>CyclomaticComplexMethod:PortafolioDetail.kt$@Composable internal fun PortafolioDetail( account: RadarAccount, usage: AccountUsage?, credits: TodayVerifiedTotals, debits: List&lt;RadarDebit&gt;, store: RadarStore, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, onBack: () -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:PortafolioDetailCards.kt$@Composable internal fun DetailSummaryCard( credits: TodayVerifiedTotals, spent: Long, activeUsage: AccountUsage?, usage: AccountUsage?, hideBalance: Boolean, )</ID>
     <ID>CyclomaticComplexMethod:PortafolioScreen.kt$@Composable internal fun PortafolioScreen( role: DeviceRole, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, rise: Animatable&lt;Float, AnimationVector1D&gt; = remember { Animatable(0f) }, riseActive: Boolean = false, onSelectTab: (RootTab) -&gt; Unit, onOpenSettings: () -&gt; Unit, )</ID>
@@ -164,7 +158,6 @@
     <ID>LongMethod:CapturePayloadParser.kt$fun decodeCaptureFrame(payload: String): CaptureFrame?</ID>
     <ID>LongMethod:DataScreen.kt$@Composable internal fun DataScreen(onBack: () -&gt; Unit)</ID>
     <ID>LongMethod:EmailWatchService.kt$EmailWatchService$override fun onStartCommand( intent: Intent?, flags: Int, startId: Int, ): Int</ID>
-    <ID>LongMethod:GmfEngine.kt$internal fun summarize( accounts: List&lt;RadarAccount&gt;, debits: List&lt;RadarDebit&gt;, nowMs: Long, rule: GmfRule, ): RadarSummary</ID>
     <ID>LongMethod:HistoryActiveSummary.kt$@Composable internal fun ActiveSummary( todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, selectedApps: Int, announcingLocally: Boolean, peerName: String?, speakerLinked: Boolean, localFallbackEnabled: Boolean, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, emailOnly: Boolean = false, emailWatch: Boolean = false, connecting: Boolean = false, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
     <ID>LongMethod:HistoryHeader.kt$@Composable internal fun HistoryTitleRow( tab: HistoryTab, hasList: Boolean, onOpenSettings: () -&gt; Unit, onClearRequested: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:HistoryHero.kt$@Composable internal fun SpeakerHero( connection: SpeakerConnection, peerName: String?, todayTotal: Long?, todayCount: Long?, weekTotal: Long?, weekCount: Long?, hideBalance: Boolean, onToggleHideBalance: () -&gt; Unit, topTabs: (@Composable () -&gt; Unit)? = null, onSelectTab: ((RootTab) -&gt; Unit)? = null, onOpenSettings: () -&gt; Unit = {}, detailsExpanded: Boolean = false, onOpenDetails: () -&gt; Unit = {}, )</ID>
@@ -202,7 +195,6 @@
     <ID>LongMethod:ValidationPairingActions.kt$internal fun ValidationScreenState.verifyCode()</ID>
     <ID>LongMethod:ValidationScreen.kt$@Composable internal fun ValidationScreen(onBack: () -&gt; Unit)</ID>
     <ID>LongParameterList:AppsScreen.kt$( chrome: AppsChrome, apps: List&lt;AppEntry&gt;?, selected: Set&lt;String&gt;, query: String, onQueryChange: (String) -&gt; Unit, onCheckedChange: (String, Boolean) -&gt; Unit, )</ID>
-    <ID>LongParameterList:CaptureDedupe.kt$( existingPackage: String, existingTitle: String, existingBody: String, existingEpochMs: Long, packageName: String, title: String, body: String, epochMs: Long, windowMs: Long = 3_000, )</ID>
     <ID>LongParameterList:CaptureDedupeTest.kt$CaptureDedupeTest$( existingEpochMs: Long = epochMs, newEpochMs: Long = epochMs, newPackage: String = packageName, newTitle: String = title, newBody: String = body, windowMs: Long = 3_000, )</ID>
     <ID>LongParameterList:CaptureExportTest.kt$CaptureExportTest$( packageName: String = "co.banco.uno", app: String = "Banco Uno", title: String = "Aviso", body: String = "Cuerpo", epochMs: Long = 1_700_000_000_000L, verdict: Verdict? = null, verified: Boolean = false, )</ID>
     <ID>LongParameterList:CapturesDb.kt$CapturesDb$( packageName: String, app: String, title: String, body: String, epochMs: Long, source: CaptureSource = CaptureSource.NOTIFICATION, verified: Boolean = false, observationSeq: Long? = null, )</ID>
@@ -227,12 +219,9 @@
     <ID>LongParameterList:RadarNoticeTest.kt$RadarNoticeTest$( provider: String = "Bancolombia", amountMinor: Long = 20_000, direction: String = "debit", status: ObservationStatus = ObservationStatus.VERIFIED, occurredAt: String? = "2026-12-13T16:02:00-05:00", counterparty: String? = null, )</ID>
     <ID>LongParameterList:SettingsDialogs.kt$( visible: Boolean, startHour: Int, endHour: Int, onStartHourChange: (Int) -&gt; Unit, onEndHourChange: (Int) -&gt; Unit, onDismiss: () -&gt; Unit, onConfirm: () -&gt; Unit, )</ID>
     <ID>LongParameterList:SettingsScreen.kt$( selectedApps: Int, onOpenApps: () -&gt; Unit, onOpenPairing: () -&gt; Unit, onOpenValidation: () -&gt; Unit, onOpenPrivacy: () -&gt; Unit, onOpenLegal: () -&gt; Unit, onOpenData: () -&gt; Unit, onBack: () -&gt; Unit, darkTheme: Boolean = false, onDarkThemeChange: (Boolean) -&gt; Unit = {}, )</ID>
-    <ID>LongParameterList:SyncCreditsTest.kt$SyncCreditsTest$( id: Long, pkg: String, app: String, title: String, body: String, epochMs: Long, verified: Boolean = true, source: CaptureSource = CaptureSource.NOTIFICATION, observationSeq: Long? = null, )</ID>
     <ID>LongParameterList:ValidationEmailCards.kt$( email: String, code: String, busy: Boolean, resendRemaining: Int, onCodeChange: (String) -&gt; Unit, onVerify: () -&gt; Unit, onResend: () -&gt; Unit, onChangeEmail: () -&gt; Unit, sendLimitReached: Boolean, )</ID>
     <ID>LoopWithTooManyJumpStatements:AppsScreenParts.kt$for</ID>
-    <ID>LoopWithTooManyJumpStatements:BreBKey.kt$for</ID>
     <ID>LoopWithTooManyJumpStatements:CaptureImport.kt$for</ID>
-    <ID>LoopWithTooManyJumpStatements:CreditSelection.kt$for</ID>
     <ID>LoopWithTooManyJumpStatements:EmailWatchService.kt$EmailWatchService$while</ID>
     <ID>MagicNumber:AppsScreen.kt$7</ID>
     <ID>MagicNumber:BackendClient.kt$BackendClient$10_000</ID>
@@ -251,13 +240,6 @@
     <ID>MagicNumber:BackendClient.kt$BackendClient$500</ID>
     <ID>MagicNumber:BackendClient.kt$BackendClient$503</ID>
     <ID>MagicNumber:BackendClient.kt$BackendClient$80</ID>
-    <ID>MagicNumber:BreBKey.kt$26</ID>
-    <ID>MagicNumber:BreBKey.kt$51</ID>
-    <ID>MagicNumber:BreBPayload.kt$0x1021</ID>
-    <ID>MagicNumber:BreBPayload.kt$0x8000</ID>
-    <ID>MagicNumber:BreBPayload.kt$0xFF</ID>
-    <ID>MagicNumber:BreBPayload.kt$0xFFFF</ID>
-    <ID>MagicNumber:BreBPayload.kt$20</ID>
     <ID>MagicNumber:CaptureConfig.kt$23</ID>
     <ID>MagicNumber:CaptureImport.kt$64</ID>
     <ID>MagicNumber:CaptureReceiver.kt$2_000L</ID>
@@ -269,9 +251,6 @@
     <ID>MagicNumber:DayCutoffStore.kt$23</ID>
     <ID>MagicNumber:EmailObservationsDb.kt$7</ID>
     <ID>MagicNumber:EmailObservationsDb.kt$EmailObservationsDb$500</ID>
-    <ID>MagicNumber:GmfRule.kt$500</ID>
-    <ID>MagicNumber:GmfRule.kt$GmfRules$2025</ID>
-    <ID>MagicNumber:GmfRule.kt$GmfRules$2026</ID>
     <ID>MagicNumber:HistoryFilter.kt$3_600_000</ID>
     <ID>MagicNumber:HistoryFilter.kt$60_000</ID>
     <ID>MagicNumber:HistoryFilter.kt$86_400_000</ID>
@@ -288,7 +267,6 @@
     <ID>MagicNumber:Motion.kt$20</ID>
     <ID>MagicNumber:OnboardingChrome.kt$50</ID>
     <ID>MagicNumber:PairingCaptureSection.kt$0.92f</ID>
-    <ID>MagicNumber:PaymentNotice.kt$0x2FF</ID>
     <ID>MagicNumber:PortafolioDetail.kt$90f</ID>
     <ID>MagicNumber:ProviderVerifier.kt$ProviderVerifier$0xFF</ID>
     <ID>MagicNumber:QrCards.kt$0.92f</ID>
@@ -301,8 +279,6 @@
     <ID>MatchingDeclarationName:AppsChromePolicy.kt$AppsChrome</ID>
     <ID>MatchingDeclarationName:AppsScreenParts.kt$AppEntry</ID>
     <ID>MatchingDeclarationName:BreBConfirm.kt$BreBAuthError</ID>
-    <ID>MatchingDeclarationName:DayWindow.kt$LocalDayRange</ID>
-    <ID>MatchingDeclarationName:GmfEngine.kt$MonthWindow</ID>
     <ID>MatchingDeclarationName:HistoryScreenDerived.kt$HistoryDerived</ID>
     <ID>MatchingDeclarationName:LegalScreen.kt$LegalDocument</ID>
     <ID>MatchingDeclarationName:ListenerStatus.kt$ListenerUiState</ID>
@@ -345,7 +321,6 @@
     <ID>NestedBlockDepth:CapturesDb.kt$CapturesDb$fun importCaptures(captures: List&lt;Capture&gt;): ImportSummary</ID>
     <ID>NestedBlockDepth:CapturesDb.kt$CapturesDb$internal fun demoteEmailRows(demotions: List&lt;EmailHistoryDemotion&gt;): Int</ID>
     <ID>NestedBlockDepth:CapturesDb.kt$CapturesDb$override fun onUpgrade( db: SQLiteDatabase, oldVersion: Int, newVersion: Int, )</ID>
-    <ID>NestedBlockDepth:CreditSelection.kt$fun dedupeCrossChannelCredits( credits: List&lt;Capture&gt;, amountOf: (Capture) -&gt; Long?, windowMs: Long = AnnouncementGate.WINDOW_MS, ): List&lt;Capture&gt;</ID>
     <ID>NestedBlockDepth:DomainBoundaryTest.kt$DomainBoundaryTest$@Test fun domainFilesDoNotImportAndroidOrDataOrUi()</ID>
     <ID>NestedBlockDepth:EmailObservationsDb.kt$EmailObservationsDb$fun upsert(observations: List&lt;EmailObservation&gt;)</ID>
     <ID>NestedBlockDepth:FeatureAvailabilityTest.kt$FeatureAvailabilityTest$@Test fun email_is_hidden_only_in_an_unlinked_full_build_without_the_flag()</ID>
@@ -361,13 +336,7 @@
     <ID>NestedBlockDepth:ResourceStringsTest.kt$ResourceStringsTest$private fun entries(folder: String): Map&lt;String, Entry&gt;</ID>
     <ID>ReturnCount:BackendClient.kt$BackendClient$fun listDevices(token: String): DevicesResult</ID>
     <ID>ReturnCount:BackendClient.kt$BackendClient$fun observations( token: String, since: Long, limit: Int = 100, ): ObservationsResult</ID>
-    <ID>ReturnCount:BreBCode.kt$fun normalizeBreBCode(raw: String?): String?</ID>
     <ID>ReturnCount:BreBConfirm.kt$internal fun breBDestinationAccountChanged( current: BreBMerchant, candidate: BreBMerchant, ): Boolean</ID>
-    <ID>ReturnCount:BreBKey.kt$fun breBKey(payload: String): String?</ID>
-    <ID>ReturnCount:BreBKey.kt$private fun readTlv(text: String): Map&lt;String, String&gt;?</ID>
-    <ID>ReturnCount:BreBPayload.kt$fun breBCrcValid(payload: String): Boolean</ID>
-    <ID>ReturnCount:BreBPayload.kt$fun isBreBPayload(text: String): Boolean</ID>
-    <ID>ReturnCount:BreBPayload.kt$private fun readBreBTlv(text: String): Map&lt;String, String&gt;?</ID>
     <ID>ReturnCount:CaptureBroadcaster.kt$CaptureBroadcaster$fun notifyConfigChanged()</ID>
     <ID>ReturnCount:CaptureBroadcaster.kt$CaptureBroadcaster$fun onCaptured(message: CaptureMessage): Boolean</ID>
     <ID>ReturnCount:CaptureBroadcaster.kt$CaptureBroadcaster$private fun ensureServerLocked(serviceUuid: String)</ID>
@@ -376,7 +345,6 @@
     <ID>ReturnCount:CaptureBroadcaster.kt$CaptureBroadcaster$private fun requestBackfillLocked(device: BluetoothDevice)</ID>
     <ID>ReturnCount:CaptureBroadcaster.kt$CaptureBroadcaster$private fun startAdvertisingLocked(serviceUuid: String)</ID>
     <ID>ReturnCount:CaptureBroadcaster.kt$CaptureBroadcaster$private fun startLocked()</ID>
-    <ID>ReturnCount:CaptureDedupe.kt$fun isDuplicateCapture( existingPackage: String, existingTitle: String, existingBody: String, existingEpochMs: Long, packageName: String, title: String, body: String, epochMs: Long, windowMs: Long = 3_000, ): Boolean</ID>
     <ID>ReturnCount:CaptureImport.kt$fun parseImport(json: String): ParsedImport</ID>
     <ID>ReturnCount:CapturePayloadParser.kt$fun decodeCaptureFrame(payload: String): CaptureFrame?</ID>
     <ID>ReturnCount:CaptureReceiver.kt$CaptureReceiver$private fun handleFrame( source: BluetoothGatt, changed: BluetoothGattCharacteristic, value: ByteArray, )</ID>
@@ -397,22 +365,12 @@
     <ID>ReturnCount:PairingStore.kt$PairingStore$fun localPayload(): PairingPayload?</ID>
     <ID>ReturnCount:PairingStore.kt$PairingStore$fun peer(): PairedPeer?</ID>
     <ID>ReturnCount:PairingStore.kt$PairingStore$private fun readSecret(key: String): String?</ID>
-    <ID>ReturnCount:PaymentNotice.kt$fun classifyNotice(packageName: String, title: String, body: String): NoticeKind</ID>
-    <ID>ReturnCount:PaymentNotice.kt$fun parsePaymentNotice(packageName: String, title: String, body: String): PaymentNotice?</ID>
-    <ID>ReturnCount:PaymentNotice.kt$internal fun parseDebitNotice(packageName: String, title: String, body: String): DebitNotice?</ID>
-    <ID>ReturnCount:PaymentNotice.kt$private fun parseDaviplataCredit(body: String): PaymentNotice?</ID>
-    <ID>ReturnCount:PaymentNotice.kt$private fun parseDaviplataDebit(body: String): DebitNotice?</ID>
-    <ID>ReturnCount:PaymentNotice.kt$private fun parseGroupedPesos(rawAmount: String): Long?</ID>
     <ID>ReturnCount:ProviderVerifier.kt$ProviderVerifier$fun isTrusted(context: Context, packageName: String): Boolean</ID>
     <ID>ReturnCount:ProviderVerifier.kt$ProviderVerifier$internal fun verifyCached( packageName: String, lastUpdateTime: Long, digests: () -&gt; List&lt;String&gt;, ): Boolean</ID>
     <ID>ReturnCount:ProviderVerifier.kt$ProviderVerifier$private fun signingDigests(pm: PackageManager, packageName: String): List&lt;String&gt;</ID>
     <ID>ReturnCount:QrImageDecoder.kt$fun decodeQrFromImage(context: Context, uri: Uri): String?</ID>
     <ID>ReturnCount:QrLibreNotificationListener.kt$QrLibreNotificationListener$private fun payloadFrom(posted: StatusBarNotification?): NotificationPayload?</ID>
     <ID>ReturnCount:QrScreen.kt$fun requestSave(candidate: String): Boolean</ID>
-    <ID>ReturnCount:RadarNotice.kt$internal fun radarAccountForObservation(observation: EmailObservation): RadarAccountRef?</ID>
-    <ID>ReturnCount:RadarNotice.kt$internal fun radarAccountForPaymentNotice( packageName: String, title: String, body: String, providerVerified: Boolean, ): RadarAccountRef?</ID>
-    <ID>ReturnCount:RadarNotice.kt$internal fun radarRecordForNotification( packageName: String, title: String, body: String, occurredAtMs: Long, providerVerified: Boolean, ): RadarRecord?</ID>
-    <ID>ReturnCount:RadarNotice.kt$internal fun radarRecordForObservation( observation: EmailObservation, occurredAtMs: Long, ): RadarRecord?</ID>
     <ID>ReturnCount:SpeakerCreditStore.kt$SpeakerCreditStore$fun record( credit: SpeakerCredit, nowMs: Long = System.currentTimeMillis(), ): CreditRecordOutcome</ID>
     <ID>ReturnCount:SpeakerService.kt$SpeakerService$override fun onStartCommand( intent: Intent?, flags: Int, startId: Int, ): Int</ID>
     <ID>ReturnCount:SpeakerTotalStore.kt$internal fun mergeSpeakerTotals( entries: List&lt;SpeakerTotalEntry&gt;, epochMs: Long, amountMinor: Long, ): List&lt;SpeakerTotalEntry&gt;</ID>

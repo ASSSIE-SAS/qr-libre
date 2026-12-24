@@ -1,9 +1,9 @@
 package co.asssie.qrlibre.email
 
-import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.PairedPeer
 import co.asssie.qrlibre.domain.CaptureSource
+import co.asssie.qrlibre.domain.EmailObservation
 import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.speaker.shouldAnnounceAsFallback
 import co.asssie.qrlibre.speaker.shouldAnnounceLocally

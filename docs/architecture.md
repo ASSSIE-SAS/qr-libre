@@ -22,24 +22,31 @@ ui  ->  domain  <-  data
   ni red desde un composable.
 
 Fronteras actuales verificadas automáticamente:
-- `DomainBoundaryTest`: `domain/` no importa `android.*` ni `androidx.*`.
-- Excepciones existentes hasta #290: `RadarNotice.kt` importa `data.network` y
-  `CreditSelection.kt` importa `speaker`; un archivo nuevo de `domain/` no puede
-  agregar acoplamiento.
+- `domain/` vive en el módulo `:core:domain`, que no tiene el plugin de Android:
+  un `import android.*`, `androidx.*` o de otra capa de la app **no compila**.
+- `android/scripts/check_boundaries.py` (CI): el dominio importa solo el dominio,
+  `java.*`, `kotlin.*` y `kotlinx.*`; `ui/` no importa persistencia, el cliente
+  HTTP, SQLite ni `java.net`; no hay `get(context)` estáticos ni `object` con
+  estado mutable nuevos; una feature no depende de otra y un `:core:*` no depende
+  de features ni de `:app`. Lo existente está congelado en
+  `android/config/quality/boundaries-baseline.txt`; las reglas del dominio y del
+  grafo de módulos no tienen línea base.
 
-## Módulos objetivo (fase posterior)
+## Módulos
+
+`:app`, `:ext` y `:core:domain` existen; el resto es el objetivo.
 
 ```text
 :app                 composición, MainActivity, navegación, sabores full/lite
-:core:domain         Kotlin puro (sin plugin Android)
+:core:domain         Kotlin puro (sin plugin Android) — existe, piloto de #290
 :core:data           persistencia, red, preferencias
 :core:ui             tema y componentes compartidos
 :feature:home  :feature:history  :feature:validation
 :feature:pairing  :feature:settings  :feature:receipts
 ```
 
-Una feature no depende de otra; `:app` solo compone. La primera extracción será
-un piloto (`SpeakerService` o `HistoryScreen`) con build y tests verdes en cada paso.
+Una feature no depende de otra; `:app` solo compone. `:core:domain` fue la
+primera extracción; la siguiente es una feature, con build y tests verdes en cada paso.
 
 ## Umbrales de tamaño y complejidad
 
@@ -69,14 +76,15 @@ cambiar por clase** y **una feature por módulo**.
   `android/config/quality/line-baseline.txt`): 18 archivos > 400 líneas quedaron
   congelados en su tamaño actual; no pueden crecer. Un archivo nuevo o no listado
   no puede superar 600 líneas. Los > 300 generan aviso para dividirlos al tocarlos.
-- **Test de frontera** (`DomainBoundaryTest`): falla si `domain/` importa Android
-  o si un archivo nuevo importa capas prohibidas.
+- **Fronteras** (`android/scripts/check_boundaries.py` y
+  `android/config/quality/boundaries-baseline.txt`): ver arriba.
 
 Comandos (desde `android/`):
 
 ```bash
-./gradlew --no-daemon test assembleDebug :app:detekt :app:ktlintCheck
+./gradlew --no-daemon test assembleDebug detekt ktlintCheck
 python3 scripts/check_file_sizes.py
+python3 scripts/check_boundaries.py
 ```
 
 ## Plan de mejora incremental
