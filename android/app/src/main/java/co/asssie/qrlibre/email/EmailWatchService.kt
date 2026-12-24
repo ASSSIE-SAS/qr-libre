@@ -9,9 +9,9 @@ import android.util.Log
 import androidx.annotation.StringRes
 import androidx.core.app.ServiceCompat
 import co.asssie.qrlibre.R
+import co.asssie.qrlibre.appContainer
 import co.asssie.qrlibre.attest.DeviceAttestation
 import co.asssie.qrlibre.attest.ensureDeviceAttestation
-import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.network.ConsentResult
@@ -153,7 +153,7 @@ class EmailWatchService : Service() {
                         BackendClient(
                             signer = DeviceAttestation(this@EmailWatchService),
                         )
-                    val db = EmailObservationsDb.get(this@EmailWatchService)
+                    val db = this@EmailWatchService.appContainer.emailObservations
                     val radar = RadarStore(this@EmailWatchService)
                     while (isActive) {
                         val current = store.load()
@@ -285,7 +285,7 @@ class EmailWatchService : Service() {
      * verified follow the server's status from now on.
      */
     private fun backfillHistory() {
-        val observations = EmailObservationsDb.get(this).recent(BACKFILL_LIMIT)
+        val observations = appContainer.emailObservations.recent(BACKFILL_LIMIT)
         mirrorEmailObservationsToHistory(this, observations)
         if (correctEmailHistory(this) > 0) CaptureEvents.notifyChanged()
     }
@@ -328,7 +328,7 @@ class EmailWatchService : Service() {
      */
     private fun forwardToAccessory(message: CaptureMessage): Boolean =
         try {
-            CaptureBroadcaster.get(this).onCaptured(message)
+            appContainer.captureBroadcaster.onCaptured(message)
         } catch (error: Exception) {
             Log.d(TAG, "Bluetooth send skipped: ${error.javaClass.simpleName}")
             false

@@ -5,9 +5,9 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import co.asssie.qrlibre.appContainer
 import co.asssie.qrlibre.data.network.AppNotice
 import co.asssie.qrlibre.data.network.AppVersionInfo
-import co.asssie.qrlibre.data.persistence.EmailObservationsDb
 import co.asssie.qrlibre.data.preferences.AppNoticeStore
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.preferences.LegalStore
@@ -99,7 +99,7 @@ internal class QrLibreAppState(
         EmailWatchSetting.stop(context)
         EmailWatchSetting.resetCursor(context)
         DeviceTokenStore(context).clear()
-        EmailObservationsDb.get(context).clear()
+        context.appContainer.emailObservations.clear()
         legalStore.clear()
         withdrawCodeSent = false
         pendingValidation = false

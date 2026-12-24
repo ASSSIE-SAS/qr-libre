@@ -16,6 +16,9 @@ import co.asssie.qrlibre.notifications.ListenerRebindWatchdog
  * issue in the browser, and a paired phone also sends it to the backend.
  */
 class QrLibreApplication : Application() {
+    /** Builds the app's shared dependencies on first use; see [AppContainer]. */
+    internal val container: AppContainer by lazy { AppContainer(this) }
+
     override fun onCreate() {
         super.onCreate()
         ListenerRebindWatchdog.ensureStarted(this)

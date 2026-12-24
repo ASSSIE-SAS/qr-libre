@@ -75,7 +75,7 @@ import kotlinx.coroutines.flow.update
  * The instance is process-wide so the service and the pairing screen share one
  * link; there is no second GATT client.
  */
-class CaptureReceiver private constructor(context: Context) {
+class CaptureReceiver internal constructor(context: Context) {
 
     private val appContext = context.applicationContext
     private val store = PairingStore(appContext)
@@ -698,14 +698,6 @@ class CaptureReceiver private constructor(context: Context) {
 
         private const val TAG = "QrLibreSpeaker"
         private const val ERROR_STATE = Int.MIN_VALUE
-
-        @Volatile
-        private var instance: CaptureReceiver? = null
-
-        fun get(context: Context): CaptureReceiver =
-            instance ?: synchronized(this) {
-                instance ?: CaptureReceiver(context.applicationContext).also { instance = it }
-            }
     }
 }
 

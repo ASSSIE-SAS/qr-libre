@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
+import co.asssie.qrlibre.appContainer
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.domain.Capture
@@ -24,7 +25,7 @@ import co.asssie.qrlibre.domain.radarRecordForObservation
  */
 internal class RadarStore(context: Context) {
 
-    private val db: SQLiteDatabase = CapturesDb.get(context).writableDatabase
+    private val db: SQLiteDatabase = context.appContainer.captures.writableDatabase
 
     /** Creates the account with default configuration if it does not exist. */
     fun ensureAccount(entityKey: String, displayName: String): Boolean {

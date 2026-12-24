@@ -19,7 +19,6 @@ import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import co.asssie.qrlibre.attest.ensureDeviceAttestation
-import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
 import co.asssie.qrlibre.crash.CrashReport
 import co.asssie.qrlibre.crash.CrashStore
 import co.asssie.qrlibre.crash.crashFile
@@ -112,7 +111,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                         if (store.isDark() != enabled) {
                             store.setDark(enabled)
                             darkTheme = enabled
-                            CaptureBroadcaster.get(this).notifyConfigChanged()
+                            appContainer.captureBroadcaster.notifyConfigChanged()
                         }
                     },
                 )
