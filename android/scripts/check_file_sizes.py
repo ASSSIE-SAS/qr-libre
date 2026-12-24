@@ -9,7 +9,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1] / "app" / "src"
+ANDROID = Path(__file__).resolve().parents[1]
+# Every module's sources count: :app, :ext and the :core:* modules.
+MODULE_SOURCES = ("app/src", "ext/src", "core/*/src", "feature/*/src")
 BASELINE = Path(__file__).resolve().parents[1] / "config" / "quality" / "line-baseline.txt"
 SOFT_CAP = 300
 HARD_CAP = 600
@@ -18,9 +20,11 @@ FREEZE_THRESHOLD = 400
 
 def kotlin_files() -> list[Path]:
     files = []
-    for base in (ROOT / "main" / "java", ROOT / "test" / "java"):
-        if base.is_dir():
-            files.extend(sorted(base.rglob("*.kt")))
+    for pattern in MODULE_SOURCES:
+        for src in sorted(ANDROID.glob(pattern)):
+            for base in (src / "main" / "java", src / "test" / "java"):
+                if base.is_dir():
+                    files.extend(sorted(base.rglob("*.kt")))
     return files
 
 

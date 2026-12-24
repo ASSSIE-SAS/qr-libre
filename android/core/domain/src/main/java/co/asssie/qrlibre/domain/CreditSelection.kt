@@ -1,6 +1,5 @@
 package co.asssie.qrlibre.domain
 
-import co.asssie.qrlibre.speaker.AnnouncementGate
 import kotlin.math.abs
 
 /** The rows whose classification is an incoming payment. */
@@ -17,7 +16,7 @@ fun creditNotices(
 fun dedupeCrossChannelCredits(
     credits: List<Capture>,
     amountOf: (Capture) -> Long?,
-    windowMs: Long = AnnouncementGate.WINDOW_MS,
+    windowMs: Long = ANNOUNCEMENT_PAIRING_WINDOW_MS,
 ): List<Capture> {
     val unmatchedEmails = mutableListOf<Int>()
     val dropEmailIndices = mutableSetOf<Int>()

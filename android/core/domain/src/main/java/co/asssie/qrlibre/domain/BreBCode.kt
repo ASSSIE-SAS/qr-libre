@@ -7,7 +7,7 @@ package co.asssie.qrlibre.domain
  * sane minimum, a hard ceiling and no surrounding whitespace.
  */
 internal const val BREB_CODE_MIN_LENGTH = 8
-internal const val BREB_CODE_MAX_LENGTH = 4096
+const val BREB_CODE_MAX_LENGTH = 4096
 
 /**
  * The payload as it must be stored, or null when it cannot be used.

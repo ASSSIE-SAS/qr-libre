@@ -15,13 +15,13 @@ import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.network.ConsentResult
-import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.data.network.ObservationsResult
 import co.asssie.qrlibre.data.persistence.EmailObservationsDb
 import co.asssie.qrlibre.data.persistence.RadarStore
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.preferences.LegalStore
 import co.asssie.qrlibre.data.preferences.PairingStore
+import co.asssie.qrlibre.domain.EmailObservation
 import co.asssie.qrlibre.domain.LegalGate
 import co.asssie.qrlibre.health.AppHealthReporter
 import co.asssie.qrlibre.pairing.CaptureMessage

@@ -4,12 +4,12 @@ import android.content.Context
 import co.asssie.qrlibre.attest.DeviceAttestation
 import co.asssie.qrlibre.attest.ensureDeviceAttestation
 import co.asssie.qrlibre.data.network.BackendClient
-import co.asssie.qrlibre.data.network.ObservationStatus
 import co.asssie.qrlibre.data.persistence.CapturesDb
 import co.asssie.qrlibre.data.persistence.EmailObservationsDb
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.domain.CaptureSource
 import co.asssie.qrlibre.domain.NoticeKind
+import co.asssie.qrlibre.domain.ObservationStatus
 import co.asssie.qrlibre.domain.classifyNotice
 import co.asssie.qrlibre.domain.parsePaymentNotice
 import co.asssie.qrlibre.email.EMAIL_CURRENCY

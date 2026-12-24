@@ -1,7 +1,7 @@
 package co.asssie.qrlibre.domain
 
 /** The link to the second phone that plays the announcements (#16). */
-internal enum class SpeakerLink(
+enum class SpeakerLink(
     val wire: String,
 ) {
     UNPAIRED("unpaired"),
@@ -27,7 +27,7 @@ internal enum class SpeakerLink(
  * The phone settings that can stop QR Libre from announcing a payment even
  * without a crash: what `PUT /v1/me/app-state` reports (#16).
  */
-internal data class AppHealthState(
+data class AppHealthState(
     val notificationAccess: Boolean,
     val postNotifications: Boolean,
     val batteryUnrestricted: Boolean,
@@ -39,10 +39,10 @@ internal data class AppHealthState(
             .joinToString(",")
 }
 
-internal const val APP_HEALTH_REPORT_INTERVAL_MS = 24L * 60 * 60 * 1000
+const val APP_HEALTH_REPORT_INTERVAL_MS = 24L * 60 * 60 * 1000
 
 /** Reports when the state changed or the last report is a day old. */
-internal fun shouldReportAppHealth(
+fun shouldReportAppHealth(
     currentKey: String,
     lastKey: String?,
     lastSentAtMs: Long,

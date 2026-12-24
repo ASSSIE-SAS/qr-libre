@@ -3,11 +3,11 @@ package co.asssie.qrlibre.receipt
 import android.content.Context
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
-import co.asssie.qrlibre.data.network.EmailObservation
-import co.asssie.qrlibre.data.network.ObservationStatus
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.domain.CaptureSource
+import co.asssie.qrlibre.domain.EmailObservation
+import co.asssie.qrlibre.domain.ObservationStatus
 import co.asssie.qrlibre.email.EMAIL_CURRENCY
 import co.asssie.qrlibre.email.emailCaptureMessage
 import co.asssie.qrlibre.email.isCreditObservation

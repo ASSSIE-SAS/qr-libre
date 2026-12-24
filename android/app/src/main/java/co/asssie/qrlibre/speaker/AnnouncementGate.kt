@@ -1,5 +1,7 @@
 package co.asssie.qrlibre.speaker
 
+import co.asssie.qrlibre.domain.ANNOUNCEMENT_PAIRING_WINDOW_MS
+
 /**
  * Pairs a payment that arrives twice (a push notification and a bank email)
  * into a single announcement, without hiding two distinct payments.
@@ -19,7 +21,7 @@ object AnnouncementGate {
     enum class Source { NOTIFICATION, EMAIL, RECEIPT }
 
     /** Long enough for a bank email to land, short enough not to hide a sale. */
-    const val WINDOW_MS = 120_000L
+    const val WINDOW_MS = ANNOUNCEMENT_PAIRING_WINDOW_MS
 
     private data class Entry(
         val amountMinor: Long,

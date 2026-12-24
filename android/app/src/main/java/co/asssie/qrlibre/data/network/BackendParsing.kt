@@ -1,5 +1,7 @@
 package co.asssie.qrlibre.data.network
 
+import co.asssie.qrlibre.domain.EmailObservation
+import co.asssie.qrlibre.domain.ObservationStatus
 import org.json.JSONObject
 
 private const val MAX_EMAIL_LENGTH = 254
