@@ -1,9 +1,9 @@
 package co.asssie.qrlibre.data
 
-import co.asssie.qrlibre.data.network.ObservationStatus
 import co.asssie.qrlibre.data.network.ObservationsResult
 import co.asssie.qrlibre.data.network.RevokeResult
 import co.asssie.qrlibre.data.network.parseRetryAfterSeconds
+import co.asssie.qrlibre.domain.ObservationStatus
 import okhttp3.mockwebserver.MockResponse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

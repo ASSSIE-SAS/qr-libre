@@ -1,13 +1,10 @@
 package co.asssie.qrlibre.domain
 
-import co.asssie.qrlibre.data.network.EmailObservation
-import co.asssie.qrlibre.data.network.ObservationStatus
-
 /**
  * A verified outgoing debit read from a notification, ready to be stored as a
  * radar movement.
  */
-internal data class RadarRecord(
+data class RadarRecord(
     val entityKey: String,
     val displayName: String,
     val amountMinor: Long,
@@ -18,7 +15,7 @@ internal data class RadarRecord(
 
 
 /** The account an incoming payment or debit belongs to, ready to be listed. */
-internal data class RadarAccountRef(
+data class RadarAccountRef(
     val entityKey: String,
     val displayName: String,
 )
@@ -28,7 +25,7 @@ internal data class RadarAccountRef(
  * notices, unverified signatures and unknown providers. Credits only create the
  * account entry; the 4x1000 estimate still uses the outgoing debits alone.
  */
-internal fun radarAccountForPaymentNotice(
+fun radarAccountForPaymentNotice(
     packageName: String,
     title: String,
     body: String,
@@ -46,7 +43,7 @@ internal fun radarAccountForPaymentNotice(
 }
 
 /** The account behind a verified email observation, credit or debit. */
-internal fun radarAccountForObservation(observation: EmailObservation): RadarAccountRef? {
+fun radarAccountForObservation(observation: EmailObservation): RadarAccountRef? {
     if (observation.status != ObservationStatus.VERIFIED) return null
     val entityKey = entityKeyForBank(observation.provider) ?: return null
     return RadarAccountRef(
@@ -59,7 +56,7 @@ internal fun radarAccountForObservation(observation: EmailObservation): RadarAcc
  * Turns a notification into a radar record when it comes from a verified
  * provider and is a recognised outgoing debit; returns null otherwise.
  */
-internal fun radarRecordForNotification(
+fun radarRecordForNotification(
     packageName: String,
     title: String,
     body: String,
@@ -81,7 +78,7 @@ internal fun radarRecordForNotification(
  * Turns a verified outgoing debit email observation into a radar record, or
  * returns null for credits, unverified or stale observations, and unknown banks.
  */
-internal fun radarRecordForObservation(
+fun radarRecordForObservation(
     observation: EmailObservation,
     occurredAtMs: Long,
 ): RadarRecord? {

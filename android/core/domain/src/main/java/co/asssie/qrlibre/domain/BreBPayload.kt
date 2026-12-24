@@ -7,7 +7,7 @@ package co.asssie.qrlibre.domain
  * characters, and the ceiling only stops a runaway share from being stored.
  */
 internal const val BREB_PAYLOAD_MIN_LENGTH = 16
-internal const val BREB_PAYLOAD_MAX_LENGTH = 4096
+const val BREB_PAYLOAD_MAX_LENGTH = 4096
 
 /**
  * Whether [text] is a Bre-B EMVCo payload this app may store.

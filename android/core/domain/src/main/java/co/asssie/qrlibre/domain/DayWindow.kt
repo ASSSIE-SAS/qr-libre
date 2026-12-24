@@ -20,7 +20,7 @@ data class LocalDayRange(
 const val MIN_DAY_START_HOUR = 0
 const val MAX_DAY_START_HOUR = 23
 
-internal fun normalizeDayStartHour(hour: Int): Int =
+fun normalizeDayStartHour(hour: Int): Int =
     if (hour in MIN_DAY_START_HOUR..MAX_DAY_START_HOUR) hour else 0
 
 /**

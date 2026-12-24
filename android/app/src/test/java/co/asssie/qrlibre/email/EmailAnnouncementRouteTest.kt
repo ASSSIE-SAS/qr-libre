@@ -1,7 +1,7 @@
 package co.asssie.qrlibre.email
 
-import co.asssie.qrlibre.data.network.EmailObservation
-import co.asssie.qrlibre.data.network.ObservationStatus
+import co.asssie.qrlibre.domain.EmailObservation
+import co.asssie.qrlibre.domain.ObservationStatus
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.PairedPeer
 import co.asssie.qrlibre.domain.EMAIL_MIRROR_PACKAGE

@@ -16,4 +16,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "QrLibre"
 include(":app")
+include(":core:domain")
 include(":ext")
