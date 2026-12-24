@@ -457,7 +457,7 @@
     </plurals>
     <string name="legal_withdraw_action">Withdraw my authorization</string>
     <string name="legal_withdraw_title">Withdraw authorization</string>
-    <string name="legal_withdraw_body">Your merchant account will be revoked on the server, this phone will be unlinked, and your data will be deleted according to policy (30 days).</string>
+    <string name="legal_withdraw_body">Your merchant account will be revoked on the server, all of its phones will be unlinked, not just this one, and your data will be deleted according to policy (30 days). To remove only this phone, use “Disconnect” in Validation.</string>
     <string name="legal_withdraw_confirm">Confirm withdrawal</string>
     <string name="legal_withdraw_failed">Could not revoke on the server. Try again while connected.</string>
     <string name="validation_devices_title">Linked phones</string>
