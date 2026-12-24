@@ -74,7 +74,7 @@ internal object SpeakerServiceControl {
 
     /** Drops the last shown message, e.g. after pairing with another phone. */
     fun forgetLastMessage(context: Context) {
-        context.applicationContext.appContainer.captureReceiver.forgetLastMessage()
+        context.appContainer.captureReceiver.forgetLastMessage()
         updateState { it.copy(lastMessage = null, droppedFrames = 0) }
     }
 }
