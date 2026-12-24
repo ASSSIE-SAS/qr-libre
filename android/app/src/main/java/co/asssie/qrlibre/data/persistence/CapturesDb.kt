@@ -10,7 +10,7 @@ import co.asssie.qrlibre.domain.CaptureSource
 import co.asssie.qrlibre.domain.Verdict
 import co.asssie.qrlibre.domain.blocksDuplicateNotification
 
-class CapturesDb private constructor(
+class CapturesDb internal constructor(
     context: Context,
 ) : SQLiteOpenHelper(context, CapturesSchema.DB_NAME, null, CapturesSchema.DB_VERSION) {
     override fun onCreate(db: SQLiteDatabase) {
@@ -336,14 +336,6 @@ class CapturesDb private constructor(
 
     companion object {
         private const val DEFAULT_LIMIT = 500
-
-        @Volatile
-        private var instance: CapturesDb? = null
-
-        fun get(context: Context): CapturesDb =
-            instance ?: synchronized(this) {
-                instance ?: CapturesDb(context.applicationContext).also { instance = it }
-            }
     }
 }
 

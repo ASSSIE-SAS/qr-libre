@@ -8,10 +8,8 @@ import android.os.Bundle
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
-import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.domain.CaptureSource
-import co.asssie.qrlibre.data.persistence.CapturesDb
 import co.asssie.qrlibre.data.persistence.RadarStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.PairingStore
@@ -35,6 +33,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import co.asssie.qrlibre.appContainer
 
 /**
  * Stores the text of notifications from the apps the user picked.
@@ -115,7 +114,7 @@ class QrLibreNotificationListener : NotificationListenerService() {
         // A capture phone may already have a role, a QR payload and a peer.
         // This reconciles advertising after a reboot or a rebind.
         try {
-            CaptureBroadcaster.get(this).start()
+            appContainer.captureBroadcaster.start()
         } catch (error: Exception) {
             Log.d(TAG, "Bluetooth start skipped")
         }
@@ -207,7 +206,7 @@ class QrLibreNotificationListener : NotificationListenerService() {
         announce: Boolean = true,
     ) {
         try {
-            val db = CapturesDb.get(this)
+            val db = appContainer.captures
             if (db.hasRecentDuplicate(sourcePackage, title, body, epochMs)) {
                 // A second callback for a post that is already stored: skip the
                 // row and the frame, so the speaker announces it only once.
@@ -337,7 +336,7 @@ class QrLibreNotificationListener : NotificationListenerService() {
      */
     private fun broadcastCapture(message: CaptureMessage): Boolean =
         try {
-            captureRole && CaptureBroadcaster.get(this).onCaptured(message)
+            captureRole && appContainer.captureBroadcaster.onCaptured(message)
         } catch (error: Exception) {
             Log.d(TAG, "Bluetooth send skipped: ${error.javaClass.simpleName}")
             false

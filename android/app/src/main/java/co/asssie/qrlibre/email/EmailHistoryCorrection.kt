@@ -2,9 +2,8 @@ package co.asssie.qrlibre.email
 
 import android.content.Context
 import android.database.sqlite.SQLiteException
-import co.asssie.qrlibre.data.persistence.CapturesDb
+import co.asssie.qrlibre.appContainer
 import co.asssie.qrlibre.data.persistence.EmailHistoryDemotion
-import co.asssie.qrlibre.data.persistence.EmailObservationsDb
 import co.asssie.qrlibre.data.persistence.LegacyEmailRow
 import co.asssie.qrlibre.domain.EmailObservation
 import java.time.Instant
@@ -60,11 +59,11 @@ private const val UNREADABLE = Long.MIN_VALUE
  * counting toward the verified total. Returns how many rows changed.
  */
 internal fun correctEmailHistory(context: Context): Int {
-    val observations = EmailObservationsDb.get(context).recent(CORRECTION_LIMIT)
+    val observations = context.appContainer.emailObservations.recent(CORRECTION_LIMIT)
     // Best effort: a database the correction cannot read must never take the
     // sync or the email watch down with it.
     return try {
-        CapturesDb.get(context).demoteEmailRows(emailHistoryDemotions(observations))
+        context.appContainer.captures.demoteEmailRows(emailHistoryDemotions(observations))
     } catch (_: SQLiteException) {
         0
     }
