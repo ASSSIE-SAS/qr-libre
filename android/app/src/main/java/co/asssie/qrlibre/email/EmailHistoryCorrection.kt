@@ -4,9 +4,9 @@ import android.content.Context
 import android.database.sqlite.SQLiteException
 import co.asssie.qrlibre.data.persistence.CapturesDb
 import co.asssie.qrlibre.data.persistence.EmailHistoryDemotion
-import co.asssie.qrlibre.data.network.EmailObservation
 import co.asssie.qrlibre.data.persistence.EmailObservationsDb
 import co.asssie.qrlibre.data.persistence.LegacyEmailRow
+import co.asssie.qrlibre.domain.EmailObservation
 import java.time.Instant
 import java.time.OffsetDateTime
 

@@ -1,0 +1,43 @@
+# Boundary findings frozen when the gate was introduced (#290).
+# Remove a line when the code stops needing it; never add one by hand.
+# Domain and module-graph rules have no baseline: they must always pass.
+global-state android/app/src/main/java/co/asssie/qrlibre/data/events/CaptureEvents.kt CaptureEvents
+global-state android/app/src/main/java/co/asssie/qrlibre/data/events/ConfigEvents.kt ConfigEvents
+global-state android/app/src/main/java/co/asssie/qrlibre/data/events/SelectionEvents.kt SelectionEvents
+global-state android/app/src/main/java/co/asssie/qrlibre/notifications/ListenerConnection.kt ListenerConnection
+global-state android/app/src/main/java/co/asssie/qrlibre/notifications/ListenerRebindWatchdog.kt ListenerRebindWatchdog
+global-state android/app/src/main/java/co/asssie/qrlibre/notifications/ProviderVerifier.kt ProviderVerifier
+global-state android/app/src/main/java/co/asssie/qrlibre/speaker/AnnouncementGate.kt AnnouncementGate
+global-state android/app/src/main/java/co/asssie/qrlibre/speaker/LocalAnnouncer.kt LocalAnnouncer
+global-state android/app/src/main/java/co/asssie/qrlibre/speaker/SpeakerServiceControl.kt SpeakerServiceControl
+global-state android/app/src/main/java/co/asssie/qrlibre/ui/PortafolioScreen.kt PortafolioCache
+service-locator android/app/src/main/java/co/asssie/qrlibre/bluetooth/CaptureBroadcaster.kt get(context)
+service-locator android/app/src/main/java/co/asssie/qrlibre/bluetooth/CaptureReceiver.kt get(context)
+service-locator android/app/src/main/java/co/asssie/qrlibre/data/persistence/CapturesDb.kt get(context)
+service-locator android/app/src/main/java/co/asssie/qrlibre/data/persistence/EmailObservationsDb.kt get(context)
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/AccountRegistrationScreen.kt co.asssie.qrlibre.data.network.BackendClient
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/AccountRegistrationState.kt co.asssie.qrlibre.data.network.BackendClient
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/AccountRules.kt co.asssie.qrlibre.data.network.BackendClient
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/DataScreen.kt co.asssie.qrlibre.data.persistence.CapturesDb
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/HistoryData.kt co.asssie.qrlibre.data.persistence.CapturesDb
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/HistoryScreen.kt co.asssie.qrlibre.data.persistence.CapturesDb
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/HistoryScreenState.kt co.asssie.qrlibre.data.persistence.CapturesDb
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/LinkedDevicesSection.kt co.asssie.qrlibre.data.network.BackendClient
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/LiteOnboardingScreen.kt co.asssie.qrlibre.data.persistence.OfficialInstall
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/OnboardingScreen.kt co.asssie.qrlibre.data.persistence.OfficialInstall
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/PortafolioDetail.kt co.asssie.qrlibre.data.persistence.RadarStore
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/PortafolioScreen.kt co.asssie.qrlibre.data.persistence.CapturesDb
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/PortafolioScreen.kt co.asssie.qrlibre.data.persistence.EmailObservationsDb
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/PortafolioScreen.kt co.asssie.qrlibre.data.persistence.RadarStore
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/QrLibreAppRuntime.kt co.asssie.qrlibre.data.network.BackendClient
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/QrLibreAppState.kt co.asssie.qrlibre.data.persistence.EmailObservationsDb
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/QrLibreLegalActions.kt co.asssie.qrlibre.data.network.BackendClient
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/SettingsScreen.kt co.asssie.qrlibre.data.network.BackendClient
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/SettingsScreen.kt co.asssie.qrlibre.data.persistence.OfficialInstall
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/UpdateDialogFlow.kt co.asssie.qrlibre.data.network.BackendClient
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/ValidationModels.kt co.asssie.qrlibre.data.network.BackendClient
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/ValidationModels.kt co.asssie.qrlibre.data.persistence.EmailObservationsDb
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/ValidationModels.kt co.asssie.qrlibre.data.persistence.RadarStore
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/ValidationScreenState.kt co.asssie.qrlibre.data.network.BackendClient
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/ValidationScreenState.kt co.asssie.qrlibre.data.persistence.EmailObservationsDb
+ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/VersionCheck.kt java.net.URI

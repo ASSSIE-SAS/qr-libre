@@ -19,7 +19,7 @@ Si una regla técnica cambia, cámbiala aquí. Si cambia el flujo, cámbialo en 
 | `android/app/src/main/java/co/asssie/qrlibre/pairing/` | Formato de tramas `v2:` (`FrameCrypto`, `CapturePayloadParser`) |
 | `android/app/src/main/java/co/asssie/qrlibre/email/` | `EmailWatchService`, `EmailWatchBootReceiver`, cursor y polling |
 | `android/app/src/main/java/co/asssie/qrlibre/speaker/` | `SpeakerService`, `LocalAnnouncer`, `AnnouncementGate` |
-| `android/app/src/main/java/co/asssie/qrlibre/domain/` | Reglas puras: parser (`PaymentNotice`), selección de créditos, Radar/GMF 4×1000, ventanas de día y semana |
+| `android/core/domain/src/main/java/co/asssie/qrlibre/domain/` | Módulo `:core:domain`, Kotlin puro sin Android: parser (`PaymentNotice`), selección de créditos, Radar/GMF 4×1000, ventanas de día y semana, `EmailObservation` |
 | `android/app/src/main/java/co/asssie/qrlibre/ui/` | Pantallas Compose (`HistoryScreen` para Inicio/Historial, `PortafolioScreen`, `QrScreen`, `SettingsScreen`, `AccountScreen`, `AccountRegistrationScreen`, `PairingScreen`, `ValidationScreen`, `PrivacyScreen`, `LegalScreen`, `OnboardingScreen`, `LiteOnboardingScreen`) |
 | `android/app/src/lite/` | Overrides de la edición `lite` (sin `NotificationListenerService`) |
 | `.github/release-permissions.txt` | Lista exacta de permisos auditada en cada release (`release-audit.yml`) |
@@ -41,10 +41,10 @@ Si una regla técnica cambia, cámbiala aquí. Si cambia el flujo, cámbialo en 
 - Este repositorio mantiene las funciones actuales de la app. No agregues funciones de administración ni de manejo de hardware.
 
 ### Calidad de código (#290)
-- Capas y fronteras: [`docs/architecture.md`](docs/architecture.md) (ui → domain ← data; `domain/` no importa `android.*`).
+- Capas y fronteras: [`docs/architecture.md`](docs/architecture.md) (ui → domain ← data; `:core:domain` no lleva el plugin de Android, así que `import android.*` no compila).
 - Límites: archivo nuevo ≤ 300 líneas (nunca > 600), función ≤ 30 (Detekt 60), Composable ≤ 80, parámetros ≤ 6; archivos grandes congelados en `android/config/quality/line-baseline.txt`.
-- Desde `android/`: `./gradlew --no-daemon :app:detekt :app:ktlintCheck` y `python3 scripts/check_file_sizes.py`. Los baselines de Detekt/ktlint están en `android/app/config/`.
+- Desde `android/`: `./gradlew --no-daemon detekt ktlintCheck`, `python3 scripts/check_file_sizes.py` y `python3 scripts/check_boundaries.py`. Los baselines de Detekt/ktlint están en `config/` de cada módulo (`android/app/config/`, `android/core/domain/config/`); los de tamaño y fronteras, en `android/config/quality/`.
 
 ### Verificación antes de abrir un PR
-1. Desde `android/`: `./gradlew test assembleDebug :app:detekt :app:ktlintCheck` en verde para `full` y `lite` (si no hay JDK/Android SDK en el entorno local, indícalo en el PR y verifica el check de CI), y `python3 scripts/check_file_sizes.py` desde `android/`.
+1. Desde `android/`: `./gradlew test assembleDebug detekt ktlintCheck` en verde para `full` y `lite` (si no hay JDK/Android SDK en el entorno local, indícalo en el PR y verifica el check de CI), y `python3 scripts/check_file_sizes.py` y `python3 scripts/check_boundaries.py` desde `android/`.
 2. No dejes archivos temporales (`.kotlin/`, `build/`, `.gradle/`) rastreados en Git.
