@@ -83,6 +83,10 @@ fun decodeQrFromBitmap(bitmap: Bitmap): String? {
  * attempt.
  */
 fun decodeQrFromImage(context: Context, uri: Uri): String? {
+    // Shares and pickers hand over content:// URIs. A file:// or any other
+    // scheme from another app could point the resolver at this app's own
+    // private files, so it is refused before anything is opened.
+    if (!isReadableImageScheme(uri.scheme)) return null
     val bounds = readImageBounds(context, uri) ?: return null
     for (sample in sampleLadder(bounds.outWidth, bounds.outHeight)) {
         val bitmap = readBitmap(context, uri, sample) ?: continue
@@ -121,3 +125,10 @@ private fun readBitmap(context: Context, uri: Uri, sample: Int): Bitmap? = runCa
         BitmapFactory.decodeStream(it, null, options)
     }
 }.getOrNull()
+
+/**
+ * Only `content://` URIs are opened; the share sheet and pickers use no other.
+ * The literal matches `ContentResolver.SCHEME_CONTENT` and keeps this check
+ * testable on the JVM without the Android stubs.
+ */
+internal fun isReadableImageScheme(scheme: String?): Boolean = scheme.equals("content", ignoreCase = true)
