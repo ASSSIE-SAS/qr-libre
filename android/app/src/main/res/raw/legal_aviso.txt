@@ -8,6 +8,8 @@ Este aviso se muestra al momento de recolectar tus datos. Existe una Política d
 
 • Qué no sale del teléfono. El texto de las notificaciones que lee la app no se envía a ningún servidor. Tu avatar tampoco sale del teléfono. La app funciona sin crear una cuenta, sin la validación por correo y sin validar comprobantes.
 
+• Diagnóstico (solo con el teléfono vinculado). Si la app se cierra por un error, envía una vez el tipo de excepción y la traza (sin el mensaje) y el estado del teléfono (acceso a notificaciones, permiso de notificaciones, ahorro de batería y parlante) al backend de ASSSIE SAS para diagnosticar por qué no suenan los avisos. Se conserva hasta 90 días; al desvincular el teléfono deja de enviarse.
+
 • Validación de comprobantes (opcional). Si escaneas el QR de un comprobante de Nequi, el contenido del QR se envía al backend de ASSSIE SAS, que consulta la API de Nequi para validar el pago. No se guarda el QR crudo ni el nombre del pagador; si el pago es nuevo, se guarda como observación con el monto, la fecha y la referencia durante 90 días.
 
 • Tus derechos. Puedes conocer, actualizar, rectificar y suprimir tus datos, revocar la autorización y presentar quejas ante la Superintendencia de Industria y Comercio. Escríbenos a hola@asssie.co o llama al 300 520 4177. Las consultas se responden en 10 días hábiles y los reclamos en 15 días hábiles.

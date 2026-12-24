@@ -48,7 +48,9 @@ ASSSIE SAS aplica los principios de legalidad, finalidad, libertad, veracidad, t
 
 • Diagnóstico de fallos. Datos: dominio del remitente, hash del asunto y motivo. Finalidad: detectar correos que no se pueden leer, sin guardar el contenido. ¿Sale del teléfono? Sí, al backend de ASSSIE SAS.
 
-El texto completo de las notificaciones no se envía a ningún servidor. La cuenta personal opcional, la validación por correo con su aviso push, la validación de comprobantes, y el aviso y la descarga de versiones nuevas son lo único que usa internet, y todos son opcionales. La descarga de una versión nueva solo se hace cuando el titular lo solicita, desde https://api.asssie.co, y Android pide confirmación antes de instalar. El aviso push llega vacío: no lleva el monto, el banco ni el nombre del comercio. Mientras el teléfono no esté vinculado, la app no pide ningún identificador a Google. Al validar un comprobante, el contenido del QR crudo y el nombre del pagador no se almacenan. El avatar se guarda solo en el teléfono y no se envía al servidor.
+• Diagnóstico de la app (solo con el teléfono vinculado). Datos: tipo de excepción y traza del último fallo, versión y modelo del teléfono; acceso a notificaciones, permiso de notificaciones, ahorro de batería y estado del parlante. Finalidad: avisar de fallos y de ajustes del teléfono que impiden anunciar pagos, sin incluir el texto de las notificaciones. ¿Sale del teléfono? Sí, al backend de ASSSIE SAS.
+
+El texto completo de las notificaciones no se envía a ningún servidor. La cuenta personal opcional, la validación por correo con su aviso push, la validación de comprobantes, el diagnóstico con el teléfono vinculado, y el aviso y la descarga de versiones nuevas son lo único que usa internet, y todos son opcionales. La descarga de una versión nueva solo se hace cuando el titular lo solicita, desde https://api.asssie.co, y Android pide confirmación antes de instalar. El aviso push llega vacío: no lleva el monto, el banco ni el nombre del comercio. Mientras el teléfono no esté vinculado, la app no pide ningún identificador a Google. Al validar un comprobante, el contenido del QR crudo y el nombre del pagador no se almacenan. El avatar se guarda solo en el teléfono y no se envía al servidor. Con el teléfono vinculado, la app envía una vez el último fallo (tipo de excepción y traza, sin el mensaje) y el estado del teléfono para diagnosticar por qué no suenan los avisos; al desvincularlo deja de enviarlos.
 
 5. Autorización
 
@@ -120,6 +122,10 @@ El aviso que el comercio reenvía puede contener datos del pagador. El comercio 
 • Identificador del aviso push: mientras el teléfono esté vinculado; al desvincularlo, la app pide eliminarlo.
 
 • Registros de fallo (dominio, hash del asunto, motivo): 90 días, sin contenido.
+
+• Reportes de fallo de la app (tipo de excepción, traza, versión y modelo): 90 días, sin el mensaje de la notificación.
+
+• Estado del teléfono (accesos, permiso, ahorro de batería y parlante): solo en los registros operativos del servicio, sin almacenarse en la base de datos.
 
 • Historial local: permanece en el teléfono hasta que el comercio use «Vaciar historial» o desinstale la app.
 
