@@ -40,6 +40,15 @@ class SpeakerPolicyTest {
     }
 
     @Test
+    fun aRebootOnlyRestoresAPairedSpeakerWithItsPermissions() {
+        assertTrue(shouldRestoreSpeakerOnBoot(DeviceRole.SPEAKER, peer, bluetoothGranted = true))
+        assertFalse(shouldRestoreSpeakerOnBoot(DeviceRole.SPEAKER, peer, bluetoothGranted = false))
+        assertFalse(shouldRestoreSpeakerOnBoot(DeviceRole.SPEAKER, null, bluetoothGranted = true))
+        assertFalse(shouldRestoreSpeakerOnBoot(DeviceRole.CAPTURE, peer, bluetoothGranted = true))
+        assertFalse(shouldRestoreSpeakerOnBoot(DeviceRole.CAPTURE, null, bluetoothGranted = true))
+    }
+
+    @Test
     fun theNotificationTitleSaysThePhoneIsListeningInEveryShippedLanguage() {
         assertEquals("QR Libre está escuchando", spanish.title)
         assertEquals("QR Libre is listening", english.title)

@@ -17,6 +17,18 @@ fun shouldRunSpeakerService(role: DeviceRole, peer: PairedPeer?): Boolean =
     role == DeviceRole.SPEAKER && peer != null
 
 /**
+ * Whether a reboot must bring the speaker service back.
+ *
+ * Without the Bluetooth permissions Android refuses a `connectedDevice`
+ * foreground service, so there is nothing to start until the owner grants them.
+ */
+internal fun shouldRestoreSpeakerOnBoot(
+    role: DeviceRole,
+    peer: PairedPeer?,
+    bluetoothGranted: Boolean,
+): Boolean = bluetoothGranted && shouldRunSpeakerService(role, peer)
+
+/**
  * The fixed-notification body.
  *
  * It names the capture phone when it is known and otherwise says the search is

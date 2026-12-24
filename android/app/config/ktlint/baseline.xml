@@ -927,7 +927,7 @@
         <error line="16" column="47" source="standard:function-signature" />
         <error line="16" column="64" source="standard:function-signature" />
         <error line="16" column="76" source="standard:function-signature" />
-        <error line="32" column="16" source="standard:multiline-expression-wrapping" />
+        <error line="44" column="16" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/AppNoticeBanner.kt">
         <error line="26" column="14" source="standard:function-naming" />

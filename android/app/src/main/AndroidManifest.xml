@@ -164,6 +164,15 @@
             </intent-filter>
         </receiver>
 
+        <!-- A paired speaker comes back by itself after a reboot (#120). -->
+        <receiver
+            android:name=".speaker.SpeakerBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
         <!-- FCM (#65): Google Play Services delivers the empty push here. -->
         <service
             android:name=".push.QrLibreMessagingService"
