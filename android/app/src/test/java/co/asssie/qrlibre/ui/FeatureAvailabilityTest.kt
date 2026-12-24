@@ -20,22 +20,6 @@ class FeatureAvailabilityTest {
     }
 
     @Test
-    fun the_display_is_only_named_where_it_can_be_paired() {
-        for (enabled in flags) for (bonded in flags) {
-            assertEquals(
-                "enabled=$enabled bonded=$bonded",
-                enabled || bonded,
-                displayAvailable(lite = false, enabled = enabled, bonded = bonded),
-            )
-            assertEquals(
-                "lite never pairs a display: enabled=$enabled bonded=$bonded",
-                false,
-                displayAvailable(lite = true, enabled = enabled, bonded = bonded),
-            )
-        }
-    }
-
-    @Test
     fun pairing_is_hidden_only_for_an_unpaired_capture_phone_without_the_flag() {
         for (enabled in flags) for (role in DeviceRole.entries) for (hasPeer in flags) {
             val hidden = !enabled && role == DeviceRole.CAPTURE && !hasPeer

@@ -117,29 +117,10 @@
     <string name="announce_local_title">Anunciar en este teléfono</string>
     <string name="announce_local_local_detail">Los avisos de tus apps se dicen en voz alta aquí. Si lo desactivas, solo se guardan.</string>
     <string name="announce_local_fallback_title">Anunciar aquí si el otro teléfono no está conectado</string>
-    <string name="announce_local_fallback_display_title">Anunciar aquí si la pantalla no está conectada</string>
     <string name="announce_local_delegated">Los avisos se envían al teléfono que suena.</string>
     <string name="announce_local_delegated_fallback">Los avisos se envían al teléfono que suena. Si no está conectado, suenan aquí.</string>
-    <string name="announce_local_display">Los avisos se muestran en la pantalla emparejada.</string>
-    <string name="announce_local_display_fallback">Los avisos se muestran en la pantalla emparejada. Si no está conectada, suenan aquí.</string>
 
-    <string name="display_title">Pantalla externa</string>
-    <string name="display_settings_unpaired">Sin emparejar.</string>
-    <string name="display_settings_paired">Emparejada: %1$s.</string>
     <string name="settings_coming_soon">Próximamente</string>
-    <string name="display_intro">Conecta una pantalla para que muestre el monto y tu llave Bre-B. La pantalla solo se deja encontrar mientras está en modo de emparejamiento.</string>
-    <string name="display_search">Buscar pantallas</string>
-    <string name="display_searching">Buscando pantallas… (10 segundos)</string>
-    <string name="display_found_headline">Pantallas encontradas</string>
-    <string name="display_none">No se encontró ninguna pantalla.</string>
-    <string name="display_connecting">Conectando con %1$s…</string>
-    <string name="display_code">Escribe el código que muestra la pantalla.</string>
-    <string name="display_paired">Pantalla emparejada: %1$s.</string>
-    <string name="display_error">No se pudo emparejar la pantalla. Intenta de nuevo.</string>
-    <string name="display_error_too_large">El QR Bre-B es demasiado grande para esta pantalla. Usa un QR más corto o actualiza el firmware.</string>
-    <string name="display_permission_title">Permiso de Bluetooth</string>
-    <string name="display_permission_body">Para buscar y conectar la pantalla, QR Libre necesita escanear y conectarse por Bluetooth. Sin este permiso no se puede emparejar.</string>
-    <string name="display_permission_action">Permitir Bluetooth</string>
 
     <string name="pairing_title">Emparejamiento</string>
     <string name="pairing_intro">Por defecto, este teléfono captura los avisos y suena aquí. Empareja otro teléfono solo si quieres que suene en otro lugar.</string>
@@ -267,7 +248,6 @@
     <string name="privacy_reads_title">Qué lee</string>
     <string name="privacy_reads_body">Solo el título y el texto de las notificaciones de las apps que tú elijas. Ignora las demás.</string>
     <string name="privacy_stays_title">Dónde queda</string>
-    <string name="privacy_stays_body">En tu teléfono. Los avisos se guardan ahí y no se envían a ningún servidor. Tu avatar se guarda solo en este teléfono y no se sube. Si activas la validación por correo, la app solo lee tus observaciones con un token revocable; el texto de las notificaciones nunca sale del teléfono. Si emparejas un segundo teléfono o una pantalla, solo el monto del pago y la app de origen salen por Bluetooth, cifrados.</string>
     <string name="privacy_stays_body_phones">En tu teléfono. Los avisos se guardan ahí y no se envían a ningún servidor. Tu avatar se guarda solo en este teléfono y no se sube. Si activas la validación por correo, la app solo lee tus observaciones con un token revocable; el texto de las notificaciones nunca sale del teléfono. Si emparejas un segundo teléfono, solo el monto del pago y la app de origen salen por Bluetooth, cifrados.</string>
     <string name="privacy_email_title">Cuenta y validación por correo (opcional)</string>
     <string name="privacy_email_body">Crear una cuenta es opcional. Si la creas, la app envía tu correo personal al backend, te manda un código de 6 dígitos y guarda tu nombre y una sesión revocable cifrada en el teléfono. El correo de validación es un dato aparte: se verifica con su propio código y puede ser distinto del correo de la cuenta. Después la app solo lee tus observaciones con un token de dispositivo revocable. El avatar no sale del teléfono y nunca se sube el texto de tus notificaciones.</string>
@@ -297,9 +277,7 @@
     <string name="onboarding_access_pending">Todavía no diste el acceso.</string>
     <string name="onboarding_access_granted">Acceso concedido.</string>
     <string name="onboarding_access_button">Abrir ajustes</string>
-    <string name="onboarding_pair_title">Dos teléfonos o una pantalla</string>
     <string name="onboarding_pair_title_phones">Dos teléfonos</string>
-    <string name="onboarding_pair_body">Puedes emparejar un segundo teléfono o la pantalla para que suene en el mostrador. Es opcional.</string>
     <string name="onboarding_pair_body_phones">Puedes emparejar un segundo teléfono para que suene en el mostrador. Es opcional.</string>
     <string name="onboarding_pair_button">Emparejar ahora</string>
     <string name="onboarding_pair_skip">Después</string>
@@ -602,7 +580,6 @@
     <string name="hero_day_period_full">Día: %1$s · todo el día</string>
     <string name="hero_week_period">Semana: %1$s</string>
     <string name="hero_week_scope">La semana incluye también los abonos fuera del horario diario.</string>
-    <string name="hero_showing_on_display">Mostrando en la pantalla vinculada</string>
     <string name="portfolio_hero_title">Recibido este mes</string>
     <string name="portfolio_hero_no_rule">Sin regla GMF para este año</string>
     <string name="portfolio_remaining">Te faltan %1$s para que empiece el 4×1000 en %2$s</string>

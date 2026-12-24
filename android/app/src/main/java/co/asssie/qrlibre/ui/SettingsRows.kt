@@ -166,23 +166,6 @@ internal fun PairingSettingsRow(
     )
 }
 
-@Composable
-internal fun DisplaySettingsRow(
-    displayId: String?,
-    onOpenDisplay: () -> Unit,
-) {
-    SettingsRow(
-        title = stringResource(R.string.display_title),
-        detail =
-            if (displayId != null) {
-                stringResource(R.string.display_settings_paired, displayId)
-            } else {
-                stringResource(R.string.display_settings_unpaired)
-            },
-        onClick = onOpenDisplay,
-    )
-}
-
 internal fun formatDayStartHour(hour: Int): String = String.format(Locale.ROOT, "%02d:00", hour)
 
 @Composable

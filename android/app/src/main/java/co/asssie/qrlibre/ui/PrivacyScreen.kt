@@ -43,14 +43,13 @@ internal data class PrivacySection(
 
 /**
  * Authored in display order; the privacy screen renders exactly these sections.
- * The external display is only named where it can be paired.
  */
-internal fun privacySections(displayAvailable: Boolean): List<PrivacySection> =
+internal fun privacySections(): List<PrivacySection> =
     listOf(
         PrivacySection(
             R.drawable.ic_device,
             R.string.privacy_stays_title,
-            if (displayAvailable) R.string.privacy_stays_body else R.string.privacy_stays_body_phones,
+            R.string.privacy_stays_body_phones,
         ),
         PrivacySection(R.drawable.ic_eye, R.string.privacy_email_title, R.string.privacy_email_body),
         PrivacySection(R.drawable.ic_eye, R.string.privacy_reads_title, R.string.privacy_reads_body),
@@ -60,10 +59,7 @@ internal fun privacySections(displayAvailable: Boolean): List<PrivacySection> =
     )
 
 @Composable
-internal fun PrivacyScreen(
-    displayAvailable: Boolean,
-    onBack: () -> Unit,
-) {
+internal fun PrivacyScreen(onBack: () -> Unit) {
     val extension = remember { ServiceLoader.load(QrLibreExtension::class.java).firstOrNull() }
     Column(modifier = Modifier.fillMaxSize()) {
         BackHeader(
@@ -85,7 +81,7 @@ internal fun PrivacyScreen(
                 modifier = Modifier.padding(bottom = 14.dp),
             )
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                privacySections(displayAvailable).forEach { section ->
+                privacySections().forEach { section ->
                     PrivacySectionCard(section)
                 }
                 extension?.PrivacyDisclosure()?.let { disclosure ->

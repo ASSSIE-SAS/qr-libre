@@ -41,30 +41,25 @@ class SpeakerSessionTest {
         val session = SpeakerSession()
         assertEquals(
             SpeakerModes(speaker = true, local = false),
-            session.modes(DeviceRole.SPEAKER, peer, announceLocal = true, displayBonded = false),
+            session.modes(DeviceRole.SPEAKER, peer, announceLocal = true),
         )
         assertEquals(
             SpeakerModes(speaker = false, local = true),
-            session.modes(DeviceRole.CAPTURE, null, announceLocal = true, displayBonded = false),
+            session.modes(DeviceRole.CAPTURE, null, announceLocal = true),
         )
         assertEquals(
             SpeakerModes(speaker = false, local = false),
-            session.modes(DeviceRole.CAPTURE, null, announceLocal = true, displayBonded = true),
-        )
-        assertEquals(
-            SpeakerModes(speaker = false, local = false),
-            session.modes(DeviceRole.CAPTURE, peer, announceLocal = true, displayBonded = false),
+            session.modes(DeviceRole.CAPTURE, peer, announceLocal = true),
         )
     }
 
     @Test
     fun theServiceRunsWhileEitherModeHasWork() {
         val session = SpeakerSession()
-        assertTrue(session.voiceRuns(DeviceRole.SPEAKER, peer, announceLocal = false, displayBonded = false))
-        assertTrue(session.voiceRuns(DeviceRole.CAPTURE, null, announceLocal = true, displayBonded = false))
-        assertFalse(session.voiceRuns(DeviceRole.CAPTURE, null, announceLocal = false, displayBonded = false))
-        assertFalse(session.voiceRuns(DeviceRole.CAPTURE, peer, announceLocal = true, displayBonded = false))
-        assertFalse(session.voiceRuns(DeviceRole.CAPTURE, null, announceLocal = true, displayBonded = true))
+        assertTrue(session.voiceRuns(DeviceRole.SPEAKER, peer, announceLocal = false))
+        assertTrue(session.voiceRuns(DeviceRole.CAPTURE, null, announceLocal = true))
+        assertFalse(session.voiceRuns(DeviceRole.CAPTURE, null, announceLocal = false))
+        assertFalse(session.voiceRuns(DeviceRole.CAPTURE, peer, announceLocal = true))
     }
 
     @Test

@@ -45,8 +45,6 @@ internal fun HomeDetailsCard(
     announcingLocally: Boolean,
     peerName: String?,
     speakerLinked: Boolean,
-    displayBonded: Boolean,
-    displayLinked: Boolean,
     localFallbackEnabled: Boolean,
     hideBalance: Boolean,
     emailOnly: Boolean,
@@ -78,8 +76,6 @@ internal fun HomeDetailsCard(
         announcingLocally = announcingLocally,
         peerPaired = !peerName.isNullOrBlank(),
         speakerConnected = speakerLinked,
-        displayBonded = displayBonded,
-        displayConnected = displayLinked,
         localFallbackEnabled = localFallbackEnabled,
     )
     val statusText = when (status) {
@@ -87,7 +83,6 @@ internal fun HomeDetailsCard(
         HeroStatus.EMAIL_WATCH_OFF -> stringResource(R.string.hero_email_watch_off)
         HeroStatus.ANNOUNCING_LOCAL -> stringResource(R.string.hero_announcing_local)
         HeroStatus.SENDING_TO_SPEAKER -> stringResource(R.string.hero_sending_to_speaker)
-        HeroStatus.SHOWING_ON_DISPLAY -> stringResource(R.string.hero_showing_on_display)
         HeroStatus.LISTENING -> stringResource(R.string.hero_listening)
     }
     val statusLine = if (emailOnly) {

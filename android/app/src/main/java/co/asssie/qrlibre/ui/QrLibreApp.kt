@@ -81,13 +81,11 @@ internal fun QrLibreApp(
     // Local announcing is a persisted choice, so it is re-read with the role
     // and peer whenever the destination changes.
     val announceLocalEnabled = remember(state.dest) { pairingStore.announceLocal() }
-    val displayBonded = remember(state.dest) { pairingStore.displayAddress() != null }
     val announcingLocally =
         shouldAnnounceLocally(
             role = role,
             peer = peer,
             enabled = announceLocalEnabled,
-            displayBonded = displayBonded,
         )
     // A paired speaker that is not connected receives nothing; with the local
     // fallback on, this phone announces the notice itself.
@@ -96,14 +94,12 @@ internal fun QrLibreApp(
             role = role,
             peer = peer,
             enabled = announceLocalEnabled,
-            displayBonded = displayBonded,
             delivered = false,
         )
     // The service owns the link; the screen only paints its published state.
     val speakerState by SpeakerService.state.collectAsStateWithLifecycle()
     val captureBroadcaster = remember(state.context) { CaptureBroadcaster.get(state.context) }
     val speakerLinked by captureBroadcaster.speakerLinked.collectAsStateWithLifecycle()
-    val displayLinked by captureBroadcaster.displayLinked.collectAsStateWithLifecycle()
 
     // A granted-but-unbound listener is not something the user can wait out.
     // Once a capture phone sits on Inicio in CONNECTING for the grace period,
@@ -170,8 +166,6 @@ internal fun QrLibreApp(
         peerName = peerName,
         announcingLocally = announcingLocally,
         speakerLinked = speakerLinked,
-        displayBonded = displayBonded,
-        displayLinked = displayLinked,
         localFallbackEnabled = localFallbackEnabled,
         speakerState = speakerState,
         motionEnabled = motionEnabled,

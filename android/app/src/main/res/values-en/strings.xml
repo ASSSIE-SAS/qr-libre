@@ -114,29 +114,10 @@
     <string name="announce_local_title">Announce on this phone</string>
     <string name="announce_local_local_detail">Notices from your apps are read aloud here. If you turn this off, they are only saved.</string>
     <string name="announce_local_fallback_title">Announce here if the other phone is not connected</string>
-    <string name="announce_local_fallback_display_title">Announce here if the display is not connected</string>
     <string name="announce_local_delegated">Notices are sent to the phone that announces.</string>
     <string name="announce_local_delegated_fallback">Notices are sent to the phone that announces. If it is not connected, they sound here.</string>
-    <string name="announce_local_display">Notices are shown on the paired display.</string>
-    <string name="announce_local_display_fallback">Notices are shown on the paired display. If it is not connected, they sound here.</string>
 
-    <string name="display_title">External display</string>
-    <string name="display_settings_unpaired">Unpaired.</string>
-    <string name="display_settings_paired">Paired: %1$s.</string>
     <string name="settings_coming_soon">Coming soon</string>
-    <string name="display_intro">Connect a display so it can show the amount and your Bre-B key. The display is only discoverable while it is in pairing mode.</string>
-    <string name="display_search">Search for displays</string>
-    <string name="display_searching">Looking for displays… (10 seconds)</string>
-    <string name="display_found_headline">Displays found</string>
-    <string name="display_none">No display was found.</string>
-    <string name="display_connecting">Connecting to %1$s…</string>
-    <string name="display_code">Type the code shown on the display.</string>
-    <string name="display_paired">Display paired: %1$s.</string>
-    <string name="display_error">Could not pair the display. Try again.</string>
-    <string name="display_error_too_large">The Bre-B QR is too large for this display. Use a shorter QR or update the firmware.</string>
-    <string name="display_permission_title">Bluetooth permission</string>
-    <string name="display_permission_body">To find and connect the display, QR Libre needs to scan and connect over Bluetooth. Without this permission the display cannot be paired.</string>
-    <string name="display_permission_action">Allow Bluetooth</string>
 
     <string name="pairing_title">Pairing</string>
     <string name="pairing_intro">By default, this phone captures notices and announces them here. Pair another phone only if you want it to announce somewhere else.</string>
@@ -261,7 +242,6 @@
     <string name="privacy_reads_title">What it reads</string>
     <string name="privacy_reads_body">Only the title and text of notifications from the apps you choose. It ignores the rest.</string>
     <string name="privacy_stays_title">Where it stays</string>
-    <string name="privacy_stays_body">On your phone. Notices are stored there and are not sent to any server. Your avatar is stored only on this phone and is not uploaded. If you enable email validation, the app only reads your observations with a revocable token; notification text never leaves the phone. If you pair a second phone or a display, only the payment amount and the source app leave over Bluetooth, encrypted.</string>
     <string name="privacy_stays_body_phones">On your phone. Notices are stored there and are not sent to any server. Your avatar is stored only on this phone and is not uploaded. If you enable email validation, the app only reads your observations with a revocable token; notification text never leaves the phone. If you pair a second phone, only the payment amount and the source app leave over Bluetooth, encrypted.</string>
     <string name="privacy_email_title">Account and email validation (optional)</string>
     <string name="privacy_email_body">Creating an account is optional. If you create one, the app sends your personal email to the backend, sends you a 6-digit code, and keeps your name and a revocable session encrypted on the phone. The business validation email is a separate piece of data: it is verified with its own code and can be different from the account email. After that the app only reads your observations with a revocable device token. The avatar never leaves the phone and notification text is never uploaded.</string>
@@ -291,9 +271,7 @@
     <string name="onboarding_access_pending">Access not granted yet.</string>
     <string name="onboarding_access_granted">Access granted.</string>
     <string name="onboarding_access_button">Open settings</string>
-    <string name="onboarding_pair_title">Two phones or a display</string>
     <string name="onboarding_pair_title_phones">Two phones</string>
-    <string name="onboarding_pair_body">You can pair a second phone or the display so it speaks at the counter. It is optional.</string>
     <string name="onboarding_pair_body_phones">You can pair a second phone so it speaks at the counter. It is optional.</string>
     <string name="onboarding_pair_button">Pair now</string>
     <string name="onboarding_pair_skip">Later</string>
@@ -594,7 +572,6 @@
     <string name="hero_day_period_full">Day: %1$s · all day</string>
     <string name="hero_week_period">Week: %1$s</string>
     <string name="hero_week_scope">The week also includes credits outside daily hours.</string>
-    <string name="hero_showing_on_display">Showing on the linked display</string>
     <string name="portfolio_hero_title">Received this month</string>
     <string name="portfolio_hero_no_rule">No GMF rule for this year</string>
     <string name="portfolio_remaining">%1$s left before the 4×1000 starts in %2$s</string>

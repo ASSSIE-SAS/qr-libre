@@ -292,7 +292,7 @@ class EmailWatchService : Service() {
 
     /**
      * Announces [observation] where the pairing says it belongs: the paired
-     * speaker or display first, and this phone only when it could not deliver.
+     * speaker first, and this phone only when it could not deliver.
      * The same payment already announced from its notification stays silent.
      */
     private fun announce(observation: EmailObservation) {
@@ -314,7 +314,6 @@ class EmailWatchService : Service() {
                 role = role,
                 peer = pairing.peer(),
                 enabled = pairing.announceLocal(),
-                displayBonded = pairing.displayAddress() != null,
                 delivered = delivered,
             )
         ) {

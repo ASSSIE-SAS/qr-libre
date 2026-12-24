@@ -77,8 +77,7 @@ class QrLibreNotificationListener : NotificationListenerService() {
     private var announceHere = false
 
     /**
-     * Whether this phone speaks a notice its paired speaker or display did
-     * not get, refreshed with the same snapshot.
+     * Whether this phone speaks a notice its paired speaker did not get, refreshed with the same snapshot.
      */
     @Volatile
     private var announceIfUndelivered = false
@@ -278,8 +277,8 @@ class QrLibreNotificationListener : NotificationListenerService() {
             // Only a row that exists reaches the local voice, and only after
             // the Bluetooth send. The decision comes from the pairing snapshot
             // refreshed on every change, so the worker does not re-read the
-            // store for each notice. A paired speaker or display that did not
-            // get this notice leaves it to this phone, so it is never lost.
+            // store for each notice. A paired speaker that did not get
+            // this notice leaves it to this phone, so it is never lost.
             val speakHere = announceAllowed && (announceHere || (announceIfUndelivered && !delivered))
             if (speakHere) {
                 announceLocally(sourcePackage, message)
@@ -319,14 +318,12 @@ class QrLibreNotificationListener : NotificationListenerService() {
         val role = store.role()
         val peer = store.peer()
         val enabled = store.announceLocal()
-        val displayBonded = store.displayAddress() != null
         captureRole = role == DeviceRole.CAPTURE
-        announceHere = shouldAnnounceLocally(role, peer, enabled, displayBonded)
+        announceHere = shouldAnnounceLocally(role, peer, enabled)
         announceIfUndelivered = shouldAnnounceAsFallback(
             role,
             peer,
             enabled,
-            displayBonded,
             delivered = false,
         )
     }

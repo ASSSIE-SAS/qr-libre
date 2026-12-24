@@ -17,8 +17,7 @@ fun shouldAdvertise(role: DeviceRole, peer: PairedPeer?): Boolean =
  * Whether a captured message may be sent right now.
  *
  * A stored peer is no longer a precondition: any central that subscribed to the
- * capture characteristic is a consumer, whether it is the speaker phone or a
- * display. The send only needs this phone to capture and at least one live
+ * capture characteristic is a consumer. The send only needs this phone to capture and at least one live
  * subscriber; no subscriber or another role fails closed. Local announcing has
  * its own rule and is not decided here.
  */
@@ -29,7 +28,7 @@ fun shouldSend(role: DeviceRole, subscribersConnected: Int): Boolean =
  * Whether a stored notice should cross the Bluetooth link.
  *
  * Only a parsed credit with a positive amount is sent. Debits, marketing and
- * unknown notices stay on the capture phone: the speaker and the display have
+ * unknown notices stay on the capture phone: the speaker has
  * nothing to do with them, and sending their metadata would only widen the
  * exposure for no product benefit.
  */
@@ -39,34 +38,27 @@ fun shouldBroadcast(amountMinor: Long?): Boolean =
 /**
  * Whether a central may subscribe to capture frames.
  *
- * Once the owner has provisioned a display or paired a speaker, only those
- * addresses are accepted. Before any address is known, the first connection is
- * allowed: that is the QR pairing window. The display address comes from the
- * bonded provisioning write; the speaker address is recorded on its first
- * connection. A null or blank remote address fails closed.
+ * Once the owner has paired a speaker, only its address is accepted. Before
+ * any address is known, the first connection is allowed: that is the QR pairing
+ * window. The speaker address is recorded on its first connection. A null or
+ * blank remote address fails closed.
  */
 fun isAllowedSubscriber(
     remoteAddress: String?,
-    displayAddress: String?,
     peerAddress: String?,
-): Boolean {
-    if (remoteAddress.isNullOrBlank()) return false
-    if (!displayAddress.isNullOrBlank() && remoteAddress.equals(displayAddress, ignoreCase = true)) {
-        return true
+): Boolean =
+    when {
+        remoteAddress.isNullOrBlank() -> false
+        peerAddress.isNullOrBlank() -> true
+        else -> remoteAddress.equals(peerAddress, ignoreCase = true)
     }
-    if (!peerAddress.isNullOrBlank() && remoteAddress.equals(peerAddress, ignoreCase = true)) {
-        return true
-    }
-    return displayAddress.isNullOrBlank() && peerAddress.isNullOrBlank()
-}
 
 /**
  * How many centrals may stay attached at once.
  *
  * Android allows a GATT server to advertise while connections are active, so
  * the emitter only stops looking when this many devices are attached. Three
- * leaves room for the speaker, the display and one replacement while a device
- * reconnects.
+ * leaves room for the speaker and replacements while a device reconnects.
  */
 const val MAX_SUBSCRIBERS = 3
 
@@ -78,15 +70,3 @@ const val MAX_SUBSCRIBERS = 3
  */
 fun hasAdvertisingCapacity(connectedDevices: Int): Boolean =
     connectedDevices in 0 until MAX_SUBSCRIBERS
-
-/**
- * Whether the remote device that just connected is the stored display.
- *
- * The address is the only reliable identity: every board advertises the name
- * "QR Libre". A null display address never matches, so a phone without a
- * paired display still becomes the speaker peer as before.
- */
-fun isStoredDisplay(remoteAddress: String?, displayAddress: String?): Boolean =
-    !remoteAddress.isNullOrBlank() &&
-        !displayAddress.isNullOrBlank() &&
-        remoteAddress.equals(displayAddress, ignoreCase = true)

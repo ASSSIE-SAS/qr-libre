@@ -132,7 +132,7 @@ class ResourceStringsTest {
     }
 
     @Test
-    fun theTextsForAPhoneWithoutADisplayNeverNameOne() {
+    fun thePairingTextsOnlyNamePhones() {
         val keys = listOf(
             "onboarding_pair_title_phones",
             "onboarding_pair_body_phones",
@@ -142,7 +142,7 @@ class ResourceStringsTest {
             .forEach { (word, entries) ->
                 keys.forEach { key ->
                     val text = entries.getValue(key).values.getValue("")
-                    assertTrue("$key names the display: $text", !text.contains(word, true))
+                    assertTrue("$key names another device: $text", !text.contains(word, true))
                 }
             }
     }

@@ -41,9 +41,8 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * The emitter side, `CaptureBroadcaster`, is not owned by this service. The
  * broadcaster lives in the process and is reconciled by the notification
- * listener, so stopping the voice (for example, because a display is bonded)
- * leaves it advertising and serving the GATT characteristic the display
- * depends on.
+ * listener, so stopping the voice leaves it advertising and serving the GATT
+ * characteristic its subscribers depend on.
  *
  * The fixed notification is deliberately quiet: low importance, ongoing and
  * silent. Denying POST_NOTIFICATIONS hides it but does not stop the service,
@@ -112,12 +111,10 @@ class SpeakerService : Service() {
         // A role change or a settings toggle can arrive while the service is
         // already running, so the mode is re-read before deciding to stay.
         runtime.applyModes()
-        val displayBonded = store.displayAddress() != null
         if (!runtime.voiceRuns(
                 store.role(),
                 store.peer(),
                 store.announceLocal(),
-                displayBonded,
             )
         ) {
             stopSelf()
@@ -182,8 +179,7 @@ class SpeakerService : Service() {
         runtime.applyModes()
         val role = store.role()
         val peer = store.peer()
-        val displayBonded = store.displayAddress() != null
-        if (!runtime.voiceRuns(role, peer, store.announceLocal(), displayBonded)) {
+        if (!runtime.voiceRuns(role, peer, store.announceLocal())) {
             stopSelf()
             return
         }

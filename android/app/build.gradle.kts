@@ -107,7 +107,6 @@ android {
             }
             buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
             buildConfigField("boolean", "DEV_BUILD", "true")
-            buildConfigField("boolean", "DISPLAY_ENABLED", "true")
             buildConfigField("boolean", "EMAIL_ENABLED", "true")
             buildConfigField("boolean", "SPEAKER_ENABLED", "true")
         }
@@ -117,8 +116,6 @@ android {
             // stable releases pass -Pqrlibre.stable=true to turn it off without editing code.
             val stable = (project.findProperty("qrlibre.stable") as String?)?.toBoolean() == true
             buildConfigField("boolean", "DEV_BUILD", if (stable) "false" else "true")
-            val displayEnabled = (project.findProperty("qrlibre.display") as String?)?.toBoolean() == true
-            buildConfigField("boolean", "DISPLAY_ENABLED", if (displayEnabled) "true" else "false")
             // Features outside the pilot stay off unless the build asks for
             // them, so a forgotten property hides a feature, never ships it.
             val emailEnabled = (project.findProperty("qrlibre.email") as String?)?.toBoolean() == true
@@ -168,9 +165,10 @@ kotlin {
 // without blocking unit tests (`package*ReleaseResources`) or lint.
 val releasePackageTaskNames = Regex("^(assemble|bundle|package|sign)\\w*Release(Apk|Bundle)?$")
 gradle.taskGraph.whenReady {
-    val wantsRelease = gradle.taskGraph.allTasks.any { task ->
-        task.project == project && releasePackageTaskNames.matches(task.name)
-    }
+    val wantsRelease =
+        gradle.taskGraph.allTasks.any { task ->
+            task.project == project && releasePackageTaskNames.matches(task.name)
+        }
     if (wantsRelease && android.signingConfigs.findByName("release") == null) {
         throw GradleException(
             "Release build requires keystore.properties (set QR_LIBRE_KEYSTORE_PROPERTIES)",

@@ -27,7 +27,6 @@ class AnnouncePolicyTest {
                 DeviceRole.CAPTURE,
                 null,
                 enabled = true,
-                displayBonded = false,
             ),
         )
     }
@@ -40,52 +39,6 @@ class AnnouncePolicyTest {
                 DeviceRole.CAPTURE,
                 peer,
                 enabled = true,
-                displayBonded = false,
-            ),
-        )
-    }
-
-    @Test
-    fun aBondedDisplaySilencesAnOtherwiseLocalCapture() {
-        assertFalse(
-            "the display is the only place that should show the notice",
-            shouldAnnounceLocally(
-                DeviceRole.CAPTURE,
-                peer = null,
-                enabled = true,
-                displayBonded = true,
-            ),
-        )
-    }
-
-    @Test
-    fun unpairingTheDisplayRestoresLocalAnnouncing() {
-        assertFalse(
-            shouldAnnounceLocally(
-                DeviceRole.CAPTURE,
-                peer = null,
-                enabled = true,
-                displayBonded = true,
-            ),
-        )
-        assertTrue(
-            shouldAnnounceLocally(
-                DeviceRole.CAPTURE,
-                peer = null,
-                enabled = true,
-                displayBonded = false,
-            ),
-        )
-    }
-
-    @Test
-    fun aDisplayBondNeverMakesASpeakerAnnounceItsOwnCaptures() {
-        assertFalse(
-            shouldAnnounceLocally(
-                DeviceRole.SPEAKER,
-                peer = null,
-                enabled = true,
-                displayBonded = true,
             ),
         )
     }
@@ -97,7 +50,6 @@ class AnnouncePolicyTest {
                 DeviceRole.CAPTURE,
                 null,
                 enabled = false,
-                displayBonded = false,
             ),
         )
     }
@@ -109,7 +61,6 @@ class AnnouncePolicyTest {
                 DeviceRole.SPEAKER,
                 null,
                 enabled = true,
-                displayBonded = false,
             ),
         )
         assertFalse(
@@ -117,7 +68,6 @@ class AnnouncePolicyTest {
                 DeviceRole.SPEAKER,
                 peer,
                 enabled = true,
-                displayBonded = false,
             ),
         )
     }
@@ -135,21 +85,8 @@ class AnnouncePolicyTest {
     }
 
     @Test
-    fun aPhoneWithADisplaySpeaksOnlyWhatTheDisplayDidNotGet() {
-        assertTrue(
-            "a display that is off must not leave the payment unheard",
-            fallback(peer = null, displayBonded = true, delivered = false),
-        )
-        assertFalse(
-            "a connected display is the only place that should sound",
-            fallback(peer = null, displayBonded = true, delivered = true),
-        )
-    }
-
-    @Test
     fun theFallbackKeepsTheOwnersChoice() {
         assertFalse(fallback(enabled = false))
-        assertFalse(fallback(peer = null, enabled = false, displayBonded = true))
     }
 
     @Test
@@ -162,13 +99,11 @@ class AnnouncePolicyTest {
     fun localAnnouncingAndTheFallbackNeverBothHold() {
         for (role in DeviceRole.values()) {
             for (stored in listOf(null, peer)) {
-                for (bonded in listOf(false, true)) {
-                    assertFalse(
-                        "one notice would be queued twice",
-                        shouldAnnounceLocally(role, stored, true, bonded) &&
-                            fallback(role, stored, displayBonded = bonded),
-                    )
-                }
+                assertFalse(
+                    "one notice would be queued twice",
+                    shouldAnnounceLocally(role, stored, true) &&
+                        fallback(role, stored),
+                )
             }
         }
     }
@@ -177,9 +112,8 @@ class AnnouncePolicyTest {
         role: DeviceRole = DeviceRole.CAPTURE,
         peer: PairedPeer? = this.peer,
         enabled: Boolean = true,
-        displayBonded: Boolean = false,
         delivered: Boolean = false,
-    ): Boolean = shouldAnnounceAsFallback(role, peer, enabled, displayBonded, delivered)
+    ): Boolean = shouldAnnounceAsFallback(role, peer, enabled, delivered)
 
     @Test
     fun anUnpairedCaptureNotificationSaysItAnnouncesHere() {
@@ -246,7 +180,6 @@ class AnnouncePolicyTest {
                 DeviceRole.SPEAKER,
                 peer,
                 announceLocal = false,
-                displayBonded = false,
             ),
         )
         assertTrue(
@@ -254,7 +187,6 @@ class AnnouncePolicyTest {
                 DeviceRole.CAPTURE,
                 null,
                 announceLocal = true,
-                displayBonded = false,
             ),
         )
         assertFalse(
@@ -262,7 +194,6 @@ class AnnouncePolicyTest {
                 DeviceRole.CAPTURE,
                 peer,
                 announceLocal = true,
-                displayBonded = false,
             ),
         )
         assertFalse(
@@ -270,31 +201,6 @@ class AnnouncePolicyTest {
                 DeviceRole.CAPTURE,
                 null,
                 announceLocal = false,
-                displayBonded = false,
-            ),
-        )
-    }
-
-    @Test
-    fun aBondedDisplayLeavesTheCaptureVoiceNothingToRun() {
-        assertFalse(
-            shouldRunVoiceService(
-                DeviceRole.CAPTURE,
-                null,
-                announceLocal = true,
-                displayBonded = true,
-            ),
-        )
-    }
-
-    @Test
-    fun aDisplayBondDoesNotStopTheSpeakerVoice() {
-        assertTrue(
-            shouldRunVoiceService(
-                DeviceRole.SPEAKER,
-                peer,
-                announceLocal = true,
-                displayBonded = true,
             ),
         )
     }

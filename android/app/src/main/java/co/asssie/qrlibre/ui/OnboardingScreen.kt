@@ -71,7 +71,6 @@ internal enum class OnboardingStep {
 internal fun OnboardingScreen(
     notificationAccess: Boolean,
     pairingAvailable: Boolean,
-    displayAvailable: Boolean,
     onOpenNotificationSettings: () -> Unit,
     onSkip: () -> Unit,
     onFinish: (openPairing: Boolean) -> Unit,
@@ -141,20 +140,8 @@ internal fun OnboardingScreen(
                     OnboardingStep.PAIR -> OnboardingStepHeader(
                         stepLabel = stepLabel,
                         iconRes = R.drawable.ic_qr,
-                        title = stringResource(
-                            if (displayAvailable) {
-                                R.string.onboarding_pair_title
-                            } else {
-                                R.string.onboarding_pair_title_phones
-                            },
-                        ),
-                        body = stringResource(
-                            if (displayAvailable) {
-                                R.string.onboarding_pair_body
-                            } else {
-                                R.string.onboarding_pair_body_phones
-                            },
-                        ),
+                        title = stringResource(R.string.onboarding_pair_title_phones),
+                        body = stringResource(R.string.onboarding_pair_body_phones),
                     )
                 }
             }

@@ -103,14 +103,14 @@ Lo que sigue es lo que la versión 0.8.17 hace de verdad, y lo que deliberadamen
 | No puedes dejar de atender para mirar el celular | Anuncia en voz alta el monto, no el texto completo |
 | El aviso se pierde entre notificaciones | Lee solo las apps que marcas; las demás se ignoran |
 | Un envío no es un cobro | Distingue abono de débito y no anuncia envíos |
-| El segundo teléfono o la pantalla no deben ver el texto | Manda solo el monto, la app y la hora, cifrados |
+| El segundo teléfono no debe ver el texto | Manda solo el monto, la app y la hora, cifrados |
 | No quieres depender de una cuenta ni de internet | Todo local: funciona sin cuenta, sin red y sin servidores; la cuenta es opcional |
 
 ## Qué hace
 
 - **Lee los avisos que ya llegan al teléfono**, solo de las apps que tú marques. Los avisos de las demás se ignoran.
 - **Solo anuncia lo que entra.** Distingue abonos de débitos: un envío no se anuncia y no aparece en el historial del día.
-- **Dice el monto, no el texto completo.** «Aviso de pago, 1.000 pesos», con un tono corto y una vibración antes de la voz. El segundo teléfono o la pantalla reciben solo el monto, la app y la hora, cifrados; el texto del aviso nunca cruza.
+- **Dice el monto, no el texto completo.** «Aviso de pago, 1.000 pesos», con un tono corto y una vibración antes de la voz. El segundo teléfono recibe solo el monto, la app y la hora, cifrados; el texto del aviso nunca cruza.
 - **Historial local** con el total del día, que puedes ocultar con un toque, búsqueda por app, monto o fecha, filtros por app, el detalle de cada aviso y su copia al portapapeles.
 - **Cuenta personal opcional.** Te registras con tu correo personal y un código de 6 dígitos, editas tu nombre y avatar (el avatar se queda en el teléfono), y vinculas un correo de validación del comercio que puede ser distinto del de tu cuenta.
 - **Cuentas y Radar 4×1000.** Detecta tus cuentas de bancos y billeteras a partir de los avisos y correos, muestra lo recibido y las salidas del mes, estima el 4×1000 por cuenta según su tipo y el cupo exento, y deja marcar una sola cuenta como exenta. Todo se calcula en el teléfono.
@@ -118,7 +118,6 @@ Lo que sigue es lo que la versión 0.8.17 hace de verdad, y lo que deliberadamen
 - **La llave Bre-B** se extrae del QR que cargues o escanees; no hay que escribirla a mano.
 - **Dos teléfonos.** Uno captura los avisos y otro los anuncia, emparejados una vez por Bluetooth. Al conectar, el parlante recibe los totales y el historial de pagos recibidos que ya tenía el principal (monto, hora y app; nunca el texto del aviso). Las cuentas y el 4×1000 se ven en el celular principal.
 - **Primer uso corto.** Onboarding de 4 pasos en la full (incluye Radar 4×1000) y de 3 en la lite.
-- **Pantalla externa 2,8" (en preparación).** Producto oficial: ESP32-32E de 2,8" con batería, parlante y QR Bre-B. La C3 de 1,44" queda como kit de validación. La app ya empareja y aprovisiona; el firmware v2 se está cerrando en `qr-libre-firmware#49`.
 - **Español, inglés y chino**, con selector de idioma por app.
 
 ## Capturas
@@ -129,7 +128,7 @@ Lo que sigue es lo que la versión 0.8.17 hace de verdad, y lo que deliberadamen
 - **Parlante de otro teléfono** suma los importes recibidos por Bluetooth y, al conectar, sincroniza los totales y los pagos recibidos que ya tenía el teléfono que captura (monto, hora y app, sin el texto del aviso). Su Historial muestra esos pagos sincronizados y Cuentas indica que las cuentas y el 4×1000 se ven en el celular principal. Son observaciones, no confirmaciones bancarias.
 - Si Inicio muestra el modo parlante **desemparejado**, usa **Cambiar a uso individual** para abrir Emparejamiento y elige **Usar solo este teléfono**. El historial local se conserva; no se cambia el modo automáticamente al actualizar.
 - Inicio muestra los períodos exactos en “Cómo se calcula el saldo”. El día aplica el horario configurado; la semana va de lunes a lunes a la hora de inicio e incluye abonos fuera del horario diario. El inicio se incluye y el final no.
-- El estado de envío depende de la suscripción Bluetooth actual, no solo de un emparejamiento guardado. La pantalla vinculada se identifica por separado del parlante; si no está conectada y activaste el respaldo local, Inicio indica que se anuncia aquí.
+- El estado de envío depende de la suscripción Bluetooth actual, no solo de un emparejamiento guardado. Si el parlante no está conectado y activaste el respaldo local, Inicio indica que se anuncia aquí.
 
 | Inicio | Cuentas | Historial |
 | --- | --- | --- |
@@ -174,7 +173,7 @@ Lo que sigue es lo que la versión 0.8.17 hace de verdad, y lo que deliberadamen
 | `POST_NOTIFICATIONS` | La notificación fija del servicio que mantiene la voz viva. |
 | `RECEIVE_BOOT_COMPLETED` | Restaurar el anuncio por correo después de reiniciar el teléfono, solo si estaba activado. |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Seguir anunciando con la pantalla apagada y la app cerrada. |
-| `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE` | Buscar y hablar con el otro teléfono o con la pantalla. |
+| `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE` | Buscar y hablar con el otro teléfono. |
 | `BLUETOOTH`, `BLUETOOTH_ADMIN` | Lo mismo en Android 11 y anteriores, donde el permiso no está separado. |
 | `USE_BIOMETRIC`, `USE_FINGERPRINT` | Pedir tu huella antes de mostrar el QR de cobro. No se usa para nada más y no desbloquea ningún dato. |
 | `VIBRATE` | La vibración que precede al aviso. |
@@ -190,7 +189,7 @@ La ubicación no está declarada: el escaneo Bluetooth se declara `neverForLocat
 ## Cómo funciona
 
 ```
-Teléfono que captura                      Teléfono que anuncia o pantalla
+Teléfono que captura                      Teléfono que anuncia
   NotificationListenerService
     └─ parser por app de origen
          └─ clasificación: abono, débito, desconocido
@@ -198,13 +197,12 @@ Teléfono que captura                      Teléfono que anuncia o pantalla
                    └─ SQLite (CapturesDb, historial local)
                         ├─ TextToSpeech
                         └─ Bluetooth LE ──► frame cifrado (AES-128-GCM, sin texto)
-                                              ├─ voz
-                                              └─ monto en la pantalla
+                                              └─ voz
 ```
 
 El frame que cruza Bluetooth lleva solo `id`, app, hora, veredicto, monto, un contador y el identificador del crédito; nunca el título ni el cuerpo de la notificación. Al conectar, el parlante pide un backfill autenticado de los créditos verificados recientes con la misma regla; no suena la voz para esos pagos viejos y el dedupe evita duplicados al reconectar. El contador persistente hace que un frame capturado no se pueda repetir. El aviso nunca asciende de categoría: se guarda y se dice como **observación**. Nada en este repositorio convierte una notificación en un pago confirmado.
 
-El segundo teléfono y la pantalla son opcionales: la app funciona completa sin ellos. Cuando uno está emparejado y recibe el aviso, el teléfono que captura se queda callado, porque en el mostrador solo debe sonar un sitio. Si está apagado, lejos o no conectado, el aviso suena en el teléfono que captura.
+El segundo teléfono es opcional: la app funciona completa sin él. Cuando está emparejado y recibe el aviso, el teléfono que captura se queda callado, porque en el mostrador solo debe sonar un sitio. Si está apagado, lejos o no conectado, el aviso suena en el teléfono que captura.
 
 ## Compilar
 
@@ -227,15 +225,14 @@ Para firmar una versión de release necesitas tu propio keystore, fuera del repo
 
 El servicio que procesa los avisos por correo vive en un repositorio privado de la organización. No forma parte de este repositorio ni de su integración continua.
 
-## Firmware
+## Alcance de este repositorio
 
-El firmware de la pantalla oficial ESP32-32E de 2,8" (y de la C3 de validación) vive en el repositorio privado `qr-libre-firmware` de la organización, junto con su protocolo de emparejamiento y sus instrucciones de compilación. No forma parte de este repositorio ni de su integración continua.
+Este repositorio mantiene las funciones actuales de la app: captura de avisos, anuncio por voz, historial, cuentas y Radar 4×1000, validación por correo y el modo de dos teléfonos. Aquí se corrigen y se mejoran esas funciones.
 
-El lado público del contrato, que es el que implementa la app, está descrito en [`odd/tasks/esp32-display.md`](odd/tasks/esp32-display.md).
+No se agregarán a este repositorio funciones de administración ni de manejo de hardware.
 
 ## Qué sigue
 
-- **Cerrar el firmware v2**: AES-GCM, `counter`, provisioning v2 con QR, allowlist y la placa 2,8" con voz/batería. La app ya envía `pkg`/verificación y el QR completo.
 - **Publicación en Play** mediante pruebas internas, para que Play Protect deje de advertir al instalar.
 - **Confirmaciones oficiales**, con un proveedor contratado, sandbox y firmas documentadas. Una observación nunca asciende a pago confirmado sin esa evidencia.
 - **Validación por correo (opcional)**: la app solo consulta las observaciones que ya entraron por correo, con un token de dispositivo revocable. El texto de las notificaciones nunca sale del teléfono. Seguimiento en [#21](https://github.com/ASSSIE-SAS/qr-libre/issues/21).
@@ -262,7 +259,7 @@ Un correo no es una confirmación bancaria: es una observación con procedencia.
 
 La política completa está en [asssie.co/qr-libre/privacidad](https://www.asssie.co/qr-libre/privacidad).
 
-En corto: los avisos se leen y se guardan en el teléfono y no se envían a ningún servidor. La app usa internet para la cuenta personal opcional, la validación por correo (si la activas), consultar si hay una versión nueva, descargar la actualización cuando la pides y, con el teléfono vinculado, enviar el último fallo (tipo y traza, sin el mensaje) y el estado del teléfono, sin datos personales en la consulta de versión. La cuenta guarda tu correo personal, nombre y una sesión revocable cifrada en el Keystore; el correo de validación es un dato separado verificado con su propio código. El avatar se guarda solo en el teléfono. En la validación lee las observaciones que ya llegaron por correo con un token de dispositivo revocable, guardado en el Keystore; nunca sube el texto de tus notificaciones. Con el teléfono vinculado, Google (Firebase) recibe un identificador de la app para poder despertarla con un aviso vacío. Si emparejas un segundo teléfono o una pantalla, solo el monto del pago, la app, la hora y un identificador del crédito salen por Bluetooth, cifrados con AES-128-GCM; el texto del aviso nunca cruza. El código está aquí para que puedas comprobarlo.
+En corto: los avisos se leen y se guardan en el teléfono y no se envían a ningún servidor. La app usa internet para la cuenta personal opcional, la validación por correo (si la activas), consultar si hay una versión nueva, descargar la actualización cuando la pides y, con el teléfono vinculado, enviar el último fallo (tipo y traza, sin el mensaje) y el estado del teléfono, sin datos personales en la consulta de versión. La cuenta guarda tu correo personal, nombre y una sesión revocable cifrada en el Keystore; el correo de validación es un dato separado verificado con su propio código. El avatar se guarda solo en el teléfono. En la validación lee las observaciones que ya llegaron por correo con un token de dispositivo revocable, guardado en el Keystore; nunca sube el texto de tus notificaciones. Con el teléfono vinculado, Google (Firebase) recibe un identificador de la app para poder despertarla con un aviso vacío. Si emparejas un segundo teléfono, solo el monto del pago, la app, la hora y un identificador del crédito salen por Bluetooth, cifrados con AES-128-GCM; el texto del aviso nunca cruza. El código está aquí para que puedas comprobarlo.
 
 ![Privacidad](.github/assets/privacy.png)
 
@@ -270,13 +267,13 @@ En corto: los avisos se leen y se guardan en el teléfono y no se envían a ning
 
 1. Sube `versionCode` y `versionName` en `android/app/build.gradle.kts` (la lite agrega el sufijo `-lite` sola).
 2. Compila las dos ediciones firmadas:
-   - **Piloto / prueba controlada** (conserva el banner de desarrollo y, en la edición completa, muestra *Registro del comercio* y *Emparejamiento* como «Próximamente» y no menciona la pantalla externa):
+   - **Piloto / prueba controlada** (conserva el banner de desarrollo y, en la edición completa, muestra *Registro del comercio* y *Emparejamiento* como «Próximamente»):
      ```bash
      cd android
      QR_LIBRE_KEYSTORE_PROPERTIES=/ruta/keystore.properties \
        ./gradlew test assembleFullRelease assembleLiteRelease
      ```
-   - **Versión estable** (agrega `-Pqrlibre.stable=true` para apagar el banner de desarrollo y una propiedad por cada función que ofrezca la edición completa: `-Pqrlibre.email=true` para la validación por correo, `-Pqrlibre.speaker=true` para el modo de dos teléfonos y `-Pqrlibre.display=true` cuando salga la pantalla externa):
+   - **Versión estable** (agrega `-Pqrlibre.stable=true` para apagar el banner de desarrollo y una propiedad por cada función que ofrezca la edición completa: `-Pqrlibre.email=true` para la validación por correo y `-Pqrlibre.speaker=true` para el modo de dos teléfonos):
      ```bash
      cd android
      QR_LIBRE_KEYSTORE_PROPERTIES=/ruta/keystore.properties \
@@ -310,4 +307,4 @@ Lo más útil que puedes aportar, si conoces de cerca cómo llegan estos avisos 
 
 ---
 
-**In English.** QR Libre is a free, open-source Android app that speaks payment notifications out loud for small merchants. It reads only the apps you choose, announces incoming amounts (never the full notification text), keeps a local history, and can send only the payment amount, source app and time over encrypted Bluetooth to a second phone or a 2.8" ESP32 display; a paired speaker also syncs the recent received payments from the main phone. It also includes a monthly 4×1000 estimate per account in the Cuentas tab. It works without an account; the optional personal account (personal email, name, revocable session) only unlocks profile editing and linking email notices. The avatar stays on the phone. No ads, and no data sent to servers except the optional account and email validation. The app uses the internet for the optional account, the optional email validation (the business validation email is verified separately and can differ from the account email), for a version check without personal data, and to download an update only when you ask for it. With validation, the merchant forwards bank emails to their ingest address, and the app only reads those observations with a revocable device token kept in the Android Keystore. Only on a linked phone, Firebase (Google) wakes the app with an empty push; notification text never leaves the phone. A project by ASSSIE SAS. MIT licensed.
+**In English.** QR Libre is a free, open-source Android app that speaks payment notifications out loud for small merchants. It reads only the apps you choose, announces incoming amounts (never the full notification text), keeps a local history, and can send only the payment amount, source app and time over encrypted Bluetooth to a second phone; a paired speaker also syncs the recent received payments from the main phone. It also includes a monthly 4×1000 estimate per account in the Cuentas tab. It works without an account; the optional personal account (personal email, name, revocable session) only unlocks profile editing and linking email notices. The avatar stays on the phone. No ads, and no data sent to servers except the optional account and email validation. The app uses the internet for the optional account, the optional email validation (the business validation email is verified separately and can differ from the account email), for a version check without personal data, and to download an update only when you ask for it. With validation, the merchant forwards bank emails to their ingest address, and the app only reads those observations with a revocable device token kept in the Android Keystore. Only on a linked phone, Firebase (Google) wakes the app with an empty push; notification text never leaves the phone. A project by ASSSIE SAS. MIT licensed.

@@ -99,35 +99,12 @@ class HeroStatusTest {
     }
 
     @Test
-    fun displayLinkAndFallbackAreReportedWithoutPretendingItIsASpeaker() {
-        for (connected in listOf(false, true)) {
-            for (fallback in listOf(false, true)) {
-                val expected = when {
-                    connected -> HeroStatus.SHOWING_ON_DISPLAY
-                    fallback -> HeroStatus.ANNOUNCING_LOCAL
-                    else -> HeroStatus.LISTENING
-                }
-                assertEquals(
-                    "display linked=$connected fallback=$fallback",
-                    expected,
-                    heroStatus(
-                        emailOnly = false, emailWatch = false, announcingLocally = false,
-                        peerPaired = false, speakerConnected = false, localFallbackEnabled = fallback,
-                        displayBonded = true, displayConnected = connected,
-                    ),
-                )
-            }
-        }
-    }
-
-    @Test
-    fun forgettingBothDestinationsNeverClaimsAnOldLinkIsSending() {
+    fun forgettingTheSpeakerNeverClaimsAnOldLinkIsSending() {
         assertEquals(
             HeroStatus.LISTENING,
             heroStatus(
                 emailOnly = false, emailWatch = false, announcingLocally = false,
                 peerPaired = false, speakerConnected = true, localFallbackEnabled = false,
-                displayBonded = false, displayConnected = true,
             ),
         )
     }
