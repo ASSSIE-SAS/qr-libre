@@ -137,6 +137,7 @@
     <ID>FunctionNaming:QrScreenParts.kt$@Composable internal fun ImportErrorLine(error: ImportError)</ID>
     <ID>FunctionNaming:QrScreenParts.kt$@Composable internal fun InvalidLine()</ID>
     <ID>FunctionNaming:QrScreenParts.kt$@Composable internal fun QrHeader(onOpenSettings: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:SecureWindow.kt$@Composable internal fun SecureWindowWhileShown()</ID>
     <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun HourChipRow( selected: Int, onSelect: (Int) -&gt; Unit, )</ID>
     <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun PairingSettingsRow( pairingAvailable: Boolean, pairing: PairingSummary, onOpenPairing: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:SettingsRows.kt$@Composable internal fun SettingsDivider()</ID>

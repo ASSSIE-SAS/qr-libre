@@ -131,5 +131,4 @@ private fun readBitmap(context: Context, uri: Uri, sample: Int): Bitmap? = runCa
  * The literal matches `ContentResolver.SCHEME_CONTENT` and keeps this check
  * testable on the JVM without the Android stubs.
  */
-internal fun isReadableImageScheme(scheme: String?): Boolean =
-    scheme.equals("content", ignoreCase = true)
+internal fun isReadableImageScheme(scheme: String?): Boolean = scheme.equals("content", ignoreCase = true)
