@@ -438,6 +438,13 @@
     <string name="email_watch_legal_text">邮件验证已暂停。请打开 QR Libre 接受当前条款。</string>
     <string name="email_watch_boot_paused_title">重启后邮件验证已暂停</string>
     <string name="email_watch_boot_paused_text">点击打开 QR Libre 以恢复邮件收款播报。</string>
+    <string name="email_watch_offline_since">自 %1$s 起与服务器断开连接</string>
+    <string name="email_watch_offline_hint">邮件通知已停止。请检查手机网络，恢复后会自动继续。</string>
+    <string name="email_watch_offline_speech">网络已断开，邮件通知已停止。</string>
+    <string name="email_watch_recovered_speech">邮件通知已恢复。</string>
+    <plurals name="email_watch_late_speech">
+        <item quantity="other">收到 %1$d 条延迟的邮件通知，请在历史记录中查看。</item>
+    </plurals>
     <string name="legal_withdraw_action">撤回我的授权</string>
     <string name="legal_withdraw_title">撤回授权</string>
     <string name="legal_withdraw_body">将在服务器上撤销你的商户账户、解除本机绑定，并按政策在 30 天内删除数据。</string>

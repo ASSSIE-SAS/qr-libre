@@ -202,11 +202,17 @@ class BackendClientObservationsTest : BackendClientTestBase() {
 
     @Test
     fun observationsTreatOtherErrorsAsTransient() {
-        server.enqueue(MockResponse().setResponseCode(429).setHeader("Retry-After", "60"))
-        assertEquals(ObservationsResult.Unavailable, client.observations("qrd_secret", 0))
-
         server.enqueue(MockResponse().setResponseCode(503))
         assertEquals(ObservationsResult.Unavailable, client.observations("qrd_secret", 0))
+    }
+
+    @Test
+    fun aRateLimitCarriesTheWaitTheServerAskedFor() {
+        server.enqueue(MockResponse().setResponseCode(429).setHeader("Retry-After", "60"))
+        assertEquals(ObservationsResult.RateLimited(60L), client.observations("qrd_secret", 0))
+
+        server.enqueue(MockResponse().setResponseCode(429))
+        assertEquals(ObservationsResult.RateLimited(null), client.observations("qrd_secret", 0))
     }
 
     @Test

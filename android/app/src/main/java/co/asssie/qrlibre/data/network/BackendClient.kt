@@ -297,6 +297,9 @@ internal open class BackendClient(
         val response = request("GET", path, token = token)
         if (response.code == 401) return ObservationsResult.Unauthorized
         if (response.code == HTTP_UPGRADE_REQUIRED) return ObservationsResult.UpgradeRequired
+        if (response.code == HTTP_TOO_MANY_REQUESTS) {
+            return ObservationsResult.RateLimited(response.retryAfterSeconds())
+        }
         if (response.code != 200) return ObservationsResult.Unavailable
         return try {
             val array = JSONArray(response.body)

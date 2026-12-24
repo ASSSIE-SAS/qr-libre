@@ -6,6 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 
 /**
  * The email watch speaks and counts only what the backend marked as verified;
@@ -85,6 +86,25 @@ class EmailObservationPolicyTest {
             assertFalse(emailObservationHandling(observation(ObservationStatus.parse(raw))).announce)
         }
         assertEquals(ObservationStatus.VERIFIED, ObservationStatus.parse("verified"))
+    }
+
+    @Test
+    fun aPaymentFromHoursAgoIsLateAndARecentOneIsNot() {
+        val paid = Instant.parse("2026-12-14T15:00:00Z").toEpochMilli()
+        val occurredAt = "2026-12-14T10:00:00-05:00"
+
+        assertFalse(isLateObservation(occurredAt, paid + 30_000L))
+        assertFalse(isLateObservation(occurredAt, paid + LATE_AFTER_MS))
+        assertTrue(isLateObservation(occurredAt, paid + LATE_AFTER_MS + 1))
+        // A phone clock behind the server never makes a payment late.
+        assertFalse(isLateObservation(occurredAt, paid - 3_600_000L))
+    }
+
+    @Test
+    fun aPaymentWithoutAReadableTimeStillSounds() {
+        listOf(null, "", "ayer").forEach { raw ->
+            assertFalse(isLateObservation(raw, 1_797_000_000_000L))
+        }
     }
 
     @Test

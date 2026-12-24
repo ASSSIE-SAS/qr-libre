@@ -4,6 +4,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import java.security.KeyStore
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -20,6 +21,14 @@ internal data class StoredDevice(
 )
 
 /**
+ * Whether [error] means the stored token is lost for good: the bytes are
+ * damaged, or the key that sealed them no longer exists. Anything else is the
+ * Keystore not answering, and the same token may open on the next try.
+ */
+internal fun isUnreadableToken(error: Exception): Boolean =
+    error is AEADBadTagException || error is IllegalArgumentException
+
+/**
  * Stores the device token encrypted with a key that never leaves the Android
  * Keystore. The device id, merchant id and sync cursor are not secrets; only
  * the bearer token is encrypted. `clear` also deletes the Keystore key, so an
@@ -32,21 +41,32 @@ internal class DeviceTokenStore(context: Context) {
 
     fun hasToken(): Boolean = prefs.contains(KEY_TOKEN)
 
+    /**
+     * The linked device, or null. Only a token that can never be read again
+     * ends the pairing: the Keystore also fails for a moment, typically right
+     * after a reboot, and that must not unlink a shop in silence. A null with
+     * [hasToken] still true is that moment.
+     */
     fun load(): StoredDevice? {
         val encrypted = prefs.getString(KEY_TOKEN, null) ?: return null
         val deviceId = prefs.getString(KEY_DEVICE_ID, null) ?: return null
         val merchantId = prefs.getString(KEY_MERCHANT_ID, null) ?: return null
         val label = prefs.getString(KEY_DEVICE_LABEL, null).orEmpty()
-        val token = decrypt(encrypted)
-        if (token == null) {
-            clear()
-            return null
-        }
+        val token = open(encrypted) ?: return null
         return StoredDevice(token, deviceId, merchantId, label)
     }
 
+    @Suppress("TooGenericExceptionCaught")
+    private fun open(encrypted: String): String? =
+        try {
+            decrypt(encrypted)
+        } catch (error: Exception) {
+            if (isUnreadableToken(error)) clear()
+            null
+        }
+
     fun save(device: StoredDevice, lastSeq: Long): Boolean {
-        val encrypted = encrypt(device.token) ?: return false
+        val encrypted = encrypt(device.token) ?: encryptWithNewKey(device.token) ?: return false
         // A new pairing may belong to another merchant: the observations kept
         // for the previous one must never be mirrored into this history.
         forgetObservations()
@@ -71,6 +91,16 @@ internal class DeviceTokenStore(context: Context) {
         forgetObservations()
         PushToken.delete()
         DeviceAttestation(appContext).reset()
+        deleteKey()
+    }
+
+    /** A broken key would refuse every new pairing: start with a new one. */
+    private fun encryptWithNewKey(token: String): String? {
+        deleteKey()
+        return encrypt(token)
+    }
+
+    private fun deleteKey() {
         runCatching {
             val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
             if (keyStore.containsAlias(KEY_ALIAS)) keyStore.deleteEntry(KEY_ALIAS)
@@ -92,15 +122,15 @@ internal class DeviceTokenStore(context: Context) {
         Base64.encodeToString(cipher.iv + ciphertext, Base64.NO_WRAP)
     }.getOrNull()
 
-    private fun decrypt(value: String): String? = runCatching {
+    private fun decrypt(value: String): String {
         val bytes = Base64.decode(value, Base64.NO_WRAP)
         require(bytes.size > IV_BYTES)
         val iv = bytes.copyOfRange(0, IV_BYTES)
         val ciphertext = bytes.copyOfRange(IV_BYTES, bytes.size)
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, iv))
-        String(cipher.doFinal(ciphertext), Charsets.UTF_8)
-    }.getOrNull()
+        return String(cipher.doFinal(ciphertext), Charsets.UTF_8)
+    }
 
     private fun key(): SecretKey {
         val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }

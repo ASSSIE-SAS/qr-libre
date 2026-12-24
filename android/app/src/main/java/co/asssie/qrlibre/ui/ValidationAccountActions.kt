@@ -51,6 +51,9 @@ internal fun ValidationScreenState.sync() {
             ObservationsResult.UpgradeRequired ->
                 error = context.getString(R.string.validation_upgrade_required)
 
+            is ObservationsResult.RateLimited ->
+                error = rateLimitedMessage(context, result.retryAfterSeconds)
+
             ObservationsResult.Unavailable ->
                 error = context.getString(R.string.validation_network)
         }

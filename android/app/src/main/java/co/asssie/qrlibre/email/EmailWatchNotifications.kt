@@ -9,12 +9,20 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import co.asssie.qrlibre.MainActivity
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.speaker.hasNotificationPermission
+import java.util.Date
+
+/** The hour and minute of [epochMillis], the way this phone writes them. */
+internal fun clockTime(
+    context: Context,
+    epochMillis: Long,
+): String = DateFormat.getTimeFormat(context).format(Date(epochMillis))
 
 /** Channels and notifications of [EmailWatchService]. */
 internal object EmailWatchNotifications {
@@ -92,7 +100,7 @@ internal object EmailWatchNotifications {
             ServiceCompat.startForeground(
                 service,
                 NOTIFICATION_ID,
-                buildNotification(service),
+                buildNotification(service, EmailWatchStatus.offlineSince.value),
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
                 } else {
@@ -104,7 +112,32 @@ internal object EmailWatchNotifications {
             false
         }
 
-    private fun buildNotification(context: Context): Notification {
+    /** Shows the state of the link in the fixed notification and the screens. */
+    fun showLink(
+        context: Context,
+        offlineSince: Long?,
+    ) {
+        if (EmailWatchStatus.offlineSince.value == offlineSince) return
+        EmailWatchStatus.publish(offlineSince)
+        if (!hasNotificationPermission(context)) return
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager?.notify(NOTIFICATION_ID, buildNotification(context, offlineSince))
+    }
+
+    private fun linkText(
+        context: Context,
+        offlineSince: Long?,
+    ): String =
+        if (offlineSince == null) {
+            context.getString(R.string.email_watch_notification_text)
+        } else {
+            context.getString(R.string.email_watch_offline_since, clockTime(context, offlineSince))
+        }
+
+    private fun buildNotification(
+        context: Context,
+        offlineSince: Long?,
+    ): Notification {
         val open =
             PendingIntent.getActivity(
                 context,
@@ -116,7 +149,7 @@ internal object EmailWatchNotifications {
             .Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_bell)
             .setContentTitle(context.getString(R.string.email_watch_notification_title))
-            .setContentText(context.getString(R.string.email_watch_notification_text))
+            .setContentText(linkText(context, offlineSince))
             .setContentIntent(open)
             .setCategory(Notification.CATEGORY_SERVICE)
             .setOngoing(true)
