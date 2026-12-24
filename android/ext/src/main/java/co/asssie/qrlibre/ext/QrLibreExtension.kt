@@ -13,11 +13,22 @@ data class ReceiptAlert(
     val channel: String,
 )
 
+/** A receipt the backend registered from a manual scan; the core owns the voice. */
+data class ValidatedReceipt(
+    val seq: Long,
+    val provider: String,
+    val amountMinor: Long,
+    val currency: String,
+    val occurredAt: String?,
+)
+
 /** Services the public core lends to an extension without knowing its features. */
 interface ReceiptExtensionHost {
     fun hasDeviceToken(): Boolean
     suspend fun signedPost(path: String, body: String): ReceiptHttpResponse?
     suspend fun recentAlerts(): List<ReceiptAlert>
+    suspend fun announceReceipt(receipt: ValidatedReceipt)
+    suspend fun announceReceiptDuplicate()
 }
 
 /** Localized copy for the receipt-validation entry points hosted by the core. */

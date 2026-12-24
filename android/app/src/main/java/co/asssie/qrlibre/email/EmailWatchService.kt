@@ -23,6 +23,7 @@ import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.preferences.LegalStore
 import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.domain.LegalGate
+import co.asssie.qrlibre.health.AppHealthReporter
 import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.push.PushRegistration
 import co.asssie.qrlibre.speaker.AnnouncementGate
@@ -177,6 +178,8 @@ class EmailWatchService : Service() {
                             stopSelf()
                             break
                         }
+                        // Throttled inside: a change right away, else once a day (#16).
+                        AppHealthReporter.syncBlocking(this@EmailWatchService, client)
                         if (legalStore.syncedVersion() < LegalGate.LEGAL_VERSION) {
                             val consent =
                                 client.recordConsent(

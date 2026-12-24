@@ -12,14 +12,14 @@ Un proyecto de [ASSSIE SAS](https://www.asssie.co) · [asssie.co/qr-libre](https
 
 ## Descarga
 
-**Versión 0.8.18** · Android 8.0 o superior · no está en Play Store.
+**Versión 0.8.20** · Android 8.0 o superior · no está en Play Store.
 
 Hay dos ediciones y se instalan al lado, porque tienen paquetes distintos.
 
 - **Full** (`co.asssie.qrlibre`): la caja que escucha las notificaciones del teléfono y, si la activas, también anuncia los pagos que llegan por correo.
-  **[Descargar QR Libre 0.8.18](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.18-android/QR-Libre-0.8.18-signed.apk)**
+  **[Descargar QR Libre 0.8.20](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.20-android/QR-Libre-0.8.20-signed.apk)**
 - **Lite** (`co.asssie.qrlibre.lite`): solo pagos por correo. **No lee notificaciones** ni declara ese acceso, así que no muestra el aviso de acceso a datos sensibles.
-  **[Descargar QR Libre Lite 0.8.18](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.18-lite-android/QR-Libre-Lite-0.8.18-signed.apk)**
+  **[Descargar QR Libre Lite 0.8.20](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.20-lite-android/QR-Libre-Lite-0.8.20-signed.apk)**
 
 [Todas las versiones](https://github.com/ASSSIE-SAS/qr-libre/releases)
 
@@ -40,6 +40,10 @@ oficiales no están autorizadas a conectarse al API. Ver
 
 Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 
+> **0.8.20:** corrige la foto de **Mi cuenta** (se guarda y respeta la orientación original de la foto) e incluye los cambios de la 0.8.19: voz en Android 11 o superior, anuncio al validar comprobantes, diagnóstico de fallos con el teléfono vinculado y el arreglo del backend que evita duplicar un pago de Nequi que llega por correo y por QR.
+>
+> **0.8.19:** corrige la voz en Android 11 o superior y costumbres de fabricantes que impedían anunciar: declara el servicio de texto a voz en el manifiesto, restaura el anuncio al validar un comprobante (QR o foto) en la edición oficial y deja de consumir el aviso en el rol Parlante. Con el teléfono vinculado, reporta una vez el último fallo (tipo y traza, nunca el mensaje) y el estado del teléfono (accesos, permiso de notificaciones, ahorro de batería y parlante) para diagnosticar por qué no suena. El backend deja de duplicar un pago de Nequi que llega por correo y por QR.
+>
 > **0.8.18:** restaura el botón **Validar comprobante** en la card HOY para abrir los botones flotantes **Validar QR con cámara** y **Validar foto del comprobante**, y mantiene la tarjeta de validación en la pestaña QR; los APK oficiales incluyen de nuevo la validación premium de comprobantes.
 >
 > **0.8.17:** **Actualización dentro de la app:** avisa cuando hay una versión nueva, descarga el APK verificado desde `api.asssie.co` y lo instala con la confirmación de Android. **Cuenta personal opcional:** entra con tu correo y un código de 6 dígitos, edita tu nombre y avatar (el avatar queda en el teléfono). **Registro del comercio:** el correo de validación puede ser distinto del correo personal, con pantalla y textos más claros. Mejora la UX/UI de Mi cuenta y de Registro del comercio; corrige el arranque de `SpeakerService`.
@@ -146,7 +150,7 @@ Lo que sigue es lo que la versión 0.8.17 hace de verdad, y lo que deliberadamen
 
 - **No confirma pagos.** Un aviso del banco es una observación, no un pago verificado. El comprobante y el saldo siguen siendo los del banco.
 - **No se conecta a tu cuenta bancaria** ni consulta saldos ni movimientos.
-- **No usa internet salvo la cuenta personal opcional, la validación por correo opcional, la consulta de versión y la descarga de la actualización.** Con la validación activa, Google (Firebase) despierta la app cuando llega un pago; si no vinculas el teléfono, la app no se registra en Firebase. La consulta de versión es una sola petición sin datos personales; si falla, la app sigue igual. La descarga de una versión nueva solo ocurre si tocas **Actualizar ahora**, baja el APK verificado desde `api.asssie.co` y Android pide tu confirmación antes de instalar. La app nunca sube el texto de tus notificaciones.
+- **No usa internet salvo la cuenta personal opcional, la validación por correo opcional, la consulta de versión, la descarga de la actualización y el diagnóstico con el teléfono vinculado.** Con la validación activa, Google (Firebase) despierta la app cuando llega un pago; si no vinculas el teléfono, la app no se registra en Firebase. La consulta de versión es una sola petición sin datos personales; si falla, la app sigue igual. La descarga de una versión nueva solo ocurre si tocas **Actualizar ahora**, baja el APK verificado desde `api.asssie.co` y Android pide tu confirmación antes de instalar. La app nunca sube el texto de tus notificaciones. Con el teléfono vinculado, envía una vez el último fallo (tipo de excepción y traza, sin el mensaje) y el estado del teléfono (accesos, permiso de notificaciones, ahorro de batería y parlante) para diagnosticar por qué no suenan los avisos.
 - **No manda el contenido de tus avisos a ningún servidor.** Los avisos se leen, se guardan y se dicen dentro del teléfono.
 - **No exige una cuenta, no muestra anuncios, no rastrea.** La cuenta personal es opcional para editar el perfil y vincular avisos por correo; el avatar se guarda solo en el teléfono.
 - **No reemplaza el comprobante del banco.**
@@ -155,7 +159,7 @@ Lo que sigue es lo que la versión 0.8.17 hace de verdad, y lo que deliberadamen
 
 - **Funciona sin cuenta.** Abres la app y ya; la cuenta personal es opcional para editar el nombre y vincular avisos por correo.
 - **Sin anuncios, nunca.**
-- **Sin internet salvo la cuenta personal opcional, la validación por correo opcional, la consulta de versión y la descarga de la actualización.** La cuenta y la validación se activan a mano y se pueden cerrar, desconectar y revocar cuando quieras; la actualización solo se descarga cuando tú la pides.
+- **Sin internet salvo la cuenta personal opcional, la validación por correo opcional, la consulta de versión, la descarga de la actualización y el diagnóstico con el teléfono vinculado.** La cuenta y la validación se activan a mano y se pueden cerrar, desconectar y revocar cuando quieras; la actualización solo se descarga cuando tú la pides.
 - **Tu historial es tuyo.** Se guarda en el teléfono y no se envía a ningún servidor. Tu avatar se queda en el teléfono; la cuenta guarda correo personal, nombre y una sesión revocable. La validación por correo lee observaciones del servicio, no tu historial local.
 - **Honestidad con el dato.** Un aviso es una observación, no un pago confirmado.
 - **Para todas las personas.** Voz, texto grande, alto contraste y etiquetas para TalkBack.
@@ -174,11 +178,11 @@ Lo que sigue es lo que la versión 0.8.17 hace de verdad, y lo que deliberadamen
 | `USE_BIOMETRIC`, `USE_FINGERPRINT` | Pedir tu huella antes de mostrar el QR de cobro. No se usa para nada más y no desbloquea ningún dato. |
 | `VIBRATE` | La vibración que precede al aviso. |
 | `CAMERA` | Escanear un código QR: la llave Bre-B y el QR que empareja los dos teléfonos. Solo se abre cuando tú pulsas escanear; también puedes cargar el código como imagen compartida, sin usar la cámara. |
-| `INTERNET` | Para la validación por correo opcional (emparejar el teléfono y leer las observaciones por HTTPS), para recibir el aviso de pago con la app cerrada, para consultar la versión y para descargar la actualización desde `api.asssie.co` cuando la pides. Nunca sube el texto de las notificaciones ni el monto. |
+| `INTERNET` | Para la validación por correo opcional (emparejar el teléfono y leer las observaciones por HTTPS), para recibir el aviso de pago con la app cerrada, para consultar la versión, para descargar la actualización desde `api.asssie.co` cuando la pides y, con el teléfono vinculado, para enviar el último fallo y el estado del teléfono. Nunca sube el texto de las notificaciones ni el monto. |
 | `REQUEST_INSTALL_PACKAGES` | Instalar la actualización que descarga la propia app. Android pide tu confirmación en cada instalación y, la primera vez, permiso para instalar apps desconocidas. Solo se usa cuando tocas **Actualizar ahora**. |
 | `ACCESS_NETWORK_STATE`, `WAKE_LOCK` | Los usa Firebase Cloud Messaging, de Google, para entregar ese aviso con la app cerrada. Solo se registra después de vincular el teléfono y se borra al desvincularlo. |
 
-La app no usa internet para nada más: el aviso de pago llega vacío (solo dice que hay algo nuevo), la consulta de versión no lleva identificadores, la descarga de la actualización solo baja de `api.asssie.co` cuando la pides y el contenido siempre se lee del servidor con el token del teléfono. El tráfico va por HTTPS, sin cleartext, y el token se guarda en el Keystore de Android.
+La app no usa internet para nada más: el aviso de pago llega vacío (solo dice que hay algo nuevo), la consulta de versión no lleva identificadores, la descarga de la actualización solo baja de `api.asssie.co` cuando la pides y el contenido siempre se lee del servidor con el token del teléfono. Con el teléfono vinculado, el diagnóstico envía el tipo de excepción y la traza del último fallo (sin el mensaje) y si la app tiene acceso a notificaciones, permiso para mostrarlas, ahorro de batería desactivado y el estado del parlante. El tráfico va por HTTPS, sin cleartext, y el token se guarda en el Keystore de Android.
 
 La ubicación no está declarada: el escaneo Bluetooth se declara `neverForLocation` para que no pueda implicar acceso a la ubicación.
 
@@ -255,7 +259,7 @@ Un correo no es una confirmación bancaria: es una observación con procedencia.
 
 La política completa está en [asssie.co/qr-libre/privacidad](https://www.asssie.co/qr-libre/privacidad).
 
-En corto: los avisos se leen y se guardan en el teléfono y no se envían a ningún servidor. La app usa internet para la cuenta personal opcional, la validación por correo (si la activas), consultar si hay una versión nueva y descargar la actualización cuando la pides, sin datos personales en la consulta de versión. La cuenta guarda tu correo personal, nombre y una sesión revocable cifrada en el Keystore; el correo de validación es un dato separado verificado con su propio código. El avatar se guarda solo en el teléfono. En la validación lee las observaciones que ya llegaron por correo con un token de dispositivo revocable, guardado en el Keystore; nunca sube el texto de tus notificaciones. Con el teléfono vinculado, Google (Firebase) recibe un identificador de la app para poder despertarla con un aviso vacío. Si emparejas un segundo teléfono, solo el monto del pago, la app, la hora y un identificador del crédito salen por Bluetooth, cifrados con AES-128-GCM; el texto del aviso nunca cruza. El código está aquí para que puedas comprobarlo.
+En corto: los avisos se leen y se guardan en el teléfono y no se envían a ningún servidor. La app usa internet para la cuenta personal opcional, la validación por correo (si la activas), consultar si hay una versión nueva, descargar la actualización cuando la pides y, con el teléfono vinculado, enviar el último fallo (tipo y traza, sin el mensaje) y el estado del teléfono, sin datos personales en la consulta de versión. La cuenta guarda tu correo personal, nombre y una sesión revocable cifrada en el Keystore; el correo de validación es un dato separado verificado con su propio código. El avatar se guarda solo en el teléfono. En la validación lee las observaciones que ya llegaron por correo con un token de dispositivo revocable, guardado en el Keystore; nunca sube el texto de tus notificaciones. Con el teléfono vinculado, Google (Firebase) recibe un identificador de la app para poder despertarla con un aviso vacío. Si emparejas un segundo teléfono, solo el monto del pago, la app, la hora y un identificador del crédito salen por Bluetooth, cifrados con AES-128-GCM; el texto del aviso nunca cruza. El código está aquí para que puedas comprobarlo.
 
 ![Privacidad](.github/assets/privacy.png)
 

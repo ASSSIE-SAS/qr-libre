@@ -23,6 +23,7 @@ import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
 import co.asssie.qrlibre.crash.CrashReport
 import co.asssie.qrlibre.crash.CrashStore
 import co.asssie.qrlibre.crash.crashFile
+import co.asssie.qrlibre.health.AppHealthReporter
 import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.data.preferences.OnboardingStore
 import co.asssie.qrlibre.data.preferences.ThemeStore
@@ -198,6 +199,9 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             // the setting stays on. Asking the system to rebind fixes that.
             NotificationAccess.requestRebind(this)
         }
+        // The user may also have changed battery or notification settings:
+        // a paired phone reports them, and any pending crash (#16).
+        AppHealthReporter.sync(this)
     }
 
     /**

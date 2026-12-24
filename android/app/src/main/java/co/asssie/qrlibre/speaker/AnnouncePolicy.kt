@@ -35,6 +35,19 @@ fun shouldAnnounceAsFallback(
     role == DeviceRole.CAPTURE && enabled && peer != null && !delivered
 
 /**
+ * Whether a captured notification has any consumer on this phone.
+ *
+ * A speaker phone neither speaks its own captures nor forwards them, so its
+ * notification path must not consume the cross-channel gate and silence the
+ * email announcement for the same payment.
+ */
+fun notificationAnnouncementEligible(
+    captureRole: Boolean,
+    announceHere: Boolean,
+    announceIfUndelivered: Boolean,
+): Boolean = captureRole || announceHere || announceIfUndelivered
+
+/**
  * The fixed-notification body for the service's current mode.
  *
  * [strings] carries the localized wording, so the body follows the per-app

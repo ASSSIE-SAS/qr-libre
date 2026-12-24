@@ -24,6 +24,7 @@ import co.asssie.qrlibre.pairing.CaptureMessage
 import co.asssie.qrlibre.speaker.AndroidCueSink
 import co.asssie.qrlibre.speaker.AnnouncementGate
 import co.asssie.qrlibre.speaker.LocalAnnouncer
+import co.asssie.qrlibre.speaker.notificationAnnouncementEligible
 import co.asssie.qrlibre.speaker.shouldAnnounceAsFallback
 import co.asssie.qrlibre.speaker.shouldAnnounceLocally
 import kotlinx.coroutines.CancellationException
@@ -258,12 +259,20 @@ class QrLibreNotificationListener : NotificationListenerService() {
             // The cross-channel gate runs once, before any sound or Bluetooth
             // frame, so a payment also announced by email stays silent on
             // whichever phone would have played it.
-            val announceAllowed = announce && providerVerified && amountMinor != null &&
-                AnnouncementGate.shouldAnnounce(
-                    amountMinor,
-                    AnnouncementGate.Source.NOTIFICATION,
-                    System.currentTimeMillis(),
-                )
+            val announceAllowed =
+                announce &&
+                    providerVerified &&
+                    amountMinor != null &&
+                    notificationAnnouncementEligible(
+                        captureRole = captureRole,
+                        announceHere = announceHere,
+                        announceIfUndelivered = announceIfUndelivered,
+                    ) &&
+                    AnnouncementGate.shouldAnnounce(
+                        amountMinor,
+                        AnnouncementGate.Source.NOTIFICATION,
+                        System.currentTimeMillis(),
+                    )
             val delivered = if (announceAllowed) broadcastCapture(message) else false
             // Only a row that exists reaches the local voice, and only after
             // the Bluetooth send. The decision comes from the pairing snapshot

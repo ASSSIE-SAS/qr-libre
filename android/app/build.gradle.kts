@@ -52,8 +52,8 @@ android {
         applicationId = "co.asssie.qrlibre"
         minSdk = 26
         targetSdk = 35
-        versionCode = 28
-        versionName = "0.8.18"
+        versionCode = 30
+        versionName = "0.8.20"
     }
 
     signingConfigs {
@@ -165,9 +165,10 @@ kotlin {
 // without blocking unit tests (`package*ReleaseResources`) or lint.
 val releasePackageTaskNames = Regex("^(assemble|bundle|package|sign)\\w*Release(Apk|Bundle)?$")
 gradle.taskGraph.whenReady {
-    val wantsRelease = gradle.taskGraph.allTasks.any { task ->
-        task.project == project && releasePackageTaskNames.matches(task.name)
-    }
+    val wantsRelease =
+        gradle.taskGraph.allTasks.any { task ->
+            task.project == project && releasePackageTaskNames.matches(task.name)
+        }
     if (wantsRelease && android.signingConfigs.findByName("release") == null) {
         throw GradleException(
             "Release build requires keystore.properties (set QR_LIBRE_KEYSTORE_PROPERTIES)",

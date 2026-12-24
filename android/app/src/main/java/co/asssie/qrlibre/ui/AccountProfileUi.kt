@@ -4,7 +4,6 @@ package co.asssie.qrlibre.ui
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -57,8 +56,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.FileOutputStream
 
-private const val AVATAR_MAX_PX = 256
-private const val AVATAR_SAMPLE_STEP = 2
 private const val AVATAR_JPEG_QUALITY = 90
 private const val AVATAR_SIZE_DP = 104
 private const val LOCKED_AVATAR_ALPHA = 0.4f
@@ -66,27 +63,6 @@ private const val PILL_CORNER_PERCENT = 50
 
 /** Email cached in Mi cuenta, used to prefill legacy validation screens. */
 internal fun accountEmail(context: Context): String = ProfileStore(context).email().orEmpty()
-
-private fun avatarSampleSize(bounds: BitmapFactory.Options): Int {
-    var sample = AVATAR_SAMPLE_STEP
-    val limit = AVATAR_MAX_PX * AVATAR_SAMPLE_STEP
-    while (bounds.outWidth / sample > limit || bounds.outHeight / sample > limit) {
-        sample *= AVATAR_SAMPLE_STEP
-    }
-    return sample
-}
-
-private fun decodeAvatar(
-    context: Context,
-    uri: Uri,
-): Bitmap? {
-    val resolver = context.contentResolver
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    val boundsBitmap = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-    if (boundsBitmap == null) return null
-    val options = BitmapFactory.Options().apply { inSampleSize = avatarSampleSize(bounds) }
-    return resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
-}
 
 private fun saveProfileAvatar(
     context: Context,
