@@ -40,6 +40,10 @@ Los permisos sensibles que la app nunca declara —ubicación, contactos, SMS, m
 
 Además, no se agrega una dependencia nueva sin explicar el motivo en la issue o en el pull request.
 
+## Pendientes en el código
+
+Un pendiente lleva el número de la issue que lo cierra: `TODO(#N): ...` o `FIXME(#N): ...`. No se usan `HACK` ni `XXX`. El job `todos` falla si encuentra uno sin issue; en local, `bash scripts/check-todos.sh` hace la misma revisión y `bash scripts/check-todos.sh --online` comprueba además que las issues sigan abiertas.
+
 ## Lo que nunca se sube
 
 El repositorio es público. Nunca subas:
