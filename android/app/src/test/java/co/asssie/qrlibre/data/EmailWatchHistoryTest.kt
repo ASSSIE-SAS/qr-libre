@@ -1,17 +1,17 @@
 package co.asssie.qrlibre.data
 
+import co.asssie.qrlibre.domain.EMAIL_MIRROR_PACKAGE
+import co.asssie.qrlibre.domain.EmailObservation
+import co.asssie.qrlibre.domain.NoticeKind
+import co.asssie.qrlibre.domain.ObservationStatus
+import co.asssie.qrlibre.domain.classifyNotice
+import co.asssie.qrlibre.domain.parsePaymentNotice
 import co.asssie.qrlibre.email.emailBankLabel
 import co.asssie.qrlibre.email.emailHistoryRow
 import co.asssie.qrlibre.email.observationEpochMillis
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import co.asssie.qrlibre.domain.EmailObservation
-import co.asssie.qrlibre.domain.ObservationStatus
-import co.asssie.qrlibre.domain.EMAIL_MIRROR_PACKAGE
-import co.asssie.qrlibre.domain.NoticeKind
-import co.asssie.qrlibre.domain.classifyNotice
-import co.asssie.qrlibre.domain.parsePaymentNotice
 
 /**
  * The row the email watch mirrors into the local history must keep a shape the

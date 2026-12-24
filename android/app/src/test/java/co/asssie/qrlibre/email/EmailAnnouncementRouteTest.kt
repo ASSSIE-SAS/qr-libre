@@ -1,12 +1,12 @@
 package co.asssie.qrlibre.email
 
-import co.asssie.qrlibre.domain.EmailObservation
-import co.asssie.qrlibre.domain.ObservationStatus
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.PairedPeer
-import co.asssie.qrlibre.domain.EMAIL_MIRROR_PACKAGE
 import co.asssie.qrlibre.domain.CaptureSource
+import co.asssie.qrlibre.domain.EMAIL_MIRROR_PACKAGE
+import co.asssie.qrlibre.domain.EmailObservation
 import co.asssie.qrlibre.domain.NEQUI_PACKAGE
+import co.asssie.qrlibre.domain.ObservationStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
