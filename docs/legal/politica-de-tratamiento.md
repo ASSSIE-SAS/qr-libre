@@ -37,8 +37,9 @@ ASSSIE SAS aplica los principios de legalidad, finalidad, libertad, veracidad, t
 | Aviso push (solo con el teléfono vinculado) | Identificador que Google (Firebase) le asigna a la app en ese teléfono y datos técnicos de la conexión | Despertar la app cuando llega un pago, aunque esté cerrada | Sí, a Google y al backend de ASSSIE SAS |
 | Ingesta de avisos reenviados | Remitente, asunto, cuerpo del aviso y datos del pagador (nombre, monto, referencia) | Extraer el monto y la referencia del pago | Sí, al backend de ASSSIE SAS |
 | Diagnóstico de fallos | Dominio del remitente, hash del asunto y motivo | Detectar correos que no se pueden leer, sin guardar el contenido | Sí, al backend de ASSSIE SAS |
+| Diagnóstico de la app (solo con el teléfono vinculado) | Tipo de excepción y traza del último fallo, versión y modelo del teléfono; acceso a notificaciones, permiso de notificaciones, ahorro de batería y estado del parlante | Avisar de fallos y de ajustes del teléfono que impiden anunciar pagos, sin incluir el texto de las notificaciones | Sí, al backend de ASSSIE SAS |
 
-El texto completo de las notificaciones **no** se envía a ningún servidor. La cuenta personal opcional, la validación por correo con su aviso push, la validación de comprobantes, y el aviso y la descarga de versiones nuevas son lo único que usa internet, y todos son opcionales. La descarga de una versión nueva solo se hace cuando el titular lo solicita, desde `https://api.asssie.co`, y Android pide confirmación antes de instalar. El aviso push llega vacío: no lleva el monto, el banco ni el nombre del comercio. Mientras el teléfono no esté vinculado, la app no pide ningún identificador a Google. Al validar un comprobante, el contenido del QR crudo y el nombre del pagador no se almacenan. El avatar se guarda solo en el teléfono y no se envía al servidor.
+El texto completo de las notificaciones **no** se envía a ningún servidor. La cuenta personal opcional, la validación por correo con su aviso push, la validación de comprobantes, el diagnóstico con el teléfono vinculado, y el aviso y la descarga de versiones nuevas son lo único que usa internet, y todos son opcionales. La descarga de una versión nueva solo se hace cuando el titular lo solicita, desde `https://api.asssie.co`, y Android pide confirmación antes de instalar. El aviso push llega vacío: no lleva el monto, el banco ni el nombre del comercio. Mientras el teléfono no esté vinculado, la app no pide ningún identificador a Google. Al validar un comprobante, el contenido del QR crudo y el nombre del pagador no se almacenan. El avatar se guarda solo en el teléfono y no se envía al servidor. Con el teléfono vinculado, la app envía una vez el último fallo (tipo de excepción y traza, sin el mensaje) y el estado del teléfono para diagnosticar por qué no suenan los avisos; al desvincularlo deja de enviarlos.
 
 ## 5. Autorización
 
@@ -96,6 +97,8 @@ El aviso que el comercio reenvía puede contener datos del pagador. El comercio 
 - **Avatar:** se guarda solo en el teléfono y no se almacena en el servidor.
 - **Identificador del aviso push:** mientras el teléfono esté vinculado; al desvincularlo, la app pide eliminarlo.
 - **Registros de fallo** (dominio, hash del asunto, motivo): **90 días**, sin contenido.
+- **Reportes de fallo de la app** (tipo de excepción, traza, versión y modelo): **90 días**, sin el mensaje de la notificación.
+- **Estado del teléfono** (accesos, permiso, ahorro de batería y parlante): solo en los registros operativos del servicio, sin almacenarse en la base de datos.
 - **Historial local:** permanece en el teléfono hasta que el comercio use «Vaciar historial» o desinstale la app.
 
 Cumplido el plazo, los datos se suprimen, salvo obligación legal o contractual de conservarlos (artículo 11 del Decreto 1377 de 2013).
