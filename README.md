@@ -12,14 +12,14 @@ Un proyecto de [ASSSIE SAS](https://www.asssie.co) · [asssie.co/qr-libre](https
 
 ## Descarga
 
-**Versión 0.8.19** · Android 8.0 o superior · no está en Play Store.
+**Versión 0.8.20** · Android 8.0 o superior · no está en Play Store.
 
 Hay dos ediciones y se instalan al lado, porque tienen paquetes distintos.
 
 - **Full** (`co.asssie.qrlibre`): la caja que escucha las notificaciones del teléfono y, si la activas, también anuncia los pagos que llegan por correo.
-  **[Descargar QR Libre 0.8.19](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.19-android/QR-Libre-0.8.19-signed.apk)**
+  **[Descargar QR Libre 0.8.20](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.20-android/QR-Libre-0.8.20-signed.apk)**
 - **Lite** (`co.asssie.qrlibre.lite`): solo pagos por correo. **No lee notificaciones** ni declara ese acceso, así que no muestra el aviso de acceso a datos sensibles.
-  **[Descargar QR Libre Lite 0.8.19](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.19-lite-android/QR-Libre-Lite-0.8.19-signed.apk)**
+  **[Descargar QR Libre Lite 0.8.20](https://github.com/ASSSIE-SAS/qr-libre/releases/download/v0.8.20-lite-android/QR-Libre-Lite-0.8.20-signed.apk)**
 
 [Todas las versiones](https://github.com/ASSSIE-SAS/qr-libre/releases)
 
@@ -40,6 +40,8 @@ oficiales no están autorizadas a conectarse al API. Ver
 
 Beta, en pruebas. No está en Play Store y no hay fecha para estarlo.
 
+> **0.8.20:** corrige la foto de **Mi cuenta** (se guarda y respeta la orientación original de la foto) e incluye los cambios de la 0.8.19: voz en Android 11 o superior, anuncio al validar comprobantes, diagnóstico de fallos con el teléfono vinculado y el arreglo del backend que evita duplicar un pago de Nequi que llega por correo y por QR.
+>
 > **0.8.19:** corrige la voz en Android 11 o superior y costumbres de fabricantes que impedían anunciar: declara el servicio de texto a voz en el manifiesto, restaura el anuncio al validar un comprobante (QR o foto) en la edición oficial y deja de consumir el aviso en el rol Parlante. Con el teléfono vinculado, reporta una vez el último fallo (tipo y traza, nunca el mensaje) y el estado del teléfono (accesos, permiso de notificaciones, ahorro de batería y parlante) para diagnosticar por qué no suena. El backend deja de duplicar un pago de Nequi que llega por correo y por QR.
 >
 > **0.8.18:** restaura el botón **Validar comprobante** en la card HOY para abrir los botones flotantes **Validar QR con cámara** y **Validar foto del comprobante**, y mantiene la tarjeta de validación en la pestaña QR; los APK oficiales incluyen de nuevo la validación premium de comprobantes.
