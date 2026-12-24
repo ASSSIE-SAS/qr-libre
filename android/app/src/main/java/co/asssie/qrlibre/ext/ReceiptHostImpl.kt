@@ -15,6 +15,8 @@ import co.asssie.qrlibre.domain.parsePaymentNotice
 import co.asssie.qrlibre.email.EMAIL_CURRENCY
 import co.asssie.qrlibre.email.isCreditObservation
 import co.asssie.qrlibre.email.observationEpochMillis
+import co.asssie.qrlibre.receipt.announceDuplicateReceipt
+import co.asssie.qrlibre.receipt.announceValidatedReceipt
 
 private const val CAPTURE_LIMIT = 1000
 private const val OBSERVATION_LIMIT = 500
@@ -23,6 +25,14 @@ internal class ReceiptHostImpl(
     private val context: Context,
 ) : ReceiptExtensionHost {
     override fun hasDeviceToken(): Boolean = DeviceTokenStore(context).load() != null
+
+    override suspend fun announceReceipt(receipt: ValidatedReceipt) {
+        announceValidatedReceipt(context, receipt)
+    }
+
+    override suspend fun announceReceiptDuplicate() {
+        announceDuplicateReceipt(context)
+    }
 
     override suspend fun signedPost(
         path: String,

@@ -632,6 +632,7 @@
     <string name="portfolio_how_body">The 4×1000 (0.4%) is estimated on this month\'s outflows above the exempt allowance: 350 UVT if the savings account is marked or 65 UVT in a low-amount deposit. Checking accounts and unmarked savings accounts pay from the first peso.</string>
     <string name="portfolio_received_how_body">Adds up verified payments received this month from apps or email. It does not count unverified notices or duplicate payments.</string>
     <string name="receipt_validation_speech">Validation notice, %1$d pesos</string>
+    <string name="receipt_validation_duplicate_speech">Duplicate payment.</string>
     <string name="official_seal_title">Official ASSSIE version</string>
     <string name="official_seal_detail">Verified signature</string>
     <string name="app_notice_dismiss">Got it</string>

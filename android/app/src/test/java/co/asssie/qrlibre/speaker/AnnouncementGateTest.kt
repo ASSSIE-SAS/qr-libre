@@ -55,6 +55,25 @@ class AnnouncementGateTest {
     }
 
     @Test
+    fun aReceiptPairsWithTheNotificationAndEmailChannels() {
+        assertTrue(AnnouncementGate.shouldAnnounce(2_000_00, Source.NOTIFICATION, now))
+        assertFalse(AnnouncementGate.shouldAnnounce(2_000_00, Source.RECEIPT, now + 5_000L))
+        assertTrue(AnnouncementGate.shouldAnnounce(4_000_00, Source.RECEIPT, now + 1_000L))
+        assertFalse(AnnouncementGate.shouldAnnounce(4_000_00, Source.EMAIL, now + 2_000L))
+    }
+
+    @Test
+    fun aManualReceiptValidationReplacesAnEarlierUnspokenEntry() {
+        assertTrue(AnnouncementGate.shouldAnnounce(2_000_00, Source.NOTIFICATION, now))
+
+        AnnouncementGate.recordManualValidation(2_000_00, now + 5_000L)
+
+        assertFalse(AnnouncementGate.shouldAnnounce(2_000_00, Source.EMAIL, now + 10_000L))
+        AnnouncementGate.recordManualValidation(2_500_00, now + 11_000L)
+        assertTrue(AnnouncementGate.shouldAnnounce(2_000_00, Source.NOTIFICATION, now + 12_000L))
+    }
+
+    @Test
     fun aDifferentAmountIsAnnouncedInEitherOrder() {
         assertTrue(AnnouncementGate.shouldAnnounce(2_000_00, Source.NOTIFICATION, now))
         assertTrue(AnnouncementGate.shouldAnnounce(3_500_00, Source.EMAIL, now + 5_000L))
