@@ -10,14 +10,6 @@
     </file>
     <file name="src/main/java/co/asssie/qrlibre/MainActivity.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="49" column="1" source="standard:no-empty-first-line-in-class-body" />
-        <error line="60" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="209" column="22" source="standard:multiline-expression-wrapping" />
-        <error line="221" column="27" source="standard:multiline-expression-wrapping" />
-        <error line="228" column="30" source="standard:function-signature" />
-        <error line="228" column="48" source="standard:function-signature" />
-        <error line="228" column="65" source="standard:function-signature" />
-        <error line="232" column="21" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/QrLibreApplication.kt">
         <error line="21" column="27" source="standard:multiline-expression-wrapping" />
@@ -132,14 +124,6 @@
     </file>
     <file name="src/main/java/co/asssie/qrlibre/bluetooth/DisplayPairer.kt">
         <error line="49" column="18" source="standard:backing-property-naming" />
-    </file>
-    <file name="src/main/java/co/asssie/qrlibre/crash/CrashReport.kt">
-        <error line="17" column="14" source="standard:function-signature" />
-        <error line="17" column="36" source="standard:function-signature" />
-        <error line="17" column="56" source="standard:function-signature" />
-        <error line="17" column="72" source="standard:function-signature" />
-        <error line="17" column="82" source="standard:function-signature" />
-        <error line="19" column="22" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/crash/CrashStore.kt">
         <error line="6" column="27" source="standard:class-signature" />
@@ -778,21 +762,18 @@
     </file>
     <file name="src/main/java/co/asssie/qrlibre/notifications/QrLibreNotificationListener.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="54" column="1" source="standard:no-empty-first-line-in-class-body" />
-        <error line="192" column="21" source="standard:multiline-expression-wrapping" />
-        <error line="221" column="25" source="standard:multiline-expression-wrapping" />
-        <error line="232" column="31" source="standard:multiline-expression-wrapping" />
-        <error line="248" column="27" source="standard:multiline-expression-wrapping" />
-        <error line="262" column="35" source="standard:multiline-expression-wrapping" />
-        <error line="262" column="47" source="standard:condition-wrapping" />
-        <error line="262" column="67" source="standard:condition-wrapping" />
-        <error line="294" column="41" source="standard:function-signature" />
-        <error line="294" column="62" source="standard:function-signature" />
-        <error line="294" column="85" source="standard:function-signature" />
-        <error line="296" column="26" source="standard:multiline-expression-wrapping" />
-        <error line="316" column="33" source="standard:multiline-expression-wrapping" />
-        <error line="347" column="13" source="standard:chain-method-continuation" />
-        <error line="356" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="55" column="1" source="standard:no-empty-first-line-in-class-body" />
+        <error line="193" column="21" source="standard:multiline-expression-wrapping" />
+        <error line="222" column="25" source="standard:multiline-expression-wrapping" />
+        <error line="233" column="31" source="standard:multiline-expression-wrapping" />
+        <error line="249" column="27" source="standard:multiline-expression-wrapping" />
+        <error line="303" column="41" source="standard:function-signature" />
+        <error line="303" column="62" source="standard:function-signature" />
+        <error line="303" column="85" source="standard:function-signature" />
+        <error line="305" column="26" source="standard:multiline-expression-wrapping" />
+        <error line="325" column="33" source="standard:multiline-expression-wrapping" />
+        <error line="356" column="13" source="standard:chain-method-continuation" />
+        <error line="365" column="24" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/notifications/RebindWatchdog.kt">
         <error line="4" column="1" source="standard:blank-line-before-declaration" />
@@ -992,12 +973,6 @@
         <error line="38" column="14" source="standard:function-naming" />
         <error line="85" column="13" source="standard:function-naming" />
     </file>
-    <file name="src/main/java/co/asssie/qrlibre/ui/AppsScreenParts.kt">
-        <error line="56" column="14" source="standard:function-naming" />
-        <error line="89" column="14" source="standard:function-naming" />
-        <error line="141" column="14" source="standard:function-naming" />
-        <error line="222" column="14" source="standard:function-naming" />
-    </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/BottomBar.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="64" column="14" source="standard:function-naming" />
@@ -1121,13 +1096,6 @@
         <error line="292" column="40" source="standard:function-signature" />
         <error line="292" column="56" source="standard:function-signature" />
     </file>
-    <file name="src/main/java/co/asssie/qrlibre/ui/Dest.kt">
-        <error line="26" column="54" source="standard:multiline-expression-wrapping" />
-        <error line="26" column="54" source="standard:function-signature" />
-        <error line="36" column="53" source="standard:multiline-expression-wrapping" />
-        <error line="36" column="53" source="standard:function-signature" />
-        <error line="38" column="43" source="standard:trailing-comma-on-declaration-site" />
-    </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/DevBanner.kt">
         <error line="17" column="14" source="standard:function-naming" />
         <error line="21" column="20" source="standard:multiline-expression-wrapping" />
@@ -1173,14 +1141,6 @@
     <file name="src/main/java/co/asssie/qrlibre/ui/HistoryActiveSummary.kt">
         <error line="38" column="14" source="standard:function-naming" />
     </file>
-    <file name="src/main/java/co/asssie/qrlibre/ui/HistoryCards.kt">
-        <error line="22" column="14" source="standard:function-naming" />
-        <error line="53" column="14" source="standard:function-naming" />
-        <error line="89" column="14" source="standard:function-naming" />
-        <error line="125" column="14" source="standard:function-naming" />
-        <error line="146" column="14" source="standard:function-naming" />
-        <error line="172" column="14" source="standard:function-naming" />
-    </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/HistoryFilter.kt">
         <error line="9" column="26" source="standard:class-signature" />
         <error line="9" column="50" source="standard:class-signature" />
@@ -1205,12 +1165,6 @@
         <error line="36" column="37" source="standard:function-signature" />
         <error line="36" column="48" source="standard:function-signature" />
     </file>
-    <file name="src/main/java/co/asssie/qrlibre/ui/HistoryHeader.kt">
-        <error line="47" column="14" source="standard:function-naming" />
-        <error line="147" column="13" source="standard:function-naming" />
-        <error line="173" column="13" source="standard:function-naming" />
-        <error line="219" column="14" source="standard:function-naming" />
-    </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/HistoryHero.kt">
         <error line="41" column="14" source="standard:function-naming" />
         <error line="149" column="14" source="standard:function-naming" />
@@ -1218,8 +1172,6 @@
     </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/HistoryHeroCard.kt">
         <error line="12" column="14" source="standard:function-naming" />
-        <error line="110" column="1" source="standard:indent" />
-        <error line="143" column="1" source="standard:indent" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/HistoryPresentation.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1517,9 +1469,6 @@
     <file name="src/main/java/co/asssie/qrlibre/ui/QrLibreAppState.kt">
         <error line="19" column="1" source="standard:no-unused-imports" />
     </file>
-    <file name="src/main/java/co/asssie/qrlibre/ui/QrLibreHomePager.kt">
-        <error line="24" column="14" source="standard:function-naming" />
-    </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/QrLibreOnboardingGate.kt">
         <error line="8" column="14" source="standard:function-naming" />
     </file>
@@ -1546,10 +1495,6 @@
         <error line="32" column="14" source="standard:function-naming" />
         <error line="64" column="14" source="standard:function-naming" />
         <error line="82" column="14" source="standard:function-naming" />
-    </file>
-    <file name="src/main/java/co/asssie/qrlibre/ui/SettingsDialogs.kt">
-        <error line="20" column="14" source="standard:function-naming" />
-        <error line="61" column="14" source="standard:function-naming" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/SettingsRows.kt">
         <error line="50" column="14" source="standard:function-naming" />
@@ -1730,20 +1675,6 @@
         <error line="42" column="14" source="standard:function-naming" />
         <error line="114" column="14" source="standard:function-naming" />
         <error line="154" column="14" source="standard:function-naming" />
-    </file>
-    <file name="src/main/java/co/asssie/qrlibre/ui/ValidationEmailCards.kt">
-        <error line="31" column="14" source="standard:function-naming" />
-        <error line="93" column="14" source="standard:function-naming" />
-        <error line="205" column="14" source="standard:function-naming" />
-    </file>
-    <file name="src/main/java/co/asssie/qrlibre/ui/ValidationHelpCards.kt">
-        <error line="31" column="14" source="standard:function-naming" />
-        <error line="103" column="14" source="standard:function-naming" />
-        <error line="133" column="14" source="standard:function-naming" />
-        <error line="167" column="14" source="standard:function-naming" />
-    </file>
-    <file name="src/main/java/co/asssie/qrlibre/ui/ValidationScreen.kt">
-        <error line="37" column="14" source="standard:function-naming" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/VersionCheck.kt">
         <error line="19" column="29" source="standard:function-signature" />
