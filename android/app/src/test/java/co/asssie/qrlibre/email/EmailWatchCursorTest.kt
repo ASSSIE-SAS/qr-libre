@@ -69,6 +69,13 @@ class EmailWatchCursorTest {
     }
 
     @Test
+    fun aFinishedPrimingStaysFinishedAcrossRestarts() {
+        val resume = watchResume(watchSeq = 0L, syncSeq = 0L, primed = true)
+        assertEquals(0L, resume.cursor)
+        assertFalse(resume.priming)
+    }
+
+    @Test
     fun aPairingAlreadySyncedResumesAfterTheSyncWithoutPriming() {
         val resume = watchResume(watchSeq = 0L, syncSeq = 12L)
         assertEquals(12L, resume.cursor)

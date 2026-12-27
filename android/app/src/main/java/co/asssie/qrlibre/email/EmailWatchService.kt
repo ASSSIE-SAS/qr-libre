@@ -143,6 +143,7 @@ class EmailWatchService : Service() {
             watchResume(
                 watchSeq = setting.bindCursor(cursorOwner(device.deviceId, device.merchantId)),
                 syncSeq = store.lastSeq(),
+                primed = setting.primed,
             )
         lastSpoken = resume.cursor
         priming = resume.priming
@@ -203,6 +204,7 @@ class EmailWatchService : Service() {
                                         EmailWatchSetting(this@EmailWatchService).lastSeq = newest
                                     } else {
                                         priming = false
+                                        EmailWatchSetting(this@EmailWatchService).primed = true
                                     }
                                 } else {
                                     observations.forEach { observation ->

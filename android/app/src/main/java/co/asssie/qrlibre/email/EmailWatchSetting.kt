@@ -44,6 +44,13 @@ internal class EmailWatchSetting(context: Context) {
             prefs.edit().putLong(KEY_LAST_SEQ, value.coerceAtLeast(0)).apply()
         }
 
+    /** Whether the fresh pairing already drained its first history page. */
+    var primed: Boolean
+        get() = prefs.getBoolean(KEY_PRIMED, false)
+        set(value) {
+            prefs.edit().putBoolean(KEY_PRIMED, value).apply()
+        }
+
     /**
      * Binds the cursor to [owner] and returns it. A cursor written for another
      * pairing is discarded, so the watch starts from zero (and primes) instead
@@ -53,9 +60,13 @@ internal class EmailWatchSetting(context: Context) {
         val storedOwner = prefs.getString(KEY_CURSOR_OWNER, null)
         val cursor = ownedCursor(storedOwner, lastSeq, owner)
         if (storedOwner != owner) {
+            // A reset (NO_OWNER) leaves priming marked by the fresh pairing's
+            // first sync; a cursor from another real pairing must prime anew.
+            val keepPrimed = (storedOwner == null || storedOwner == NO_OWNER) && primed
             prefs.edit()
                 .putString(KEY_CURSOR_OWNER, owner)
                 .putLong(KEY_LAST_SEQ, cursor)
+                .putBoolean(KEY_PRIMED, keepPrimed)
                 .commit()
         }
         return cursor
@@ -69,6 +80,7 @@ internal class EmailWatchSetting(context: Context) {
     fun resetCursor() {
         prefs.edit()
             .remove(KEY_LAST_SEQ)
+            .putBoolean(KEY_PRIMED, false)
             .putString(KEY_CURSOR_OWNER, NO_OWNER)
             .commit()
     }
@@ -77,6 +89,7 @@ internal class EmailWatchSetting(context: Context) {
         private const val PREFS = "email_watch"
         private const val KEY_ENABLED = "enabled"
         private const val KEY_LAST_SEQ = "last_seq"
+        private const val KEY_PRIMED = "primed"
         private const val KEY_CURSOR_OWNER = "cursor_owner"
 
         /** Owner after a reset; [cursorOwner] never produces it. */

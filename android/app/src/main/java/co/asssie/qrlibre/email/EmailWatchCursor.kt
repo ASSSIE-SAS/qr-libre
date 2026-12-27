@@ -34,10 +34,16 @@ internal data class WatchResume(val cursor: Long, val priming: Boolean)
  * Decides where the watch starts from its own cursor [watchSeq] (already
  * filtered by [ownedCursor]) and the manual sync cursor [syncSeq]. With neither
  * set the pairing is fresh: the first pages are backend history, so they are
- * drained without being spoken or written as today's credit.
+ * drained without being spoken or written as today's credit. Once [primed] is
+ * persisted, restarts and push wakes no longer drain the next real payment as
+ * history.
  */
-internal fun watchResume(watchSeq: Long, syncSeq: Long): WatchResume =
+internal fun watchResume(
+    watchSeq: Long,
+    syncSeq: Long,
+    primed: Boolean = false,
+): WatchResume =
     WatchResume(
         cursor = watchSeq.takeIf { it > 0 } ?: syncSeq.coerceAtLeast(0),
-        priming = watchSeq <= 0L && syncSeq <= 0L,
+        priming = !primed && watchSeq <= 0L && syncSeq <= 0L,
     )
