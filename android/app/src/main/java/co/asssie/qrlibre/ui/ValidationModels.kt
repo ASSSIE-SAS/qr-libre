@@ -9,6 +9,7 @@ import co.asssie.qrlibre.data.persistence.EmailObservationsDb
 import co.asssie.qrlibre.data.persistence.RadarStore
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.preferences.StoredDevice
+import co.asssie.qrlibre.email.EmailWatchSetting
 import co.asssie.qrlibre.email.mirrorEmailObservationsToHistory
 
 internal data class ValidationStep(
@@ -63,6 +64,9 @@ internal suspend fun syncObservations(
         mirrorEmailObservationsToHistory(context, result.observations)
         val newest = result.observations.maxOfOrNull { it.seq } ?: 0L
         if (newest > 0) tokenStore.setLastSeq(newest)
+        // The first successful sync already checked the existing history, so
+        // the watch must not drain the next real payment as priming.
+        EmailWatchSetting(context).primed = true
     }
     return result
 }
