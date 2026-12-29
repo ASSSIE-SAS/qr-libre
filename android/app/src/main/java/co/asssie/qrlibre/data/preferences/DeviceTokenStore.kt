@@ -10,7 +10,7 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import co.asssie.qrlibre.attest.DeviceAttestation
 import co.asssie.qrlibre.data.network.PushToken
-import co.asssie.qrlibre.data.persistence.EmailObservationsDb
+import co.asssie.qrlibre.appContainer
 
 internal data class StoredDevice(
     val token: String,
@@ -82,7 +82,7 @@ internal class DeviceTokenStore(context: Context) {
      * it, so it goes whenever that pairing is replaced or forgotten.
      */
     private fun forgetObservations() {
-        EmailObservationsDb.get(appContext).clear()
+        appContext.appContainer.emailObservations.clear()
     }
 
     private fun encrypt(token: String): String? = runCatching {

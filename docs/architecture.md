@@ -32,6 +32,18 @@ Fronteras actuales verificadas automáticamente:
   `android/config/quality/boundaries-baseline.txt`; las reglas del dominio y del
   grafo de módulos no tienen línea base.
 
+## Composition root y ViewModels
+
+- `AppContainer` (`co.asssie.qrlibre`) construye una sola vez por proceso las
+  bases (`CapturesDb`, `EmailObservationsDb`) y los enlaces Bluetooth
+  (`CaptureBroadcaster`, `CaptureReceiver`). No hay `get(context)` estáticos:
+  los componentes que crea Android (servicios, receivers) llegan con
+  `context.appContainer`, y las pantallas reciben sus dependencias desde ahí.
+- Una pantalla con estado propio usa un `ViewModel` creado con
+  `viewModel { ... }` y dependencias del contenedor. El primero es
+  `HistoryViewModel` (Inicio e Historial, uno por pestaña): carga, totales,
+  veredicto y borrado salen del composable.
+
 ## Módulos
 
 `:app`, `:ext` y `:core:domain` existen; el resto es el objetivo.

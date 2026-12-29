@@ -5,10 +5,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import co.asssie.qrlibre.R
+import co.asssie.qrlibre.appContainer
 import co.asssie.qrlibre.attest.DeviceAttestation
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.network.PairResult
-import co.asssie.qrlibre.data.persistence.EmailObservationsDb
 import co.asssie.qrlibre.data.preferences.AccountTokenStore
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.email.EmailWatchSetting
@@ -46,7 +46,7 @@ internal class ValidationScreenState(
 ) {
     val tokenStore = DeviceTokenStore(context)
     val accountStore = AccountTokenStore(context)
-    val observationsDb = EmailObservationsDb.get(context)
+    val observationsDb = context.appContainer.emailObservations
     val client = BackendClient(signer = DeviceAttestation(context))
 
     var device by mutableStateOf(tokenStore.load())

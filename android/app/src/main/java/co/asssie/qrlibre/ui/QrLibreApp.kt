@@ -12,7 +12,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
+import co.asssie.qrlibre.appContainer
 import co.asssie.qrlibre.data.events.SelectionEvents
 import co.asssie.qrlibre.data.preferences.SelectedApps
 import co.asssie.qrlibre.notifications.ListenerUiState
@@ -98,7 +98,7 @@ internal fun QrLibreApp(
         )
     // The service owns the link; the screen only paints its published state.
     val speakerState by SpeakerService.state.collectAsStateWithLifecycle()
-    val captureBroadcaster = remember(state.context) { CaptureBroadcaster.get(state.context) }
+    val captureBroadcaster = remember(state.context) { state.context.appContainer.captureBroadcaster }
     val speakerLinked by captureBroadcaster.speakerLinked.collectAsStateWithLifecycle()
 
     // A granted-but-unbound listener is not something the user can wait out.

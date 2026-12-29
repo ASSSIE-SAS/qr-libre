@@ -23,6 +23,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.ParcelUuid
 import android.util.Log
+import co.asssie.qrlibre.appContainer
 import co.asssie.qrlibre.data.persistence.CapturesDb
 import co.asssie.qrlibre.data.preferences.DayCutoffStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
@@ -67,9 +68,10 @@ import kotlinx.coroutines.flow.asStateFlow
  * Frames longer than the negotiated MTU need the receiver to request a larger
  * ATT MTU before subscribing; the server only notifies.
  */
-class CaptureBroadcaster private constructor(context: Context) {
+class CaptureBroadcaster internal constructor(context: Context) {
 
     private val appContext = context.applicationContext
+    private val captures: CapturesDb get() = appContext.appContainer.captures
     private val store = PairingStore(appContext)
     private val manager =
         appContext.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
@@ -712,7 +714,7 @@ class CaptureBroadcaster private constructor(context: Context) {
         Thread {
             val now = System.currentTimeMillis()
             val credits = try {
-                val rows = CapturesDb.get(appContext)
+                val rows = captures
                     .capturesBetween(now - SYNC_WINDOW_MS, now + 1)
                 syncCredits(rows, nowMs = now)
             } catch (error: Exception) {
@@ -816,13 +818,5 @@ class CaptureBroadcaster private constructor(context: Context) {
         private const val BACKFILL_INTERVAL_MS = 40L
         private const val TAG = "QrLibreBluetooth"
         private const val ERROR_STATE = Int.MIN_VALUE
-
-        @Volatile
-        private var instance: CaptureBroadcaster? = null
-
-        fun get(context: Context): CaptureBroadcaster =
-            instance ?: synchronized(this) {
-                instance ?: CaptureBroadcaster(context.applicationContext).also { instance = it }
-            }
     }
 }

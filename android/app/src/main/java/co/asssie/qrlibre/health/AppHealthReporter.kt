@@ -3,8 +3,8 @@ package co.asssie.qrlibre.health
 import android.content.Context
 import android.os.PowerManager
 import co.asssie.qrlibre.BuildConfig
+import co.asssie.qrlibre.appContainer
 import co.asssie.qrlibre.attest.DeviceAttestation
-import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
 import co.asssie.qrlibre.crash.CrashStore
 import co.asssie.qrlibre.crash.pendingCrashUploadFile
 import co.asssie.qrlibre.data.network.BackendClient
@@ -108,7 +108,7 @@ internal object AppHealthReporter {
         if (pairing.peer() == null) return SpeakerLink.UNPAIRED
         val linked =
             when (pairing.role()) {
-                DeviceRole.CAPTURE -> CaptureBroadcaster.get(context).speakerLinked.value
+                DeviceRole.CAPTURE -> context.appContainer.captureBroadcaster.speakerLinked.value
                 DeviceRole.SPEAKER ->
                     SpeakerServiceControl.state.value.connection == SpeakerConnection.CONNECTED
             }

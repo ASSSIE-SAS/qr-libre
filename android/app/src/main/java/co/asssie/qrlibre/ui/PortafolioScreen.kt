@@ -37,10 +37,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
+import co.asssie.qrlibre.appContainer
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.data.events.ConfigEvents
-import co.asssie.qrlibre.data.persistence.CapturesDb
-import co.asssie.qrlibre.data.persistence.EmailObservationsDb
 import co.asssie.qrlibre.data.persistence.RadarStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
@@ -123,11 +122,11 @@ internal fun PortafolioScreen(
                 } else {
                     // Existing installs keep credits from before accounts were listed;
                     // backfill from the saved history and email observations first.
-                    val capturesDb = CapturesDb.get(context)
+                    val capturesDb = context.appContainer.captures
                     val recentCaptures = capturesDb.recentCaptures()
                     store.ensureAccountsFromCaptures(recentCaptures)
                     store.backfillDebitsFromCaptures(recentCaptures)
-                    store.ensureAccountsFromObservations(EmailObservationsDb.get(context).recent())
+                    store.ensureAccountsFromObservations(context.appContainer.emailObservations.recent())
                     store.keepOnlyLatestMarked()
                     val accounts = store.accounts()
                     val monthCaptures = capturesDb.capturesBetween(monthRange.startMs, monthRange.endMs)

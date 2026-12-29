@@ -1,11 +1,10 @@
 package co.asssie.qrlibre.ext
 
 import android.content.Context
+import co.asssie.qrlibre.appContainer
 import co.asssie.qrlibre.attest.DeviceAttestation
 import co.asssie.qrlibre.attest.ensureDeviceAttestation
 import co.asssie.qrlibre.data.network.BackendClient
-import co.asssie.qrlibre.data.persistence.CapturesDb
-import co.asssie.qrlibre.data.persistence.EmailObservationsDb
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.domain.CaptureSource
 import co.asssie.qrlibre.domain.NoticeKind
@@ -53,7 +52,7 @@ internal class ReceiptHostImpl(
     override suspend fun recentAlerts(): List<ReceiptAlert> = captureAlerts() + observationAlerts()
 
     private fun captureAlerts(): List<ReceiptAlert> =
-        CapturesDb.get(context).recentCaptures(CAPTURE_LIMIT).mapNotNull { capture ->
+        context.appContainer.captures.recentCaptures(CAPTURE_LIMIT).mapNotNull { capture ->
             val credit =
                 classifyNotice(capture.packageName, capture.title, capture.body) == NoticeKind.CREDIT
             val notice =
@@ -68,7 +67,7 @@ internal class ReceiptHostImpl(
         }
 
     private fun observationAlerts(): List<ReceiptAlert> =
-        EmailObservationsDb.get(context).recent(OBSERVATION_LIMIT).mapNotNull { observation ->
+        context.appContainer.emailObservations.recent(OBSERVATION_LIMIT).mapNotNull { observation ->
             val valid =
                 isCreditObservation(observation) &&
                     observation.status == ObservationStatus.VERIFIED &&

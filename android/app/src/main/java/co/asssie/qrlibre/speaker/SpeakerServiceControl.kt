@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import androidx.core.content.ContextCompat
-import co.asssie.qrlibre.bluetooth.CaptureReceiver
+import co.asssie.qrlibre.appContainer
 import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.pairing.SpeakerConnection
 import co.asssie.qrlibre.pairing.SpeakerUiState
@@ -74,7 +74,7 @@ internal object SpeakerServiceControl {
 
     /** Drops the last shown message, e.g. after pairing with another phone. */
     fun forgetLastMessage(context: Context) {
-        CaptureReceiver.get(context.applicationContext).forgetLastMessage()
+        context.appContainer.captureReceiver.forgetLastMessage()
         updateState { it.copy(lastMessage = null, droppedFrames = 0) }
     }
 }

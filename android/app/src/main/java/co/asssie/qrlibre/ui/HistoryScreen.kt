@@ -22,28 +22,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import co.asssie.qrlibre.R
-import co.asssie.qrlibre.data.events.CaptureEvents
-import co.asssie.qrlibre.data.persistence.CapturesDb
-import co.asssie.qrlibre.data.preferences.DayCutoffStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
-import co.asssie.qrlibre.data.preferences.SpeakerCreditStore
-import co.asssie.qrlibre.data.preferences.SpeakerTotalStore
 import co.asssie.qrlibre.domain.Capture
 import co.asssie.qrlibre.notifications.ListenerUiState
 import co.asssie.qrlibre.pairing.SpeakerUiState
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -70,10 +60,7 @@ internal fun HistoryScreen(
     rise: Animatable<Float, AnimationVector1D> = remember { Animatable(0f) },
     riseActive: Boolean = false,
 ) {
-    val context = LocalContext.current
-    val db = remember { CapturesDb.get(context) }
-    val cutoffStore = remember(context) { DayCutoffStore(context) }
-    val screen = rememberHistoryScreenState(context, db, cutoffStore)
+    val screen = rememberHistoryViewModel(tab)
     val speakerMode = role == DeviceRole.SPEAKER
 
     HistoryScreenDataEffects(
@@ -83,7 +70,6 @@ internal fun HistoryScreen(
         loadAllowed = loadAllowed,
     )
 
-    val scope = rememberCoroutineScope()
     var confirmClear by remember { mutableStateOf(false) }
     val list = screen.captures
     var query by rememberSaveable { mutableStateOf("") }
@@ -119,10 +105,7 @@ internal fun HistoryScreen(
                 // Show the owner's tap immediately and persist it; the list
                 // reloads after the database write notifies.
                 openCapture = opened.copy(verdict = verdict)
-                scope.launch {
-                    withContext(Dispatchers.IO) { db.setVerdict(opened.id, verdict) }
-                    CaptureEvents.notifyChanged()
-                }
+                screen.setVerdict(opened.id, verdict)
             },
         )
         return
@@ -369,17 +352,7 @@ internal fun HistoryScreen(
             onDismiss = { confirmClear = false },
             onConfirm = {
                 confirmClear = false
-                scope.launch {
-                    withContext(Dispatchers.IO) {
-                        if (speakerMode) {
-                            SpeakerCreditStore(context).clear()
-                            SpeakerTotalStore(context).clear()
-                        } else {
-                            db.clear()
-                        }
-                    }
-                    CaptureEvents.notifyChanged()
-                }
+                screen.clearHistory(speakerMode)
             },
         )
     }

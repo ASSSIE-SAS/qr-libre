@@ -13,7 +13,7 @@ import co.asssie.qrlibre.domain.ObservationStatus
  * source, never merged with the phone's captures. Everything is cleared when
  * the device is disconnected.
  */
-internal class EmailObservationsDb private constructor(context: Context) :
+internal class EmailObservationsDb internal constructor(context: Context) :
     SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -138,14 +138,6 @@ internal class EmailObservationsDb private constructor(context: Context) :
             "account_last4",
             "counterparty",
         )
-
-        @Volatile
-        private var instance: EmailObservationsDb? = null
-
-        fun get(context: Context): EmailObservationsDb =
-            instance ?: synchronized(this) {
-                instance ?: EmailObservationsDb(context.applicationContext).also { instance = it }
-            }
     }
 }
 

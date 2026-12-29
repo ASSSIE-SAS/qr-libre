@@ -2,7 +2,7 @@ package co.asssie.qrlibre.receipt
 
 import android.content.Context
 import co.asssie.qrlibre.R
-import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
+import co.asssie.qrlibre.appContainer
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.domain.CaptureSource
@@ -45,7 +45,7 @@ internal suspend fun announceValidatedReceipt(
     val delivered =
         if (shouldForwardCredit(role)) {
             try {
-                CaptureBroadcaster.get(context).onCaptured(message)
+                context.appContainer.captureBroadcaster.onCaptured(message)
             } catch (_: Exception) {
                 false
             }

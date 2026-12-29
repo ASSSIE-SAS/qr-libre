@@ -29,8 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.asssie.qrlibre.R
+import co.asssie.qrlibre.appContainer
 import co.asssie.qrlibre.data.events.CaptureEvents
-import co.asssie.qrlibre.data.persistence.CapturesDb
 import co.asssie.qrlibre.data.transfer.ImportSummary
 import co.asssie.qrlibre.data.transfer.exportCaptures
 import co.asssie.qrlibre.data.transfer.exportFileName
@@ -58,6 +58,7 @@ private sealed interface ImportFeedback {
 internal fun DataScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val captures = remember(context) { context.appContainer.captures }
     val version by CaptureEvents.version.collectAsStateWithLifecycle()
 
     var rows by remember { mutableStateOf<List<Capture>?>(null) }
@@ -69,7 +70,7 @@ internal fun DataScreen(onBack: () -> Unit) {
 
     LaunchedEffect(version) {
         rows = try {
-            withContext(Dispatchers.IO) { CapturesDb.get(context).recentCaptures() }
+            withContext(Dispatchers.IO) { captures.recentCaptures() }
         } catch (_: Exception) {
             // A failed read is unknown, not an empty history. The export
             // button stays disabled rather than claiming there is nothing.
@@ -119,7 +120,7 @@ internal fun DataScreen(onBack: () -> Unit) {
                     val parsed = context.contentResolver.openInputStream(uri)?.use { input ->
                         readImportText(input)?.let(::parseImport)
                     } ?: return@withContext null
-                    CapturesDb.get(context)
+                    captures
                         .importCaptures(parsed.captures)
                         .copy(invalid = parsed.invalid)
                 } catch (_: Exception) {

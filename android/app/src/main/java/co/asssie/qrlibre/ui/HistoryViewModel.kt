@@ -9,36 +9,46 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import co.asssie.qrlibre.appContainer
 import co.asssie.qrlibre.data.events.CaptureEvents
 import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.data.persistence.CapturesDb
 import co.asssie.qrlibre.data.preferences.DayCutoffStore
 import co.asssie.qrlibre.data.preferences.DeviceRole
 import co.asssie.qrlibre.data.preferences.SpeakerCredit
+import co.asssie.qrlibre.data.preferences.SpeakerCreditStore
+import co.asssie.qrlibre.data.preferences.SpeakerTotalStore
 import co.asssie.qrlibre.domain.Capture
 import co.asssie.qrlibre.domain.LocalDayRange
+import co.asssie.qrlibre.domain.Verdict
 import co.asssie.qrlibre.domain.millisUntilNextLocalDayStart
 import co.asssie.qrlibre.email.EmailWatchSetting
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
- * Compose state for [HistoryScreen]: loaded rows/totals, the day cut-off and
- * the email-watch flag. Kept out of the composable so the screen paints and
- * the loading rules stay separate.
+ * ViewModel for [HistoryScreen]: loaded rows/totals, the day cut-off and the
+ * email-watch flag. It survives configuration changes, and the screen only
+ * paints what it holds. [context] is the application context.
  */
-internal class HistoryScreenState(
+internal class HistoryViewModel(
     val context: Context,
     private val db: CapturesDb,
     private val cutoffStore: DayCutoffStore,
-) {
+) : ViewModel() {
     var captures by mutableStateOf<List<Capture>?>(null)
 
     // Null means the total is not known yet (or the day read failed); the
@@ -90,6 +100,32 @@ internal class HistoryScreenState(
     fun refreshEmailWatch() {
         emailWatch = EmailWatchSetting.isEnabled(context)
     }
+
+    /** Saves the owner's verdict on one row; the list reloads on the change event. */
+    fun setVerdict(
+        id: Long,
+        verdict: Verdict?,
+    ) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { db.setVerdict(id, verdict) }
+            CaptureEvents.notifyChanged()
+        }
+    }
+
+    /** Clears the history this phone keeps: speaker credits on a speaker, captures otherwise. */
+    fun clearHistory(speakerMode: Boolean) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                if (speakerMode) {
+                    SpeakerCreditStore(context).clear()
+                    SpeakerTotalStore(context).clear()
+                } else {
+                    db.clear()
+                }
+            }
+            CaptureEvents.notifyChanged()
+        }
+    }
 }
 
 /**
@@ -99,7 +135,7 @@ internal class HistoryScreenState(
  */
 @Composable
 internal fun HistoryScreenDataEffects(
-    state: HistoryScreenState,
+    state: HistoryViewModel,
     role: DeviceRole,
     lastCounter: Long?,
     loadAllowed: () -> Boolean,
@@ -172,13 +208,14 @@ internal fun HistoryScreenDataEffects(
     }
 }
 
-/** Remembers and returns the history screen's state holder. */
+/**
+ * Returns the history screen's [HistoryViewModel], one per [tab] so Inicio and
+ * Historial keep separate state. Its dependencies come from the app container.
+ */
 @Composable
-internal fun rememberHistoryScreenState(
-    context: Context,
-    db: CapturesDb,
-    cutoffStore: DayCutoffStore,
-): HistoryScreenState =
-    remember {
-        HistoryScreenState(context, db, cutoffStore)
+internal fun rememberHistoryViewModel(tab: HistoryTab): HistoryViewModel {
+    val app = LocalContext.current.applicationContext
+    return viewModel(key = "history-${tab.name}") {
+        HistoryViewModel(app, app.appContainer.captures, DayCutoffStore(app))
     }
+}

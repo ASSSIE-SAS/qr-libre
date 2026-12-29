@@ -22,8 +22,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.R
+import co.asssie.qrlibre.appContainer
 import co.asssie.qrlibre.attest.DeviceAttestation
-import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
 import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.data.network.AppVersionInfo
 import co.asssie.qrlibre.data.network.BackendClient
@@ -356,7 +356,7 @@ internal fun SettingsScreen(
             dayStartHour = pickStart
             dayEndHour = pickEnd
             showDayStartDialog = false
-            CaptureBroadcaster.get(context).notifyConfigChanged()
+            context.appContainer.captureBroadcaster.notifyConfigChanged()
         },
     )
 }

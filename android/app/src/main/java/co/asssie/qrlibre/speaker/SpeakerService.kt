@@ -9,6 +9,7 @@ import android.content.res.Configuration
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.ServiceCompat
+import co.asssie.qrlibre.appContainer
 import co.asssie.qrlibre.bluetooth.CaptureReceiver
 import co.asssie.qrlibre.data.preferences.PairingStore
 import co.asssie.qrlibre.pairing.SpeakerConnection
@@ -51,7 +52,7 @@ import kotlinx.coroutines.flow.StateFlow
  */
 class SpeakerService : Service() {
     private val store by lazy { PairingStore(this) }
-    private val receiver by lazy { CaptureReceiver.get(this) }
+    private val receiver by lazy { appContainer.captureReceiver }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val voice by lazy { SpeakerVoice(this) }
     private var inForeground = false

@@ -1,8 +1,8 @@
 package co.asssie.qrlibre.email
 
 import android.content.Context
+import co.asssie.qrlibre.appContainer
 import co.asssie.qrlibre.data.events.CaptureEvents
-import co.asssie.qrlibre.data.persistence.CapturesDb
 import co.asssie.qrlibre.domain.CaptureSource
 import co.asssie.qrlibre.domain.EMAIL_MIRROR_PACKAGE
 import co.asssie.qrlibre.domain.EmailObservation
@@ -121,7 +121,7 @@ internal fun mirrorEmailObservationsToHistory(
 ): Boolean {
     val entries = emailHistoryEntries(observations)
     if (entries.isEmpty()) return false
-    val db = CapturesDb.get(context)
+    val db = context.appContainer.captures
     val now = System.currentTimeMillis()
     var changed = false
     entries.forEach { (observation, row) ->

@@ -26,7 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import co.asssie.qrlibre.R
-import co.asssie.qrlibre.bluetooth.CaptureBroadcaster
+import co.asssie.qrlibre.appContainer
 import co.asssie.qrlibre.pairing.PairingStatus
 import co.asssie.qrlibre.pairing.PairingSummary
 
@@ -129,7 +129,7 @@ internal fun PermissionCard(
 
 internal fun reconcileBluetooth(context: Context) {
     try {
-        CaptureBroadcaster.get(context).start()
+        context.appContainer.captureBroadcaster.start()
     } catch (_: Exception) {
         // Bluetooth is optional: the capture path never depends on it.
     }
