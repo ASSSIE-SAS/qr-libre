@@ -423,6 +423,8 @@
     <string name="update_error_verify">The downloaded file is not a valid QR Libre update. Nothing was installed.</string>
     <string name="update_error_install">Android could not install the update. Try again or download it from the browser.</string>
     <string name="update_download_browser">Download from browser</string>
+    <string name="update_body_play">This version is no longer supported. Update QR Libre from Google Play without losing your data.</string>
+    <string name="update_open_play">Open Google Play</string>
     <string name="dev_build_banner">Development version: it may fail.</string>
 
     <string name="legal_title">Legal</string>

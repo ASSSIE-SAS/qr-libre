@@ -117,6 +117,17 @@ ls -l app/build/outputs/apk/debug/
 The `aapt` output must contain `CAMERA` and `BLUETOOTH_SCAN` and must not
 contain `android.permission.INTERNET`.
 
+### Google Play build
+
+Google Play forbids an app from updating itself, so its build leaves out the
+updater and `REQUEST_INSTALL_PACKAGES`. Pass `-Pqrlibre.play=true` to any
+variant; without it the build is the one published on GitHub and the site.
+
+```bash
+./gradlew bundleLiteRelease -Pqrlibre.play=true \
+  -Pqrlibre.stable=true -Pqrlibre.email=true -Pqrlibre.speaker=true
+```
+
 ## Installing on a phone
 
 ```bash

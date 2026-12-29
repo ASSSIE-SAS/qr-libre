@@ -44,6 +44,11 @@ if (releaseKeystoreFile == null) {
     logger.lifecycle("QR Libre: release signing uses $releaseKeystoreFile")
 }
 
+// Google Play builds (-Pqrlibre.play=true) may not install APKs themselves: the
+// updater and its permission are left out and Play delivers every update. The
+// property works with both editions and leaves the variant names unchanged.
+val playStoreBuild = (project.findProperty("qrlibre.play") as String?)?.toBoolean() == true
+
 android {
     namespace = "co.asssie.qrlibre"
     compileSdk = 36
@@ -54,6 +59,15 @@ android {
         targetSdk = 36
         versionCode = 30
         versionName = "0.8.20"
+        buildConfigField("boolean", "PLAY_STORE", playStoreBuild.toString())
+    }
+
+    if (playStoreBuild) {
+        // Build-type manifests are merged over main, so this overlay can
+        // remove what main declares.
+        listOf("debug", "release").forEach { buildType ->
+            sourceSets.getByName(buildType).manifest.srcFile("src/play/AndroidManifest.xml")
+        }
     }
 
     signingConfigs {

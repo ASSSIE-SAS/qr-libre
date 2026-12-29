@@ -429,6 +429,8 @@
     <string name="update_error_verify">El archivo descargado no es una actualización válida de QR Libre. No se instaló nada.</string>
     <string name="update_error_install">Android no pudo instalar la actualización. Inténtalo de nuevo o descárgala desde el navegador.</string>
     <string name="update_download_browser">Descargar desde el navegador</string>
+    <string name="update_body_play">Esta versión ya no es compatible. Actualiza QR Libre desde Google Play sin perder tus datos.</string>
+    <string name="update_open_play">Abrir Google Play</string>
     <string name="dev_build_banner">Versión en desarrollo: puede fallar.</string>
 
     <!-- Textos legales. El cuerpo en español vive en res/raw; estas cadenas son

@@ -263,7 +263,9 @@ internal fun SettingsScreen(
                             updateCheck = updateCheck,
                             onCheck = {
                                 val legalVersion = LegalStore(context).acceptedVersion()
-                                if (!shouldCheckForUpdates(legalVersion)) {
+                                if (BuildConfig.PLAY_STORE) {
+                                    openPlayListing(context)
+                                } else if (!shouldCheckForUpdates(legalVersion)) {
                                     updateCheck = UpdateCheckState.Offline
                                 } else {
                                     updateCheck = UpdateCheckState.Checking

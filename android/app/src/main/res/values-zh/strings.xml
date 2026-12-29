@@ -414,6 +414,8 @@
     <string name="update_error_verify">下载的文件不是有效的 QR Libre 更新。未安装任何内容。</string>
     <string name="update_error_install">Android 无法安装更新。请重试或从浏览器下载。</string>
     <string name="update_download_browser">从浏览器下载</string>
+    <string name="update_body_play">此版本已不再受支持。请在 Google Play 更新 QR Libre，不会丢失数据。</string>
+    <string name="update_open_play">打开 Google Play</string>
     <string name="dev_build_banner">开发版本：可能会出现故障。</string>
 
     <string name="legal_title">法律信息</string>
