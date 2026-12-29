@@ -60,6 +60,13 @@ internal fun UpdateDialog(
     onVersionChanged: (AppVersionInfo) -> Unit,
 ) {
     val context = LocalContext.current
+    // A compile-time constant: R8 drops the installer below from Play builds.
+    if (BuildConfig.PLAY_STORE) {
+        val openPlay = { openPlayListing(context) }
+        val actions = UpdateActions(onDismiss, start = {}, openSettings = {}, openBrowser = openPlay)
+        UpdateDialogFrame(info.copy(apk = null), forced, UpdateUiState.Ready, actions)
+        return
+    }
     val scope = rememberCoroutineScope()
     val installer = remember(context) { UpdateInstaller(context) }
     val inspector = remember(context) { AndroidApkInspector(context) }
@@ -154,13 +161,21 @@ private fun UpdateBody(info: AppVersionInfo) {
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-            text = info.message.ifBlank { stringResource(R.string.update_body, info.latest) },
+            text = info.message.ifBlank { updateBodyText(info.latest) },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         UpdateNotes(info.notes)
     }
 }
+
+@Composable
+private fun updateBodyText(latest: String): String =
+    if (BuildConfig.PLAY_STORE) {
+        stringResource(R.string.update_body_play)
+    } else {
+        stringResource(R.string.update_body, latest)
+    }
 
 @Composable
 private fun UpdateNotes(notes: List<String>) {
@@ -241,7 +256,8 @@ private fun UpdatePrimaryButton(
                         if (!forced) actions.onDismiss()
                     },
                 ) {
-                    Text(stringResource(R.string.update_download))
+                    val label = if (BuildConfig.PLAY_STORE) R.string.update_open_play else R.string.update_download
+                    Text(stringResource(label))
                 }
             }
     }

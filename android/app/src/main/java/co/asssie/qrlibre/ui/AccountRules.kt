@@ -9,6 +9,8 @@ import co.asssie.qrlibre.data.network.AccountActionResult
 import co.asssie.qrlibre.data.network.AccountProfile
 import co.asssie.qrlibre.data.network.AccountProfileResult
 import co.asssie.qrlibre.data.network.BackendClient
+import co.asssie.qrlibre.data.network.confirmAccountDeletion
+import co.asssie.qrlibre.data.network.requestAccountDeletion
 import co.asssie.qrlibre.data.preferences.AccountTokenStore
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.preferences.ProfileStore
@@ -81,6 +83,18 @@ internal class AccountScreenState(
     var avatarKey by mutableStateOf(0)
     var busy by mutableStateOf(false)
     var saved by mutableStateOf(false)
+
+    val deletion =
+        AccountDeletionState(
+            scope = scope,
+            calls =
+                AccountDeletionCalls(
+                    requestCode = { client.requestAccountDeletion(session?.token.orEmpty()) },
+                    confirm = { code -> client.confirmAccountDeletion(session?.token.orEmpty(), code) },
+                ),
+            onDeleted = ::forgetDeletedAccount,
+            onUnauthorized = { clearSession(expired = true) },
+        )
 
     fun updateName(value: String) {
         name = value.take(PROFILE_NAME_MAX_CHARS)
@@ -166,6 +180,21 @@ internal class AccountScreenState(
             busy = false
             clearSession(expired = false)
         }
+    }
+
+    /** The server erased the account: drop its session, profile, avatar and pairing. */
+    private suspend fun forgetDeletedAccount() {
+        if (accountHasLinkedMerchant(profile)) {
+            EmailWatchSetting.stop(appContext)
+            EmailWatchSetting.resetCursor(appContext)
+            withContext(Dispatchers.IO) { deviceStore.clear() }
+        }
+        clearSession(expired = false)
+        profileStore.clear()
+        name = ""
+        savedName = ""
+        accountEmail = ""
+        avatarKey += 1
     }
 
     private fun applyProfile(loaded: AccountProfile) {

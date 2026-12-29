@@ -429,6 +429,8 @@
     <string name="update_error_verify">El archivo descargado no es una actualización válida de QR Libre. No se instaló nada.</string>
     <string name="update_error_install">Android no pudo instalar la actualización. Inténtalo de nuevo o descárgala desde el navegador.</string>
     <string name="update_download_browser">Descargar desde el navegador</string>
+    <string name="update_body_play">Esta versión ya no es compatible. Actualiza QR Libre desde Google Play sin perder tus datos.</string>
+    <string name="update_open_play">Abrir Google Play</string>
     <string name="dev_build_banner">Versión en desarrollo: puede fallar.</string>
 
     <!-- Textos legales. El cuerpo en español vive en res/raw; estas cadenas son
@@ -527,6 +529,11 @@
     <string name="account_session_ended">Tu sesión venció. Inicia sesión de nuevo.</string>
     <string name="account_name_saved">Guardado</string>
     <string name="account_logout">Cerrar sesión</string>
+    <string name="account_delete">Eliminar cuenta</string>
+    <string name="account_delete_title">¿Eliminar tu cuenta?</string>
+    <string name="account_delete_body">Se borran tu cuenta, tu nombre y tu foto. Si vinculaste un comercio, se desconectan todos sus teléfonos y su historial de pagos se elimina del servidor en un máximo de 30 días. No se puede deshacer.\n\nTe enviaremos un código a tu correo para confirmarlo.</string>
+    <string name="account_delete_code_sent">Enviamos un código a %1$s. Escríbelo para eliminar tu cuenta.</string>
+    <string name="account_delete_confirm">Eliminar cuenta</string>
     <string name="account_register_title">Iniciar sesión</string>
     <string name="account_register_headline">Entra a tu cuenta</string>
     <string name="account_register_intro">Escribe tu correo personal. Te enviamos un código de 6 dígitos; si todavía no tienes cuenta, se crea con ese correo. Puede ser distinto del correo del comercio.</string>

@@ -44,16 +44,30 @@ if (releaseKeystoreFile == null) {
     logger.lifecycle("QR Libre: release signing uses $releaseKeystoreFile")
 }
 
+// Google Play builds (-Pqrlibre.play=true) may not install APKs themselves: the
+// updater and its permission are left out and Play delivers every update. The
+// property works with both editions and leaves the variant names unchanged.
+val playStoreBuild = (project.findProperty("qrlibre.play") as String?)?.toBoolean() == true
+
 android {
     namespace = "co.asssie.qrlibre"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "co.asssie.qrlibre"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 30
         versionName = "0.8.20"
+        buildConfigField("boolean", "PLAY_STORE", playStoreBuild.toString())
+    }
+
+    if (playStoreBuild) {
+        // Build-type manifests are merged over main, so this overlay can
+        // remove what main declares.
+        listOf("debug", "release").forEach { buildType ->
+            sourceSets.getByName(buildType).manifest.srcFile("src/play/AndroidManifest.xml")
+        }
     }
 
     signingConfigs {
@@ -61,11 +75,12 @@ android {
         if (propertiesFile != null) {
             create("release") {
                 val storePath = File(keystoreProperties.getProperty("storeFile"))
-                storeFile = if (storePath.isAbsolute) {
-                    storePath
-                } else {
-                    propertiesFile.parentFile.resolve(storePath)
-                }
+                storeFile =
+                    if (storePath.isAbsolute) {
+                        storePath
+                    } else {
+                        propertiesFile.parentFile.resolve(storePath)
+                    }
                 storePassword = keystoreProperties.getProperty("storePassword")
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
@@ -98,10 +113,11 @@ android {
             // Staging/test builds may point to another HTTPS API with
             // -Pqrlibre.apiBaseUrl=https://staging.example. Release builds
             // always keep the production host.
-            val apiBaseUrl = (project.findProperty("qrlibre.apiBaseUrl") as String?)
-                ?.trim()
-                ?.takeIf { it.isNotEmpty() }
-                ?: "https://api.asssie.co"
+            val apiBaseUrl =
+                (project.findProperty("qrlibre.apiBaseUrl") as String?)
+                    ?.trim()
+                    ?.takeIf { it.isNotEmpty() }
+                    ?: "https://api.asssie.co"
             require(apiBaseUrl.startsWith("https://")) {
                 "qrlibre.apiBaseUrl must be an https:// URL"
             }

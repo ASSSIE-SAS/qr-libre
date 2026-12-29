@@ -88,10 +88,10 @@ says a payment was confirmed.
 ## Requirements
 
 - JDK 17 (Temurin 17 was used).
-- Android SDK with `platforms;android-35` and `build-tools;34.0.0`.
+- Android SDK with `platforms;android-36` and `build-tools;35.0.0`.
 - `ANDROID_HOME` pointing at the SDK. There is no `local.properties` in git.
 - No Android Studio, no emulator and no global Gradle are required: the
-  checked-in wrapper pins Gradle 8.9.
+  checked-in wrapper pins Gradle 8.11.1.
 - Speaker pairing by QR needs Android 12 (API 31) or newer. On Android 11 and
   lower the platform requires a location permission to scan for BLE devices,
   which this build deliberately does not declare; capture keeps working there.
@@ -116,6 +116,17 @@ ls -l app/build/outputs/apk/debug/
 
 The `aapt` output must contain `CAMERA` and `BLUETOOTH_SCAN` and must not
 contain `android.permission.INTERNET`.
+
+### Google Play build
+
+Google Play forbids an app from updating itself, so its build leaves out the
+updater and `REQUEST_INSTALL_PACKAGES`. Pass `-Pqrlibre.play=true` to any
+variant; without it the build is the one published on GitHub and the site.
+
+```bash
+./gradlew bundleLiteRelease -Pqrlibre.play=true \
+  -Pqrlibre.stable=true -Pqrlibre.email=true -Pqrlibre.speaker=true
+```
 
 ## Installing on a phone
 
@@ -155,14 +166,14 @@ is open again.
 
 | Piece | Version |
 | --- | --- |
-| Gradle | 8.9 (wrapper) |
-| Android Gradle Plugin | 8.7.3 |
+| Gradle | 8.11.1 (wrapper) |
+| Android Gradle Plugin | 8.10.1 |
 | Kotlin | 2.0.21 |
 | Compose compiler plugin | 2.0.21 |
 | Compose BOM | 2024.11.00 (Material 3) |
 | ZXing core | 3.5.3 |
 | ZXing Android Embedded (scanner) | 4.3.0 |
-| compileSdk / targetSdk | 35 |
+| compileSdk / targetSdk | 36 |
 | minSdk | 26 |
 | Java toolchain | 17 |
 | applicationId / namespace | `co.asssie.qrlibre` |

@@ -423,6 +423,8 @@
     <string name="update_error_verify">The downloaded file is not a valid QR Libre update. Nothing was installed.</string>
     <string name="update_error_install">Android could not install the update. Try again or download it from the browser.</string>
     <string name="update_download_browser">Download from browser</string>
+    <string name="update_body_play">This version is no longer supported. Update QR Libre from Google Play without losing your data.</string>
+    <string name="update_open_play">Open Google Play</string>
     <string name="dev_build_banner">Development version: it may fail.</string>
 
     <string name="legal_title">Legal</string>
@@ -519,6 +521,11 @@
     <string name="account_session_ended">Your session expired. Sign in again.</string>
     <string name="account_name_saved">Saved</string>
     <string name="account_logout">Sign out</string>
+    <string name="account_delete">Delete account</string>
+    <string name="account_delete_title">Delete your account?</string>
+    <string name="account_delete_body">Your account, name and photo are deleted. If you linked a business, all its phones are disconnected and its payment history is erased from the server within 30 days. This cannot be undone.\n\nWe will email you a code to confirm it.</string>
+    <string name="account_delete_code_sent">We sent a code to %1$s. Enter it to delete your account.</string>
+    <string name="account_delete_confirm">Delete account</string>
     <string name="account_register_title">Sign in</string>
     <string name="account_register_headline">Sign in to your account</string>
     <string name="account_register_intro">Enter your personal email. We send you a 6-digit code; if you do not have an account yet, it is created with that email. It can be different from the business email.</string>

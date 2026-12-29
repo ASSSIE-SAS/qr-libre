@@ -414,6 +414,8 @@
     <string name="update_error_verify">下载的文件不是有效的 QR Libre 更新。未安装任何内容。</string>
     <string name="update_error_install">Android 无法安装更新。请重试或从浏览器下载。</string>
     <string name="update_download_browser">从浏览器下载</string>
+    <string name="update_body_play">此版本已不再受支持。请在 Google Play 更新 QR Libre，不会丢失数据。</string>
+    <string name="update_open_play">打开 Google Play</string>
     <string name="dev_build_banner">开发版本：可能会出现故障。</string>
 
     <string name="legal_title">法律信息</string>
@@ -510,6 +512,11 @@
     <string name="account_session_ended">会话已过期，请重新登录。</string>
     <string name="account_name_saved">已保存</string>
     <string name="account_logout">退出登录</string>
+    <string name="account_delete">删除账户</string>
+    <string name="account_delete_title">删除你的账户？</string>
+    <string name="account_delete_body">你的账户、姓名和照片将被删除。如果已绑定商户，其所有手机都会断开连接，付款记录会在 30 天内从服务器删除。此操作无法撤销。\n\n我们会向你的邮箱发送验证码以确认。</string>
+    <string name="account_delete_code_sent">验证码已发送至 %1$s。输入验证码以删除账户。</string>
+    <string name="account_delete_confirm">删除账户</string>
     <string name="account_register_title">登录</string>
     <string name="account_register_headline">登录你的账户</string>
     <string name="account_register_intro">输入你的个人邮箱。我们会发送 6 位验证码；如果还没有账户，会用该邮箱自动创建。可以与商户邮箱不同。</string>

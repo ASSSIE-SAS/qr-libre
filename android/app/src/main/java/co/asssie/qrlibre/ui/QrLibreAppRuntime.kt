@@ -69,7 +69,7 @@ internal fun rememberQrLibreAppState(onboardingSeen: Boolean): QrLibreAppState {
                 BackendClient(signer = DeviceAttestation(state.context)).appVersion()
             } ?: return@LaunchedEffect
         state.appNotice = noticeToShow(info.notice, state.appNoticeStore.dismissedId())
-        if (!isNewerVersion(info.latest, BuildConfig.VERSION_NAME)) return@LaunchedEffect
+        if (!announcesUpdate(info, BuildConfig.VERSION_NAME)) return@LaunchedEffect
         val forced = isNewerVersion(info.minimum, BuildConfig.VERSION_NAME)
         if (!forced && !UpdatePromptStore(state.context).shouldPrompt(info.latest)) {
             return@LaunchedEffect

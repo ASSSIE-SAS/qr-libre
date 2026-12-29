@@ -64,7 +64,7 @@ class LegalTextsTest {
     fun thePolicyNamesEveryProcessor() {
         (docs + raw).filter { "politica" in it.name }.forEach { file ->
             val text = file.readText()
-            listOf("Cloudflare", "Resend", "Google LLC").forEach { processor ->
+            listOf("Cloudflare", "Resend", "Google LLC", "GitHub").forEach { processor ->
                 assertTrue("${file.name} does not name $processor", text.contains(processor))
             }
         }
@@ -137,6 +137,17 @@ class LegalTextsTest {
                 "${file.name} does not disclose the update download",
                 file.readText().contains("descarga de versiones nuevas"),
             )
+        }
+    }
+
+    /** The backend keeps these two fields of a payment notice for 90 days. */
+    @Test
+    fun theAvisoAndPolicyDiscloseTheAccountDigitsAndTheRecipient() {
+        (docs + raw).filter { "aviso" in it.name || "politica" in it.name }.forEach { file ->
+            val text = file.readText()
+            listOf("últimos 4 dígitos", "destinatario").forEach { detail ->
+                assertTrue("${file.name} does not disclose: $detail", text.contains(detail))
+            }
         }
     }
 }

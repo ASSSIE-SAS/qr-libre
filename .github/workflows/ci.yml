@@ -113,6 +113,23 @@ jobs:
           fi
 
           echo "Frontera full/lite como se esperaba."
+      - name: Edición de Google Play sin actualizador
+        working-directory: android
+        shell: bash
+        run: |
+          # Play rejects an app that can install packages by itself. This runs
+          # last because it overwrites the debug APKs checked above.
+          ./gradlew --no-daemon assembleDebug -Pqrlibre.play=true
+          aapt2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          for edition in full lite; do
+            apk=$(ls app/build/outputs/apk/$edition/debug/*.apk)
+            perms=$("$aapt2" dump permissions "$apk")
+            if grep -q "REQUEST_INSTALL_PACKAGES" <<<"$perms"; then
+              echo "::error::La build $edition de Google Play declara REQUEST_INSTALL_PACKAGES."
+              exit 1
+            fi
+          done
+          echo "Builds de Google Play sin permiso de instalación."
 
   release-r8:
     name: release-r8

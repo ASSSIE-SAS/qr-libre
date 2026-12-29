@@ -46,7 +46,13 @@ private fun ActiveAccountBody(
             busy = state.busy,
             onClick = { showLogoutDialog = true },
         )
+        Spacer(Modifier.height(8.dp))
+        AccountDeleteButton(
+            enabled = !state.busy && !state.deletion.busy,
+            onClick = state.deletion::open,
+        )
     }
+    AccountDeletionDialog(state = state.deletion, email = state.accountEmail)
     if (showUnlinkDialog) {
         UnlinkMerchantDialog(
             onDismiss = { showUnlinkDialog = false },

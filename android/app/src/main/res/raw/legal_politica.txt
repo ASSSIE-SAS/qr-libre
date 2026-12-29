@@ -44,7 +44,7 @@ ASSSIE SAS aplica los principios de legalidad, finalidad, libertad, veracidad, t
 
 • Aviso push (solo con el teléfono vinculado). Datos: identificador que Google (Firebase) le asigna a la app en ese teléfono y datos técnicos de la conexión. Finalidad: despertar la app cuando llega un pago, aunque esté cerrada. ¿Sale del teléfono? Sí, a Google y al backend de ASSSIE SAS.
 
-• Ingesta de avisos reenviados. Datos: remitente, asunto, cuerpo del aviso y datos del pagador (nombre, monto, referencia). Finalidad: extraer el monto y la referencia del pago. ¿Sale del teléfono? Sí, al backend de ASSSIE SAS.
+• Ingesta de avisos reenviados. Datos: remitente, asunto, cuerpo del aviso y datos del pago (nombre del pagador o del destinatario, últimos 4 dígitos de la cuenta, monto, fecha y referencia). Finalidad: extraer el banco, el monto, la fecha, la referencia, los últimos 4 dígitos de la cuenta y, en los pagos que hace el comercio, el destinatario. ¿Sale del teléfono? Sí, al backend de ASSSIE SAS.
 
 • Diagnóstico de fallos. Datos: dominio del remitente, hash del asunto y motivo. Finalidad: detectar correos que no se pueden leer, sin guardar el contenido. ¿Sale del teléfono? Sí, al backend de ASSSIE SAS.
 
@@ -83,7 +83,7 @@ El titular puede (artículo 8 de la Ley 1581 de 2012):
 
 8. Seguridad y confidencialidad
 
-ASSSIE SAS adopta medidas técnicas y administrativas para evitar el acceso, uso o divulgación no autorizados (artículo 4, literales g y h, y artículo 17 de la Ley 1581 de 2012). Entre otras: los tokens de administración se guardan solo como hash; los tokens de cuenta y de dispositivo son revocables y se guardan hasheados en el servidor; en el teléfono, el token de sesión de cuenta y el token de dispositivo se cifran con el Keystore de Android; el avatar se guarda solo en el teléfono y no se sube al servidor; el correo personal de la cuenta y el correo de validación del comercio sí se almacenan como datos de la cuenta y del comercio; el texto completo de los correos reenviados solo se procesa para extraer el monto y la referencia y se descarta al terminar la petición.
+ASSSIE SAS adopta medidas técnicas y administrativas para evitar el acceso, uso o divulgación no autorizados (artículo 4, literales g y h, y artículo 17 de la Ley 1581 de 2012). Entre otras: los tokens de administración se guardan solo como hash; los tokens de cuenta y de dispositivo son revocables y se guardan hasheados en el servidor; en el teléfono, el token de sesión de cuenta y el token de dispositivo se cifran con el Keystore de Android; el avatar se guarda solo en el teléfono y no se sube al servidor; el correo personal de la cuenta y el correo de validación del comercio sí se almacenan como datos de la cuenta y del comercio; el texto completo de los correos reenviados solo se procesa para extraer los datos del pago (sección 4) y se descarta al terminar la petición.
 
 9. Subencargados y transmisión internacional
 
@@ -97,23 +97,25 @@ Para prestar el servicio, ASSSIE SAS se apoya en:
 
 • Nequi (API de Nequi, consulta para validar comprobantes de pago), Colombia.
 
+• GitHub, Inc. (seguimiento de fallos de la app: tipo de excepción, traza, versión y modelo del teléfono), Estados Unidos. Un reporte puede abrirse como incidencia en el repositorio público de QR Libre, sin el correo ni datos de la cuenta.
+
 • Hosting propio operado por ASSSIE SAS.
 
 Estos proveedores tratan datos por cuenta de ASSSIE SAS. Para la validación de comprobantes, ASSSIE SAS consulta la API de Nequi desde el backend; el QR crudo y el nombre del pagador no se almacenan. La transmisión internacional se ampara en un contrato con el encargado conforme al artículo 25 del Decreto 1377 de 2013, y en las reglas del artículo 26 de la Ley 1581 de 2012. La lista de subencargados se actualizará si cambia.
 
-10. Datos de terceros (el pagador)
+10. Datos de terceros (el pagador y el destinatario)
 
-El aviso que el comercio reenvía puede contener datos del pagador. El comercio declara que cuenta con una base legal para reenviarlo. ASSSIE SAS trata esos datos solo para extraer el monto y la referencia del pago, no los usa para fines propios y no los cede a terceros distintos de los subencargados necesarios para operar el servicio. En la validación de comprobantes, el nombre del pagador que aparezca en el comprobante no se almacena.
+El aviso que el comercio reenvía puede contener datos del pagador o de quien recibe un pago del comercio. El comercio declara que cuenta con una base legal para reenviarlo. ASSSIE SAS trata esos datos solo para registrar el pago: el nombre del pagador que viene en el aviso no se almacena; el nombre o la llave del destinatario de un pago que hace el comercio sí, durante el plazo de la sección 11. No los usa para fines propios y no los cede a terceros distintos de los subencargados necesarios para operar el servicio. En la validación de comprobantes, el nombre del pagador que aparezca en el comprobante no se almacena.
 
 11. Retención y supresión
 
 • Correo completo: no se almacena; se procesa y se descarta al terminar la petición.
 
-• Observaciones de pago (monto, banco, referencia, fecha, estado): 90 días desde su registro.
+• Observaciones de pago (monto, banco, referencia, fecha, estado, últimos 4 dígitos de la cuenta y, en los pagos que hace el comercio, nombre o llave del destinatario): 90 días desde su registro.
 
 • Comprobante de Nequi: el QR crudo y el nombre del pagador no se almacenan; si el pago es nuevo, se guarda como observación (monto, fecha y referencia) durante 90 días.
 
-• Cuenta personal (correo personal, nombre y sesión): mientras la cuenta esté activa. Cerrar sesión revoca la sesión en el servidor; la eliminación de la cuenta se solicita por los canales de derechos (sección 7), ya que todavía no hay una opción para borrar la cuenta desde la app; una vez solicitada, se elimina en un máximo de 30 días.
+• Cuenta personal (correo personal, nombre y sesión): mientras la cuenta esté activa. Cerrar sesión revoca la sesión en el servidor; desde Mi cuenta → Eliminar cuenta, o por los canales de derechos (sección 7), se elimina la cuenta; el comercio vinculado se revoca en ese momento y sus datos se eliminan en un máximo de 30 días.
 
 • Correo de validación del comercio y token de dispositivo: mientras la validación esté activa; al revocar, se eliminan en un máximo de 30 días.
 
@@ -123,7 +125,7 @@ El aviso que el comercio reenvía puede contener datos del pagador. El comercio 
 
 • Registros de fallo (dominio, hash del asunto, motivo): 90 días, sin contenido.
 
-• Reportes de fallo de la app (tipo de excepción, traza, versión y modelo): 90 días, sin el mensaje de la notificación.
+• Reportes de fallo de la app (tipo de excepción, traza, versión y modelo): 90 días, sin el mensaje de la notificación. Si el reporte se abrió como incidencia en GitHub, esa copia no se borra con este plazo.
 
 • Estado del teléfono (accesos, permiso, ahorro de batería y parlante): solo en los registros operativos del servicio, sin almacenarse en la base de datos.
 
