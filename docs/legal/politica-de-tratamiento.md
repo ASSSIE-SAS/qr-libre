@@ -92,7 +92,7 @@ El aviso que el comercio reenvía puede contener datos del pagador. El comercio 
 - **Correo completo:** no se almacena; se procesa y se descarta al terminar la petición.
 - **Observaciones de pago** (monto, banco, referencia, fecha, estado): **90 días** desde su registro.
 - **Comprobante de Nequi:** el QR crudo y el nombre del pagador no se almacenan; si el pago es nuevo, se guarda como observación (monto, fecha y referencia) durante **90 días**.
-- **Cuenta personal** (correo personal, nombre y sesión): mientras la cuenta esté activa. Cerrar sesión revoca la sesión en el servidor; la eliminación de la cuenta se solicita por los canales de derechos (sección 7), ya que todavía no hay una opción para borrar la cuenta desde la app; una vez solicitada, se elimina en un máximo de **30 días**.
+- **Cuenta personal** (correo personal, nombre y sesión): mientras la cuenta esté activa. Cerrar sesión revoca la sesión en el servidor; desde Mi cuenta → Eliminar cuenta, o por los canales de derechos (sección 7), se elimina la cuenta; el comercio vinculado se revoca en ese momento y sus datos se eliminan en un máximo de **30 días**.
 - **Correo de validación del comercio y token de dispositivo:** mientras la validación esté activa; al revocar, se eliminan en un máximo de **30 días**.
 - **Avatar:** se guarda solo en el teléfono y no se almacena en el servidor.
 - **Identificador del aviso push:** mientras el teléfono esté vinculado; al desvincularlo, la app pide eliminarlo.

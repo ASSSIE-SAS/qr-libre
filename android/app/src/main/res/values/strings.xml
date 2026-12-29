@@ -529,6 +529,11 @@
     <string name="account_session_ended">Tu sesión venció. Inicia sesión de nuevo.</string>
     <string name="account_name_saved">Guardado</string>
     <string name="account_logout">Cerrar sesión</string>
+    <string name="account_delete">Eliminar cuenta</string>
+    <string name="account_delete_title">¿Eliminar tu cuenta?</string>
+    <string name="account_delete_body">Se borran tu cuenta, tu nombre y tu foto. Si vinculaste un comercio, se desconectan todos sus teléfonos y su historial de pagos se elimina del servidor en un máximo de 30 días. No se puede deshacer.\n\nTe enviaremos un código a tu correo para confirmarlo.</string>
+    <string name="account_delete_code_sent">Enviamos un código a %1$s. Escríbelo para eliminar tu cuenta.</string>
+    <string name="account_delete_confirm">Eliminar cuenta</string>
     <string name="account_register_title">Iniciar sesión</string>
     <string name="account_register_headline">Entra a tu cuenta</string>
     <string name="account_register_intro">Escribe tu correo personal. Te enviamos un código de 6 dígitos; si todavía no tienes cuenta, se crea con ese correo. Puede ser distinto del correo del comercio.</string>
