@@ -141,7 +141,7 @@ internal fun QrLibreAppShell(
                     Dest.ACCOUNT_REGISTER ->
                         AccountRegistrationScreen(
                             onBack = { backDestination(Dest.ACCOUNT_REGISTER)?.let { state.dest = it } },
-                            onRegistered = { state.dest = Dest.ACCOUNT },
+                            onRegistered = state::openAccountAfterSignIn,
                         )
 
                     Dest.DATA ->

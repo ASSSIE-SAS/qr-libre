@@ -570,6 +570,14 @@ internal open class BackendClient(
         }
     }
 
+    /** Entry point of the API files that keep their routes out of this class. */
+    internal fun send(
+        method: String,
+        path: String,
+        token: String,
+        body: String? = null,
+    ): Response = request(method, path, token = token, body = body)
+
     /** Raw signed POST used by premium extensions through the public extension host. */
     internal fun signedPostRaw(
         token: String,

@@ -5,6 +5,7 @@ package co.asssie.qrlibre.ui
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -54,7 +55,7 @@ import co.asssie.qrlibre.data.preferences.ProfileStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.FileOutputStream
+import java.io.ByteArrayOutputStream
 
 private const val AVATAR_JPEG_QUALITY = 90
 private const val AVATAR_SIZE_DP = 104
@@ -69,11 +70,11 @@ private fun saveProfileAvatar(
     uri: Uri,
 ) {
     val bitmap = decodeAvatar(context, uri) ?: return
-    val file = ProfileStore(context).avatarFile()
-    try {
-        FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.JPEG, AVATAR_JPEG_QUALITY, it) }
-    } catch (_: Exception) {
-        file.delete()
+    // An HDR gain map would be written as a second image after the photo.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) bitmap.gainmap = null
+    val image = ByteArrayOutputStream()
+    if (bitmap.compress(Bitmap.CompressFormat.JPEG, AVATAR_JPEG_QUALITY, image)) {
+        ProfileStore(context).saveAvatar(image.toByteArray())
     }
 }
 

@@ -4,9 +4,9 @@ import android.content.Context
 import java.io.File
 
 /**
- * Local, non-secret profile data shown in the home header and the Mi cuenta
- * screen: display name, contact email and a small avatar copy. Nothing here
- * is sent to a server; validation still uses its own token and code flow.
+ * Non-secret profile data shown in the home header and the Mi cuenta screen:
+ * display name, contact email and a small avatar copy. With an account signed
+ * in, AccountSync keeps the name and the avatar the same on every phone.
  */
 internal class ProfileStore(
     context: Context,
@@ -53,6 +53,14 @@ internal class ProfileStore(
     }
 
     fun avatarFile(): File = File(appContext.filesDir, AVATAR_FILE)
+
+    /** Replaces the avatar in one step, so a reader never sees half a file. */
+    fun saveAvatar(image: ByteArray): Boolean =
+        runCatching {
+            val temporary = File(appContext.filesDir, "$AVATAR_FILE.tmp")
+            temporary.writeBytes(image)
+            temporary.renameTo(avatarFile())
+        }.getOrDefault(false)
 
     /** Drops cached account name and email but keeps the local avatar. */
     fun clearAccountCache() {

@@ -4,8 +4,8 @@ import android.content.Context
 import co.asssie.qrlibre.data.events.ConfigEvents
 
 /**
- * The owner's light/dark choice. It is local-only and defaults to the light
- * theme the app has always shipped, so an existing install does not change
+ * The owner's light/dark choice, which follows the account when there is one.
+ * It defaults to the light theme the app has always shipped, so an existing install does not change
  * appearance until the switch is touched.
  */
 class ThemeStore(context: Context) {

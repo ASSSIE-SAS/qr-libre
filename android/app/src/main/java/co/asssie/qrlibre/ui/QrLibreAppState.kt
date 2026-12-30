@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.data.network.AppNotice
 import co.asssie.qrlibre.data.network.AppVersionInfo
 import co.asssie.qrlibre.data.persistence.EmailObservationsDb
@@ -16,7 +17,6 @@ import co.asssie.qrlibre.data.preferences.UpdatePromptStore
 import co.asssie.qrlibre.domain.LegalGate
 import co.asssie.qrlibre.email.EmailWatchSetting
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 
 /**
  * State of the app shell: destination, root tabs, legal gate,
@@ -41,6 +41,9 @@ internal class QrLibreAppState(
     // True only while Legal was opened because a data feature asked for it, so
     // «Acepto» can continue to that feature and «Ahora no» can step back.
     var pendingValidation by mutableStateOf(false)
+
+    // Where «Acepto» continues: Validación, unless only the account asked.
+    var legalNext by mutableStateOf(Dest.VALIDATION)
     var revokingLegal by mutableStateOf(false)
     var revokeLegalError by mutableStateOf<String?>(null)
 
@@ -92,6 +95,7 @@ internal class QrLibreAppState(
         val hidden = !hideBalance
         hideBalance = hidden
         pairingStore.setHideBalance(hidden)
+        ConfigEvents.notifyChanged()
     }
 
     /** Forgets the linked account on this phone after the backend revoked it. */
@@ -116,6 +120,7 @@ internal class QrLibreAppState(
             dest = Dest.VALIDATION
         } else {
             pendingValidation = true
+            legalNext = Dest.VALIDATION
             dest = Dest.LEGAL
         }
     }

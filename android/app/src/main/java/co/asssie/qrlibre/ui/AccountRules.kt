@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import co.asssie.qrlibre.attest.DeviceAttestation
+import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.data.network.AccountActionResult
 import co.asssie.qrlibre.data.network.AccountProfile
 import co.asssie.qrlibre.data.network.AccountProfileResult
@@ -14,6 +15,7 @@ import co.asssie.qrlibre.data.network.requestAccountDeletion
 import co.asssie.qrlibre.data.preferences.AccountTokenStore
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.preferences.ProfileStore
+import co.asssie.qrlibre.data.sync.AccountSyncStorage
 import co.asssie.qrlibre.email.EmailWatchSetting
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -107,6 +109,7 @@ internal class AccountScreenState(
     fun onAvatarPicked() {
         avatarKey += 1
         saved = false
+        ConfigEvents.notifyChanged()
     }
 
     suspend fun loadProfile() {
@@ -191,6 +194,7 @@ internal class AccountScreenState(
         }
         clearSession(expired = false)
         profileStore.clear()
+        AccountSyncStorage(appContext).clear()
         name = ""
         savedName = ""
         accountEmail = ""

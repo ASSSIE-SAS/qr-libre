@@ -25,6 +25,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.data.preferences.ProfileStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -43,7 +45,9 @@ internal fun ProfileAvatar(
 ) {
     val context = LocalContext.current
     var bitmap by remember { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(avatarKey) {
+    // Also reloads when a photo arrives from the account.
+    val configVersion by ConfigEvents.version.collectAsStateWithLifecycle()
+    LaunchedEffect(avatarKey, configVersion) {
         bitmap =
             withContext(Dispatchers.IO) {
                 val file = ProfileStore(context).avatarFile()

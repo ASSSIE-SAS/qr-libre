@@ -230,13 +230,13 @@
     <string name="apps_empty">没有找到带启动图标的应用。</string>
     <string name="apps_no_matches">没有应用与搜索条件匹配。</string>
 
-    <string name="privacy_intro">你的通知留在这部手机上。账户是可选的：如果创建账户，我们会保存你的个人邮箱和姓名，头像只留在手机上。邮件验证也是可选的：开启后，应用只会读取通过邮件观察到的收款；不开启时，不会有任何网络访问。只有付款金额会通过蓝牙发送到你配对的设备。以下是应用会做和不会做的事。</string>
+    <string name="privacy_intro">你的通知留在这部手机上。账户是可选的：如果创建账户，我们会保存你的个人邮箱、姓名、头像和偏好设置。邮件验证也是可选的：开启后，应用只会读取通过邮件观察到的收款；不开启时，不会有任何网络访问。只有付款金额会通过蓝牙发送到你配对的设备。以下是应用会做和不会做的事。</string>
     <string name="privacy_reads_title">读取什么</string>
     <string name="privacy_reads_body">只读取你选择的应用的通知标题和正文，忽略其他应用。</string>
     <string name="privacy_stays_title">保存在哪里</string>
-    <string name="privacy_stays_body_phones">保存在你的手机上。通知会保存在那里，不会发送到任何服务器。你的头像只保存在本机，不会上传。如果开启邮件验证，应用只会用可撤销的令牌读取你的收款；通知内容不会离开手机。如果配对第二部手机，只有付款金额和来源应用会通过加密蓝牙发送。</string>
+    <string name="privacy_stays_body_phones">保存在你的手机上。通知会保存在那里，不会发送到任何服务器。已配对的播报手机和你的 Bre-B 密钥也不会上传。如果开启邮件验证，应用只会用可撤销的令牌读取你的收款；通知内容不会离开手机。如果配对第二部手机，只有付款金额和来源应用会通过加密蓝牙发送。</string>
     <string name="privacy_email_title">账户与邮件验证（可选）</string>
-    <string name="privacy_email_body">创建账户是可选的。如果创建账户，应用会把你的个人邮箱发送到后端，发送 6 位验证码，并在手机上加密保存你的姓名和可撤销会话。商户验证邮箱是单独的数据：用单独的验证码验证，可以与账户邮箱不同。之后应用只使用可撤销的设备令牌读取你的收款。头像不会离开手机，也不会在通知内容上传。</string>
+    <string name="privacy_email_body">创建账户是可选的。如果创建账户，应用会把你的个人邮箱发送到后端，发送 6 位验证码，并在手机上加密保存你的姓名和可撤销会话。商户验证邮箱是单独的数据：用单独的验证码验证，可以与账户邮箱不同。之后应用只使用可撤销的设备令牌读取你的收款。你的头像、主题、班次时间以及是否隐藏余额会保存在账户中，以便在你的其他手机上显示；通知内容绝不会上传。</string>
     <string name="privacy_delete_title">你可以删除</string>
     <string name="privacy_delete_body">“清空历史”按钮会删除所有已保存的通知，且无法恢复。</string>
     <string name="privacy_identity_title">账户可选，没有广告</string>

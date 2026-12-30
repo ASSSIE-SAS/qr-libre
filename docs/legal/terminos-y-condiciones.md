@@ -28,7 +28,7 @@ Respecto del backend en `https://api.asssie.co`: solo está autorizado el uso po
 ## 5. Datos personales
 
 - El texto de tus notificaciones se queda en tu teléfono y no se envía a servidores.
-- Si creas una cuenta personal, autorizas el tratamiento de tu correo personal, tu nombre y tu sesión revocable según la Política de Tratamiento; el avatar se guarda solo en tu teléfono y no se sube.
+- Si creas una cuenta personal, autorizas el tratamiento de tu correo personal, tu nombre, tu foto de perfil, tus preferencias y tu sesión revocable según la Política de Tratamiento.
 - Si activas la validación por correo, autorizas el tratamiento de tu correo de validación y de tus observaciones según la Política de Tratamiento. Ese correo es un dato separado y se verifica con su propio código.
 - Si reenvías un aviso del banco, declaras que tienes base legal para hacerlo. Ese aviso puede contener datos de un tercero (el pagador o el destinatario). ASSSIE SAS trata esos datos **solo** para registrar el pago, como **encargado** tuyo, y los suprime conforme a la política.
 - **Encargado del tratamiento.** Respecto de los datos de terceros que aparecen en los avisos reenviados, ASSSIE SAS actúa por cuenta e instrucción del comercio y se obliga a: (i) tratar los datos conforme a los principios legales; (ii) salvaguardar la seguridad de la base; y (iii) guardar confidencialidad (Decreto 1377 de 2013, artículo 25). Los subencargados se listan en la Política de Tratamiento.
