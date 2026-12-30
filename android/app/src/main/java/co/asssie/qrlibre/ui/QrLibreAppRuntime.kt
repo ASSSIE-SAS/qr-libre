@@ -2,18 +2,18 @@ package co.asssie.qrlibre.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.asssie.qrlibre.BuildConfig
 import co.asssie.qrlibre.attest.DeviceAttestation
+import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.data.network.BackendClient
-import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.preferences.UpdatePromptStore
-import co.asssie.qrlibre.email.EmailWatchSetting
-import co.asssie.qrlibre.email.shouldPromptLegalAcceptanceOnLaunch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -41,18 +41,10 @@ internal fun rememberQrLibreAppState(onboardingSeen: Boolean): QrLibreAppState {
         ) {
             QrLibreAppState(context, scope, initialShowOnboarding = !onboardingSeen)
         }
-    LaunchedEffect(Unit) {
-        if (
-            shouldPromptLegalAcceptanceOnLaunch(
-                EmailWatchSetting.isEnabled(state.context),
-                DeviceTokenStore(state.context).hasToken(),
-                state.legalStore.acceptedVersion(),
-            )
-        ) {
-            state.pendingValidation = true
-            state.dest = Dest.LEGAL
-        }
-    }
+    LaunchedEffect(Unit) { state.promptLegalOnLaunch() }
+    // The choice may arrive from another phone through the account.
+    val configVersion by ConfigEvents.version.collectAsStateWithLifecycle()
+    LaunchedEffect(configVersion) { state.hideBalance = state.pairingStore.hideBalance() }
 
     // A new release is a public fact: one request on launch, no identifiers.
     // Offline or failed checks leave the app exactly as it is. The check is

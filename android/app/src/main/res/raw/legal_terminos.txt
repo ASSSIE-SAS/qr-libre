@@ -29,7 +29,7 @@ Respecto del backend en https://api.asssie.co: solo está autorizado el uso por 
 
 • El texto de tus notificaciones se queda en tu teléfono y no se envía a servidores.
 
-• Si creas una cuenta personal, autorizas el tratamiento de tu correo personal, tu nombre y tu sesión revocable según la Política de Tratamiento; el avatar se guarda solo en tu teléfono y no se sube.
+• Si creas una cuenta personal, autorizas el tratamiento de tu correo personal, tu nombre, tu foto de perfil, tus preferencias y tu sesión revocable según la Política de Tratamiento.
 
 • Si activas la validación por correo, autorizas el tratamiento de tu correo de validación y de tus observaciones según la Política de Tratamiento. Ese correo es un dato separado y se verifica con su propio código.
 

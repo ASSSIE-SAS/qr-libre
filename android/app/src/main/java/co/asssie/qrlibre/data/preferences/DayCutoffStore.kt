@@ -5,8 +5,8 @@ import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.domain.normalizeDayStartHour
 
 /**
- * The start and end hours of the day's totals. Local-only and defaulting to a
- * full midnight-to-midnight day, the existing behaviour, so an upgrade changes
+ * The start and end hours of the day's totals, which follow the account when
+ * there is one. They default to a full midnight-to-midnight day, the existing behaviour, so an upgrade changes
  * no figure until the owner chooses a schedule.
  */
 class DayCutoffStore(context: Context) {

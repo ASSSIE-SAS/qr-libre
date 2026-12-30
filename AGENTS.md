@@ -32,7 +32,7 @@ Si una regla técnica cambia, cámbiala aquí. Si cambia el flujo, cámbialo en 
 - No agregues permisos nuevos ni dependencias que los inyecten sin justificarlo en la issue y actualizar `.github/release-permissions.txt` y `README.md` en el mismo PR.
 - La app habla únicamente con `https://api.asssie.co` (`network_security_config.xml` prohíbe cleartext y `BackendClient` desactiva redirecciones). La actualización también baja de `/v1/app/apk` en `api.asssie.co`; la app nunca descarga el APK desde GitHub (el navegador solo se abre como alternativa si el dueño la elige).
 - Un aviso es siempre una **observación del celular o del correo, nunca un pago confirmado por el banco**.
-- La cuenta personal es opcional y separada del comercio: el correo personal, el nombre y la sesión de cuenta (`qru_`) no reemplazan al correo de validación ni al token de dispositivo (`qrd_`). El avatar se guarda solo en el teléfono y nunca se sube al servidor.
+- La cuenta personal es opcional y separada del comercio: el correo personal, el nombre y la sesión de cuenta (`qru_`) no reemplazan al correo de validación ni al token de dispositivo (`qrd_`). El nombre, la foto (reducida y sin EXIF) y las preferencias visuales (tema, horas del turno y ocultar saldo) siguen a la cuenta (`data/sync/`), solo con la versión legal vigente aceptada. Los avisos leídos de notificaciones, el parlante emparejado y la clave Bre-B nunca se suben.
 
 ### Secretos, firma y privacidad
 - **Nunca leas, imprimas ni subas:** `keystore.properties`, `*.jks`, `*.apk`, `*.aab`, secretos de emparejamiento reales ni llaves Bre-B reales.

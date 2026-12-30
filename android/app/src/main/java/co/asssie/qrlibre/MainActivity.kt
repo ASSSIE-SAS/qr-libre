@@ -32,6 +32,7 @@ import co.asssie.qrlibre.notifications.ListenerConnection
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.preferences.DeviceTokenStore
 import co.asssie.qrlibre.data.preferences.LegalStore
+import co.asssie.qrlibre.data.sync.keepAccountInSync
 import co.asssie.qrlibre.domain.LegalGate
 import co.asssie.qrlibre.email.EmailWatchSetting
 import co.asssie.qrlibre.email.canStartEmailWatch
@@ -118,6 +119,8 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                 )
             }
         }
+        // A paired speaker shows the same theme and day as this phone.
+        keepAccountInSync { CaptureBroadcaster.get(this).notifyConfigChanged() }
         // A rotation recreates the activity with the same SEND intent. The
         // stored code already survives in preferences, so only a fresh launch
         // imports it.

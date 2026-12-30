@@ -42,10 +42,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import co.asssie.qrlibre.R
 import co.asssie.qrlibre.attest.DeviceAttestation
+import co.asssie.qrlibre.data.events.ConfigEvents
 import co.asssie.qrlibre.data.network.BackendClient
 import co.asssie.qrlibre.data.network.isValidEmail
 import co.asssie.qrlibre.data.preferences.AccountTokenStore
 import co.asssie.qrlibre.data.preferences.ProfileStore
+import co.asssie.qrlibre.data.sync.AccountSyncStorage
 
 private fun rateLimitedText(
     context: Context,
@@ -348,6 +350,8 @@ internal fun AccountRegistrationScreen(
                     if (saved) {
                         profileStore.setDisplayName(stored.displayName.orEmpty())
                         profileStore.setEmail(stored.email)
+                        AccountSyncStorage(context).onSignedIn(stored.accountId)
+                        ConfigEvents.notifyChanged()
                     }
                     saved
                 },
