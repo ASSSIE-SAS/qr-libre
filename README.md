@@ -171,7 +171,7 @@ Lo que sigue es lo que la versión 0.8.17 hace de verdad, y lo que deliberadamen
 |---|---|
 | Acceso a notificaciones | Leer los avisos que llegan. Es el corazón de la app y se concede desde Ajustes, no al instalar. |
 | `POST_NOTIFICATIONS` | La notificación fija del servicio que mantiene la voz viva. |
-| `RECEIVE_BOOT_COMPLETED` | Restaurar el anuncio por correo después de reiniciar el teléfono, solo si estaba activado. |
+| `RECEIVE_BOOT_COMPLETED` | Restaurar el anuncio por correo después de reiniciar el teléfono, solo si estaba activado. También reconecta un teléfono parlante ya emparejado. |
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Seguir anunciando con la pantalla apagada y la app cerrada. |
 | `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE` | Buscar y hablar con el otro teléfono. |
 | `BLUETOOTH`, `BLUETOOTH_ADMIN` | Lo mismo en Android 11 y anteriores, donde el permiso no está separado. |
