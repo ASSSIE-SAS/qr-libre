@@ -42,9 +42,15 @@ jobs:
           "$aapt2" dump permissions "$APK" \
             | sed -n "s/^uses-permission: name='\(android\.permission\.[^']*\)'.*/\1/p" \
             | sort > "$RUNNER_TEMP/actual.txt"
-          sort .github/release-permissions.txt > "$RUNNER_TEMP/expected.txt"
+          # The lite edition has no second phone, so it has its own shorter list.
+          badging=$("$aapt2" dump badging "$APK")
+          list=.github/release-permissions.txt
+          if grep -q "^package: name='co.asssie.qrlibre.lite'" <<<"$badging"; then
+            list=.github/release-permissions-lite.txt
+          fi
+          sort "$list" > "$RUNNER_TEMP/expected.txt"
           if ! diff -u "$RUNNER_TEMP/expected.txt" "$RUNNER_TEMP/actual.txt"; then
-            echo "::error::El APK publicado declara permisos distintos de .github/release-permissions.txt. Actualiza esa lista y el README en el mismo cambio."
+            echo "::error::El APK publicado declara permisos distintos de $list. Actualiza esa lista y el README en el mismo cambio."
             exit 1
           fi
           echo "Permisos como se documentan."

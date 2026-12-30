@@ -22,13 +22,14 @@ Si una regla técnica cambia, cámbiala aquí. Si cambia el flujo, cámbialo en 
 | `android/core/domain/src/main/java/co/asssie/qrlibre/domain/` | Módulo `:core:domain`, Kotlin puro sin Android: parser (`PaymentNotice`), selección de créditos, Radar/GMF 4×1000, ventanas de día y semana, `EmailObservation` |
 | `android/app/src/main/java/co/asssie/qrlibre/ui/` | Pantallas Compose (`HistoryScreen` para Inicio/Historial, `PortafolioScreen`, `QrScreen`, `SettingsScreen`, `AccountScreen`, `AccountRegistrationScreen`, `PairingScreen`, `ValidationScreen`, `PrivacyScreen`, `LegalScreen`, `OnboardingScreen`, `LiteOnboardingScreen`) |
 | `android/app/src/lite/` | Overrides de la edición `lite` (sin `NotificationListenerService`) |
-| `.github/release-permissions.txt` | Lista exacta de permisos auditada en cada release (`release-audit.yml`) |
+| `.github/release-permissions.txt` | Lista exacta de permisos de la full, auditada en cada release (`release-audit.yml`); la lite usa `release-permissions-lite.txt` |
 | `odd/tasks/` | Especificaciones de tareas |
 
 ## Reglas técnicas
 
 ### Frontera `full` vs `lite` y permisos
 - La edición `lite` **nunca** declara `QrLibreNotificationListener` ni su intent-filter en el manifiesto compilado; el job `android` de CI lo valida en cada PR.
+- La edición `lite` tampoco declara Bluetooth, `FOREGROUND_SERVICE_CONNECTED_DEVICE` ni `SpeakerService`: el segundo teléfono solo existe en la `full`. CI lo valida en cada PR.
 - No agregues permisos nuevos ni dependencias que los inyecten sin justificarlo en la issue y actualizar `.github/release-permissions.txt` y `README.md` en el mismo PR.
 - La app habla únicamente con `https://api.asssie.co` (`network_security_config.xml` prohíbe cleartext y `BackendClient` desactiva redirecciones). La actualización también baja de `/v1/app/apk` en `api.asssie.co`; la app nunca descarga el APK desde GitHub (el navegador solo se abre como alternativa si el dueño la elige).
 - Un aviso es siempre una **observación del celular o del correo, nunca un pago confirmado por el banco**.

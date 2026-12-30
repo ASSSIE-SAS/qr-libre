@@ -172,9 +172,9 @@ Lo que sigue es lo que la versión 0.8.17 hace de verdad, y lo que deliberadamen
 | Acceso a notificaciones | Leer los avisos que llegan. Es el corazón de la app y se concede desde Ajustes, no al instalar. |
 | `POST_NOTIFICATIONS` | La notificación fija del servicio que mantiene la voz viva. |
 | `RECEIVE_BOOT_COMPLETED` | Restaurar el anuncio por correo después de reiniciar el teléfono, solo si estaba activado. |
-| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Seguir anunciando con la pantalla apagada y la app cerrada. |
-| `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE` | Buscar y hablar con el otro teléfono. |
-| `BLUETOOTH`, `BLUETOOTH_ADMIN` | Lo mismo en Android 11 y anteriores, donde el permiso no está separado. |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Seguir anunciando con la pantalla apagada y la app cerrada. La lite no declara `FOREGROUND_SERVICE_CONNECTED_DEVICE`. |
+| `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE` | Buscar y hablar con el otro teléfono. Solo en la full: la lite no tiene segundo teléfono. |
+| `BLUETOOTH`, `BLUETOOTH_ADMIN` | Lo mismo en Android 11 y anteriores, donde el permiso no está separado. Solo en la full. |
 | `USE_BIOMETRIC`, `USE_FINGERPRINT` | Pedir tu huella antes de mostrar el QR de cobro. No se usa para nada más y no desbloquea ningún dato. |
 | `VIBRATE` | La vibración que precede al aviso. |
 | `CAMERA` | Escanear un código QR: la llave Bre-B y el QR que empareja los dos teléfonos. Solo se abre cuando tú pulsas escanear; también puedes cargar el código como imagen compartida, sin usar la cámara. |
