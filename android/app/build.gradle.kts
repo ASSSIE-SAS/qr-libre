@@ -57,8 +57,8 @@ android {
         applicationId = "co.asssie.qrlibre"
         minSdk = 26
         targetSdk = 36
-        versionCode = 32
-        versionName = "0.8.22"
+        versionCode = 33
+        versionName = "0.8.23"
         buildConfigField("boolean", "PLAY_STORE", playStoreBuild.toString())
     }
 

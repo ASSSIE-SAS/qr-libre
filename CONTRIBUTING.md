@@ -34,7 +34,7 @@ La integración continua ejecuta tres jobs:
 - `release-r8`: verifica que la compilación de release falle sin `keystore.properties`, compila ambas ediciones con R8 y una llave de prueba desechable, y archiva los `mapping.txt` resultantes.
 - `linked-issue`: verifica que el pull request enlace una issue.
 
-Además, al publicar una release corre una **auditoría del APK**: descarga el archivo adjunto y comprueba que sus permisos coincidan con `.github/release-permissions.txt`, que la versión coincida con la etiqueta, que la firma sea la del proyecto y que la edición declarada (full o lite) coincida con el listener de notificaciones. Si cambias los permisos de la app, actualiza esa lista y el README en el mismo cambio: la auditoría falla si no coinciden.
+Además, al publicar una release corre una **auditoría del APK**: descarga el archivo adjunto y comprueba que sus permisos coincidan con `.github/release-permissions.txt` (full) o `.github/release-permissions-lite.txt` (lite), que la versión coincida con la etiqueta, que la firma sea la del proyecto y que la edición declarada (full o lite) coincida con el listener de notificaciones. Si cambias los permisos de la app, actualiza esa lista y el README en el mismo cambio: la auditoría falla si no coinciden.
 
 Los permisos sensibles que la app nunca declara —ubicación, contactos, SMS, micrófono, estado del teléfono y registro de llamadas— están en la lista denegada de la integración continua: si una dependencia los agrega por merge, el job falla.
 

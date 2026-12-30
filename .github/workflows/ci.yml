@@ -112,6 +112,23 @@ jobs:
             exit 1
           fi
 
+          # Pairing a second phone only exists in the full build. Google Play
+          # asks for a video of every declared foreground service type, so the
+          # lite build must not declare one its user can never open.
+          lite_perms=$("$aapt2" dump permissions "$lite")
+          if grep -qE "BLUETOOTH|FOREGROUND_SERVICE_CONNECTED_DEVICE" <<<"$lite_perms"; then
+            echo "::error::La build lite declara Bluetooth o el servicio connectedDevice, pero no tiene segundo teléfono."
+            exit 1
+          fi
+          if grep -q "SpeakerService" <<<"$lite_xml"; then
+            echo "::error::La build lite declara SpeakerService, pero no tiene segundo teléfono."
+            exit 1
+          fi
+          if ! grep -q "SpeakerService" <<<"$full_xml"; then
+            echo "::error::La build full perdio SpeakerService."
+            exit 1
+          fi
+
           echo "Frontera full/lite como se esperaba."
       - name: Edición de Google Play sin actualizador
         working-directory: android

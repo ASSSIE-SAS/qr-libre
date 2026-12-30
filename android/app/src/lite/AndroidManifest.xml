@@ -3,8 +3,35 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- The lite build never reads notifications: removing the listener service
-         is what keeps the sensitive-access warning out of the installer. -->
+         is what keeps the sensitive-access warning out of the installer.
+
+         It has no second phone either: pairing cannot be opened in this
+         edition, so the speaker service, its connectedDevice type and every
+         Bluetooth permission are left out instead of being declared unused.
+         The email watch keeps speaking here as mediaPlayback. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADMIN"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADVERTISE"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_CONNECT"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"
+        tools:node="remove" />
+
     <application>
+        <service
+            android:name=".speaker.SpeakerService"
+            tools:node="remove" />
         <service
             android:name=".notifications.QrLibreNotificationListener"
             tools:node="remove" />
