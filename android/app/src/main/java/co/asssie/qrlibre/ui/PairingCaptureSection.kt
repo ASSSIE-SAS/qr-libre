@@ -79,6 +79,9 @@ internal fun CaptureSection(
                 runCatching { pairingQrImage(encodedPayload) }.getOrNull()
             }
     }
+    // The QR carries the pairing secret: keep it out of screenshots, screen
+    // recordings, casting and the recents thumbnail while it is on screen.
+    SecureWindowWhileShown()
     Spacer(Modifier.height(12.dp))
     FlatCard(modifier = Modifier.fillMaxWidth()) {
         Column(

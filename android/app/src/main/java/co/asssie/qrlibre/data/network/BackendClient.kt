@@ -559,7 +559,7 @@ internal open class BackendClient(
             }
             val code = connection.responseCode
             val stream = if (code in 200..299) connection.inputStream else connection.errorStream
-            val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            val text = stream?.use(::readResponseText).orEmpty()
             Response(code, text, connection.getHeaderField("Retry-After"))
         } catch (_: IOException) {
             Response(-1, "")

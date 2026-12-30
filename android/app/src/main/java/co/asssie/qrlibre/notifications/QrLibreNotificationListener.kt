@@ -286,8 +286,10 @@ class QrLibreNotificationListener : NotificationListenerService() {
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            // A listener must never crash the notification pipeline.
-            Log.w(TAG, "Could not save notification from $sourcePackage", error)
+            // A listener must never crash the notification pipeline. Only the
+            // exception type is logged: Log.w survives R8 in release builds and
+            // an exception message or its causes may carry notification text.
+            Log.w(TAG, "Could not save notification from $sourcePackage: ${error.javaClass.simpleName}")
         }
     }
 

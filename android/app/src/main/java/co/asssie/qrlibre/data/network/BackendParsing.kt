@@ -1,9 +1,14 @@
 package co.asssie.qrlibre.data.network
 
+import co.asssie.qrlibre.data.transfer.readImportText
 import co.asssie.qrlibre.domain.EmailObservation
 import co.asssie.qrlibre.domain.ObservationStatus
 import org.json.JSONObject
+import java.io.IOException
+import java.io.InputStream
 
+/** 1 MiB: a full page of 500 observations is a small fraction of it. */
+internal const val MAX_RESPONSE_BYTES = 1024 * 1024
 private const val MAX_EMAIL_LENGTH = 254
 private const val MAX_COUNTERPARTY_CHARS = 80
 private const val MAX_PUSH_TOKEN_LENGTH = 4096
@@ -28,6 +33,13 @@ internal fun normalizePairingCode(code: String): String =
     code
         .filter { it in '0'..'9' || it in 'A'..'Z' || it in 'a'..'z' }
         .uppercase()
+
+/**
+ * Reads a whole answer up to [MAX_RESPONSE_BYTES]. A longer one fails like a
+ * dropped connection, so no answer can grow until it fills the memory.
+ */
+internal fun readResponseText(stream: InputStream): String =
+    readImportText(stream, MAX_RESPONSE_BYTES) ?: throw IOException("response too large")
 
 internal fun parseObservation(item: JSONObject): EmailObservation? {
     val seq = item.optLong("seq", 0)

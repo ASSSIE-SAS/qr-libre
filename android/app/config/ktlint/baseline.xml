@@ -132,22 +132,22 @@
         <error line="85" column="23" source="standard:function-signature" />
         <error line="85" column="41" source="standard:function-signature" />
         <error line="85" column="49" source="standard:function-signature" />
-        <error line="89" column="20" source="standard:multiline-expression-wrapping" />
-        <error line="99" column="29" source="standard:function-signature" />
-        <error line="99" column="47" source="standard:function-signature" />
-        <error line="99" column="55" source="standard:function-signature" />
-        <error line="99" column="83" source="standard:multiline-expression-wrapping" />
-        <error line="99" column="83" source="standard:function-signature" />
-        <error line="115" column="24" source="standard:function-signature" />
-        <error line="115" column="42" source="standard:function-signature" />
-        <error line="115" column="52" source="standard:function-signature" />
-        <error line="115" column="63" source="standard:function-signature" />
-        <error line="115" column="76" source="standard:multiline-expression-wrapping" />
-        <error line="115" column="76" source="standard:function-signature" />
-        <error line="116" column="19" source="standard:multiline-expression-wrapping" />
+        <error line="93" column="20" source="standard:multiline-expression-wrapping" />
+        <error line="103" column="29" source="standard:function-signature" />
+        <error line="103" column="47" source="standard:function-signature" />
+        <error line="103" column="55" source="standard:function-signature" />
+        <error line="103" column="83" source="standard:multiline-expression-wrapping" />
+        <error line="103" column="83" source="standard:function-signature" />
+        <error line="119" column="24" source="standard:function-signature" />
+        <error line="119" column="42" source="standard:function-signature" />
+        <error line="119" column="52" source="standard:function-signature" />
+        <error line="119" column="63" source="standard:function-signature" />
+        <error line="119" column="76" source="standard:multiline-expression-wrapping" />
+        <error line="119" column="76" source="standard:function-signature" />
+        <error line="120" column="19" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/data/network/BackendParsing.kt">
-        <error line="100" column="61" source="standard:function-signature" />
+        <error line="112" column="61" source="standard:function-signature" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/data/network/PushToken.kt">
         <error line="15" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -294,7 +294,6 @@
         <error line="36" column="71" source="standard:function-signature" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/data/persistence/RadarStore.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
         <error line="25" column="27" source="standard:class-signature" />
         <error line="25" column="43" source="standard:class-signature" />
         <error line="26" column="1" source="standard:no-empty-first-line-in-class-body" />
@@ -474,7 +473,6 @@
         <error line="51" column="15" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/email/EmailHistoryCorrection.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
         <error line="34" column="26" source="standard:multiline-expression-wrapping" />
         <error line="48" column="17" source="standard:multiline-expression-wrapping" />
     </file>
@@ -510,7 +508,6 @@
         <error line="39" column="55" source="standard:function-signature" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/email/EmailWatchHistory.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
         <error line="44" column="19" source="standard:multiline-expression-wrapping" />
         <error line="84" column="37" source="standard:function-signature" />
         <error line="84" column="58" source="standard:function-signature" />
@@ -597,13 +594,13 @@
         <error line="221" column="25" source="standard:multiline-expression-wrapping" />
         <error line="232" column="31" source="standard:multiline-expression-wrapping" />
         <error line="248" column="27" source="standard:multiline-expression-wrapping" />
-        <error line="302" column="41" source="standard:function-signature" />
-        <error line="302" column="62" source="standard:function-signature" />
-        <error line="302" column="85" source="standard:function-signature" />
-        <error line="304" column="26" source="standard:multiline-expression-wrapping" />
-        <error line="323" column="33" source="standard:multiline-expression-wrapping" />
-        <error line="353" column="13" source="standard:chain-method-continuation" />
-        <error line="362" column="24" source="standard:multiline-expression-wrapping" />
+        <error line="304" column="41" source="standard:function-signature" />
+        <error line="304" column="62" source="standard:function-signature" />
+        <error line="304" column="85" source="standard:function-signature" />
+        <error line="306" column="26" source="standard:multiline-expression-wrapping" />
+        <error line="325" column="33" source="standard:multiline-expression-wrapping" />
+        <error line="355" column="13" source="standard:chain-method-continuation" />
+        <error line="364" column="24" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/notifications/RebindWatchdog.kt">
         <error line="4" column="1" source="standard:blank-line-before-declaration" />
@@ -1235,7 +1232,6 @@
         <error line="77" column="14" source="standard:function-naming" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/PortafolioPresentation.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
         <error line="20" column="63" source="standard:function-signature" />
         <error line="63" column="23" source="standard:function-signature" />
         <error line="63" column="45" source="standard:function-signature" />
@@ -1297,6 +1293,9 @@
         <error line="32" column="14" source="standard:function-naming" />
         <error line="64" column="14" source="standard:function-naming" />
         <error line="82" column="14" source="standard:function-naming" />
+    </file>
+    <file name="src/main/java/co/asssie/qrlibre/ui/SecureWindow.kt">
+        <error line="15" column="14" source="standard:function-naming" />
     </file>
     <file name="src/main/java/co/asssie/qrlibre/ui/SettingsRows.kt">
         <error line="50" column="14" source="standard:function-naming" />
@@ -1610,7 +1609,6 @@
         <error line="9" column="1" source="standard:no-empty-first-line-in-class-body" />
     </file>
     <file name="src/test/java/co/asssie/qrlibre/data/EmailWatchHistoryTest.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
         <error line="23" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="24" column="29" source="standard:function-signature" />
         <error line="24" column="47" source="standard:function-signature" />
@@ -1648,7 +1646,7 @@
     </file>
     <file name="src/test/java/co/asssie/qrlibre/data/QrImageDecoderTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="16" column="1" source="standard:no-empty-first-line-in-class-body" />
+        <error line="18" column="1" source="standard:no-empty-first-line-in-class-body" />
     </file>
     <file name="src/test/java/co/asssie/qrlibre/data/RadarNoticeTest.kt">
         <error line="18" column="24" source="standard:multiline-expression-wrapping" />
@@ -1696,7 +1694,6 @@
         <error line="144" column="27" source="standard:multiline-expression-wrapping" />
     </file>
     <file name="src/test/java/co/asssie/qrlibre/email/EmailHistoryCorrectionTest.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
         <error line="16" column="1" source="standard:no-empty-first-line-in-class-body" />
         <error line="35" column="25" source="standard:multiline-expression-wrapping" />
         <error line="49" column="25" source="standard:multiline-expression-wrapping" />

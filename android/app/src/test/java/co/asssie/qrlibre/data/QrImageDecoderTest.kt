@@ -1,10 +1,12 @@
 package co.asssie.qrlibre.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import co.asssie.qrlibre.data.image.QR_DECODE_MAX_EDGE
 import co.asssie.qrlibre.data.image.QR_DECODE_MIN_EDGE
+import co.asssie.qrlibre.data.image.isReadableImageScheme
 import co.asssie.qrlibre.data.image.sampleLadder
 
 /**
@@ -78,5 +80,14 @@ class QrImageDecoderTest {
     fun aDegenerateSizeStillProducesOnePass() {
         assertEquals(listOf(1), sampleLadder(0, 2400))
         assertEquals(listOf(1), sampleLadder(2400, -1))
+    }
+
+    @Test
+    fun onlyContentUrisAreOpened() {
+        assertTrue(isReadableImageScheme("content"))
+        assertTrue(isReadableImageScheme("CONTENT"))
+        assertFalse(isReadableImageScheme("file"))
+        assertFalse(isReadableImageScheme("android.resource"))
+        assertFalse(isReadableImageScheme(null))
     }
 }

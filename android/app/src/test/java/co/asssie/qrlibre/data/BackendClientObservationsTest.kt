@@ -1,5 +1,6 @@
 package co.asssie.qrlibre.data
 
+import co.asssie.qrlibre.data.network.MAX_RESPONSE_BYTES
 import co.asssie.qrlibre.data.network.ObservationsResult
 import co.asssie.qrlibre.data.network.RevokeResult
 import co.asssie.qrlibre.data.network.parseRetryAfterSeconds
@@ -134,6 +135,16 @@ class BackendClientObservationsTest : BackendClientTestBase() {
         )
 
         server.enqueue(MockResponse().setResponseCode(200).setBody("not json"))
+        assertEquals(ObservationsResult.Unavailable, client.observations("qrd_secret", 0))
+    }
+
+    @Test
+    fun anOversizedAnswerFailsInsteadOfFillingTheMemory() {
+        val rows = "[" + " ".repeat(MAX_RESPONSE_BYTES - 2) + "]"
+        server.enqueue(MockResponse().setResponseCode(200).setBody(rows))
+        assertEquals(ObservationsResult.Success(emptyList()), client.observations("qrd_secret", 0))
+
+        server.enqueue(MockResponse().setResponseCode(200).setBody("$rows "))
         assertEquals(ObservationsResult.Unavailable, client.observations("qrd_secret", 0))
     }
 
