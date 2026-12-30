@@ -32,12 +32,13 @@ private fun ActiveAccountBody(
     var showUnlinkDialog by remember { mutableStateOf(false) }
     var showLogoutDialog by remember { mutableStateOf(false) }
     Column(modifier = modifier) {
-        AccountProfileCard(state = state, fallbackName = fallbackName)
+        AccountSectionLabel(stringResource(R.string.account_profile_section))
+        AccountHeaderCard(state = state, fallbackName = fallbackName)
+        Spacer(Modifier.height(18.dp))
+        AccountSyncCard()
         Spacer(Modifier.height(18.dp))
         AccountValidationCard(
-            profile = state.profile,
-            busy = state.busy,
-            unlinkError = state.unlinkError,
+            state = state,
             onOpenValidation = onOpenValidation,
             onUnlink = { showUnlinkDialog = true },
         )
@@ -51,6 +52,9 @@ private fun ActiveAccountBody(
             enabled = !state.busy && !state.deletion.busy,
             onClick = state.deletion::open,
         )
+    }
+    if (state.editingName) {
+        AccountNameDialog(state = state)
     }
     AccountDeletionDialog(state = state.deletion, email = state.accountEmail)
     if (showUnlinkDialog) {
@@ -83,7 +87,6 @@ private fun AccountBody(
     val scope = rememberCoroutineScope()
     val state = remember(context) { AccountScreenState(context, scope) }
     val session = state.session
-    val fallbackName = stringResource(R.string.profile_default_name)
     LaunchedEffect(session?.token) {
         state.loadProfile()
     }
@@ -91,7 +94,6 @@ private fun AccountBody(
         Column(modifier = modifier) {
             LockedAccountContent(
                 state = state,
-                fallbackName = fallbackName,
                 onOpenRegister = onOpenRegister,
             )
         }
