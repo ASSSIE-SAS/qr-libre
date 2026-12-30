@@ -17,7 +17,6 @@ service-locator android/app/src/main/java/co/asssie/qrlibre/data/persistence/Cap
 service-locator android/app/src/main/java/co/asssie/qrlibre/data/persistence/EmailObservationsDb.kt get(context)
 ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/AccountRegistrationScreen.kt co.asssie.qrlibre.data.network.BackendClient
 ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/AccountRegistrationState.kt co.asssie.qrlibre.data.network.BackendClient
-ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/AccountRules.kt co.asssie.qrlibre.data.network.BackendClient
 ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/DataScreen.kt co.asssie.qrlibre.data.persistence.CapturesDb
 ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/HistoryData.kt co.asssie.qrlibre.data.persistence.CapturesDb
 ui-data-detail android/app/src/main/java/co/asssie/qrlibre/ui/HistoryScreen.kt co.asssie.qrlibre.data.persistence.CapturesDb

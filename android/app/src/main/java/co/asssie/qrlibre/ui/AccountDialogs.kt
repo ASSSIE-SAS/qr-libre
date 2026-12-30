@@ -3,6 +3,7 @@
 package co.asssie.qrlibre.ui
 
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,13 +23,16 @@ internal fun UnlinkMerchantDialog(
             TextButton(onClick = onConfirm) {
                 Text(
                     text = stringResource(R.string.account_unlink_confirm),
-                    color = QrLibreColors.DangerText,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_cancel))
+                Text(
+                    text = stringResource(R.string.action_cancel),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         },
     )
@@ -47,13 +51,16 @@ internal fun LogoutAccountDialog(
             TextButton(onClick = onConfirm) {
                 Text(
                     text = stringResource(R.string.account_logout_confirm),
-                    color = QrLibreColors.DangerText,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_cancel))
+                Text(
+                    text = stringResource(R.string.action_cancel),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         },
     )
